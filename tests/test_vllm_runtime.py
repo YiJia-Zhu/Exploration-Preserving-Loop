@@ -37,7 +37,7 @@ class VllmRuntimeTests(unittest.TestCase):
 
     def test_actor_uses_the_isolated_interpreter_and_cleans_trainer_rank(self):
         from ep_loop.fastpath.actor import VllmActor
-        process=SimpleNamespace(stdout=io.StringIO('{"ready":true,"vllm_version":"0.26.0"}\n'),
+        process=SimpleNamespace(pid=123, stdout=io.StringIO('{"ready":true,"vllm_version":"0.26.0"}\n'),
                                 poll=lambda:0)
         with tempfile.TemporaryDirectory() as tmp, \
              patch('ep_loop.fastpath.actor.subprocess.Popen',return_value=process) as spawn, \
@@ -45,6 +45,9 @@ class VllmRuntimeTests(unittest.TestCase):
             with VllmActor('unused','3',Path(tmp)/'engine.log',policy='fixed',
                            python_bin='/isolated/python',attention_backend='FLASHINFER') as actor:
                 self.assertEqual(actor.runtime['vllm_version'],'0.26.0')
+            process_event = json.loads((Path(tmp) / 'engine.log').read_text())
+            self.assertEqual(process_event['pid'], process.pid)
+            self.assertEqual(process_event['process_group_id'], process.pid)
             command=spawn.call_args.args[0]
             self.assertEqual(command[0],'/isolated/python')
             self.assertEqual(command[-2:],['--attention-backend','FLASHINFER'])

@@ -27,6 +27,7 @@ from .backends import load_backend
 from .data import ByteTokenizer, canonical_hash, prepare_training_records, sample_rollout_indices
 from .cpu_runtime import configure_cpu_threads
 from .checkpointing import inspect_resume_checkpoint, validate_resume_state, validate_resume_data, copy_resume_metrics
+from .gpu_resources import record_gpu_memory, watch_gpu_memory
 from .tensorboard_logging import ScalarLogger, tensorboard_enabled
 from .inference import generate
 from .objective import DistillationObjective
@@ -187,7 +188,7 @@ def _train(config_path, output, device_name, smoke, resume, stop_after_updates, 
         with observer.stage("teacher_student_setup", echo=True):
             if accelerated:
                 from .fastpath.teacher import VllmTeacher
-                teacher = VllmTeacher(student, config, output, local_rank, observer)
+                teacher = VllmTeacher(student, config, output, local_rank, observer, reuse_engine=False)
             elif config["algorithm"]["teacher_update"] == "frozen":
                 teacher = type(student)(copy.deepcopy(student.model).eval().requires_grad_(False), student.mixed_precision)
             else:
@@ -309,6 +310,7 @@ def _train(config_path, output, device_name, smoke, resume, stop_after_updates, 
                     if not teacher.current:
                         teacher.model.to('cpu')
                     move_training_state(student.model, optimizer, 'cpu')
+                record_gpu_memory(observer, update+1, 'training_state_offload', 'after', device=device)
                 selected_records = [records[index] for index in indices]
                 with TemporaryDirectory(prefix='.inference_weights_', dir=output) as snapshot:
                     with observer.stage('inference_weights_save', echo=True, update=update+1, weight_version=update):
@@ -318,9 +320,10 @@ def _train(config_path, output, device_name, smoke, resume, stop_after_updates, 
                         del weights
                     responses = generate_rlt_rollouts(student, snapshot, config, selected_records, update,
                                                       generator, output, teacher.gpu, observer)
-                    teacher.prepare([(ident, sample, response) for ident, sample, response, _ in responses],
-                                    selected_records, update,
-                                    weights_path=Path(snapshot)/'model.safetensors' if teacher.current else None)
+                    with watch_gpu_memory(observer, update+1, 'vllm_teacher_label_batch', device=device):
+                        teacher.prepare([(ident, sample, response) for ident, sample, response, _ in responses],
+                                        selected_records, update,
+                                        weights_path=Path(snapshot)/'model.safetensors' if teacher.current else None)
                 rlt_responses = {(ident, sample): (response, seed) for ident, sample, response, seed in responses}
                 with observer.stage('training_state_restore', echo=True, update=update+1):
                     move_training_state(student.model, optimizer, device)

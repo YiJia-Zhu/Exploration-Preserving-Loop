@@ -150,6 +150,27 @@ class SplitCheckpointTests(unittest.TestCase):
             step(clone,clone_opt,restored_rng,restored_generator)
             for name,value in clone.state_dict().items():torch.testing.assert_close(value,expected[name],rtol=0,atol=0)
 
+    def test_split_model_retention_prunes_after_recovery_is_published(self):
+        settings = config()
+        settings['implementation']['keep_latest_checkpoints'] = 1
+        model = Model(2, 2)
+        optimizer = torch.optim.AdamW(model.parameters())
+        rng = random.Random(42)
+        generator = torch.Generator().manual_seed(42)
+        student = SimpleNamespace(model=model, source_filenames=(), device=torch.device('cpu'))
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            save_split_checkpoint(root, student, None, optimizer, 5, settings, rng, generator, 0, 1, ROOT)
+            old_model = root / 'checkpoints/update_000005'
+            with patch('ep_loop.fastpath.checkpoints.torch.save', side_effect=OSError('disk write failure')):
+                with self.assertRaisesRegex(OSError, 'disk write'):
+                    save_split_checkpoint(root, student, None, optimizer, 10, settings, rng, generator, 0, 1, ROOT)
+            self.assertTrue((old_model / 'checkpoint.complete.json').is_file())
+            self.assertEqual(inspect_resume_checkpoint(root / 'resume/latest', settings, 1)['completed_updates'], 5)
+            save_split_checkpoint(root, student, None, optimizer, 10, settings, rng, generator, 0, 1, ROOT)
+            self.assertEqual([path.name for path in (root / 'checkpoints').iterdir()], ['update_000010'])
+            self.assertEqual(inspect_resume_checkpoint(root / 'resume/latest', settings, 1)['completed_updates'], 10)
+
     def test_two_real_ranks_publish_all_rng_files_before_latest(self):
         with tempfile.TemporaryDirectory() as directory:
             mp.spawn(distributed_save,args=(directory,),nprocs=2,join=True)

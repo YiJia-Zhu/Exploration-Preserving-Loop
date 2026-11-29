@@ -28,6 +28,9 @@ def validate_resume_config(saved, current, completed):
         # Absent in historical checkpoints means normal rollout. Enabling
         # speculation changes random-number consumption and must not be hidden.
         config['implementation'].setdefault('vllm_rollout_ngram',False)
+        # With RLT rollouts, this budget only sizes the teacher's KV cache.
+        if config['implementation'].get('rollout_backend') == 'vllm-rlt':
+            config['implementation'].pop('vllm_memory_fraction', None)
         # Persistence and observability do not affect the training objective or RNG.
         for key in ('save_every_updates','keep_latest_checkpoints','tensorboard','tensorboard_flush_seconds',
                     'checkpoint_layout','resume_save_every_updates','save_optimizer','save_final_resume',

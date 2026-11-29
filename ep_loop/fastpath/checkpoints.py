@@ -1,4 +1,4 @@
-"""Permanent model snapshots, final embedded resume, and rolling resume."""
+"""Model snapshots, final embedded resume, and rolling resume."""
 import json
 import os
 from pathlib import Path
@@ -30,6 +30,20 @@ def _write_json(path, value):
 
 def _barrier(world_size):
     if world_size>1:dist.barrier()
+
+
+def _prune_model_snapshots(model, completed, keep_latest):
+    if not keep_latest:
+        return
+    previous = []
+    for folder in model.parent.glob('update_*'):
+        step = folder.name.removeprefix('update_')
+        if (step.isdecimal() and int(step) < completed and not folder.is_symlink()
+                and (folder / 'checkpoint.complete.json').is_file()):
+            previous.append((int(step), folder))
+    remove_count = max(0, len(previous) + 1 - keep_latest)
+    for _, folder in sorted(previous)[:remove_count]:
+        shutil.rmtree(folder)
 
 
 def _write_model(folder, student, tokenizer, config, project_root):
@@ -87,6 +101,7 @@ def save_split_checkpoint(output, student, tokenizer, optimizer, completed, conf
     metadata=dict(completed_updates=completed,world_size=world_size,format_version=2,
                   data_identity=data_identity,config_hash=canonical_hash(config))
     final_resume=(config['implementation'].get('checkpoint_layout')=='model_only' and save_resume)
+    keep_latest=config['implementation'].get('keep_latest_checkpoints',0)
     if final_resume and (not is_final or not config['implementation'].get('save_final_resume',False)):
         raise ValueError('Model-only checkpoints may save recovery state only at the final update')
     if save_resume and not final_resume and not config['implementation']['save_optimizer']:
@@ -105,6 +120,8 @@ def save_split_checkpoint(output, student, tokenizer, optimizer, completed, conf
                 _write_model(pending, student, tokenizer, config, project_root)
                 _write_json(pending/'checkpoint.complete.json',metadata|dict(resumable=False,storage_role='permanent_model'))
                 pending.replace(model)
+            if not save_resume:
+                _prune_model_snapshots(model,completed,keep_latest)
         _barrier(world_size)
     if not save_resume:return
     if final_resume:
@@ -146,4 +163,6 @@ def save_split_checkpoint(output, student, tokenizer, optimizer, completed, conf
         for previous in resume_root.glob('update_*'):
             if previous!=recovery and previous.is_dir() and (previous/'checkpoint.complete.json').is_file():
                 shutil.rmtree(previous)
+        if save_model:
+            _prune_model_snapshots(model,completed,keep_latest)
     _barrier(world_size)

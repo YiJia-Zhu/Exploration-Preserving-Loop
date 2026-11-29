@@ -31,7 +31,7 @@ class VllmTeacher:
     native_exit_reduces_executed_loops=False
     has_coda=False
 
-    def __init__(self,student,config,output,local_rank,observer,inference_group=None):
+    def __init__(self,student,config,output,local_rank,observer,inference_group=None,*,reuse_engine=True):
         if config['model']['family']!='ouro' or config['algorithm']['teacher_update'] not in {'frozen','current'}:
             raise ValueError('The vLLM teacher requires frozen/current Ouro weights')
         self.student=student
@@ -43,6 +43,7 @@ class VllmTeacher:
                     copy.deepcopy(student.model.lm_head).cpu().eval().requires_grad_(False))
         self.weight_version=None if self.current else 'initial'
         self.config,self.output,self.observer=config,Path(output),observer
+        self.reuse_engine = reuse_engine
         self.max_model_len = config['data']['max_prompt_tokens'] + config['rollout']['max_new_tokens']
         visible=os.environ.get('CUDA_VISIBLE_DEVICES','').split(',')
         self.gpu=visible[local_rank] if visible!=[''] else str(local_rank)
@@ -85,7 +86,7 @@ class VllmTeacher:
                             required_headroom_bytes=required)
         if self.actor is None:
             self.actor=VllmActor(c['model']['path'],self.gpu,self.output/f'vllm_teacher_rank{self.rank}.log',
-                loops=k,policy='fixed',teacher_trace=True,sleep=True,tensor_parallel_size=self.group.size,
+                loops=k,policy='fixed',teacher_trace=True,sleep=self.reuse_engine,tensor_parallel_size=self.group.size,
                 rollout_ngram=False,
                 max_model_len=self.max_model_len,
                 memory_fraction=i.get('vllm_memory_fraction',.45),eager=i.get('vllm_eager',False),
@@ -109,7 +110,12 @@ class VllmTeacher:
                     tensor_parallel_size=self.group.size,inference_group_gpus=self.gpu,
                     readout_head='shared_current_student_head',stop_gradient=True)
             result=self.actor.teacher_trace(requests,self.temporary.name)
-        finally:self.actor.request('sleep')
+        finally:
+            if self.reuse_engine:
+                self.actor.request('sleep')
+            else:
+                actor, self.actor = self.actor, None
+                actor.close()
         result=dict(result,weight_version=update if self.current else 'initial')
         self.observer.event('teacher_batch_metrics',update=update+1,batch_seconds=result['seconds'],
             weight_version=result['weight_version'],teacher_update=c['algorithm']['teacher_update'],

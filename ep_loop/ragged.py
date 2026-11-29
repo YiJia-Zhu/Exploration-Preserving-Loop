@@ -122,14 +122,33 @@ def _backbone(backend, ids, loops):
     return backbone
 
 
+def _run_layer(layer, hidden, positions, rotary, depth, cache):
+    # HF's checkpoint wrapper clears past_key_value. Pass the replay KV explicitly.
+    return layer.forward(hidden, attention_mask=None, position_ids=positions[None],
+                         past_key_value=cache, cache_position=positions,
+                         position_embeddings=rotary, current_ut=depth)
+
+
 def _run_round(backbone, hidden, positions, rotary, depth, cache):
-    # The outer checkpoint owns the functional KV tensors. Bypass HF's
-    # per-layer wrapper, which clears past_key_value during checkpointing.
     for layer in backbone.layers:
-        hidden = layer.forward(hidden, attention_mask=None, position_ids=positions[None],
-                               past_key_value=cache, cache_position=positions,
-                               position_embeddings=rotary, current_ut=depth)
+        hidden = _run_layer(layer, hidden, positions, rotary, depth, cache)
     return backbone.norm(hidden)
+
+
+def _checkpointed_replay_round(backbone, hidden, positions, rotary, depth, previous,
+                               live, detach_reused, keep_cache):
+    effective = []
+    for index, layer in enumerate(backbone.layers):
+        prior = previous[2 * index:2 * index + 2]
+
+        def layer_forward(hidden, *prior, layer=layer):
+            cache = ReplayRoundKV(prior, live, detach_reused)
+            hidden = _run_layer(layer, hidden, positions, rotary, depth, cache)
+            return (hidden, *cache.effective) if keep_cache else (hidden,)
+
+        hidden, *pair = checkpoint(layer_forward, hidden, *prior, use_reentrant=False)
+        effective.extend(pair)
+    return backbone.norm(hidden), effective
 
 
 def rollout_trace(backend, ids, loops, threshold, cache=None):
@@ -178,14 +197,14 @@ def replay_trace(backend, inputs, loops, first, rollout_depths, *, detach_reused
         selected = None
         for depth in range(loops):
             live = (depths >= depth + 1)[:, None, :, None]
-
-            def round_forward(hidden, *prior, depth=depth, live=live):
-                cache = ReplayRoundKV(prior, live, detach_reused)
+            keep_cache = depth + 1 < loops
+            if use_checkpoint:
+                hidden, previous = _checkpointed_replay_round(
+                    backbone, hidden, positions, rotary, depth, previous, live, detach_reused, keep_cache)
+            else:
+                cache = ReplayRoundKV(previous, live, detach_reused)
                 hidden = _run_round(backbone, hidden, positions, rotary, depth, cache)
-                return (hidden, *cache.effective) if depth + 1 < loops else (hidden,)
-
-            hidden, *previous = (checkpoint(round_forward, hidden, *previous, use_reentrant=False)
-                                 if use_checkpoint else round_forward(hidden, *previous))
+                previous = cache.effective if keep_cache else ()
             state = hidden[0, first:]
             selected = state if selected is None else torch.where(
                 (rollout_depths == depth + 1)[:, None], state, selected)

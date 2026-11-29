@@ -102,6 +102,11 @@ def test_metrics_use_per_question_pass_and_exclude_prefill_depth():
     assert report['depth_one_fraction'] == .5
     assert report['decode_depth_hist'] == {1: 4, 2: 4}
 
+    native, _ = summarize_case([dict(row, execution_depths=[4, 4, 4]) for row in rows])
+    assert native['mean_decode_depth'] == 4.0
+    assert native['mean_decode_readout_depth'] == 1.5
+    assert native['readout_depth_one_fraction'] == .5
+
     effect = paired_effect(questions, {'q': dict(p_at_1=.5, p_at_4=1.)}, [{'id': 'q', 'task': 'a'}])
     assert effect['p_at_1'] == {'delta': -.25, 'ci95': [-.25, -.25]}
     assert effect['p_at_4_minus_p_at_1'] == {'delta': .25, 'ci95': [.25, .25]}

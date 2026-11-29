@@ -130,10 +130,32 @@ def make_plan(args):
                 engines=engines, requests_per_batch=REQUESTS_PER_BATCH, contrasts=CONTRASTS,
                 scorer='Last explicit the answer is … up to period or newline, then exact case-sensitive match',
                 completions={name: len(group) * len(records) * ROLLOUTS for name, group in stages.items()})
-    args.output.mkdir(parents=True, exist_ok=False)
-    (args.output / 'plan.json').write_text(json.dumps(plan, indent=2) + '\n')
-    print(json.dumps(dict(plan=str(args.output / 'plan.json'), completions=plan['completions'],
-                          questions=len(records), shards=args.shards), indent=2))
+    write_plan(args.output, plan)
+
+
+def make_native_plan(args):
+    base_bytes = args.base_plan.read_bytes()
+    plan = json.loads(base_bytes)
+    ragged = [case for case in plan['cases'] if case['endpoint'] == 'ragged'
+              and case['name'] in plan['stages']['core']]
+    if not ragged or 'vllm' not in plan.get('engines', {}):
+        raise ValueError('The base plan must specify Ragged KV thresholds and official vLLM settings')
+    native = [dict(case, name=f"native_{case['threshold']:.2f}", endpoint='native', backend='vllm',
+                   experiment_group=ouro_evaluation_group('native', case['loops'])) for case in ragged]
+    plan.update(cases=native, stages={'native': [case['name'] for case in native]},
+                engines={'vllm': plan['engines']['vllm']}, contrasts=[],
+                completions={'native': len(native) * plan['questions'] * plan['samples_per_question']},
+                base_plan=dict(path=project_relative_path(args.base_plan, ROOT),
+                               sha256=hashlib.sha256(base_bytes).hexdigest()))
+    write_plan(args.output, plan)
+
+
+def write_plan(output, plan):
+    output.mkdir(parents=True, exist_ok=False)
+    path = output / 'plan.json'
+    path.write_text(json.dumps(plan, indent=2) + '\n')
+    print(json.dumps(dict(plan=str(path), completions=plan['completions'],
+                          questions=plan['questions'], shards=plan['shards']), indent=2))
 
 
 def score_answer(text, target):
@@ -192,9 +214,10 @@ def run_pending(args, plan, records, ordered_cases, done, total, db):
     if any(sha256_file(model_dir / name) != digest for name, digest in plan['model_sha256'].items()):
         raise ValueError('A model file changed after planning')
     engines = plan['engines'] if 'engines' in plan else {'vllm-rlt': plan['engine']}
-    release = verified_release()
-    if any(release[key] != engines['vllm-rlt']['release'][key] for key in ('version', 'commit')):
-        raise ValueError('The installed RLT release changed after planning')
+    if 'vllm-rlt' in engines:
+        release = verified_release()
+        if any(release[key] != engines['vllm-rlt']['release'][key] for key in ('version', 'commit')):
+            raise ValueError('The installed RLT release changed after planning')
     if 'vllm' in engines:
         toolkit = Path(engines['vllm']['cuda_toolkit'])
         # Prefer the installed H100 toolkit for FlashInfer JIT.
@@ -214,26 +237,31 @@ def run_pending(args, plan, records, ordered_cases, done, total, db):
         encoded[example['id']] = ids
 
     completed = len(done)
-    groups = groupby(ordered_cases, key=lambda case: (case.get('backend', 'vllm-rlt'), case['loops']))
-    for (backend, loops), group in groups:
+    groups = groupby(ordered_cases, key=lambda case: (case.get('backend', 'vllm-rlt'), case['loops'],
+                                                      case['threshold'] if case['endpoint'] == 'native' else None))
+    for (backend, loops, native_threshold), group in groups:
         pending = [(case, list(pending_jobs(case, records, plan, done, encoded))) for case in group]
         pending = [(case, jobs) for case, jobs in pending if jobs]
         if not pending:
             continue
         engine = engines[backend]
         log_prefix = 'vllm' if backend == 'vllm' else 'rlt'
-        log = args.plan.parent / f'shard_{args.shard:02d}_{log_prefix}_prefill{loops}.log'
+        native_suffix = f'_native_{native_threshold:.2f}' if native_threshold is not None else ''
+        log = args.plan.parent / f'shard_{args.shard:02d}_{log_prefix}_prefill{loops}{native_suffix}.log'
         options = engine['actor_options']
         if backend == 'vllm':
+            if native_threshold is not None:
+                options = dict(options, policy='native', native_threshold=native_threshold)
             actor = VllmActor(model_dir, gpu['uuid'], log, loops=loops,
                               python_bin=ROOT / engine['python_bin'], **options)
         else:
             actor = RltActor.from_release(model_dir, gpu['uuid'], log, loops=loops, **options)
         with actor:
             if backend == 'vllm':
-                if (actor.runtime.get('vllm_version') != engine['version']
-                        or not actor.runtime.get('native_fixed_student')):
-                    raise RuntimeError('Expected the pinned official vLLM fixed-depth engine')
+                route = 'native_readout' if native_threshold is not None else 'native_fixed_student'
+                if (actor.runtime.get('vllm_version') != engine['version'] or not actor.runtime.get(route)
+                        or actor.runtime.get('native_threshold') != native_threshold):
+                    raise RuntimeError('The running vLLM version or Ouro readout differs from the frozen plan')
             elif actor.runtime['kv_layout'] != engine['kv_layout']:
                 raise RuntimeError('The running RLT KV layout differs from the frozen plan')
             batch_size = plan.get('requests_per_batch') or actor.runtime['max_num_seqs']
@@ -275,13 +303,21 @@ def generate_case(actor, tokenizer, case, pending, batch_size):
                     or depths[0] != case['loops'] or response['finish_reason'] not in ('stop', 'length')
                     or (response['finish_reason'] == 'length' and len(tokens) != request['max_new_tokens'])):
                 raise RuntimeError(f"Invalid completion for {case['name']}/{example['id']}/{sample}")
+            execution_depths = depths
+            if case['endpoint'] == 'native':
+                execution_depths = response['execution_depths']
+                expected_loops = case['loops'] * (len(request['input_ids']) + len(tokens) - 1)
+                if (execution_depths != [case['loops']] * len(tokens)
+                        or response['executed_token_loops'] != expected_loops):
+                    raise RuntimeError(f"Expected all Ouro loops to execute for {example['id']}/{sample}")
             text = tokenizer.decode(tokens, skip_special_tokens=True, clean_up_tokenization_spaces=False)
             parsed, correct = score_answer(text, example['target'])
             yield dict(arm=case['name'], id=example['id'], task=example['task'], sample=sample,
                        experiment_group=experiment_group,
                        prompt_sha256=example['prompt_sha256'], prompt_tokens=len(request['input_ids']),
                        seed=request['seed'], target=example['target'], parsed_answer=parsed, correct=correct,
-                       text=text, tokens=tokens, exit_depths=depths, reached_eos=response['finish_reason'] == 'stop',
+                       text=text, tokens=tokens, exit_depths=depths, execution_depths=execution_depths,
+                       reached_eos=response['finish_reason'] == 'stop',
                        seconds=seconds, executed_token_loops=response['executed_token_loops'])
 
 
@@ -305,15 +341,19 @@ def collect_shards(directory, plan, records, plan_hash, ordered_cases):
 
 def summarize_case(rows):
     correctness = defaultdict(list)
-    depths = Counter()
+    depths, readouts = Counter(), Counter()
     for row in rows:
         correctness[row['id']].append(row['correct'])
-        depths.update(row['exit_depths'][1:])
+        depths.update(row.get('execution_depths', row['exit_depths'])[1:])
+        readouts.update(row['exit_depths'][1:])
     total_decode = sum(depths.values())
     result = dict(**rad_pass_metrics(correctness), questions=len(correctness), completions=len(rows),
                   decode_depth_hist=dict(sorted(depths.items())),
                   mean_decode_depth=sum(depth * count for depth, count in depths.items()) / total_decode if total_decode else None,
                   depth_one_fraction=depths[1] / total_decode if total_decode else None,
+                  mean_decode_readout_depth=(sum(depth * count for depth, count in readouts.items()) / total_decode
+                                             if total_decode else None),
+                  readout_depth_one_fraction=readouts[1] / total_decode if total_decode else None,
                   mean_response_tokens=mean(len(row['tokens']) for row in rows),
                   truncation_rate=mean(not row['reached_eos'] for row in rows),
                   no_answer_rate=mean(row['parsed_answer'] is None for row in rows),
@@ -348,6 +388,8 @@ def paired_effect(left, right, records):
 def summarize(args, plan, records, plan_hash, ordered_cases):
     rows_by_arm = defaultdict(list)
     for row in collect_shards(args.plan.parent, plan, records, plan_hash, ordered_cases):
+        if args.rejudge:
+            row['parsed_answer'], row['correct'] = score_answer(row['text'].partition('\nQ:')[0], row['target'])
         rows_by_arm[row['arm']].append(row)
     report, per_arm = {}, {}
     for case in ordered_cases:
@@ -357,7 +399,8 @@ def summarize(args, plan, records, plan_hash, ordered_cases):
     contrasts = {}
     for left, right in plan.get('contrasts', LEGACY_CONTRASTS):
         contrasts[f'{left}_minus_{right}'] = paired_effect(per_arm[left], per_arm[right], records)
-    output = args.plan.parent / f'summary_{args.stage}.json'
+    suffix = '_rejudge' if args.rejudge else ''
+    output = args.plan.parent / f'summary_{args.stage}{suffix}.json'
     temporary = output.with_suffix('.tmp')
     temporary.write_text(json.dumps(dict(plan_sha256=plan_hash, cases=report, contrasts=contrasts,
                                          bootstrap_samples=5000, bootstrap_seed=2026), indent=2) + '\n')
@@ -374,19 +417,29 @@ def main():
     plan.add_argument('--model-dir', type=Path)
     plan.add_argument('--output', type=Path, required=True)
     plan.add_argument('--shards', type=int, default=4)
+    native = sub.add_parser('plan-native', help='Copy a frozen BBH plan and use its Ragged KV thresholds for native Ouro')
+    native.add_argument('--base-plan', type=Path, required=True)
+    native.add_argument('--output', type=Path, required=True)
     run = sub.add_parser('run', help='Generate the selected arms on one GPU and checkpoint every completion')
     run.add_argument('--gpu', type=int, required=True)
     run.add_argument('--shard', type=int, required=True)
-    for command in (run, sub.add_parser('summarize', help='Validate coverage and compute metrics on CPU')):
+    summary = sub.add_parser('summarize', help='Validate coverage and compute metrics on CPU')
+    summary.add_argument('--rejudge', action='store_true', help='Score the text before the first new Q: line')
+    for command in (run, summary):
         command.add_argument('--plan', type=Path, required=True)
-        command.add_argument('--stage', choices=('core', 'full'), default='core')
+        command.add_argument('--stage', choices=('core', 'full', 'native'), default='core')
     args = parser.parse_args()
     if args.action == 'plan':
         make_plan(args)
         return
+    if args.action == 'plan-native':
+        make_native_plan(args)
+        return
     plan_bytes = args.plan.read_bytes()
     plan_hash = hashlib.sha256(plan_bytes).hexdigest()
     plan = json.loads(plan_bytes)
+    if args.stage not in plan['stages']:
+        parser.error(f"Choose a stage in this plan: {', '.join(plan['stages'])}")
     records, data_hash = load_bbh(plan_asset_path(plan['dataset'], DEFAULT_FRONTIER_DIR / 'eval.jsonl'))
     if data_hash != plan['dataset_sha256']:
         raise ValueError('BBH data changed after planning')

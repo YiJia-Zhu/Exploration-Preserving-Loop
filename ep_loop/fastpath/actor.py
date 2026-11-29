@@ -97,6 +97,8 @@ class VllmActor:
         self.process=subprocess.Popen(command,cwd=root,env=env,stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,stderr=self.log,text=True,bufsize=1,start_new_session=True)
         try:
+            self.log.write(json.dumps(dict(event='actor_spawned', unix_time_ns=time.time_ns(),
+                pid=self.process.pid, parent_pid=os.getpid(), process_group_id=self.process.pid))+'\n')
             ready=self._read()
             if ready.get('ready') is not True:raise RuntimeError(ready)
             self.runtime=ready

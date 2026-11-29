@@ -5,6 +5,7 @@ import time
 import torch
 
 from ep_loop.config import student_budget
+from ep_loop.gpu_resources import record_gpu_memory
 from ep_loop.inference import GeneratedResponse
 from ep_loop.ragged import sample_training_threshold
 from .rlt_actor import RltActor
@@ -42,6 +43,7 @@ def generate_rlt_rollouts(student, snapshot, config, records, update, generator,
     with actor:
         if actor.runtime['kv_layout'] != 'last_exited' or actor.runtime['executed_loops'] != loops:
             raise RuntimeError('Unexpected RAD-OPD rollout KV layout or prefill depth')
+        record_gpu_memory(observer, update+1, 'rlt_model_load', 'after')
         observer.event('rlt_rollout_runtime', echo=True, update=update+1,
                        weight_version=update, runtime=actor.runtime)
         start = time.perf_counter()

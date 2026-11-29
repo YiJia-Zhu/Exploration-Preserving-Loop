@@ -40,6 +40,24 @@
 
 同样从 `τ=0.30` 降到 `τ=0.20`，论文的 P@1 下降约 17.22 个百分点，本次复判下降 18.33 个百分点（配对 95% CI 为 −23.70 至 −13.15）。P@4 在两边也下降，论文约下降 8.15 个百分点，本次下降 13.33 个百分点。复判复现了这一段的 P@1 掉点趋势，固定组和动态组各自的引擎及 BBH 抽样差异见上文。
 
+### 原生 Ouro KV 补测
+
+原生 Ouro KV 使用官方 vLLM `0.26.0+cu129` 和 FlashInfer。Prefill 和每个 decode 位置都执行满 4 轮，缓存各轮自己的 KV。Prefill 从第 4 轮采样首个 token，decode 按原生退出 CDF 选择采样轮次。由此分别记录实际计算轮数和读出轮数。
+
+沿用首批冻结清单的模型权重、135 道题、3-shot CoT 提示、每题 4 条、逐条采样种子、温度 1.0、top-p 0.7 和每条 1,024 新 token 上限。显存比例为 `0.90`，`max_num_seqs` 取引擎默认值，每批最多提交 8 条，关闭 top-k、前缀缓存和投机解码。五个阈值共 2,700 条，评分在首个新 `Q:` 前取最后一个 `the answer is …`。[补测清单](../ep_loop_runs/ragged_bbh_native_1p4b/plan.json) · [首批复判汇总](../ep_loop_runs/ragged_bbh_rlt_1p4b/summary_core_rejudge.json)
+
+<!-- bbh-native-results-start -->
+北京时间 2026-11-28 12:00 完成 2,700 条。按题号、样本号、提示哈希、提示长度和采样种子核对，每个阈值与 Ragged KV 各有 540 条配对回答。原生 Ouro KV 的实际解码轮数为 4。表中差值为原生 Ouro KV 减 Ragged KV。[复判汇总](../ep_loop_runs/ragged_bbh_native_1p4b/summary_native_rejudge.json) · [原始判分](../ep_loop_runs/ragged_bbh_native_1p4b/summary_native.json) · [运行日志](../ep_loop_runs/ragged_bbh_native_1p4b/run_native.log)
+
+| `τ` | Ragged KV 平均实际轮数 | 原生 Ouro KV 平均读出轮数 | Ragged KV 复判 P@1 / P@4（%） | 原生 Ouro KV 复判 P@1 / P@4（%） | P@1 / P@4 差值（百分点） |
+|:---:|---:|---:|---:|---:|---:|
+| `0.10` | 1.603 | 1.302 | 40.19 / 68.15 | 64.07 / 82.96 | +23.89 / +14.81 |
+| `0.15` | 1.735 | 1.367 | 43.52 / 67.41 | 64.63 / 80.74 | +21.11 / +13.33 |
+| `0.20` | 1.894 | 1.455 | 40.93 / 68.15 | 65.93 / 85.19 | +25.00 / +17.04 |
+| `0.25` | 2.269 | 1.928 | 51.11 / 74.81 | 67.04 / 83.70 | +15.93 / +8.89 |
+| `0.30` | 2.208 | 2.188 | 59.26 / 81.48 | 70.19 / 85.93 | +10.93 / +4.44 |
+<!-- bbh-native-results-end -->
+
 ## AIME 2024 · 目标模型与原生 Ouro KV 对照
 
 使用 AIME 2024 的全部 30 道题与原始 `Ouro-1.4B-Thinking`（revision `3aaa222`）。各组使用 0-shot Thinking chat template，温度 1.0，top-p 0.7，关闭 top-k，种子 42，每题 4 条，EOS 或 16,384 个新 token。从同一条回答截取 2K／4K／8K／16K 评分，用严格 `\boxed{整数}` 判分。论文 Table 6 的 AIME 使用 8 条／题、32,768 上限与 Qwen 判分。这里检验的是 RAD-OPD 计划中实际要训练的模型和预算。[现有 RAD-OPD 配置](../configs/rad_opd.json) · [论文 Table 6](https://arxiv.org/html/2610.09013v1#A4.T6)
@@ -102,6 +120,15 @@
 plan=ep_loop_runs/ragged_bbh_rlt_1p4b/plan.json
 .venv/bin/python -u scripts/reproduce_ragged_bbh.py run --plan "$plan" --stage core --gpu 0 --shard 0
 .venv/bin/python scripts/reproduce_ragged_bbh.py summarize --plan "$plan" --stage core
+```
+
+BBH 原生 Ouro KV 补测从首批清单派生。继续已有补测时，直接使用该次的 `plan.json` 运行后两条命令。
+
+```bash
+native_run=ep_loop_runs/ragged_bbh_native_1p4b
+.venv/bin/python scripts/reproduce_ragged_bbh.py plan-native --base-plan "$plan" --output "$native_run"
+.venv/bin/python -u scripts/reproduce_ragged_bbh.py run --plan "$native_run/plan.json" --stage native --gpu 0 --shard 0
+.venv/bin/python scripts/reproduce_ragged_bbh.py summarize --plan "$native_run/plan.json" --stage native --rejudge
 ```
 
 AIME 下列命令复现本轮的 9 组，使用实际评测的 30 题 JSONL 和新的输出路径。移除 `--skip-native` 即包含原生 Ouro KV 的六个阈值。对同一输出路径使用 `--resume` 可从已保存的 token IDs 恢复统计并生成其余回答。
