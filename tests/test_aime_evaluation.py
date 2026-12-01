@@ -28,11 +28,17 @@ class AimeEvaluationTests(unittest.TestCase):
             self.assertEqual(metadata['benchmarks'],{f'AIME{year}':30 for year in (2024,2025,2026)})
             self.assertEqual(records[0]['messages'],[dict(role='user',content=examples()[0]['problem']+
                 '\nPlease reason step by step, and put your final answer within \\boxed{}.')])
+            selected, subset = load_evaluation_records(path, 90, 'aime', max_questions=4)
+            self.assertEqual(selected, records[:4])
+            self.assertEqual(subset['question_ids'], [row['id'] for row in records[:4]])
+            self.assertEqual((subset['examples'], subset['source_examples']), (4, 90))
+            self.assertEqual(subset['benchmarks'], {'AIME2024': 4})
+            self.assertEqual(subset['sha256'], metadata['sha256'])
             with self.assertRaisesRegex(ValueError,'expected 30'):
                 load_evaluation_records(path,30,'aime')
             path.write_text(''.join(json.dumps(row)+'\n' for row in examples()[:-1]))
             with self.assertRaisesRegex(ValueError,'all 30'):
-                load_evaluation_records(path,89,'aime')
+                load_evaluation_records(path, 89, 'aime', max_questions=4)
 
     def test_exact_problem_overlap_removed_without_answer_filtering(self):
         evaluation=[normalize_record(row) for row in examples()]

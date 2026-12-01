@@ -79,7 +79,8 @@ class OuroBackend:
 
     @property
     def device(self):
-        return next(self.model.parameters()).device
+        # FSDP can expose parameters as tensor views during checkpoint recomputation.
+        return self.model.lm_head.weight.device
 
     @property
     def max_context_length(self):

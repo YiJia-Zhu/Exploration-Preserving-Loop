@@ -83,7 +83,7 @@ class ReproducibilityTests(unittest.TestCase):
         self.assertEqual(record['deterministic_algorithms'],torch.are_deterministic_algorithms_enabled())
         self.assertEqual(record['packages']['numpy'],np.__version__)
         self.assertIn('ep_loop/reproducibility.py',record['source_sha256'])
-        self.assertIn('scripts/run_ablation.sh',record['source_sha256'])
+        self.assertIn('scripts/baselines.sh',record['source_sha256'])
         self.assertIsNone(record['gpu'])
 
 

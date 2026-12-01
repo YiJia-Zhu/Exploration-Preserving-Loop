@@ -1,6 +1,8 @@
 """Move inactive training state to CPU without replacing optimizer parameters."""
 import torch
 
+from ep_loop.hf_rollout import move_optimizer_state
+
 
 def move_training_state(model,optimizer,device):
     """Call only between complete updates, with no live autograd/DDP wrapper."""
@@ -12,8 +14,4 @@ def move_training_state(model,optimizer,device):
             parameter.data=parameter.data.to(device)
         for buffer in model.buffers():
             buffer.data=buffer.data.to(device)
-        for state in optimizer.state.values():
-            for name,value in state.items():
-                # AdamW's non-capturable step counter stays on CPU.
-                if isinstance(value,torch.Tensor) and name!='step':state[name]=value.to(device)
-    if torch.cuda.is_available():torch.cuda.empty_cache()
+        move_optimizer_state(optimizer, device)

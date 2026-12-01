@@ -22,6 +22,17 @@ from zoneinfo import ZoneInfo
 from tqdm.auto import tqdm
 
 
+def write_json(path, value):
+    temporary = path.with_name(path.name + '.tmp')
+    temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    temporary.replace(path)
+
+
+def append_jsonl(path, value):
+    with path.open('a', encoding='utf-8') as stream:
+        stream.write(json.dumps(value, ensure_ascii=False) + '\n')
+
+
 def utc_now():
     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
 

@@ -16,7 +16,7 @@ from ep_loop.huginn import HuginnBackend, tiny_huginn
 from ep_loop.inference import generate
 from ep_loop.objective import DistillationObjective
 from ep_loop.selection import make_stage_plan, make_stage_plan_from_js
-from ep_loop.training import read_checkpoint_weights
+from ep_loop.checkpointing import read_checkpoint_weights
 
 ROOT = Path(__file__).resolve().parents[1]
 

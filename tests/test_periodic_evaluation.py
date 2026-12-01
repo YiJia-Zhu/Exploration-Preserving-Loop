@@ -1,10 +1,6 @@
 """Every-five evaluation, model-only persistence, and distributed RNG isolation."""
-from collections import deque
-from contextlib import nullcontext,redirect_stdout,redirect_stderr
 from datetime import timedelta
 import json
-import io
-import os
 from pathlib import Path
 import random
 import tempfile
@@ -166,59 +162,5 @@ class PeriodicEvaluationTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory:
                 mp.spawn(distributed_evaluation,args=(directory,fail),nprocs=2,join=True)
                 self.assertTrue(all((Path(directory)/f'rank{r}.ok').exists() for r in (0,1)))
-
-    def test_actual_trainer_publishes_final_resume_before_evaluation(self):
-        from ep_loop.data import ByteTokenizer
-        from ep_loop.inference import GeneratedResponse
-        from ep_loop.ouro import tiny_ouro
-        from ep_loop.fastpath.training import train
-        torch.set_num_threads(2)
-        c=config();c['optimization'].update(updates=6,global_batch_size=2,mixed_precision='none',
-            gradient_checkpointing=False,warmup_steps=0)
-        c['rollout'].update(prompts_per_batch=2,responses_per_prompt=1,max_new_tokens=4)
-        c['implementation'].update(teacher_backend='hf',readout_chunk_size=2)
-        backend=tiny_ouro(ROOT/'models/Ouro-1.4B-Thinking')
-        records=[dict(id=str(i),problem_sha256=str(i),input_ids=[1,20,30]) for i in range(2)]
-        calls=[]
-        class Batcher:
-            def __init__(self,*args,**kwargs):self.pending=deque()
-            def prepare(self,records,indices,rank,world,update,generator):
-                for index in indices:
-                    self.pending.append((records[index]['id'],GeneratedResponse([20,2],[2,2],True,8,.01,[2,2])))
-            def pop(self,context):
-                ident,response=self.pending.popleft()
-                assert ident==context['id'];return response
-            def close(self):pass
-        def evaluate(c,output,completed,*args,**kwargs):
-            from ep_loop.checkpointing import inspect_resume_checkpoint,validate_resume_state
-            checkpoint=Path(output)/'checkpoints'/f'update_{completed:06d}'
-            marker=json.loads((checkpoint/'checkpoint.complete.json').read_text())
-            self.assertEqual(marker['completed_updates'],completed)
-            self.assertEqual(marker['resumable'],completed==6)
-            if completed==5:
-                self.assertFalse(list(Path(output).rglob('*.pt')))
-            else:
-                info=inspect_resume_checkpoint(checkpoint,c,1)
-                validate_resume_state(torch.load(checkpoint/'training_state.pt',weights_only=True),info)
-                self.assertTrue((checkpoint/'rng_rank0.pt').is_file())
-                self.assertFalse(list(checkpoint.glob('.*pending*')))
-            calls.append(completed)
-        with tempfile.TemporaryDirectory() as directory:
-            root=Path(directory);config_path=root/'config.json';config_path.write_text(json.dumps(c))
-            with patch.dict('os.environ',CUDA_VISIBLE_DEVICES='',WORLD_SIZE='1',RANK='0',LOCAL_RANK='0',TENSORBOARD='0'), \
-                 patch('ep_loop.fastpath.training.assets_status',return_value={'ready':True}), \
-                 patch('ep_loop.fastpath.training.load_backend',return_value=(backend,{})), \
-                 patch('transformers.AutoTokenizer.from_pretrained',return_value=ByteTokenizer()), \
-                 patch('ep_loop.fastpath.training.prepare_training_records',return_value=(records,dict(usable_prompt_hash='test'))), \
-                 patch('ep_loop.fastpath.training.RolloutBatcher',Batcher), \
-                 patch('ep_loop.fastpath.evaluation.run_periodic_evaluation',side_effect=evaluate), \
-                 redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
-                train(config_path,root/'output','cpu')
-            self.assertEqual(calls,[5,6])
-            self.assertEqual(sorted(p.name for p in (root/'output/checkpoints').glob('update_*')),
-                             ['update_000005','update_000006'])
-            self.assertFalse((root/'output/resume').exists())
-            self.assertFalse(list((root/'output').glob('rollouts_rank*')))
-
 
 if __name__=='__main__':unittest.main()

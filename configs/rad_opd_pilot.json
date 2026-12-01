@@ -23,16 +23,10 @@
     "sample_seeds": [42, 43, 44, 45]
   },
   "evaluation": {
+    "data_path": "ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl",
     "ragged_thresholds": [0.20, 0.45]
   },
   "implementation": {
-    "rollout_backend": "vllm-rlt",
-    "teacher_backend": "vllm",
-    "vllm_python_bin": "ep_loop_envs/vllm026/bin/python",
-    "vllm_attention_backend": "FLASHINFER",
-    "vllm_memory_fraction": 0.9,
-    "checkpoint_layout": "split",
-    "save_every_updates": 4,
-    "resume_save_every_updates": 1
+    "save_every_updates": 4
   }
 }

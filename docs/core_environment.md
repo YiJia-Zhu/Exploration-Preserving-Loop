@@ -95,7 +95,7 @@ uv pip check --python .venv/bin/python
 
 本次安装的下载清单、官方 GPU wheel SHA256、冻结依赖 `freeze.txt`、命令日志和 GPU 验证脚本保存在 `.cache/core-env-install/`。完整安装记录为 `installation.json`，详细 GPU 结果为 `validation-rlt.json` 和 `validation-verl.json`。
 
-RAD-OPD 的现有训练入口仍是 `scripts/train_stage_distillation.py`。verl 的内置 rollout 后端没有注册本项目的 vLLM-RLT；后续使用 verl 编排 RAD-OPD 时，还需接入 RLT rollout 和 No-Detach Ragged 重放。这里安装并验证的是核心运行环境。
+`scripts/train_stage_distillation.py` 使用 verl FSDP 执行 LoopOPD 和 RAD-OPD 的反传、优化器更新与保存。每次更新由官方 vLLM 或 vLLM-RLT 提供一批学生回答。RLT 将实际退出轮次交给可微重放，verl 对这批固定轨迹做 No-Detach 训练。 [共同训练实现](../ep_loop/fastpath/verl_training.py)
 
 ## 本机官方 vLLM 推理环境
 

@@ -8,6 +8,24 @@ from .data import canonical_hash
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def read_checkpoint_weights(model, folder):
+    folder = Path(folder)
+    if (folder / "model.safetensors.index.json").is_file():
+        from transformers.modeling_utils import load_sharded_checkpoint
+        loaded_keys = json.loads((folder / "model.safetensors.index.json").read_text())["weight_map"]
+        missing, unexpected = load_sharded_checkpoint(model, folder, strict=False, prefer_safe=True)
+    else:
+        from safetensors.torch import load_file
+        loaded_keys = load_file(folder / "model.safetensors")
+        missing, unexpected = model.load_state_dict(loaded_keys, strict=False)
+    # HF can omit a tied parameter when the other name was saved.
+    names = dict(model.named_parameters(remove_duplicate=False))
+    aliases = {key for key in missing if key in names and any(
+        other in loaded_keys and parameter is names[key] for other, parameter in names.items())}
+    if set(missing) - aliases or unexpected:
+        raise RuntimeError(f"Checkpoint mismatch: missing={missing}, unexpected={unexpected}")
+
+
 def validate_resume_config(saved, current, completed):
     """The implemented warmup/constant LR depends on step, not total updates."""
     old, new = copy.deepcopy(saved), copy.deepcopy(current)

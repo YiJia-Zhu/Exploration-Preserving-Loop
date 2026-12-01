@@ -4,9 +4,9 @@
 
 ## Python 环境
 
-以下命令在仓库根目录运行，适用于 Linux x86_64。运行默认 RAD-OPD 训练和 Hugging Face 评测时，安装「默认训练和评测」这一节即可。
+以下命令在仓库根目录运行，适用于 Linux x86_64。HF 评测使用基础环境。训练还需要下文的 verl 环境，LoopOPD 的生成与评测使用独立的官方 vLLM 环境。
 
-### 默认训练和评测
+### 基础环境
 
 使用本机的 Python 3.10 和 `venv` 模块创建 `.venv`。主环境使用 PyTorch `2.8.0+cu128` 和 Transformers `4.57.1`。安装 PyTorch 的 cu128 wheel 时会一并安装 CUDA 12.8 运行库。GPU 运行需要宿主机的 NVIDIA 驱动支持 CUDA 12.8。本机验证的组合为 Python 3.10.12、RTX 3090 和驱动 580.178.04。[训练依赖](requirements-stage.txt)
 
@@ -69,12 +69,15 @@ ln -srT -- "$MODELS_DIR/Ouro-1.4B" models/Ouro-1.4B
 .venv/bin/python scripts/download_pilot_model.py
 ```
 
-## RAD-OPD 入口
+## 训练与自动评测
 
-接好 `data` 和模型链接后，检查本地模型和 17,309 条 DAPO 去重训练池。资产齐备时输出 `"ready": true`。
+LoopOPD 和 RAD-OPD 共用单卡 verl FSDP 训练入口。标准 RAD-OPD 实验用 `configs/rad_opd_top16.json`。`configs/rad_opd_pilot.json` 读取本机的原始 DAPO Parquet，`configs/rad_opd.json` 读取 17,309 条去重训练池。
 
 ```bash
-.venv/bin/python scripts/train_stage_distillation.py --check-assets
+.venv/bin/python scripts/train_stage_distillation.py --config configs/rad_opd_top16.json --check-assets
+bash scripts/baselines.sh LoopOPD --screen --dry-run
+bash scripts/baselines.sh RAD-OPD --dry-run
+bash scripts/baselines.sh RAD-OPD --quick --dry-run
 ```
 
 全量回归测试还会读取 `models/huginn-0125/` 下的官方 `raven_config_minimal.py` 和 `raven_modeling_minimal.py`。准备好模型源码后运行 `.venv/bin/python -m pytest -q`。[Huginn 固定版本](configs/huginn_math_base.json)
@@ -86,31 +89,28 @@ Phase 0 先用非 Thinking Ouro 和 BBH 复现 Ragged KV 图 1(c)，随后在 AI
   --data data/aime/aime2024.jsonl --output ep_loop_runs/rad_phase0/responses.jsonl
 ```
 
-训练单个 checkpoint，然后扫退出阈值。重复传 `--threshold` 可选取部分工作点。评测汇总包含 P@1、P@4、多预算切片、平均 decode 深度、Depth-1 比例和每层实际占用的 KV 槽。切片从同一条长回答截取，decode 深度统计从处理首个生成 token 开始。
+去掉 `--dry-run` 即开始训练。脚本核验最后一步的 `huggingface/` 权重后自动评测 AIME 2024。LoopOPD 训练 16 步，按固定两轮评测，保留输入和逐条回答。
+
+| RAD-OPD 档位 | 训练步数 | 自动评测 | 评测阈值 |
+| --- | ---: | --- | --- |
+| 正式跑（默认） | 16 | Step 16，全部 30 题 × 每题 4 条 | `0.20 / 0.40` |
+| 快测 `--quick` | 2 | Step 2，按原顺序取前 4 题 × 每题 4 条 | `0.20 / 0.40` |
+
+两档均复用教师筛出的 45 道 DAPO 题，固定种子 `42`，每步 4 题 × 每题 4 条，训练阈值 `τ=0.20`。学生用 vLLM-RLT `LAST_EXITED` 生成，甄别出连续重复的轨迹后用 Top-16 Reverse KL 策略梯度更新。训练和评测的上限均为 1,024 输入 token 加 31,744 生成 token。评测预算切片按同一条回答的前缀计算。
 
 ```bash
-.venv/bin/python scripts/train_stage_distillation.py --device cuda --output ep_loop_runs/rad_opd
-.venv/bin/python scripts/evaluate_stage_distillation.py \
-  --checkpoint ep_loop_runs/rad_opd/checkpoints/update_000100 \
-  --data data/aime/aime2024.jsonl --output ep_loop_runs/rad_opd/curve.responses.jsonl
+bash scripts/baselines.sh LoopOPD --screen
+bash scripts/baselines.sh RAD-OPD
+bash scripts/baselines.sh RAD-OPD --quick
 ```
 
-消融配置可以继承 `configs/rad_opd.json`。设置 `algorithm.rad_detach_reused_kv=true` 截断浅轮 KV 复用梯度，或设置 `algorithm.rad_tau.fixed` 训练单个阈值。离线对照通过 `data.rad_offline_responses` 指向冻结四轮教师生成的 JSONL，每行包含 `problem_sha256`、`sample` 和 `tokens`，覆盖训练池及每题所需样本。用评测入口的 `--loops 4 --write-token-ids` 导出时，显式传原始权重并将数据校验设置对齐教师语料。离线训练沿给定文本重新计算学生退出轨迹。
+LoopOPD 训练和筛题直接使用 DAPO 原始的 `Answer:` 提示，AIME 评测使用 `\boxed{}` 提示。两种提示的上限均为 1,024 prompt token，最多生成 31,744 新 token。`--screen` 从原始 DAPO Parquet 去重、排除标签冲突后，按种子 `42` 抽取 512 道长度合格的题。每条筛题回答的种子由根种子、题目哈希及样本编号派生。四轮教师每题生成四次，至少两次答对且 EOS 后，再由初始两轮学生生成四次，至少两次 EOS 且可解析出整数答案即可。筛选计划、题池和回答记录写入本次运行的 `screening/`。
 
-训练 rollout 用 PyTorch 执行 Ragged KV。每层 KV 缓存给实际执行的轮次写槽，attention 按索引临时 gather。训练重放用 `torch.where` 保留梯度，CUDA SDPA 选择可用的 attention kernel。物理槽统计按各层写入的有效槽计数。
+RAD-OPD 用 vLLM-RLT 生成并记录退出轨迹。verl 反向前用 `torch.where` 重放各轮有效 KV，梯度沿复用 KV 回传到浅轮。可设置 `algorithm.rad_detach_reused_kv=true` 或 `algorithm.rad_tau.fixed` 做消融。 [训练代码与记录口径](docs/project_structure.md#6-rad-opd-训练实现)
 
-## 备选路线
+## 历史实验
 
-固定深度配置保留在 `configs/a_loopopd.json` 和 `configs/vllm_fixed_*.json`。此前的 JS 动态学生可显式选择 `configs/hf_dynamic_js.json`，其余 ablation 入口继续使用各自的配置。
-
-以下命令预览实验计划，只检查配置。
-
-```bash
-bash scripts/run_opd_comparison.sh --dry-run
-OPD_MODE=d_loopopd ABLATION_GROUPS=top_n bash scripts/run_opd_comparison.sh --dry-run
-ROUTE=hf bash scripts/run_three_route_ablation.sh --dry-run
-ROUTE=hybrid bash scripts/run_three_route_ablation.sh --dry-run
-```
+早期 PyTorch 训练、固定轮对照和首轮 LoopOPD 的设置、结果和代码版本见[首轮实验记录](docs/rad_opd_first_attempt.md)。
 
 固定轮数评测入口为 [evaluate_fastpath.py](scripts/evaluate_fastpath.py)。评估已保存的结果时，可从[评测计划](audit/checkpoint_eval_20261120_004854/plan.json)取得 checkpoint、数据和配置。使用 [vLLM-RLT 配置](configs/evaluation_vllm_rlt.json)可切换到本机的 vLLM-RLT 引擎，每张 GPU 运行一个副本。
 

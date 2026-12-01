@@ -16,7 +16,7 @@ def ouro_evaluation_group(policy, loops):
     return {'native': '原生 Ouro KV', 'ragged': 'Ragged KV'}[policy]
 
 
-def load_evaluation_records(path, expected_examples=None, suite=None):
+def load_evaluation_records(path, expected_examples=None, suite=None, *, max_questions=None):
     path = Path(path)
     data = path.read_bytes()
     records = [normalize_record(json.loads(line), i) for i, line in enumerate(data.splitlines()) if line.strip()]
@@ -30,8 +30,16 @@ def load_evaluation_records(path, expected_examples=None, suite=None):
             raise ValueError('AIME evaluation requires all 30 questions of each selected benchmark')
         if any(not str(r['answer']).isdigit() or not 0 <= int(r['answer']) <= 999 for r in records):
             raise ValueError('AIME ground truths must be integers in 0..999')
-    return records, dict(path=str(path.resolve()),sha256=hashlib.sha256(data).hexdigest(),
-                         examples=len(records),benchmarks=counts)
+    metadata = dict(path=str(path.resolve()), sha256=hashlib.sha256(data).hexdigest(),
+                    examples=len(records), benchmarks=counts)
+    if max_questions is not None:
+        if type(max_questions) is not int or max_questions < 1:
+            raise ValueError('max_questions must be a positive integer')
+        metadata['source_examples'] = len(records)
+        records = records[:max_questions]
+        metadata.update(examples=len(records), question_ids=[row['id'] for row in records],
+                        benchmarks=dict(Counter(row.get('benchmark', 'unspecified') for row in records)))
+    return records, metadata
 
 
 def benchmark_math_metrics(records, correctness):

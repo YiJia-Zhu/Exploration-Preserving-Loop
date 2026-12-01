@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 按列表顺序训练。在 METHOD_CONFIGS 中登记新方法的配置后，把名称加到 METHODS。
-METHODS=(LoopOPD)
+# 按命令行给出的顺序训练，每个方法完成后评测其最终权重。
 declare -A METHOD_CONFIGS=(
-    [LoopOPD]=configs/vllm_fixed_endpoint.json
+    [LoopOPD]=configs/loopopd.json
+    [RAD-OPD]=configs/rad_opd_top16.json
 )
 
 # 路径相对于项目根目录，也可以填写绝对路径。
@@ -12,39 +12,35 @@ TRAIN_PYTHON=.venv/bin/python
 BASELINE_GPU=${BASELINE_GPU:-0}
 BASELINE_RUN_ROOT=${BASELINE_RUN_ROOT:-ep_loop_runs/baselines/$(date +%Y%m%d_%H%M%S)}
 BASELINE_CUDA_TOOLKIT=${CUDA_HOME:-/usr/local/cuda-12.8}
-export BASELINE_VLLM_PYTHON=ep_loop_envs/vllm026/bin/python
-export BASELINE_MODEL=models/Ouro-1.4B-Thinking
-export BASELINE_MODEL_REVISION=3aaa2224253a92ca45cf2e3d427c360e1ef9c93d
-export BASELINE_DATA=data/DAPO-Math-17k/data/dapo-math-17k.parquet
-export BASELINE_DATA_ROWS=1791700
-export BASELINE_MAX_PROMPT_TOKENS=49152
 
-# 训练和采样。根种子用于抽题，并为每条 rollout 派生采样种子。
-export BASELINE_TEACHER_LOOPS=4
-export BASELINE_STUDENT_LOOPS=2
-export BASELINE_UPDATES=16
-export BASELINE_PROMPTS_PER_STEP=4
-export BASELINE_ROLLOUTS_PER_PROMPT=4
-export BASELINE_MAX_NEW_TOKENS=16384  # 单条回答上限
-export BASELINE_TEMPERATURE=1.0
-export BASELINE_TOP_P=1.0
-export BASELINE_LEARNING_RATE=1e-6
-export BASELINE_SEED=42
-export BASELINE_GPU_MEMORY_FRACTION=0.80
-export BASELINE_MAX_NUM_SEQS=0  # 0 使用引擎默认值
-
-# 保存模型与最新可恢复状态。BASELINE_EVAL_EVERY=0 时只训练。
-export BASELINE_SAVE_EVERY=4
-export BASELINE_RESUME_EVERY=1
-export BASELINE_EVAL_EVERY=0
-export BASELINE_EVAL_DATA=ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl
-export BASELINE_EVAL_SAMPLES=4
-
+methods=()
 dry_run=0
-if [[ $# == 1 && $1 == --dry-run ]]; then
-    dry_run=1
-elif [[ $# != 0 ]]; then
-    printf '用法  bash scripts/baselines.sh [--dry-run]\n' >&2
+screen=0
+quick=0
+for arg in "$@"; do
+    case "$arg" in
+        LoopOPD|RAD-OPD) methods+=("$arg") ;;
+        --dry-run) dry_run=1 ;;
+        --screen) screen=1 ;;
+        --quick) quick=1 ;;
+        *)
+            printf '用法  bash scripts/baselines.sh [LoopOPD] [RAD-OPD] [--screen] [--quick] [--dry-run]\n' >&2
+            exit 2 ;;
+    esac
+done
+if (( ${#methods[@]} == 0 )); then
+    if (( quick )); then
+        methods=(RAD-OPD)
+    else
+        methods=(LoopOPD)
+    fi
+fi
+if (( screen )) && [[ " ${methods[*]} " != *" LoopOPD "* ]]; then
+    printf '%s\n' '--screen 仅用于 LoopOPD' >&2
+    exit 2
+fi
+if (( quick )) && [[ " ${methods[*]} " != *" RAD-OPD "* ]]; then
+    printf '%s\n' '--quick 仅用于 RAD-OPD' >&2
     exit 2
 fi
 
@@ -59,92 +55,96 @@ if [[ -z "${PYTORCH_ALLOC_CONF:-}${PYTORCH_CUDA_ALLOC_CONF:-}" ]]; then
     export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 fi
 
-for method in "${METHODS[@]}"; do
-    method_config=${METHOD_CONFIGS[$method]:-}
-    if [[ -z "$method_config" ]]; then
-        printf '请在 METHOD_CONFIGS 中登记 %s 的配置\n' "$method" >&2
-        exit 2
+for method in "${methods[@]}"; do
+    screen_method=0
+    quick_method=0
+    if (( screen )) && [[ $method == LoopOPD ]]; then
+        screen_method=1
+    fi
+    if (( quick )) && [[ $method == RAD-OPD ]]; then
+        quick_method=1
     fi
 
-    config_json=$("$TRAIN_PYTHON" -B - "$method" "$method_config" <<'PY'
+    config_json=$("$TRAIN_PYTHON" -B - "${METHOD_CONFIGS[$method]}" "$screen_method" "$quick_method" <<'PY'
+import importlib.util
 import json
 import os
 from pathlib import Path
 import sys
 
-from ep_loop.config import assets_status, load_config, merge, validate_config
+from ep_loop.config import assets_status, load_config, validate_training_config
+from ep_loop.evaluation_data import load_evaluation_records
 
-method, template = sys.argv[1:]
-env = os.environ
-prompts = int(env['BASELINE_PROMPTS_PER_STEP'])
-rollouts = int(env['BASELINE_ROLLOUTS_PER_PROMPT'])
-response_limit = int(env['BASELINE_MAX_NEW_TOKENS'])
-teacher_loops = int(env['BASELINE_TEACHER_LOOPS'])
-student_loops = int(env['BASELINE_STUDENT_LOOPS'])
-config = merge(load_config(template), {
-    'run_name': method,
-    'seed': int(env['BASELINE_SEED']),
-    'model': {
-        'path': env['BASELINE_MODEL'],
-        'revision': env['BASELINE_MODEL_REVISION'],
-    },
-    'data': {
-        'train_path': env['BASELINE_DATA'],
-        'expected_examples': int(env['BASELINE_DATA_ROWS']),
-        'max_prompt_tokens': int(env['BASELINE_MAX_PROMPT_TOKENS']),
-    },
-    'algorithm': {'teacher_max_loops': teacher_loops, 'student_loops': student_loops},
-    'optimization': {
-        'updates': int(env['BASELINE_UPDATES']),
-        'global_batch_size': prompts * rollouts,
-        'learning_rate': float(env['BASELINE_LEARNING_RATE']),
-    },
-    'rollout': {
-        'prompts_per_batch': prompts,
-        'responses_per_prompt': rollouts,
-        'max_new_tokens': response_limit,
-        'temperature': float(env['BASELINE_TEMPERATURE']),
-        'top_p': float(env['BASELINE_TOP_P']),
-    },
-    'distillation': {'question_filter': 'all', 'require_eos': False},
-    'implementation': {
-        'vllm_python_bin': env['BASELINE_VLLM_PYTHON'],
-        'vllm_attention_backend': 'FLASHINFER',
-        'vllm_memory_fraction': float(env['BASELINE_GPU_MEMORY_FRACTION']),
-        'vllm_max_num_seqs': int(env['BASELINE_MAX_NUM_SEQS']),
-        'vllm_rollout_ngram': False,
-        'checkpoint_layout': 'split',
-        'save_every_updates': int(env['BASELINE_SAVE_EVERY']),
-        'resume_save_every_updates': int(env['BASELINE_RESUME_EVERY']),
-        'save_optimizer': True,
-        'write_rollout_records': True,
-        'write_rollout_text': True,
-    },
-    'evaluation': {
-        'data_path': env['BASELINE_EVAL_DATA'],
-        'expected_examples': 30,
-        'student_loops': sorted({student_loops, teacher_loops}),
-        'samples_per_problem': int(env['BASELINE_EVAL_SAMPLES']),
-        'max_new_tokens': response_limit,
-        'every_updates': int(env['BASELINE_EVAL_EVERY']),
-    },
-})
-validate_config(config)
-if not os.access(env['BASELINE_VLLM_PYTHON'], os.X_OK):
-    sys.exit(f"找不到可执行的 vLLM Python {env['BASELINE_VLLM_PYTHON']}")
+template, screen, quick = sys.argv[1:]
+config = load_config(template)
+data, rollout, opt, evaluation, implementation = (
+    config[key] for key in ('data', 'rollout', 'optimization', 'evaluation', 'implementation')
+)
+for name, section, key in (
+    ('BASELINE_UPDATES', opt, 'updates'),
+    ('BASELINE_PROMPTS_PER_STEP', rollout, 'prompts_per_batch'),
+    ('BASELINE_ROLLOUTS_PER_PROMPT', rollout, 'responses_per_prompt'),
+):
+    if name in os.environ:
+        section[key] = int(os.environ[name])
+if quick == '1':
+    opt['updates'] = 2
+    evaluation['max_questions'] = 4
+opt['global_batch_size'] = rollout['prompts_per_batch'] * rollout['responses_per_prompt']
+if 'BASELINE_MAX_NEW_TOKENS' in os.environ:
+    limit = int(os.environ['BASELINE_MAX_NEW_TOKENS'])
+    rollout['max_new_tokens'] = evaluation['max_new_tokens'] = limit
+    if 'budget_slices' in evaluation:
+        evaluation['budget_slices'] = [cap for cap in evaluation['budget_slices'] if cap < limit] + [limit]
+if screen == '1' and (candidates := os.environ.get('BASELINE_SCREEN_CANDIDATES')):
+    data.update(train_path=candidates, expected_examples=None)
+    if Path(data['train_path']).suffix != '.jsonl':
+        sys.exit('筛选候选必须是 DAPO JSONL')
+validate_training_config(config)
+if importlib.util.find_spec('verl') is None:
+    sys.exit('找不到 verl，请使用项目的 .venv')
+if implementation['rollout_backend'] == 'vllm' and not os.access(implementation['vllm_python_bin'], os.X_OK):
+    sys.exit(f"找不到可执行的 vLLM Python {implementation['vllm_python_bin']}")
 assets = assets_status(config, Path.cwd())
 if not assets['ready']:
     sys.exit(json.dumps(assets, ensure_ascii=False, indent=2))
+load_evaluation_records(Path(evaluation['data_path']), evaluation['expected_examples'], evaluation['suite'],
+                        max_questions=evaluation.get('max_questions'))
 print(json.dumps(config, ensure_ascii=False, indent=2))
 PY
     )
 
     output="$BASELINE_RUN_ROOT/$method"
     launch_config="$output/launch_config.json"
-    command=("$TRAIN_PYTHON" -u scripts/train_stage_distillation.py
+    read -r updates eval_data < <("$TRAIN_PYTHON" -B -c \
+        'import json, sys; c = json.load(sys.stdin); print(c["optimization"]["updates"], c["evaluation"]["data_path"])' \
+        <<< "$config_json")
+    update_dir=$(printf 'update_%06d' "$updates")
+    checkpoint_dir="$output/checkpoints/$update_dir"
+    checkpoint="$checkpoint_dir/huggingface"
+    if (( screen_method )); then
+        screen_config="$output/screen_config.json"
+        screen_command=("$TRAIN_PYTHON" -u scripts/screen_loopopd_data.py --config "$screen_config"
+            --output "$output/screening" --train-config "$launch_config" --gpu "$BASELINE_GPU")
+        printf 'CUDA_VISIBLE_DEVICES=%q ' "$BASELINE_GPU"
+        printf '%q ' "${screen_command[@]}"
+        printf '\n'
+    fi
+    eval_output="$output/evaluation/aime2024/responses.jsonl"
+    train_command=("$TRAIN_PYTHON" -u scripts/train_stage_distillation.py
         --config "$launch_config" --output "$output" --device cuda)
+    eval_command=("$TRAIN_PYTHON" -u)
+    if [[ $method == LoopOPD ]]; then
+        eval_command+=(scripts/evaluate_fastpath.py --backend vllm --gpus "$BASELINE_GPU")
+    else
+        eval_command+=(scripts/evaluate_stage_distillation.py --vllm-rlt --write-token-ids)
+    fi
+    eval_command+=(--config "$output/resolved_config.json" --checkpoint "$checkpoint" --data "$eval_data" --output "$eval_output")
     printf 'CUDA_VISIBLE_DEVICES=%q ' "$BASELINE_GPU"
-    printf '%q ' "${command[@]}"
+    printf '%q ' "${train_command[@]}"
+    printf '\n'
+    printf 'CUDA_VISIBLE_DEVICES=%q ' "$BASELINE_GPU"
+    printf '%q ' "${eval_command[@]}"
     printf '\n'
     if (( dry_run )); then
         printf '%s\n' "$config_json"
@@ -153,6 +153,38 @@ PY
 
     mkdir -p -- "$BASELINE_RUN_ROOT"
     mkdir -- "$output"
-    printf '%s\n' "$config_json" > "$launch_config"
-    CUDA_VISIBLE_DEVICES="$BASELINE_GPU" "${command[@]}"
+    if (( screen_method )); then
+        printf '%s\n' "$config_json" > "$screen_config"
+        CUDA_VISIBLE_DEVICES="$BASELINE_GPU" "${screen_command[@]}"
+    else
+        printf '%s\n' "$config_json" > "$launch_config"
+    fi
+    CUDA_VISIBLE_DEVICES="$BASELINE_GPU" "${train_command[@]}"
+    "$TRAIN_PYTHON" -B - "$output" "$checkpoint_dir" "$checkpoint" "$updates" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+output, checkpoint_dir, checkpoint = map(Path, sys.argv[1:4])
+updates = int(sys.argv[4])
+summary = json.loads((output / 'summary.json').read_text())
+marker = json.loads((checkpoint_dir / 'checkpoint.complete.json').read_text())
+if (summary['status'] != 'completed' or summary['completed_updates'] != updates
+        or marker['completed_updates'] != updates or marker['training_backend'] != 'verl'
+        or not marker['exported_model']):
+    sys.exit(f'训练尚未完整保存到第 {updates} 步')
+index = checkpoint / 'model.safetensors.index.json'
+shards = set(json.loads(index.read_text())['weight_map'].values()) if index.is_file() else {'model.safetensors'}
+if not all((checkpoint / shard).is_file() and (checkpoint / shard).stat().st_size for shard in shards):
+    sys.exit(f'最终权重文件不完整 {checkpoint}')
+PY
+    CUDA_VISIBLE_DEVICES="$BASELINE_GPU" "${eval_command[@]}"
+    "$TRAIN_PYTHON" -B - "${eval_output%.jsonl}.summary.json" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+for group, result in json.loads(Path(sys.argv[1]).read_text())['results'].items():
+    print(f"AIME 2024 {group} Pass@1 {result['avg_at_4']:.2%} | Pass@4 {result['pass_at_4']:.2%}")
+PY
 done

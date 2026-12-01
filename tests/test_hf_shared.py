@@ -11,6 +11,7 @@ from unittest.mock import patch
 import torch
 
 from ep_loop.config import load_config, merge, validate_config
+from ep_loop.fastpath.residency import move_training_state
 from ep_loop.hf_rollout import generate_batch, move_optimizer_state, PrefixStaticLayer
 from ep_loop.objective import DistillationObjective
 from ep_loop.ouro import tiny_ouro
@@ -144,17 +145,25 @@ class SharedHFTests(unittest.TestCase):
         enabled=gc.isenabled()
         gc.disable()
         try:
-            parameter=torch.nn.Parameter(torch.ones(4))
-            optimizer=torch.optim.AdamW([parameter])
-            step=torch.tensor(1.)
-            optimizer.state[parameter]=dict(step=step,exp_avg=torch.ones(4),exp_avg_sq=torch.ones(4))
-            old_storage=weakref.ref(optimizer.state[parameter]['exp_avg'].untyped_storage())
-            torch.save(optimizer.state_dict(),io.BytesIO())
-            self.assertIsNotNone(old_storage())
-            move_optimizer_state(optimizer,'meta')
-            self.assertIsNone(old_storage())
-            self.assertIs(optimizer.state[parameter]['step'],step)
-            self.assertEqual(parameter.device.type,'cpu')
+            for full_training_state in (False, True):
+                with self.subTest(full_training_state=full_training_state):
+                    device = 'meta' if full_training_state else 'cpu'
+                    model = torch.nn.Linear(4, 1, bias=False, device=device)
+                    parameter = model.weight
+                    optimizer = torch.optim.AdamW(model.parameters())
+                    step = torch.tensor(1.)
+                    optimizer.state[parameter] = dict(step=step, exp_avg=torch.ones(1, 4),
+                                                      exp_avg_sq=torch.ones(1, 4))
+                    old_storage = weakref.ref(optimizer.state[parameter]['exp_avg'].untyped_storage())
+                    torch.save(optimizer.state_dict(), io.BytesIO())
+                    self.assertIsNotNone(old_storage())
+                    if full_training_state:
+                        move_training_state(model, optimizer, 'meta')
+                    else:
+                        move_optimizer_state(optimizer, 'meta')
+                    self.assertIsNone(old_storage())
+                    self.assertIs(optimizer.state[parameter]['step'], step)
+                    self.assertEqual(parameter.device.type, device)
         finally:
             gc.collect()
             if enabled:gc.enable()

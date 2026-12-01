@@ -1,13 +1,15 @@
 """Bounded experiment cleanup and complete-checkpoint recovery markers."""
-from contextlib import redirect_stdout,redirect_stderr
-import io
+from importlib.util import find_spec
 import json
 from pathlib import Path
+import random
 import subprocess
 import sys
 import tempfile
 import time
+from types import SimpleNamespace
 import unittest
+from unittest.mock import Mock
 
 from ep_loop.process_control import process_record,terminate_experiment
 
@@ -49,16 +51,29 @@ class TimeBudgetTests(unittest.TestCase):
             self.assertEqual(report['state'],'stopped_at_time_budget')
             self.assertEqual(report['complete_checkpoints'],[str(checkpoint)])
 
+    @unittest.skipUnless(find_spec('verl'), 'requires verl')
     def test_checkpoint_marker_appears_after_full_recovery_state(self):
-        from ep_loop.training import train
-        with tempfile.TemporaryDirectory() as directory,redirect_stdout(io.StringIO()),redirect_stderr(io.StringIO()):
-            train(ROOT/'configs/default.json',directory,'cpu',True,stop_after_updates=1)
-            folder=Path(directory)/'checkpoints/update_000001'
-            marker=json.loads((folder/'checkpoint.complete.json').read_text())
+        import torch
+        from ep_loop.fastpath.verl_training import save_update
+
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            folder = output / 'checkpoints/update_000001'
+
+            def save_checkpoint(path, global_step):
+                self.assertEqual(global_step, 1)
+                self.assertFalse(folder.exists())
+                Path(path).mkdir()
+                (Path(path) / 'optim_world_size_1_rank_0.pt').touch()
+
+            engine = SimpleNamespace(checkpoint_manager=SimpleNamespace(), save_checkpoint=Mock(side_effect=save_checkpoint))
+            save_update(engine, output, {}, 1, 'data', random.Random(42), torch.Generator(), True)
+            marker = json.loads((folder / 'checkpoint.complete.json').read_text())
             self.assertTrue(marker['resumable'])
-            self.assertEqual(marker['completed_updates'],1)
-            for name in ['model.safetensors','training_state.pt','rng_rank0.pt']:
-                self.assertTrue((folder/name).is_file(),name)
+            self.assertEqual(marker['completed_updates'], 1)
+            self.assertIn('hf_model', engine.checkpoint_manager.checkpoint_save_contents)
+            for name in ('optim_world_size_1_rank_0.pt', 'sampling_state.pt', 'run_config.json'):
+                self.assertTrue((folder / name).is_file(), name)
 
 
 if __name__=='__main__':unittest.main()

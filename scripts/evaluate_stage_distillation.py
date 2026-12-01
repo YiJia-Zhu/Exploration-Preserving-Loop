@@ -232,11 +232,11 @@ def evaluate(args, p, observer):
         p.error('--phase-zero and --vllm-rlt require CUDA')
     if args.checkpoint is None and policy not in {'native','native_adaptive'} and not args.phase_zero:
         p.error('--checkpoint is required for a trained student')
-    # Hash the exact bytes being evaluated, once, before a potentially long run.
+    # Validate and hash the source before selecting any subset.
     data_span = observer.start('evaluation_data_load', echo=True, data=str(args.data))
-    records,data_metadata = load_evaluation_records(args.data,
-        config['evaluation'].get('expected_examples'),config['evaluation'].get('suite'))
-    data_sha256 = data_metadata['sha256']
+    settings = dict(config['evaluation'])
+    records, data_metadata = load_evaluation_records(args.data, settings.get('expected_examples'),
+        settings.get('suite'), max_questions=settings.get('max_questions'))
     if not records or len({r['id'] for r in records}) != len(records):
         raise ValueError('Evaluation problems must be nonempty and have unique IDs')
     if any(integer_answer(r['answer']) is None for r in records):
@@ -249,7 +249,6 @@ def evaluate(args, p, observer):
     with observer.stage('tokenizer_load', echo=True):
         tokenizer = ByteTokenizer() if args.smoke else AutoTokenizer.from_pretrained(directory,local_files_only=True)
     reproducibility = execution_provenance(ROOT, args.device, config['seed'], phase='evaluation')
-    settings = dict(config['evaluation'])
     if args.smoke:
         settings.update(max_new_tokens=4,samples_per_problem=1,student_loops=[student_budget(config)])
     if args.max_new_tokens is not None:

@@ -1,10 +1,7 @@
 """Current-teacher versioning and shared-weight, stop-gradient semantics."""
 from contextlib import nullcontext
 import copy
-import json
-import os
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -163,28 +160,6 @@ class DynamicLoopOPDTests(unittest.TestCase):
                 self.assertFalse(list(Path(folder).glob('.vllm_teacher_weights*')))
             finally:
                 teacher.close()
-
-    def test_primary_entry_builds_both_teacher_modes_with_matched_stage_controls(self):
-        env = os.environ.copy()
-        for key in ('OPD_MODE', 'ABLATION_GROUPS', 'EXECUTION_MODE', 'RUN_TAG', 'TEACHER_UPDATE',
-                    'TEACHER_BACKEND', 'WARMUP_STEPS', 'GPUS', 'OUTPUT_ROOT'):
-            env.pop(key, None)
-        result = subprocess.run(['bash', str(ROOT / 'scripts/run_opd_comparison.sh'), '--dry-run'],
-            cwd=ROOT, env=env, text=True, capture_output=True, check=True, timeout=60)
-        plan, _ = json.JSONDecoder().raw_decode(result.stdout)
-        self.assertEqual(plan['opd_modes'], ['loopopd', 'd_loopopd'])
-        self.assertEqual(plan['comparison_role'], 'primary_opd')
-        self.assertEqual(plan['warmup_steps'], dict(loopopd=0, d_loopopd=10))
-        self.assertEqual(len(plan['commands']), 4)
-        self.assertEqual(len({row['environment']['RUN_TAG'] for row in plan['commands']}), 4)
-        for row in plan['commands']:
-            expected = 'current' if row['opd_mode']=='d_loopopd' else 'frozen'
-            self.assertEqual(row['environment']['TEACHER_UPDATE'], expected)
-            self.assertEqual(row['environment']['EVAL_INITIAL'], '1' if row is plan['commands'][0] else '0')
-            if row['stage_selection']=='endpoint':
-                self.assertEqual(row['environment']['METHOD'], 'baseline')
-                self.assertEqual(plan['teacher_logical_endpoints'][row['group']], 'fixed')
-
 
 if __name__ == '__main__':
     unittest.main()

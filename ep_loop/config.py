@@ -133,7 +133,8 @@ def validate_config(config):
     rlt_rollout = config['implementation'].get('rollout_backend') == 'vllm-rlt'
     if teacher_backend=='vllm' and (family!='ouro' or mode not in {VLLM_FIXED, HF_RAD_OPD}):
         raise ValueError('The vLLM teacher requires Ouro with vllm_fixed or RAD-OPD')
-    if mode == HF_RAD_OPD and rlt_rollout != (teacher_backend == 'vllm'):
+    if (mode == HF_RAD_OPD and config['implementation'].get('training_backend') != 'verl'
+            and rlt_rollout != (teacher_backend == 'vllm')):
         raise ValueError('Accelerated RAD-OPD pairs vllm-rlt rollout with a vllm teacher')
     if type(config['implementation'].get('phase_offload',False)) is not bool:
         raise ValueError('phase_offload must be boolean')
@@ -231,6 +232,41 @@ def validate_config(config):
             raise ValueError("use_cache must be a boolean")
         if settings["temperature"] <= 0 or not 0 < settings["top_p"] <= 1:
             raise ValueError("Invalid sampling parameters")
+    return config
+
+
+def validate_training_config(config):
+    """Validate the runnable verl methods while preserving old evaluation configs."""
+    from .execution import HF_RAD_OPD, VLLM_FIXED, execution_mode
+
+    config = validate_config(config)
+    algorithm, implementation = config['algorithm'], config['implementation']
+    mode = execution_mode(config)
+    route = (mode, algorithm.get('student_policy', 'fixed'), implementation.get('rollout_backend'))
+    if (implementation.get('training_backend') != 'verl'
+            or route not in {(VLLM_FIXED, 'fixed', 'vllm'), (HF_RAD_OPD, 'ragged', 'vllm-rlt')}
+            or config['model']['family'] != 'ouro'
+            or algorithm['teacher_endpoint'] != 'fixed' or algorithm['teacher_max_loops'] != 4
+            or algorithm['stage_selection'] != 'endpoint' or algorithm['teacher_update'] != 'frozen'
+            or implementation.get('teacher_backend') != 'hf'
+            or implementation.get('vllm_tensor_parallel_size', 1) != 1
+            or implementation.get('checkpoint_layout') != 'split' or not implementation['save_optimizer']
+            or config['evaluation'].get('every_updates', 0)
+            or config.get('distillation', {}).get('question_filter', 'all') != 'all'
+            or config.get('distillation', {}).get('require_eos', False)):
+        raise ValueError(
+            'Training uses verl with configs/loopopd.json or configs/rad_opd.json. '
+            'Use a pre-screened JSONL to filter questions.'
+        )
+    if config['optimization']['mixed_precision'] not in {'bf16', 'none'}:
+        raise ValueError('verl OPD supports BF16 forward or FP32 throughout')
+    if type(config['rollout'].get('drop_repetitive', False)) is not bool:
+        raise ValueError('rollout.drop_repetitive must be a boolean')
+    student_top_k = config.get('distillation', {}).get('student_top_k', 0)
+    if type(student_top_k) is not int or student_top_k < 0:
+        raise ValueError('distillation.student_top_k must be a nonnegative integer')
+    if type(implementation['readout_chunk_size']) is not int or implementation['readout_chunk_size'] < 1:
+        raise ValueError('implementation.readout_chunk_size must be a positive integer')
     return config
 
 

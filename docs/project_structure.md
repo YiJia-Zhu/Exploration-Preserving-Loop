@@ -14,14 +14,15 @@ Exploration-Preserving-Loop/
 │   ├── default.json                  默认指向 rad_opd.json
 │   ├── rad_opd.json                  RAD-OPD 主配置
 │   ├── rad_opd_pilot.json            当前本机试跑配置
+│   ├── loopopd.json                  固定两轮的 verl LoopOPD 试跑配置
 │   ├── paper_ouro_base.json          Ouro 模型及通用训练参数
 │   └── …                             其他模型、执行路线和对照组
 ├── ep_loop/                          Python 实现
 │   ├── ouro.py / huginn.py           原模型接口与循环前向
 │   ├── inference.py / ragged.py      生成、Ragged KV、可微重放
-│   ├── training.py / objective.py    训练循环和蒸馏目标
+│   ├── objective.py                  蒸馏目标的参考计算
 │   ├── selection.py / cache.py       读出选择、阶段目标和缓存组件
-│   └── fastpath/                     vLLM、vLLM-RLT 与可选加速训练
+│   └── fastpath/                     vLLM、vLLM-RLT 与 verl 训练
 │       └── vendor/                   上游模型参考源码及来源清单
 ├── scripts/                          数据准备、训练、评测、测速和核验入口
 ├── tests/                            语义、路由、评测和续跑测试
@@ -82,15 +83,15 @@ Exploration-Preserving-Loop/
 
 ### 2.4 配置如何生效
 
-`config.load_config()` 循环解析相对于子配置所在目录的 `extends`。字典按键递归合并，标量和列表由子配置替换。主链是 `default.json → rad_opd.json → paper_ouro_base.json`，试跑配置在 `rad_opd.json` 上覆盖一组参数。`execution_mode` 决定训练和兼容的评测入口。`validate_config()` 检查模型、数据、批量大小、退出策略、教师和 loss 组合。 [配置解析](../ep_loop/config.py) · [执行模式检查](../ep_loop/execution.py)
+`config.load_config()` 按子配置所在目录解析 `extends`。主链是 `default.json → rad_opd.json → paper_ouro_base.json`，LoopOPD 入口使用 `loopopd.json`。`validate_training_config()` 检查两种方法的 verl 训练配置，`validate_config()` 也用于识别已保存实验的评测配置。 [配置解析](../ep_loop/config.py) · [执行模式检查](../ep_loop/execution.py)
 
 | 参数 | 主配置生效值 | 本机试跑 |
 | --- | --- | --- |
 | 教师和学生 | Ouro-1.4B-Thinking，教师固定 4 轮，学生最多 4 轮 | 同主配置 |
-| 执行模式 | `hf_rad_opd`，rollout 和教师均用 HF/PyTorch | vLLM-RLT 学生生成、官方 vLLM 0.26 教师前向、PyTorch 重放和反传 |
+| 执行模式 | vLLM-RLT 学生生成、HF 四轮教师前向、verl FSDP 重放与更新 | 同主配置 |
 | 每步训练题数与 rollout 数 | 32 题，每题 8 条，共 256 条 | 4 题，每题 4 条，共 16 条 |
 | 训练步数、学习率 | 100 次更新，AdamW，`1e-6` | 16 次更新，学习率继承 |
-| 权重与续跑状态 | 每 20 次更新保存检查点 | 第 4、8、12、16 步保存权重。每步更新 `resume/latest`，保留最新可续跑状态 |
+| 权重与续跑状态 | 每步保存续跑状态，每 20 步导出 HF 权重 | 每步保存续跑状态，第 4、8、12、16 步导出 HF 权重 |
 | 单条训练回答的生成上限 | 16,384 个新 token | 16,384 个新 token |
 | rollout 采样 | 温度 1.0，top-p 1.0 | 温度 1.0，top-p 1.0。每题 4 条依次使用种子 `42 / 43 / 44 / 45` |
 | 训练阈值 | 80% 从 `[0.15, 0.40]` 均匀抽样，其余从 `{0.60, 1.00}` 选取 | 前七次更新依次用 `0.8 / 0.6 / 0.4 / 0.3 / 0.25 / 0.2 / 0.15`，随后使用混合分布 |
@@ -98,7 +99,7 @@ Exploration-Preserving-Loop/
 
 参数来源见 [基础配置](../configs/paper_ouro_base.json) · [主配置](../configs/rad_opd.json) · [当前试跑配置](../configs/rad_opd_pilot.json) · [已停止的首轮试跑配置快照](../ep_loop_runs/rad_opd_pilot_cS16xeF4/resolved_config.json)
 
-试跑教师使用初始权重。逐步刷新教师时，两个推理引擎读取同一步保存的学生权重，教师目标停止梯度。[逐步刷新教师的配置](../configs/rad_opd_pilot_current_teacher.json) · [训练实现](../ep_loop/training.py)
+训练教师使用冻结的初始权重。用 `baselines.sh RAD-OPD` 运行本机试跑，保存第 16 步后自动评测 AIME 2024。 [共同训练实现](../ep_loop/fastpath/verl_training.py) · [历史训练记录](rad_opd_first_attempt.md)
 
 ## 3. Ouro 循环、读出轮次与 KV
 
@@ -178,23 +179,23 @@ flowchart LR
 
 ### 6.1 初始化、抽题与生成
 
-1. `scripts/train_stage_distillation.py` 载入配置。`hf_rad_opd` 进入 `ep_loop/training.py`，先检查模型、数据行数和 revision，再载入官方模型与 tokenizer。学生与教师从同一份原始权重初始化。教师处于 eval 且全参数冻结，学生的 Ouro 原生退出门由 `DistillationObjective` 冻结。主配置使用 FP32 参数、CUDA BF16 前向及梯度检查点。 [训练入口](../scripts/train_stage_distillation.py) · [训练循环](../ep_loop/training.py) · [Loss 初始化](../ep_loop/objective.py)
-2. 每次更新从训练池内无放回抽题，各更新独立抽样。DDP 时各 rank 按同一个抽样列表分配不同题目。`sample_training_threshold()` 先检查按更新指定的初始阈值，再检查固定阈值选项，最后按根种子、题目哈希和更新索引抽混合分布。同一题在本次更新中的所有回答使用同一 `τ`。 [抽题与编码](../ep_loop/data.py) · [训练阈值](../ep_loop/ragged.py) · [样本种子](../ep_loop/reproducibility.py)
-3. 学生按 Ragged KV rollout 生成回答。每条保存 token IDs、读出轮次、`τ`、EOS 状态、实际 token-loop 和物理槽位。主配置对完整和截断的回答都训练。若配置了 `data.rad_offline_responses`，则按 `(problem_sha256, sample)` 读取给定的教师回答 token，并沿这些 token 重新计算学生的退出轨迹。 [训练与逐条记录](../ep_loop/training.py) · [离线数据索引](../ep_loop/data.py) · [生成](../ep_loop/inference.py)
+1. `scripts/train_stage_distillation.py` 检查配置和本地资产，载入原始权重。教师处于 eval 且全参数冻结。学生在 FSDP 包装前冻结原生退出门。主配置使用 FP32 参数、CUDA BF16 前向和梯度检查点。 [训练入口](../scripts/train_stage_distillation.py) · [共同训练实现](../ep_loop/fastpath/verl_training.py)
+2. 每次更新从训练池内无放回抽题，各更新独立抽样。`sample_training_threshold()` 依次检查初始阈值、固定阈值，最后根据根种子、题目哈希和更新索引抽混合分布。同一题在该次更新的所有回答使用同一 `τ`。 [抽题与编码](../ep_loop/data.py) · [训练阈值](../ep_loop/ragged.py)
+3. verl 先卸载学生和优化器状态，vLLM-RLT 用同一步学生权重生成一批回答。逐条保存 token IDs、读出轮次、`τ`、EOS 状态和实际 token-loop。完整和截断回答都参与在线训练。 [RLT 生成](../ep_loop/fastpath/rlt_rollout.py)
 
 ### 6.2 教师评分与学生可微重放
 
-教师读取学生的提示和已生成文本做 teacher-forced 前向。设提示长度为 `P`，回复为 `y1 … yT`，前向输入是 `[prompt, y1, …, y(T−1)]`。从位置 `P−1` 开始提取恰好 `T` 个预测位置，用教师第 4 轮分布评分。教师走独立的完整四轮计算，学生维持自己的 KV 和权重。 [预测位置对齐](../ep_loop/objective.py) · [Ouro 批量读出](../ep_loop/ouro.py)
+教师读取学生的提示和已生成文本做 teacher-forced 前向。设提示长度为 `P`，回复为 `y1 … yT`，前向输入是 `[prompt, y1, …, y(T−1)]`。从位置 `P−1` 开始提取恰好 `T` 个预测位置，分块用教师第 4 轮状态计算分布。 [预测位置对齐](../ep_loop/fastpath/verl_training.py) · [Ouro 批量读出](../ep_loop/ouro.py)
 
-学生的 `replay_trace()` 使用 rollout 记录的每个位置的轮次。对于第 `r` 轮，它构造 `live = (rollout_depth >= r)`，并通过 `ReplayRoundKV` 应用 `torch.where(live, current, previous)`。执行到该轮的位置用当前投影的 KV，其余位置沿用上一轮有效 KV。重放对整段输入执行四轮，读出取回每个预测位置实际使用过的那一轮。训练重放单独统计这部分前向计算量。 [重放函数](../ep_loop/ragged.py) · [训练目标](../ep_loop/objective.py)
+学生的 `replay_trace()` 使用 rollout 记录的每个位置的轮次。对于第 `r` 轮，它构造 `live = (rollout_depth >= r)`，并通过 `ReplayRoundKV` 应用 `torch.where(live, current, previous)`。执行到该轮的位置用当前投影的 KV，其余位置沿用上一轮有效 KV。重放对整段输入执行四轮，读出时取每个预测位置实际使用过的那一轮。 [重放函数](../ep_loop/ragged.py)
 
 默认 No-Detach 保留从深轮注意力经过复用 KV 回到早退位置的梯度。设置 `algorithm.rad_detach_reused_kv=true` 可在复用分支对历史 KV 做 `detach()`，用于消融。两个设置都沿用 rollout 时记录的退出轮次。 [可微 KV 选择](../ep_loop/ragged.py) · [梯度测试](../tests/test_rad_opd.py)
 
 ### 6.3 Loss、更新与保存
 
-学生在每个实际读出位置得到 `log p_student`，教师提供满深度 `log p_teacher`。端点蒸馏使用全词表 Reverse KL，分块算 `sum_v p_student(v) × (log p_student(v) − log p_teacher(v))`。先按回答 token 平均，再按当前更新的回答数聚合。主配置的阶段选择为 `endpoint`，退出门 loss 权重为 0。梯度在多个回答的 microbatch 之间累积，最后执行 AdamW 更新。 [KL 实现](../ep_loop/objective.py) · [训练更新](../ep_loop/training.py) · [主配置](../configs/rad_opd.json)
+学生在固定两轮或实际退出轮读出，教师提供满四轮分布。LM head 按位置分块，使用 FP32 的 log-softmax 计算全词表 Reverse KL。先按回答 token 平均，再按当前更新的回答数聚合。verl 在一个回答一个 microbatch 的口径下累积梯度，最后执行 AdamW 更新。 [KL 与训练更新](../ep_loop/fastpath/verl_training.py) · [主配置](../configs/rad_opd.json)
 
-每个可续跑 checkpoint 包含学生权重、模型/分词器文件、`run_config.json`、`training_state.pt`、各 rank 的 `rng_rank<N>.pt` 和完成标记 `checkpoint.complete.json`。续跑校验保存配置、world size、优化器和题池指纹，并恢复数据抽样与 rollout RNG。冻结教师从初始权重建立，随后才把 checkpoint 权重加载进学生。`--stop-after-updates` 指定本次停在的已完成更新号，配置里的总目标仍保存在检查点中。 [保存与恢复](../ep_loop/training.py) · [续跑校验](../ep_loop/checkpointing.py) · [随机状态](../ep_loop/reproducibility.py)
+每个可续跑 checkpoint 包含 verl 的模型、优化器和额外状态，以及 `run_config.json`、`sampling_state.pt` 和 `checkpoint.complete.json`。验完配置与题池指纹后，恢复数据抽样和 rollout RNG。冻结教师仍从初始权重载入。导出评测权重时，模型和 tokenizer 写入 `huggingface/`。`--stop-after-updates` 可暂停在指定更新号。 [保存与恢复](../ep_loop/fastpath/verl_training.py) · [续跑校验](../ep_loop/checkpointing.py)
 
 ## 7. 代码导航
 
@@ -205,7 +206,7 @@ flowchart LR
 | `config.py`、`execution.py` | 配置继承、资产检查、训练路线与分发条件 | [config.py](../ep_loop/config.py) · [execution.py](../ep_loop/execution.py) |
 | `backends.py`、`ouro.py`、`huginn.py` | 载入本地官方模型，以及固定轮、门控读出和可选真实早退接口 | [backends.py](../ep_loop/backends.py) · [ouro.py](../ep_loop/ouro.py) · [huginn.py](../ep_loop/huginn.py) |
 | `ragged.py`、`cache.py`、`inference.py` | Ragged KV、可微复用、缓存缓冲区、生成与判分 | [ragged.py](../ep_loop/ragged.py) · [cache.py](../ep_loop/cache.py) · [inference.py](../ep_loop/inference.py) |
-| `training.py`、`objective.py`、`selection.py` | 抽批、DDP、损失，可选阶段选择和停止监督 | [training.py](../ep_loop/training.py) · [objective.py](../ep_loop/objective.py) · [selection.py](../ep_loop/selection.py) |
+| `objective.py`、`selection.py` | 参考目标、阶段选择与退出门监督计算 | [objective.py](../ep_loop/objective.py) · [selection.py](../ep_loop/selection.py) |
 | `hf_rollout.py`、`confidence.py`、`runtime.py` | 固定深度的 HF 批式生成、置信度探针及历史诊断工具 | [hf_rollout.py](../ep_loop/hf_rollout.py) · [confidence.py](../ep_loop/confidence.py) · [runtime.py](../ep_loop/runtime.py) |
 | `data.py`、`evaluation_data.py`、`reproducibility.py` | 输入规范化、prompt 编码、评测校验、种子和复现元数据 | [data.py](../ep_loop/data.py) · [evaluation_data.py](../ep_loop/evaluation_data.py) · [reproducibility.py](../ep_loop/reproducibility.py) |
 | `checkpointing.py`、`observability.py`、`tensorboard_logging.py` | 续跑验证、阶段/心跳日志、指标与 TensorBoard | [checkpointing.py](../ep_loop/checkpointing.py) · [observability.py](../ep_loop/observability.py) · [tensorboard_logging.py](../ep_loop/tensorboard_logging.py) |
@@ -219,7 +220,7 @@ flowchart LR
 | `vllm_ouro_v026.py`、`vllm_ouro.py`、`readout.py`、`vendor/` | vLLM 0.26 的 Ouro 适配、较旧版本的适配、读出函数和上游来源快照 | [vllm_ouro_v026.py](../ep_loop/fastpath/vllm_ouro_v026.py) · [vllm_ouro.py](../ep_loop/fastpath/vllm_ouro.py) · [readout.py](../ep_loop/fastpath/readout.py) · [vendor](../ep_loop/fastpath/vendor/) |
 | `rlt_actor.py`、`rlt_server.py` | RLT 发布版校验、单卡 StageEngine、请求结果流和实际轮数校验 | [rlt_actor.py](../ep_loop/fastpath/rlt_actor.py) · [rlt_server.py](../ep_loop/fastpath/rlt_server.py) |
 | `rollout.py`、`teacher.py`、`parallel.py`、`residency.py` | 可选加速训练路线的批生成、教师各轮 hidden states、TP/副本分组、训练状态在 CPU 与 GPU 之间的迁移 | [rollout.py](../ep_loop/fastpath/rollout.py) · [teacher.py](../ep_loop/fastpath/teacher.py) · [parallel.py](../ep_loop/fastpath/parallel.py) · [residency.py](../ep_loop/fastpath/residency.py) |
-| `training.py`、`inference.py`、`objective.py`、`sparse.py` | 可选训练实现、HF 推理优化、蒸馏目标、显式 Top-20 概率近似 | [training.py](../ep_loop/fastpath/training.py) · [inference.py](../ep_loop/fastpath/inference.py) · [objective.py](../ep_loop/fastpath/objective.py) · [sparse.py](../ep_loop/fastpath/sparse.py) |
+| `verl_training.py`、`rlt_rollout.py` | 两种方法的 verl FSDP 训练和 RAD-OPD 的 RLT 批生成 | [verl_training.py](../ep_loop/fastpath/verl_training.py) · [rlt_rollout.py](../ep_loop/fastpath/rlt_rollout.py) |
 | `checkpoints.py`、`evaluation.py`、`speculation.py` | 可选训练路线的模型与续跑状态保存、周期评测，以及固定轮训练 rollout 的可选 n-gram 配置 | [checkpoints.py](../ep_loop/fastpath/checkpoints.py) · [evaluation.py](../ep_loop/fastpath/evaluation.py) · [speculation.py](../ep_loop/fastpath/speculation.py) |
 
 备用配置中，`hf_shared` 用同一份当前权重执行固定深度学生与更深教师的共享前向。`hf_adaptive` 可运行真实的自适应教师执行。`hybrid` 用 HF 动态训练策略并以固定轮数部署。`vllm_fixed` 可批量生成固定轮数的 rollout，teacher trace 路线可提取各轮状态，在 HF 侧计算全词表目标。`hf_top20` 和 `vllm_top20` 显式启用 Top-20 近似。配置是识别这些历史对照组的入口。 [执行模式](../ep_loop/execution.py) · [共享前向配置](../configs/hf_shared_ep_d_loopopd.json) · [自适应配置](../configs/hf_adaptive.json) · [混合配置](../configs/hybrid.json) · [固定轮配置](../configs/vllm_fixed_top_n.json)
@@ -228,15 +229,15 @@ flowchart LR
 
 | 目的 | 入口 |
 | --- | --- |
-| 展开配置、检查资产、训练与训练续跑 | [train_stage_distillation.py](../scripts/train_stage_distillation.py) · [train_fastpath_distillation.py](../scripts/train_fastpath_distillation.py) |
+| 展开配置、检查资产、训练、续跑和自动评测 | [train_stage_distillation.py](../scripts/train_stage_distillation.py) · [baselines.sh](../scripts/baselines.sh) |
 | 准备 BBH、AIME 和 DAPO | [prepare_ragged_bbh.py](../scripts/prepare_ragged_bbh.py) · [prepare_aime_data.py](../scripts/prepare_aime_data.py) · [prepare_stage_data.py](../scripts/prepare_stage_data.py) |
 | 冻结、运行和汇总 BBH | [reproduce_ragged_bbh.py](../scripts/reproduce_ragged_bbh.py) |
 | AIME Phase 0 和 RAD-OPD checkpoint | [evaluate_stage_distillation.py](../scripts/evaluate_stage_distillation.py) |
 | vLLM 固定轮数和并行评测 | [evaluate_fastpath.py](../scripts/evaluate_fastpath.py) · [evaluation_vllm_rlt.json](../configs/evaluation_vllm_rlt.json) |
 | 固定/动态吞吐、KV 与不同并发设置 | [benchmark_runtime.py](../scripts/benchmark_runtime.py) · [benchmark_dynamic_cache.py](../scripts/benchmark_dynamic_cache.py) · [run_runtime_gpu_suite.sh](../scripts/run_runtime_gpu_suite.sh) |
 | 多 GPU 推理和后端核验 | [benchmark_vllm_parallel.py](../scripts/benchmark_vllm_parallel.py) · [validate_vllm026.py](../scripts/validate_vllm026.py) · [validate_fastpath_long_context.py](../scripts/validate_fastpath_long_context.py) |
-| 消融与历史训练入口 | [run_three_route_ablation.sh](../scripts/run_three_route_ablation.sh) · [run_opd_comparison.sh](../scripts/run_opd_comparison.sh) · [run_ablation.sh](../scripts/run_ablation.sh) |
-| 训练监控、指标刷新和恢复复核 | [watch_run_timeline.py](../scripts/watch_run_timeline.py) · [summarize_training_timing.py](../scripts/summarize_training_timing.py) · [sync_tensorboard.py](../scripts/sync_tensorboard.py) · [validate_resume_consistency.py](../scripts/validate_resume_consistency.py) |
+| LoopOPD 的 DAPO 筛题 | [screen_loopopd_data.py](../scripts/screen_loopopd_data.py) |
+| 训练监控和历史指标刷新 | [watch_run_timeline.py](../scripts/watch_run_timeline.py) · [summarize_training_timing.py](../scripts/summarize_training_timing.py) · [sync_tensorboard.py](../scripts/sync_tensorboard.py) |
 | 覆盖 Ragged rollout 与重放、KV 别名、反向梯度和阈值 | [test_rad_opd.py](../tests/test_rad_opd.py) |
 | 覆盖混合/分块 prefill 的 vLLM 读出、进程环境和请求对齐 | [test_fastpath.py](../tests/test_fastpath.py) · [test_vllm_runtime.py](../tests/test_vllm_runtime.py) |
 | 覆盖评分、分片和配对、检查点和随机状态 | [test_ragged_bbh.py](../tests/test_ragged_bbh.py) · [test_aime_evaluation.py](../tests/test_aime_evaluation.py) · [test_reproducibility.py](../tests/test_reproducibility.py) · [test_checkpoint_tensorboard.py](../tests/test_checkpoint_tensorboard.py) |
@@ -249,16 +250,16 @@ flowchart LR
 | BBH `plan.json`、`shard_NN.sqlite`、`summary_core.json` | 冻结实验输入、逐条生成与判分、首批汇总 |
 | AIME `responses.jsonl`、`responses.summary.json` | 每条的文本和轨迹、分组及各长度预算汇总 |
 | AIME `responses.events.jsonl`、`responses.*.engine.log` | 批次阶段耗时、引擎加载参数和后端日志 |
-| 训练 `resolved_config.json`、`data_report.json`、`provenance.json` | 展开后的可运行配置、实际可用数据和设备/版本/代码信息 |
+| 训练 `resolved_config.json`、`data_report.json` | 展开后的可运行配置、实际可用数据及题池指纹 |
 | 训练 `rollouts_rank<N>.jsonl`、`metrics.jsonl` | 各 rank 的逐条生成轨迹，以及每次更新聚合的 loss、深度、轮数和执行耗时 |
 | 训练 `events_rank<N>.jsonl`、`events_rank<N>.timeline.log`、`console_rank<N>.log` | 可定位到一次模型加载、生成、教师前向、重放、反向或保存的阶段日志 |
-| 训练 `checkpoints/update_XXXXXX/`、`tensorboard/`、`summary.json` | 权重和续跑状态、曲线和本次训练收尾汇总 |
+| 训练 `checkpoints/update_XXXXXX/`、`summary.json` | 权重、续跑状态和本次训练汇总 |
 
 本机例子见 [BBH 运行目录](../ep_loop_runs/ragged_bbh_rlt_1p4b/) · [AIME Phase 0 运行目录](../ep_loop_runs/aime2024_phase0_vllm_Ah7meM4r/) · [RAD-OPD 试跑目录](../ep_loop_runs/rad_opd_pilot_cS16xeF4/)
 
 - **准确率**。P@1 先算每题正确条数占比，再按题平均。默认每题四条时，P@4 是至少一条正确的题占比。样本数大于四时使用无放回组合估计。AIME 各预算用同一回答的对应前缀重新判分。 [评测指标实现](../ep_loop/evaluation_data.py)
 - **实际深度与采样轮次**。`mean_decode_depth` 依据 `actual_execution_depths[1:]` 按 token 加权。`mean_decode_readout_depth` 依据 `actual_student_exit_depths[1:]`。深度为 1 的比例以 decode 位置为分母。首个输出来自 prefill，所以在这些 decode 指标中从第二项开始算。 [AIME 汇总代码](../scripts/evaluate_stage_distillation.py)
-- **计算量与显存**。`executed_token_loops` 把 prefill 和 decode 各位置的有效循环量加总。训练另有教师和学生重放的前向计数，主干 token-loop 口径与耗时、反向计算、分配器显存峰值各自对应。`physical_kv_token_slots` 只在路径能提供有效物理槽计数时读取。对于 vLLM paged KV 和 RLT LAST_EXITED，容量或深度曲线与实际分配字节要分别核对。 [生成计数](../ep_loop/inference.py) · [训练计数](../ep_loop/training.py) · [RLT 运行元数据](../ep_loop/fastpath/rlt_server.py)
+- **计算量与显存**。`executed_token_loops` 把 prefill 和 decode 各位置的有效循环量加总。`physical_kv_token_slots` 在路径提供有效物理槽数时记录。对于 vLLM paged KV 和 RLT LAST_EXITED，容量或深度曲线与实际分配字节分别核对。 [生成计数](../ep_loop/inference.py) · [RLT 运行元数据](../ep_loop/fastpath/rlt_server.py)
 - **耗时与吞吐**。并行请求的 `generation_seconds_sum` 是逐请求统计量。整批吞吐用总输出 token 除以该批墙钟时间，比较时同时记录预热、并发、输出上限和显存比例。当前测速表中的原生 Ouro KV 一行出自临时测速入口，正式 AIME 结果以评测运行的日志和汇总为准。 [匹配测速实现](../scripts/benchmark_runtime.py) · [本机吞吐记录](runtime_timing.md)
 
 ## 9. 从仓库根目录核对一条路线
@@ -283,4 +284,4 @@ flowchart LR
   --output ep_loop_runs/aime2024_phase0_vllm_Ah7meM4r/responses.jsonl
 ```
 
-新建 BBH 任务的 `plan / run / summarize` 命令和完整采样参数见 [Phase 0 复现命令](ragged_kv_reproduction.md#命令)。新建 RAD-OPD 训练或评测学生，使用 [README 的 RAD-OPD 入口](../README.md#rad-opd-入口) 和与实际数据匹配的配置。配置用法和本机版本同时见 [核心环境](core_environment.md)。
+新建 BBH 任务的 `plan / run / summarize` 命令和完整采样参数见 [Phase 0 复现命令](ragged_kv_reproduction.md#命令)。LoopOPD 和 RAD-OPD 的运行方式见 [训练与自动评测](../README.md#训练与自动评测) · [核心环境](core_environment.md)。

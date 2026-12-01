@@ -2,10 +2,7 @@
 from contextlib import nullcontext
 import copy
 import io
-import json
-import os
 from pathlib import Path
-import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -24,12 +21,12 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class TrainingNgramTests(unittest.TestCase):
-    def test_current_fixed_training_profiles_enable_ngram_and_hf_does_not(self):
+    def test_historical_fixed_profiles_use_ngram_and_current_profiles_do_not(self):
         for name in ('vllm_fixed_top_n','vllm_fixed_uniform','vllm_fixed_endpoint',
                      'vllm_fixed_top_n_current','vllm_fixed_d_loopopd'):
             config=validate_config(load_config(ROOT/'configs'/f'{name}.json'))
             self.assertTrue(rollout_ngram_enabled(config))
-        for name in ('default','hf_shared_ep_d_loopopd','e_dynamic_js_vllm_top20'):
+        for name in ('default','loopopd','hf_shared_ep_d_loopopd','e_dynamic_js_vllm_top20'):
             self.assertFalse(rollout_ngram_enabled(validate_config(load_config(ROOT/'configs'/f'{name}.json'))))
         settings=ngram_speculative_config()
         settings['num_speculative_tokens']=1
@@ -53,7 +50,7 @@ class TrainingNgramTests(unittest.TestCase):
 
     def test_actor_command_is_opt_in_and_never_uses_global_rollout_environment(self):
         for enabled in (False,True):
-            process=SimpleNamespace(stdout=io.StringIO('{"ready":true}\n'),poll=lambda:0)
+            process=SimpleNamespace(pid=1, stdout=io.StringIO('{"ready":true}\n'),poll=lambda:0)
             with tempfile.TemporaryDirectory() as directory, \
                  patch.dict('os.environ',{'VLLM_ROLLOUT_NGRAM':'1'}), \
                  patch('ep_loop.fastpath.actor.subprocess.Popen',return_value=process) as spawn:
@@ -112,21 +109,5 @@ class TrainingNgramTests(unittest.TestCase):
         validate_resume_config(saved,current,0)
         current['implementation']['vllm_rollout_ngram']=True
         with self.assertRaisesRegex(ValueError,'unchanged'):validate_resume_config(saved,current,0)
-
-    def test_launcher_switch_does_not_change_runtime_or_evaluation(self):
-        for enabled in ('0','1'):
-            env=os.environ.copy()
-            for key in ('VLLM_PYTHON_BIN','FASTPATH_ROLLOUT_BACKEND','OUTPUT_ROOT','RUN_TAG'):
-                env.pop(key,None)
-            env.update(EXECUTION_MODE='vllm_fixed',VLLM_ROLLOUT_NGRAM=enabled,
-                       MODEL_FAMILY='ouro',STAGE_SELECTION='top_n',METHOD='ours',MAX_NEW_TOKENS='16384')
-            result=subprocess.run(['bash',str(ROOT/'scripts/run_fastpath_ablation.sh'),'--dry-run'],
-                cwd=ROOT,env=env,text=True,capture_output=True,check=True,timeout=20)
-            plan,_=json.JSONDecoder().raw_decode(result.stdout)
-            self.assertEqual(plan['vllm_rollout_ngram'],enabled=='1')
-            self.assertIsNone(plan['evaluation_speculative_config'])
-            self.assertEqual(Path(plan['vllm_python_bin']).resolve(),(ROOT/'ep_loop_envs/vllm026/bin/python').resolve())
-            self.assertEqual(plan['max_new_tokens'],16384)
-
 
 if __name__=='__main__':unittest.main()

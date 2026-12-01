@@ -1,6 +1,8 @@
 """Semantic checks for the physically ragged cache and its differentiable replay."""
 import copy
+from importlib.util import find_spec
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -8,7 +10,7 @@ import torch
 
 from ep_loop.config import DEFAULT_CONFIG, load_config, validate_config
 from ep_loop.evaluation_data import rad_pass_metrics
-from ep_loop.inference import generate
+from ep_loop.inference import GeneratedResponse, generate
 from ep_loop.objective import DistillationObjective
 from ep_loop.ouro import OuroBackend, tiny_ouro
 from ep_loop.ragged import ReplayRoundKV, replay_trace, sample_training_threshold
@@ -153,6 +155,96 @@ class RadOpdTests(unittest.TestCase):
         self.assertEqual(rad_pass_metrics({'a': [1, 0, 0, 0], 'b': [0]*4}),
                          {'p_at_1': .125, 'p_at_4': .5})
         self.assertIsNone(rad_pass_metrics({'a': [1]})['p_at_4'])
+
+    @unittest.skipUnless(find_spec('verl'), 'requires verl')
+    def test_verl_rollout_repetition_requires_a_long_exact_run(self):
+        from ep_loop.fastpath.verl_training import has_contiguous_repetition
+
+        self.assertTrue(has_contiguous_repetition([9] * 128))
+        self.assertTrue(has_contiguous_repetition([999] + list(range(64)) * 8 + [999]))
+        self.assertFalse(has_contiguous_repetition([9] * 127))
+        self.assertFalse(has_contiguous_repetition(list(range(64)) * 7))
+        self.assertFalse(has_contiguous_repetition((list(range(16)) * 7 + [999]) * 2))
+
+    @unittest.skipUnless(find_spec('verl'), 'requires verl')
+    def test_verl_microbatches_match_opd_loss_and_gradients(self):
+        from ep_loop.fastpath.verl_training import (
+            FSDPEngine, OuroOPDEngine, build_batch, reverse_kl, student_topk_reverse_kl,
+        )
+        from torch.distributed import init_process_group, destroy_process_group
+        from torch.distributed.fsdp import FullyShardedDataParallel
+        from verl.utils.fsdp_utils import get_fsdp_wrap_policy
+        from verl.workers.config import DistillationLossConfig
+        from verl.workers.engine.utils import prepare_micro_batches
+
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        init_process_group('gloo', init_method=(Path(directory.name) / 'store').as_uri(), rank=0, world_size=1)
+        self.addCleanup(destroy_process_group)
+        policy = DistillationLossConfig(loss_mode='k1', use_task_rewards=False, use_policy_gradient=True)
+        for ragged, top_k in ((False, 0), (True, 0), (True, 16)):
+            with self.subTest(ragged=ragged, top_k=top_k):
+                path = DEFAULT_CONFIG if ragged else ROOT / 'configs/loopopd.json'
+                config = load_config(path)
+                # Two of the four configured responses survived rollout filtering.
+                config['optimization'].update(mixed_precision='none', global_batch_size=4)
+                teacher, student, reference = self.backend(), self.backend(), self.backend()
+                teacher.model.eval().requires_grad_(False)
+                with torch.no_grad():
+                    teacher.model.lm_head.weight.mul_(1.1)
+                for backend in (student, reference):
+                    backend.model.train().gradient_checkpointing_enable(
+                        gradient_checkpointing_kwargs={'use_reentrant': False})
+                exits = ([4, 1, 3], [4]) if ragged else ([2, 2, 2], [2])
+                samples = [(dict(input_ids=[1, 15, 27]), 0, GeneratedResponse([42, 39, 2], exits[0], True, 0, 0)),
+                           (dict(input_ids=[1, 43]), 0, GeneratedResponse([2], exits[1], True, 0, 0))]
+                batch = build_batch(samples, teacher, 4, ragged)
+                microbatches, _ = prepare_micro_batches(batch)
+                engine = OuroOPDEngine.__new__(OuroOPDEngine)
+                engine.opd_config = config
+                with patch.object(FSDPEngine, '_build_module', return_value=student.model):
+                    model = engine._build_module()
+                engine.module = FullyShardedDataParallel(
+                    model, device_id=torch.device('cpu'), use_orig_params=True,
+                    auto_wrap_policy=None if ragged else get_fsdp_wrap_policy(model),
+                )
+
+                def readout(backend, states, targets):
+                    if top_k:
+                        return student_topk_reverse_kl(backend, teacher.model.lm_head, states, targets, 2, True,
+                                                       top_k=top_k, policy_config=policy)
+                    return reverse_kl(backend, teacher.model.lm_head, states, targets, 2, True)
+
+                actual = 0
+                for row in microbatches:
+                    loss, _ = engine.forward_step(row, readout, False)
+                    loss.backward()
+                    actual += loss.detach()
+                if top_k:
+                    losses = []
+                    for record, _, response in samples:
+                        ids = torch.tensor([record['input_ids'] + response.token_ids[:-1]])
+                        first = len(record['input_ids']) - 1
+                        depths = torch.tensor(response.exit_depths)
+                        states = replay_trace(reference, ids, 4, first, depths).states[-1]
+                        log_p, top_ids = reference.head(states).log_softmax(-1).topk(top_k)
+                        with torch.no_grad():
+                            teacher_states = teacher.response_trace(ids, 4, first).states[-1]
+                            log_q = teacher.head(teacher_states).log_softmax(-1).gather(-1, top_ids)
+                            old_log_p = log_p.detach()
+                            advantages = old_log_p.softmax(-1) * (log_q - old_log_p)
+                        losses.append(-(advantages * (log_p - old_log_p).exp()).sum(-1).mean())
+                    expected = sum(losses) / len(losses)
+                else:
+                    objective = DistillationObjective(reference, teacher, config['algorithm'], 2)
+                    expected = sum(objective(torch.tensor([record['input_ids'] + response.token_ids]),
+                                             len(record['input_ids']), response.exit_depths if ragged else None)[0]
+                                   for record, _, response in samples) / 2
+                torch.testing.assert_close(actual, expected, atol=2e-7, rtol=3e-4)
+                expected.backward()
+                for parameter, target in zip(student.model.parameters(), reference.model.parameters(), strict=True):
+                    torch.testing.assert_close(parameter.grad, target.grad, atol=3e-6, rtol=3e-4)
+                self.assertTrue(all(p.grad is None for p in teacher.model.parameters()))
 
     def test_initial_thresholds_are_shared_by_questions_in_each_update(self):
         tau = load_config(DEFAULT_CONFIG)['algorithm']['rad_tau']
