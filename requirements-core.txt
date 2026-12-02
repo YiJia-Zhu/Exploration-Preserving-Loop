@@ -9,6 +9,7 @@ tensordict==0.10.0
 ray[default]==2.54.0
 datasets==4.4.1
 pandas==2.3.3
+math-verify[antlr4-9-3]==0.7.0
 # Utilities used by the trainer/FSDP modules in addition to setup.py's deps.
 cachetools
 einops

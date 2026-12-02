@@ -73,6 +73,7 @@ def build_filter(args, observer):
                 answer_sha256=canonical_hash(record['answer']),verifier_correct=verdict['correct'],
                 sampling_seed=completion_seed,
                 response_tokens=len(response.token_ids),reached_eos=response.reached_eos,
+                finish_reason=response.finish_reason,
                 executed_token_loops=response.executed_token_loops,**verdict)
             row['correct'] = verdict['correct'] and (response.reached_eos or not policy['require_eos'])
             accepted_count += int(row['correct'])

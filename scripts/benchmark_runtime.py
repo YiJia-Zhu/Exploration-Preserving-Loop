@@ -14,6 +14,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from ep_loop.evaluation_data import ouro_evaluation_group
+from ep_loop.repetition import REPETITION_DETECTION, REPETITION_FINISH_REASON
 
 AIME = ROOT / 'audit/rlt_v020_bf16_vs_vllm_20261120_152301/workload.json'
 PREFIXES = ROOT / 'audit/rlt_v020_runtime_probe_20261120_151153/workload.json'
@@ -112,7 +113,7 @@ def manifest(args):
                 device='cpu' if args.gpu is None else 'cuda', gpu_index=args.gpu,
                 concurrency=args.concurrency, repeats=args.repeats, model=str(model),
                 weights_dtype='bfloat16', kv_dtype='bfloat16',
-                speculation=False, ignore_eos=args.profile != 'natural',
+                speculation=False, ignore_eos=args.profile != 'natural', repetition_detection=REPETITION_DETECTION,
                 temperature=source['temperature'], top_p=source['top_p'],
                 source_workload_sha256=digest(AIME),
                 prefix_workload_sha256=digest(PREFIXES) if args.profile.isdigit() else None,
@@ -151,12 +152,13 @@ def hf_request(backend, work, case, requests):
     observer = FirstTokenObserver()
     result = generate(backend, request['input_ids'], work['loops'], request['max_new_tokens'],
                       request['temperature'], request['top_p'], seed, endpoint=policy['endpoint'],
-                      exit_threshold=policy['tau'], observer=observer, ignore_eos=request['ignore_eos'])
+                      exit_threshold=policy['tau'], observer=observer, ignore_eos=request['ignore_eos'],
+                      min_new_tokens=request.get('min_new_tokens', 0))
     return [dict(token_ids=result.token_ids, exit_depths=result.exit_depths,
                  executed_token_loops=result.executed_token_loops,
                  backfill_token_loops=result.backfill_token_loops,
                  physical_kv_token_slots=result.physical_kv_token_slots,
-                 finish_reason='stop' if result.reached_eos else 'length',
+                 finish_reason=result.finish_reason,
                  request_timing=dict(time_to_first_token_seconds=observer.first_token,
                      first_to_last_token_seconds=observer.last_token - observer.first_token))], {}
 
@@ -203,7 +205,7 @@ def batches(jobs, size):
 def run_sample(work, jobs, cap, run):
     requests = [dict(input_ids=job['input_ids'], seed=job['seed'], max_new_tokens=cap,
                      temperature=work['temperature'], top_p=work['top_p'],
-                     ignore_eos=work['ignore_eos']) for job in jobs]
+                     ignore_eos=work['ignore_eos'], min_new_tokens=cap if work['ignore_eos'] else 0) for job in jobs]
     started = time.perf_counter()
     rows, runtime = run(requests)
     elapsed = time.perf_counter() - started
@@ -211,7 +213,7 @@ def run_sample(work, jobs, cap, run):
         length = len(row['token_ids'])
         if not 0 < length <= cap or len(row['exit_depths']) != length:
             raise ValueError(f"Invalid output length or exit trace for {job['id']}")
-        if row['finish_reason'] not in ('length', 'stop'):
+        if row['finish_reason'] not in ('length', 'stop', REPETITION_FINISH_REASON):
             raise ValueError(f"Unexpected finish reason for {job['id']}")
         if work['ignore_eos'] and row['finish_reason'] != 'length':
             raise ValueError(f"Unexpected stop in the fixed-work profile for {job['id']}")
@@ -262,6 +264,7 @@ def run_case(work, case, run, tokenizer, output):
         records.append(dict(batches=measured, client_seconds=elapsed, output_tokens=tokens,
             output_tok_s=tokens / elapsed, prompt_tokens=sum(row['prompt_tokens'] for row in rows),
             stopped_at_limit=sum(row['finish_reason'] == 'length' for row in rows),
+            stopped_for_repetition=sum(row['finish_reason'] == REPETITION_FINISH_REASON for row in rows),
             min_output_tokens=min(lengths), max_output_tokens=max(lengths),
             correct=sum(row['correct'] for row in rows) if tokenizer is not None else None,
             median_ttft_seconds=statistics.median(ttft) if len(ttft) == len(rows) else None,

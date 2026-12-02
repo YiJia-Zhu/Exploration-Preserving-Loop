@@ -1,5 +1,4 @@
 """Independent native KV caches for fixed students and dynamic teachers."""
-from dataclasses import dataclass
 from contextlib import ExitStack, nullcontext
 import re
 import time
@@ -7,19 +6,8 @@ import time
 import torch
 
 from ep_loop.ouro import evaluation_mode
-
-
-@dataclass
-class GeneratedResponse:
-    token_ids: list
-    exit_depths: list
-    reached_eos: bool
-    executed_token_loops: int
-    seconds: float = 0.
-    execution_depths: object = None
-    backfill_token_loops: int = 0
-    coda_token_positions: int = 0
-    cache_policy: str = "none"
+from ep_loop.inference import GeneratedResponse
+from ep_loop.repetition import REPETITION_FINISH_REASON, has_repeating_suffix
 
 
 def sample_token(logits, temperature, top_p, generator):
@@ -52,6 +40,7 @@ def generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
                 bar.refresh()
                 bar.close()
         stats.update(response_tokens=len(response.token_ids), reached_eos=response.reached_eos,
+            finish_reason=response.finish_reason,
             generation_seconds=response.seconds, executed_token_loops=response.executed_token_loops,
             backfill_token_loops=response.backfill_token_loops, cache_policy=response.cache_policy,
             mean_exit_depth=sum(response.exit_depths)/len(response.exit_depths))
@@ -71,6 +60,7 @@ def _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
     eos_ids = backend.stop_token_ids
     token_loops, backfill, coda = 0, 0, 0
     decode_stats = None
+    finish_reason = 'length'
     with evaluation_mode(backend.model), backend.generation_context(), ExitStack() as phases:
         for step in range(max_new_tokens):
             if observer and step == 1:
@@ -102,6 +92,10 @@ def _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
             if bar is not None and bar.update(1):
                 bar.set_postfix(depth=chosen, refresh=False)
             if token in eos_ids:
+                finish_reason = 'stop'
+                break
+            if len(response) < max_new_tokens and has_repeating_suffix(response):
+                finish_reason = REPETITION_FINISH_REASON
                 break
             cache = trace.cache
             if use_cache:
@@ -114,8 +108,9 @@ def _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
     if backend.device.type == "cuda":
         torch.cuda.synchronize(backend.device)
     policy = "exact_lazy_depth" if endpoint == "learned" and use_cache else "native" if use_cache else "none"
-    return GeneratedResponse(response, depths, bool(response[-1] in eos_ids), token_loops,
-                             time.perf_counter()-started, execution_depths, backfill, coda, policy)
+    return GeneratedResponse(response, depths, finish_reason == 'stop', token_loops,
+                             time.perf_counter()-started, execution_depths, backfill, coda, policy,
+                             finish_reason=finish_reason)
 
 
 def last_boxed(text):

@@ -51,7 +51,8 @@ class RolloutBatcher:
                     raise RuntimeError('Fixed-depth actor returned a different readout depth')
                 self.pending.append((record['id'],sample,GeneratedResponse(token_ids,depths,
                     bool(token_ids[-1] in self.student.stop_token_ids),response['executed_token_loops'],
-                    result['seconds'],[loops]*len(token_ids),0,0,'vllm_fixed_depth' if fixed else 'vllm_fixed_k_gate_readout')))
+                    result['seconds'],[loops]*len(token_ids),0,0,'vllm_fixed_depth' if fixed else 'vllm_fixed_k_gate_readout',
+                    finish_reason=response.get('finish_reason'))))
                 self.observer.event('vllm_rollout_ready',update=update+1,id=record['id'],sample=sample,
                     sampling_seed=seed,response_tokens=len(token_ids),weight_version=update)
 

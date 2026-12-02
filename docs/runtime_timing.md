@@ -55,6 +55,50 @@
 
 筛选后权重的评测于北京时间 2026-11-29 13:53:35 启动，19:31:29 完成，共写入 240 条回答。两组合计按整个评测进程的墙钟时间统计，包含引擎加载。 [筛选前评测日志](../ep_loop_runs/rad_opd_rlt_vllm_16k_retry_SNsDmG/evaluation/responses.events.timeline.log) · [筛选后评测日志](../ep_loop_runs/rad_opd_dapo_teacher_filter_20261129/evaluation/responses.events.timeline.log)
 
+### MATH-500 快测的学生精度耗时
+
+2026-12-01 在单张 H100 上对比 FP32、BF16 和 FP16。三组使用同一个 19 道 DAPO 短题池，训练两步，每步 4 题 × 2 条 rollout，单条最多生成 4,096 token。三组的 16 条训练请求按题目、阈值和采样种子逐条配对。表中精度覆盖学生在线 rollout 和评测的权重及 KV，以及学生重放的前向精度。冻结 HF 四轮教师使用 BF16 混合精度，AdamW 主权重使用 FP32。 [快测设置与准确率](rad_opd_first_attempt.md#math-500-快测2026-12-01) · [精度消融记录](../ep_loop_runs/rad_opd_math30_20261201/comparison.json)
+
+#### 两步训练
+
+阶段耗时为两步墙钟时间之和，单位为秒。括号内是该阶段占两步总耗时的比例。状态卸载指将训练状态移到 CPU。教师前向包含教师权重搬运，学生重放阶段包含训练状态载回 GPU、Reverse KL、反向传播和优化器更新。首步前的模型加载和数据准备另耗 FP32 1.59 秒、BF16 1.54 秒、FP16 1.52 秒。 [FP32 阶段日志](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k/training/events_rank0.jsonl) · [BF16 阶段日志](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_bf16/training/events_rank0.jsonl) · [FP16 阶段日志](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_fp16/training/events_rank0.jsonl)
+
+| 训练阶段 | FP32 | BF16 | FP16 |
+|---|---:|---:|---:|
+| 训练状态卸载 | 11.18（2.5%） | 11.70（4.1%） | 11.00（3.6%） |
+| 导出 rollout 权重 | 7.96（1.8%） | 7.94（2.8%） | 8.16（2.6%） |
+| 加载 vLLM-RLT | 12.83（2.9%） | 10.67（3.8%） | 10.72（3.5%） |
+| 学生在线 rollout | 276.04（61.6%） | 173.94（61.2%） | 202.10（65.4%） |
+| 冻结教师前向打分 | 11.37（2.5%） | 10.70（3.8%） | 9.71（3.1%） |
+| 学生重放、反传和更新 | 82.82（18.5%） | 16.70（5.9%） | 18.84（6.1%） |
+| 保存 checkpoint | 43.11（9.6%） | 49.71（17.5%） | 45.37（14.7%） |
+| 其余步内开销 | 2.87（0.6%） | 2.97（1.0%） | 2.96（1.0%） |
+| **两步训练合计** | **448.18** | **284.35** | **308.86** |
+
+相对 BF16，FP32 两步多耗 163.83 秒（+57.6%），其中学生在线 rollout 多耗 102.09 秒，学生重放、反传和更新多耗 66.12 秒。FP16 两步比 BF16 多耗 24.51 秒（+8.6%）。
+
+#### 30 题评测
+
+三组各评测 MATH-500 原顺序前 30 题，每题一次，`τ=0.20`，单条最多生成 8,192 token。训练 rollout 和评测均开启重复退出。评测阶段包含模型加载、4 批生成和 Math-Verify 判分，单位为秒。 [FP32 阶段日志](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k/evaluation/responses.events.jsonl) · [BF16 阶段日志](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_bf16/evaluation/responses.events.jsonl) · [FP16 阶段日志](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_fp16/evaluation/responses.events.jsonl)
+
+| 评测阶段 | FP32 | BF16 | FP16 |
+|---|---:|---:|---:|
+| 数据读取和 tokenizer 加载 | 0.12 | 0.12 | 0.12 |
+| 加载 vLLM-RLT | 6.68 | 5.33 | 5.55 |
+| 4 批生成与判分 | 739.25（98.7%） | 677.55（98.8%） | 667.09（98.7%） |
+| 其余开销 | 2.89 | 2.92 | 2.97 |
+| **评测合计** | **748.95** | **685.92** | **675.73** |
+| **两步训练与评测合计** | **1,197.13** | **970.27** | **984.60** |
+
+相对 BF16，FP32 的评测墙钟增加 9.2%，两步训练与评测合计增加 23.4%。FP16 的评测墙钟减少 1.5%，两项合计增加 1.5%。吞吐以实际生成的新 token 除以对应批次的墙钟时间。FP32 的评测生成量比 BF16 少 25.4%，抵消了部分批次吞吐差距。 [逐题配对统计](../ep_loop_runs/rad_opd_math30_20261201/comparison.json)
+
+| 生成量与吞吐 | FP32 | BF16 | FP16 |
+|---|---:|---:|---:|
+| 训练 rollout 新 token | 47,098 | 37,742 | 42,943 |
+| 训练 rollout 吞吐（token/s） | 170.6 | 217.0 | 212.5 |
+| 评测新 token | 107,907 | 144,643 | 123,868 |
+| 评测批次吞吐（token/s） | 146.0 | 213.5 | 185.7 |
+
 ## verl LoopOPD 实际训练耗时
 
 2026-11-30 的正式跑次在单张 H100 上完成 **16 步**。每步用官方 vLLM 固定两轮生成 **4 题 × 4 条**在线回答，单条最多 **16,384** 个新 token。冻结的 HF 教师固定四轮，在同一批学生前缀上打分。随后由 verl 用全词表 Reverse KL 更新学生。学生 rollout 的显存比例为 `0.80`，关闭投机解码。 [训练配置](../ep_loop_runs/baselines/20261130_verl_loopopd/LoopOPD/resolved_config.json)

@@ -126,6 +126,7 @@ AIME 下列命令复现本轮的 9 组，使用实际评测的 30 题 JSONL 和�
 
 ```bash
 .venv/bin/python scripts/evaluate_stage_distillation.py --config configs/rad_opd.json --phase-zero --skip-native --write-token-ids \
+  --max-new-tokens 16384 \
   --data ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl \
   --output ep_loop_runs/ragged_aime2024/responses.jsonl
 ```

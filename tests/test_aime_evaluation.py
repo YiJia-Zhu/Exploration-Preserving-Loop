@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from ep_loop.config import load_config
 from ep_loop.data import ByteTokenizer, normalize_record
-from ep_loop.evaluation_data import (load_evaluation_records, benchmark_math_metrics,
+from ep_loop.evaluation_data import (load_evaluation_records, benchmark_math_metrics, evaluation_verifier,
                                      exclude_evaluation_overlaps)
 from ep_loop.inference import verify_integer_response
 
@@ -39,6 +39,21 @@ class AimeEvaluationTests(unittest.TestCase):
             path.write_text(''.join(json.dumps(row)+'\n' for row in examples()[:-1]))
             with self.assertRaisesRegex(ValueError,'all 30'):
                 load_evaluation_records(path, 89, 'aime', max_questions=4)
+
+    def test_math500_subset_and_boxed_symbolic_scoring(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'test.jsonl'
+            rows = [dict(unique_id=f'test/algebra/{index}.json', problem=f'Problem {index}',
+                         answer=r'\frac{1}{2}') for index in range(31)]
+            path.write_text(''.join(json.dumps(row) + '\n' for row in rows))
+            records, metadata = load_evaluation_records(path, 31, 'math500', max_questions=30)
+            self.assertEqual([r['id'] for r in records], [row['unique_id'] for row in rows[:30]])
+            self.assertEqual(metadata['benchmarks'], {'MATH-500': 30})
+        _, grade = evaluation_verifier('math500')
+        self.assertTrue(grade(r'First \boxed{2}, finally \boxed{\frac{2}{4}}', r'\frac{1}{2}')['correct'])
+        self.assertTrue(grade(r'Final \boxed{2\sqrt{3}}', r'\sqrt{12}')['correct'])
+        self.assertFalse(grade(r'First \boxed{\frac{1}{2}}, finally \boxed{2}', r'\frac{1}{2}')['correct'])
+        self.assertFalse(grade(r'Final $\frac{1}{2}$.', r'\frac{1}{2}')['correct'])
 
     def test_exact_problem_overlap_removed_without_answer_filtering(self):
         evaluation=[normalize_record(row) for row in examples()]

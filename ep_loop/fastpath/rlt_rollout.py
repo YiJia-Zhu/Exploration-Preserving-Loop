@@ -4,10 +4,11 @@ import time
 
 import torch
 
-from ep_loop.config import student_budget
+from ep_loop.config import student_budget, student_rlt_dtype
 from ep_loop.gpu_resources import record_gpu_memory
 from ep_loop.inference import GeneratedResponse
 from ep_loop.ragged import sample_training_threshold
+from ep_loop.repetition import REPETITION_FINISH_REASON
 from .rlt_actor import RltActor
 
 
@@ -39,7 +40,8 @@ def generate_rlt_rollouts(student, snapshot, config, records, update, generator,
         actor = RltActor.from_release(
             snapshot, gpu, Path(output) / 'rlt_rollout.log', loops=loops,
             max_model_len=max(len(request['input_ids']) for request in requests) + cap,
-            max_num_batched_tokens=4096, prefill_chunk_size=128, kv_block_size=64)
+            max_num_batched_tokens=4096, prefill_chunk_size=128, kv_block_size=64,
+            dtype=student_rlt_dtype(config))
     with actor:
         if actor.runtime['kv_layout'] != 'last_exited' or actor.runtime['executed_loops'] != loops:
             raise RuntimeError('Unexpected RAD-OPD rollout KV layout or prefill depth')
@@ -52,17 +54,18 @@ def generate_rlt_rollouts(student, snapshot, config, records, update, generator,
             for index, result, seconds in actor.iter_responses(requests):
                 tokens, depths = result['token_ids'], result['exit_depths']
                 ident, sample, seed = jobs[index]
-                stop = result['finish_reason'] == 'stop'
+                finish = result['finish_reason']
+                stop = finish == 'stop'
                 token_loops = len(requests[index]['input_ids']) * loops + sum(depths[1:])
                 if (not 0 < len(tokens) == len(depths) <= cap or depths[0] != loops
                         or any(not 1 <= depth <= loops for depth in depths)
-                        or result['finish_reason'] not in {'length', 'stop'}
+                        or finish not in {'length', 'stop', REPETITION_FINISH_REASON}
                         or stop != (tokens[-1] in student.stop_token_ids)
-                        or (not stop and len(tokens) != cap)
+                        or (finish == 'length' and len(tokens) != cap)
                         or result['executed_token_loops'] != token_loops):
                     raise RuntimeError(f'Invalid vLLM-RLT trajectory for {ident}/{sample}')
                 response = GeneratedResponse(tokens, depths, stop, token_loops, seconds,
-                                             execution_depths=depths, cache_policy='rlt_last_exited')
+                                             execution_depths=depths, cache_policy='rlt_last_exited', finish_reason=finish)
                 responses[index] = (ident, sample, response, seed)
                 observer.event('rlt_rollout_ready', update=update+1, id=ident, sample=sample,
                                weight_version=update, sampling_seed=seed,

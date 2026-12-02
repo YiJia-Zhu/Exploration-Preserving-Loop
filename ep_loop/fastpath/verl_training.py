@@ -1,4 +1,5 @@
 """Train Ouro LoopOPD and RAD-OPD with verl FSDP and external rollouts."""
+from contextlib import nullcontext
 import fcntl
 from functools import partial
 import gc
@@ -12,10 +13,10 @@ from tempfile import TemporaryDirectory
 import time
 from types import MethodType
 
-import numpy as np
 from tensordict import TensorDict
 import torch
 import torch.distributed as dist
+from torch.distributed.fsdp.sharded_grad_scaler import ShardedGradScaler
 from torch.utils.checkpoint import checkpoint
 from verl.trainer.config import CheckpointConfig
 from verl.trainer.ppo.core_algos import compute_policy_loss_vanilla, kl_penalty
@@ -31,6 +32,7 @@ from ep_loop.observability import RunLogger, append_jsonl, write_json
 from ep_loop.ouro import OuroBackend, load_ouro
 from ep_loop.ragged import replay_trace, sample_training_threshold
 from ep_loop.reproducibility import rank_seed, seed_everything
+from ep_loop.repetition import REPETITION_FINISH_REASON, first_repetition_start
 
 from .checkpoints import checkpoint_due
 from .rlt_rollout import generate_rlt_rollouts
@@ -39,35 +41,38 @@ from .rollout import RolloutBatcher
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def has_contiguous_repetition(token_ids):
-    """Detect at least eight full repeats of a 1–64 token period spanning 128 tokens or more."""
-    if len(token_ids) < 128:
-        return False
-
-    tokens = np.asarray(token_ids)
-    for period in range(1, min(64, len(tokens) // 8) + 1):
-        repeats = max(8, (128 + period - 1) // period)
-        mismatches = np.flatnonzero(tokens[period:] != tokens[:-period])
-        matching_runs = np.diff(mismatches, prepend=-1, append=len(tokens) - period) - 1
-        if (matching_runs >= (repeats - 1) * period).any():
-            return True
-    return False
+def select_training_prefixes(generated, mask_repetitive_suffix):
+    samples, lengths, repetition_starts = [], [], {}
+    for item in generated:
+        record, sample, response = item
+        length = len(response.token_ids)
+        start = first_repetition_start(response.token_ids) if mask_repetitive_suffix else None
+        if start is not None:
+            length = start
+            repetition_starts[record['id'], sample] = start
+        if length:
+            samples.append(item)
+            lengths.append(length)
+    return samples, lengths, repetition_starts
 
 
 @torch.no_grad()
-def build_batch(samples, teacher, loops, ragged):
+def build_batch(samples, teacher, loops, ragged, *, response_lengths=None):
     """Store one set of predictor positions and dense teacher states per response."""
     predictors, targets, depths = [], [], []
-    for record, _, response in samples:
+    if response_lengths is None:
+        response_lengths = [len(response.token_ids) for _, _, response in samples]
+    for (record, _, response), length in zip(samples, response_lengths, strict=True):
         prompt, tokens = record['input_ids'], response.token_ids
-        if not prompt or not tokens:
-            raise ValueError('OPD requires nonempty prompts and rollouts')
-        ids = torch.tensor(prompt + tokens[:-1])
+        if not prompt or not 0 < length <= len(tokens):
+            raise ValueError('OPD requires a nonempty prompt and a valid response prefix')
+        # Causal prediction at the last prompt token scores the first response token.
+        ids = torch.tensor(prompt + tokens[:length - 1])
         trace = teacher.response_trace(ids[None].to(teacher.device), loops, len(prompt) - 1)
         predictors.append(ids)
         targets.append(trace.states[-1].cpu())
         if ragged:
-            depths.append(torch.tensor(response.exit_depths))
+            depths.append(torch.tensor(response.exit_depths[:length]))
 
     lengths = torch.tensor([len(states) for states in targets])
     batch = TensorDict({
@@ -89,25 +94,25 @@ def readout_chunks(readout, student_states, teacher_states, chunk_size, checkpoi
     return [readout(predictors, targets) for predictors, targets in chunks]
 
 
-def reverse_kl(student, teacher_head, student_states, teacher_states, chunk_size, checkpoint_readout):
+def reverse_kl(student, teacher_readout, student_states, teacher_states, chunk_size, checkpoint_readout):
     def token_kl(predictors, targets):
         log_p = student.head(predictors).log_softmax(-1)
-        with torch.no_grad(), student.autocast():
-            log_q = teacher_head(targets).float().log_softmax(-1)
+        with torch.no_grad():
+            log_q = teacher_readout(targets).log_softmax(-1)
         return (log_p.exp() * (log_p - log_q)).sum(-1)
 
     return torch.cat(readout_chunks(token_kl, student_states, teacher_states, chunk_size, checkpoint_readout))
 
 
-def student_topk_reverse_kl(student, teacher_head, student_states, teacher_states, chunk_size,
+def student_topk_reverse_kl(student, teacher_readout, student_states, teacher_states, chunk_size,
                            checkpoint_readout, *, top_k, policy_config):
     """Rethinking OPD's only_stu/student_p gradient for one optimizer step per rollout batch."""
     def token_log_probs(predictors, targets):
         student_logits = student.head(predictors)
         values, ids = student_logits.topk(top_k, dim=-1)
         log_p = values - student_logits.logsumexp(-1, keepdim=True)
-        with torch.no_grad(), student.autocast():
-            teacher_logits = teacher_head(targets).float()
+        with torch.no_grad():
+            teacher_logits = teacher_readout(targets)
             log_q = teacher_logits.gather(-1, ids) - teacher_logits.logsumexp(-1, keepdim=True)
         return log_p, log_q
 
@@ -146,12 +151,13 @@ class OuroOPDEngine(FSDPEngine):
     def _build_module(self):
         model = super()._build_module()
         algorithm = self.opd_config['algorithm']
-        model.model.early_exit_gate.requires_grad_(False)
+        opt = self.opd_config['optimization']
         if algorithm['student_policy'] == 'ragged':
+            model.model.early_exit_gate.requires_grad_(False)
             model.config.ep_loop_student_policy = 'ragged'
         model.forward = MethodType(partial(
             opd_forward, loops=student_budget(self.opd_config),
-            precision=self.opd_config['optimization']['mixed_precision'],
+            precision=opt.get('student_mixed_precision', opt['mixed_precision']),
             detach_reused=algorithm.get('rad_detach_reused_kv', False),
         ), model)
         return model
@@ -160,10 +166,13 @@ class OuroOPDEngine(FSDPEngine):
         if len(micro_batch) != 1:
             raise ValueError('OPD trains one unpadded response per microbatch')
         batch = micro_batch.to(next(self.module.parameters()).device)
+        input_ids = batch['input_ids'].values()[None]
         depths = batch['exit_depths'].values() if 'exit_depths' in batch else None
-        response_loss = self.module(
-            batch['input_ids'].values()[None], batch['teacher_states'].values(), depths, loss_function,
-        )
+        long_ragged_replay = depths is not None and input_ids.is_cuda and input_ids.size(1) > 16_384
+        # Long replay keeps several rounds of KV for backward. Offload saved
+        # tensors without changing the precision or cutting the reused KV gradient.
+        with torch.autograd.graph.save_on_cpu(pin_memory=True) if long_ragged_replay else nullcontext():
+            response_loss = self.module(input_ids, batch['teacher_states'].values(), depths, loss_function)
         # Each retained response contributes equally after averaging its tokens.
         loss = response_loss.mean() / tu.get(micro_batch, 'opd_response_count')
         if not torch.isfinite(loss):
@@ -183,8 +192,10 @@ def save_update(engine, output, config, update, data_identity, data_rng, generat
     with TemporaryDirectory(prefix=f'.{folder.name}-', dir=folder.parent) as temporary:
         pending = Path(temporary) / 'checkpoint'
         engine.save_checkpoint(str(pending), global_step=update)
-        torch.save(dict(data_rng=data_rng.getstate(), rollout_rng=generator.get_state()),
-                   pending / 'sampling_state.pt')
+        state = dict(data_rng=data_rng.getstate(), rollout_rng=generator.get_state())
+        if engine.scaler is not None:
+            state['loss_scaler'] = engine.scaler.state_dict()
+        torch.save(state, pending / 'sampling_state.pt')
         write_json(pending / 'run_config.json', config)
         write_json(pending / 'checkpoint.complete.json', dict(
             completed_updates=update, world_size=1, resumable=True, training_backend='verl',
@@ -215,6 +226,8 @@ def restore_update(engine, resume, output, config, data_identity, data_rng, gene
     state = torch.load(resume / 'sampling_state.pt', map_location='cpu', weights_only=True)
     data_rng.setstate(state['data_rng'])
     generator.set_state(state['rollout_rng'])
+    if engine.scaler is not None:
+        engine.scaler.load_state_dict(state['loss_scaler'])
     copy_resume_metrics(resume, output, completed)
     return completed
 
@@ -274,13 +287,15 @@ def collect_samples(engine, student, batcher, config, records, indices, update, 
 def train_updates(config, output, device, observer, resume, stop_after_updates):
     opt, algorithm, rollout, implementation = (config[k] for k in ('optimization', 'algorithm', 'rollout', 'implementation'))
     ragged = algorithm['student_policy'] == 'ragged'
-    drop_repetitive = rollout.get('drop_repetitive', False)
+    mask_repetitive_suffix = rollout.get('mask_repetitive_suffix', False)
     student_top_k = config.get('distillation', {}).get('student_top_k', 0)
     student_loops, teacher_loops = student_budget(config), algorithm['teacher_max_loops']
-    precision = opt['mixed_precision']
+    teacher_precision = opt['mixed_precision']
+    student_precision = opt.get('student_mixed_precision', teacher_precision)
     clip_grad = opt.get('gradient_clip_norm')
     model_dir = (ROOT / config['model']['path']).resolve()
-    with observer.stage('model_load', echo=True, student_loops=student_loops, teacher_loops=teacher_loops):
+    with observer.stage('model_load', echo=True, student_loops=student_loops, teacher_loops=teacher_loops,
+                        student_mixed_precision=student_precision, teacher_mixed_precision=teacher_precision):
         model = HFModelConfig(
             path=str(model_dir), trust_remote_code=True, use_remove_padding=False,
             enable_gradient_checkpointing=opt['gradient_checkpointing'],
@@ -288,7 +303,8 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
         )
         engine = OuroOPDEngine(
             model, FSDPEngineConfig(
-                fsdp_size=1, use_orig_params=True, use_remove_padding=False, use_torch_compile=False,
+                fsdp_size=1, model_dtype='fp32', use_orig_params=True,
+                use_remove_padding=False, use_torch_compile=False,
                 # Ragged replay calls each Ouro layer's forward to pass its explicit KV.
                 wrap_policy={'disable': True} if ragged else {},
                 mixed_precision=dict(param_dtype='fp32', reduce_dtype='fp32', buffer_dtype='fp32'),
@@ -299,8 +315,12 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
             ), CheckpointConfig(), config=config,
         )
         engine.initialize()
-        student = OuroBackend(engine.module, precision)
-        teacher, _ = load_ouro(model_dir, 'cpu', precision, gradient_checkpointing=False)
+        if student_precision == 'fp16':
+            # verl also uses this scaler when FSDP casts parameters to FP16.
+            # Here autocast is local to Ouro, with FP32 FSDP parameters.
+            engine.scaler = ShardedGradScaler(growth_interval=400)
+        student = OuroBackend(engine.module, student_precision)
+        teacher, _ = load_ouro(model_dir, 'cpu', teacher_precision, gradient_checkpointing=False)
         teacher.model.eval().requires_grad_(False)
     tokenizer = model.tokenizer
     with observer.stage('data_prepare', echo=True):
@@ -322,7 +342,7 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
         ))
 
     def readout(student, states, targets):
-        return readout_loss(student, teacher_head, states, targets, implementation['readout_chunk_size'],
+        return readout_loss(student, teacher.head, states, targets, implementation['readout_chunk_size'],
                             implementation['checkpoint_readout'])
 
     begin = time.perf_counter()
@@ -342,39 +362,51 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
                                    hf_cuda_allocated_bytes=torch.cuda.memory_allocated(device))
                 generated = collect_samples(engine, student, batcher, config, records, indices, update,
                                             generator, output, observer)
-                dropped = set()
-                samples = generated
-                if drop_repetitive:
-                    dropped = {(record['id'], sample) for record, sample, response in generated
-                               if has_contiguous_repetition(response.token_ids)}
-                    samples = [(record, sample, response) for record, sample, response in generated
-                               if (record['id'], sample) not in dropped]
-                    observer.event('rollout_repetition_filter', echo=True, update=step, rollout_batch=rollout_batch,
+                samples, loss_lengths, repetition_starts = select_training_prefixes(generated, mask_repetitive_suffix)
+                loss_tokens = sum(loss_lengths)
+                if mask_repetitive_suffix:
+                    masked_tokens = sum(len(response.token_ids) for _, _, response in generated) - loss_tokens
+                    observer.event('rollout_repetition_mask', echo=True, update=step, rollout_batch=rollout_batch,
                                    generated_responses=len(generated), kept_responses=len(samples),
-                                   dropped_samples=sorted(dropped))
+                                   masked_responses=len(repetition_starts), masked_tokens=masked_tokens,
+                                   dropped_samples=sorted(key for key, start in repetition_starts.items() if start == 0))
                 if not samples:
                     observer.event('update_skipped', echo=True, update=step, rollout_batch=rollout_batch,
-                                   reason='all_rollouts_repetitive')
+                                   reason='no_rollout_tokens_after_repetition_mask')
                     continue
                 with observer.stage('teacher_forward_batch', echo=True, update=step, teacher_loops=teacher_loops):
                     teacher.model.to(device)
-                    batch = build_batch(samples, teacher, teacher_loops, ragged)
+                    batch = build_batch(samples, teacher, teacher_loops, ragged, response_lengths=loss_lengths)
                     teacher.model.to('cpu')
                     teacher_head.to(device)
                 with observer.stage('verl_train_batch', echo=True, update=step, responses=len(samples)):
                     engine.to('cuda')
+                    scaler = engine.scaler
                     with engine.train_mode():
-                        result = engine.train_batch(batch, readout)
+                        for _ in range(16):
+                            scale = scaler.get_scale() if scaler is not None else None
+                            result = engine.train_batch(batch, readout)
+                            gradient_norm = float(result['metrics']['grad_norm'])
+                            if math.isfinite(gradient_norm):
+                                break
+                            # verl skipped the optimizer step. Retry the same
+                            # trajectories and teacher states at the reduced scale.
+                            if scaler is None or scaler.get_scale() >= scale:
+                                raise FloatingPointError('Nonfinite OPD gradient norm')
+                            observer.event('fp16_loss_scale_backoff', echo=True, update=step,
+                                           previous_scale=scale, loss_scale=scaler.get_scale())
+                        else:
+                            raise FloatingPointError('Nonfinite OPD gradients after FP16 loss scale retries')
                     teacher_head.to('cpu')
-                    gradient_norm = float(result['metrics']['grad_norm'])
-                    if not math.isfinite(gradient_norm):
-                        raise FloatingPointError('Nonfinite OPD gradient norm')
                     loss = sum(result['loss'])
                     del result, batch
                 row = dict(update=step, mean_response_loss=loss, gradient_norm=gradient_norm,
                            responses=len(samples),
                            response_tokens=sum(len(response.token_ids) for _, _, response in samples),
-                           truncated_responses=sum(not response.reached_eos for _, _, response in samples),
+                           loss_tokens=loss_tokens,
+                           truncated_responses=sum(response.finish_reason == 'length' for _, _, response in samples),
+                           repetition_stopped_responses=sum(response.finish_reason == REPETITION_FINISH_REASON
+                                                           for _, _, response in generated),
                            student_executed_loops=None if ragged else student_loops,
                            teacher_executed_loops=teacher_loops,
                            teacher_weight_version='initial', teacher_distribution='full_vocab',
@@ -382,8 +414,10 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
                 if student_top_k:
                     row.update(teacher_distribution='student_top_k', distillation_loss='reverse_kl_policy_gradient',
                                student_top_k=student_top_k)
-                if drop_repetitive:
-                    row.update(generated_responses=len(generated), dropped_repetitive_responses=len(dropped))
+                if mask_repetitive_suffix:
+                    row.update(generated_responses=len(generated), repetition_masked_responses=len(repetition_starts),
+                               repetition_masked_tokens=masked_tokens,
+                               dropped_repetitive_responses=len(generated) - len(samples))
                 if ragged:
                     depth_sum = sum(sum(response.exit_depths[1:]) for _, _, response in samples)
                     decode_tokens = row['response_tokens'] - len(samples)
@@ -397,15 +431,17 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
                     for record, sample, response in generated:
                         entry = dict(
                             update=step, id=record['id'], sample=sample, problem_sha256=record['problem_sha256'],
-                            tokens=response.token_ids, reached_eos=response.reached_eos,
+                            tokens=response.token_ids, reached_eos=response.reached_eos, finish_reason=response.finish_reason,
                             text=tokenizer.decode(response.token_ids) if implementation['write_rollout_text'] else None,
                             student_exit_depths=response.exit_depths, executed_token_loops=response.executed_token_loops,
                         )
                         if ragged:
                             entry['exit_threshold'] = sample_training_threshold(
                                 algorithm['rad_tau'], config['seed'], record['problem_sha256'], update)
-                        if drop_repetitive:
-                            entry['dropped_for_repetition'] = (record['id'], sample) in dropped
+                        if mask_repetitive_suffix:
+                            start = repetition_starts.get((record['id'], sample))
+                            entry.update(repetition_start=start, dropped_for_repetition=start == 0,
+                                         loss_tokens=len(response.token_ids) if start is None else start)
                         append_jsonl(output / 'rollouts_rank0.jsonl', entry)
                 append_jsonl(output / 'metrics.jsonl', row)
                 observer.event('update_metrics', echo=True, update=step, metrics=row)

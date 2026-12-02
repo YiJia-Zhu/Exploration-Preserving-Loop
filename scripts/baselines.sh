@@ -57,15 +57,15 @@ fi
 
 for method in "${methods[@]}"; do
     screen_method=0
-    quick_method=0
+    template=${METHOD_CONFIGS[$method]}
     if (( screen )) && [[ $method == LoopOPD ]]; then
         screen_method=1
     fi
     if (( quick )) && [[ $method == RAD-OPD ]]; then
-        quick_method=1
+        template=configs/rad_opd_quick.json
     fi
 
-    config_json=$("$TRAIN_PYTHON" -B - "${METHOD_CONFIGS[$method]}" "$screen_method" "$quick_method" <<'PY'
+    config_json=$("$TRAIN_PYTHON" -B - "$template" "$screen_method" <<'PY'
 import importlib.util
 import json
 import os
@@ -75,7 +75,7 @@ import sys
 from ep_loop.config import assets_status, load_config, validate_training_config
 from ep_loop.evaluation_data import load_evaluation_records
 
-template, screen, quick = sys.argv[1:]
+template, screen = sys.argv[1:]
 config = load_config(template)
 data, rollout, opt, evaluation, implementation = (
     config[key] for key in ('data', 'rollout', 'optimization', 'evaluation', 'implementation')
@@ -87,9 +87,6 @@ for name, section, key in (
 ):
     if name in os.environ:
         section[key] = int(os.environ[name])
-if quick == '1':
-    opt['updates'] = 2
-    evaluation['max_questions'] = 4
 opt['global_batch_size'] = rollout['prompts_per_batch'] * rollout['responses_per_prompt']
 if 'BASELINE_MAX_NEW_TOKENS' in os.environ:
     limit = int(os.environ['BASELINE_MAX_NEW_TOKENS'])
@@ -110,14 +107,16 @@ if not assets['ready']:
     sys.exit(json.dumps(assets, ensure_ascii=False, indent=2))
 load_evaluation_records(Path(evaluation['data_path']), evaluation['expected_examples'], evaluation['suite'],
                         max_questions=evaluation.get('max_questions'))
+if evaluation['suite'] == 'math500' and importlib.util.find_spec('math_verify') is None:
+    sys.exit('MATH-500 判分需要 requirements-core.txt 中的 math-verify')
 print(json.dumps(config, ensure_ascii=False, indent=2))
 PY
     )
 
     output="$BASELINE_RUN_ROOT/$method"
     launch_config="$output/launch_config.json"
-    read -r updates eval_data < <("$TRAIN_PYTHON" -B -c \
-        'import json, sys; c = json.load(sys.stdin); print(c["optimization"]["updates"], c["evaluation"]["data_path"])' \
+    read -r updates eval_suite eval_data < <("$TRAIN_PYTHON" -B -c \
+        'import json, sys; c = json.load(sys.stdin); e = c["evaluation"]; print(c["optimization"]["updates"], e["suite"], e["data_path"])' \
         <<< "$config_json")
     update_dir=$(printf 'update_%06d' "$updates")
     checkpoint_dir="$output/checkpoints/$update_dir"
@@ -130,7 +129,7 @@ PY
         printf '%q ' "${screen_command[@]}"
         printf '\n'
     fi
-    eval_output="$output/evaluation/aime2024/responses.jsonl"
+    eval_output="$output/evaluation/$eval_suite/responses.jsonl"
     train_command=("$TRAIN_PYTHON" -u scripts/train_stage_distillation.py
         --config "$launch_config" --output "$output" --device cuda)
     eval_command=("$TRAIN_PYTHON" -u)
@@ -184,7 +183,12 @@ import json
 from pathlib import Path
 import sys
 
-for group, result in json.loads(Path(sys.argv[1]).read_text())['results'].items():
-    print(f"AIME 2024 {group} Pass@1 {result['avg_at_4']:.2%} | Pass@4 {result['pass_at_4']:.2%}")
+report = json.loads(Path(sys.argv[1]).read_text())
+benchmark = ', '.join(report['data']['benchmarks'])
+for group, result in report['results'].items():
+    score = f"{benchmark} {group} Pass@1 {result['avg']:.2%}"
+    if (pass_at_4 := result.get('p_at_4', result.get('pass_at_4'))) is not None:
+        score += f" | Pass@4 {pass_at_4:.2%}"
+    print(score)
 PY
 done

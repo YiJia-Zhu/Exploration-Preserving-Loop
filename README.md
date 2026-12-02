@@ -82,21 +82,25 @@ bash scripts/baselines.sh RAD-OPD --quick --dry-run
 
 全量回归测试还会读取 `models/huginn-0125/` 下的官方 `raven_config_minimal.py` 和 `raven_modeling_minimal.py`。准备好模型源码后运行 `.venv/bin/python -m pytest -q`。[Huginn 固定版本](configs/huginn_math_base.json)
 
-Phase 0 先用非 Thinking Ouro 和 BBH 复现 Ragged KV 图 1(c)，随后在 AIME 2024 上测试原始 Thinking 权重。固定 1／2／4 轮和**原生 Ouro KV** 用官方 vLLM，**Ragged KV** 用 vLLM-RLT `LAST_EXITED`。[复现方案](docs/ragged_kv_reproduction.md)
+Phase 0 先用非 Thinking Ouro 和 BBH 复现 Ragged KV 图 1(c)，随后在 AIME 2024 上测试原始 Thinking 权重。固定 1／2／4 轮和**原生 Ouro KV** 用官方 vLLM，**Ragged KV** 用 vLLM-RLT `LAST_EXITED`。默认 AIME 配置每条最多生成 32,768 个新 token。[复现方案](docs/ragged_kv_reproduction.md)
 
 ```bash
 .venv/bin/python scripts/evaluate_stage_distillation.py --config configs/rad_opd.json --phase-zero \
   --data data/aime/aime2024.jsonl --output ep_loop_runs/rad_phase0/responses.jsonl
 ```
 
-去掉 `--dry-run` 即开始训练。脚本核验最后一步的 `huggingface/` 权重后自动评测 AIME 2024。LoopOPD 训练 16 步，按固定两轮评测，保留输入和逐条回答。
+去掉 `--dry-run` 即开始训练。脚本核验最后一步的 `huggingface/` 权重后自动评测 MATH-500，每条最多生成 8,192 个新 token，并保留输入和逐条回答。LoopOPD 训练 16 步，按固定两轮评测全量 500 题，每题生成 4 条。
 
 | RAD-OPD 档位 | 训练步数 | 自动评测 | 评测阈值 |
 | --- | ---: | --- | --- |
-| 正式跑（默认） | 16 | Step 16，全部 30 题 × 每题 4 条 | `0.20 / 0.40` |
-| 快测 `--quick` | 2 | Step 2，按原顺序取前 4 题 × 每题 4 条 | `0.20 / 0.40` |
+| 正式跑（默认） | 8 | Step 8，每个阈值测全部 500 题，每题生成 4 条 | `0.20 / 0.40` |
+| 快测 `--quick` | 2 | Step 2，每个阈值按原顺序取前 30 题，每题生成 1 条，最多生成 8,192 token | `0.20 / 0.40` |
 
-两档均复用教师筛出的 45 道 DAPO 题，固定种子 `42`，每步 4 题 × 每题 4 条，训练阈值 `τ=0.20`。学生用 vLLM-RLT `LAST_EXITED` 生成，甄别出连续重复的轨迹后用 Top-16 Reverse KL 策略梯度更新。训练和评测的上限均为 1,024 输入 token 加 31,744 生成 token。评测预算切片按同一条回答的前缀计算。
+两档均复用教师筛出的 45 道 DAPO 题，根种子为 `42`，训练使用全词表 Reverse KL，top-p 为 `0.7`。两档每步 4 题 × 4 条，每条训练 rollout 上限 4,096 token，从第一步起固定训练阈值 `τ=0.20`。正式档学习率为 `1e-6`，快测为 `1e-5`。评测预算切片按同一条回答的前缀计算。[正式配置](configs/rad_opd_top16.json) · [快测配置](configs/rad_opd_quick.json)
+
+生成默认使用 vLLM 的重复检测口径。输出末尾有 1–64 token 的片段连续重复 8 次即停止，按 `finish_reason=repetition` 记录。正式档和快测档均使用截至停止位置的完整在策略回答，并汇报参与更新的 `loss_tokens`。启用 `rollout.mask_repetitive_suffix` 时，教师打分和学生重放只覆盖重复段之前的前缀。
+
+RAD-OPD 正式档和快测档的学生在线 rollout、学生重放、冻结四轮教师打分和 checkpoint 评测均默认使用 FP32。`optimization.student_mixed_precision` 和 `optimization.mixed_precision` 分别控制学生和教师前向，均取 `"none"` 表示 FP32。在线 rollout 和评测的 vLLM-RLT 权重和 KV 也使用 FP32，评测可用 `--rlt-dtype` 覆盖。LoopOPD 默认使用 FP32 学生前向和 BF16 混合精度教师打分。
 
 ```bash
 bash scripts/baselines.sh LoopOPD --screen
@@ -104,7 +108,7 @@ bash scripts/baselines.sh RAD-OPD
 bash scripts/baselines.sh RAD-OPD --quick
 ```
 
-LoopOPD 训练和筛题直接使用 DAPO 原始的 `Answer:` 提示，AIME 评测使用 `\boxed{}` 提示。两种提示的上限均为 1,024 prompt token，最多生成 31,744 新 token。`--screen` 从原始 DAPO Parquet 去重、排除标签冲突后，按种子 `42` 抽取 512 道长度合格的题。每条筛题回答的种子由根种子、题目哈希及样本编号派生。四轮教师每题生成四次，至少两次答对且 EOS 后，再由初始两轮学生生成四次，至少两次 EOS 且可解析出整数答案即可。筛选计划、题池和回答记录写入本次运行的 `screening/`。
+LoopOPD 训练和筛题直接使用 DAPO 原始的 `Answer:` 提示，最多生成 31,744 个新 token。MATH-500 评测要求把最终答案放入 `\boxed{}`，用 Math-Verify 判定数学等价。两种提示的上限均为 1,024 prompt token。`--screen` 从原始 DAPO Parquet 去重、排除标签冲突后，按种子 `42` 抽取 512 道长度合格的题。每条筛题回答的种子由根种子、题目哈希及样本编号派生。四轮教师每题生成四次，至少两次答对且 EOS 后，再由初始两轮学生生成四次，至少两次 EOS 且可解析出整数答案即可。筛选计划、题池和回答记录写入本次运行的 `screening/`。
 
 RAD-OPD 用 vLLM-RLT 生成并记录退出轨迹。verl 反向前用 `torch.where` 重放各轮有效 KV，梯度沿复用 KV 回传到浅轮。可设置 `algorithm.rad_detach_reused_kv=true` 或 `algorithm.rad_tau.fixed` 做消融。 [训练代码与记录口径](docs/project_structure.md#6-rad-opd-训练实现)
 

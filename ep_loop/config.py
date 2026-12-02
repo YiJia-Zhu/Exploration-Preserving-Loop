@@ -18,6 +18,12 @@ def student_budget(config):
     return a["student_max_loops"] if a.get("student_policy", "fixed") != "fixed" else a["student_loops"]
 
 
+def student_rlt_dtype(config):
+    opt = config["optimization"]
+    precision = opt.get("student_mixed_precision", opt["mixed_precision"])
+    return {"none": "float32", "bf16": "bfloat16", "fp16": "float16"}[precision]
+
+
 def merge(base, override):
     result = copy.deepcopy(base)
     for key, value in override.items():
@@ -258,10 +264,20 @@ def validate_training_config(config):
             'Training uses verl with configs/loopopd.json or configs/rad_opd.json. '
             'Use a pre-screened JSONL to filter questions.'
         )
-    if config['optimization']['mixed_precision'] not in {'bf16', 'none'}:
-        raise ValueError('verl OPD supports BF16 forward or FP32 throughout')
-    if type(config['rollout'].get('drop_repetitive', False)) is not bool:
-        raise ValueError('rollout.drop_repetitive must be a boolean')
+    opt = config['optimization']
+    teacher_precision = opt['mixed_precision']
+    student_precision = opt.get('student_mixed_precision', teacher_precision)
+    if teacher_precision not in ('bf16', 'none'):
+        raise ValueError('verl OPD teacher precision must be bf16 or none (FP32)')
+    student_precisions = ('bf16', 'none', 'fp16') if mode == HF_RAD_OPD else ('bf16', 'none')
+    if student_precision not in student_precisions:
+        raise ValueError(f'verl OPD student precision must be one of {student_precisions} for {mode}')
+    rollout = config['rollout']
+    for key in ('mask_repetitive_suffix', 'drop_repetitive'):
+        if key in rollout and type(rollout[key]) is not bool:
+            raise ValueError(f'rollout.{key} must be a boolean')
+    if 'drop_repetitive' in rollout:
+        rollout.setdefault('mask_repetitive_suffix', rollout.pop('drop_repetitive'))
     student_top_k = config.get('distillation', {}).get('student_top_k', 0)
     if type(student_top_k) is not int or student_top_k < 0:
         raise ValueError('distillation.student_top_k must be a nonnegative integer')

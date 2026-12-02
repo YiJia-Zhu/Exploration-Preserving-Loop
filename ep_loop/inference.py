@@ -7,6 +7,7 @@ import time
 import torch
 
 from .ouro import evaluation_mode
+from .repetition import REPETITION_FINISH_REASON, has_repeating_suffix
 
 
 @dataclass
@@ -21,6 +22,11 @@ class GeneratedResponse:
     coda_token_positions: int = 0
     cache_policy: str = "none"
     physical_kv_token_slots: int | None = None
+    finish_reason: str | None = None
+
+    def __post_init__(self):
+        if self.finish_reason is None:
+            self.finish_reason = 'stop' if self.reached_eos else 'length'
 
 
 def sample_token(logits, temperature, top_p, generator):
@@ -37,7 +43,7 @@ def sample_token(logits, temperature, top_p, generator):
 def generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
              generator, endpoint="fixed", exit_threshold=0.9, use_cache=True,
              observer=None, log_context=None, progress=False, progress_desc="Generate", progress_position=2,
-             forced_token_ids=None, *, ignore_eos=False):
+             forced_token_ids=None, *, ignore_eos=False, min_new_tokens=0):
     if forced_token_ids is not None:
         if ignore_eos:
             raise ValueError("Forced trajectories use their recorded EOS boundaries")
@@ -58,7 +64,7 @@ def generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
         try:
             response = _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
                                  generator, endpoint, exit_threshold, use_cache, observer, bar, forced_token_ids,
-                                 ignore_eos)
+                                 ignore_eos, min_new_tokens)
         finally:
             if bar is not None:
                 # Persist the actual final count even for sub-second responses
@@ -66,6 +72,7 @@ def generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
                 bar.refresh()
                 bar.close()
         stats.update(response_tokens=len(response.token_ids), reached_eos=response.reached_eos,
+            finish_reason=response.finish_reason,
             generation_seconds=response.seconds, executed_token_loops=response.executed_token_loops,
             backfill_token_loops=response.backfill_token_loops, cache_policy=response.cache_policy,
             mean_exit_depth=sum(response.exit_depths)/len(response.exit_depths))
@@ -73,7 +80,8 @@ def generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
 
 
 def _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
-              generator, endpoint, exit_threshold, use_cache, observer, bar, forced_token_ids, ignore_eos):
+              generator, endpoint, exit_threshold, use_cache, observer, bar, forced_token_ids, ignore_eos,
+              min_new_tokens):
     started = time.perf_counter()
     ids = torch.tensor([input_ids], dtype=torch.long, device=backend.device)
     if max_new_tokens < 1:
@@ -85,6 +93,7 @@ def _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
     eos_ids = backend.stop_token_ids
     token_loops, backfill, coda = 0, 0, 0
     decode_stats = None
+    finish_reason = 'length'
     with evaluation_mode(backend.model), backend.generation_context(), ExitStack() as phases:
         for step in range(max_new_tokens):
             if observer and step == 1:
@@ -118,7 +127,12 @@ def _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
                     executed_token_loops=token_loops,backfill_token_loops=backfill)
             if bar is not None and bar.update(1):
                 bar.set_postfix(depth=chosen, refresh=False)
-            if not ignore_eos and token in eos_ids:
+            if not ignore_eos and len(response) >= min_new_tokens and token in eos_ids:
+                finish_reason = 'stop'
+                break
+            if (forced_token_ids is None and min_new_tokens <= len(response) < max_new_tokens
+                    and has_repeating_suffix(response)):
+                finish_reason = REPETITION_FINISH_REASON
                 break
             new_token = ids.new_tensor([[token]])
             cache = trace.cache
@@ -133,8 +147,9 @@ def _generate(backend, input_ids, loops, max_new_tokens, temperature, top_p,
         slots = trace.cache.physical_slots
     elif use_cache and endpoint == "fixed":
         slots = token_loops
-    return GeneratedResponse(response, depths, not ignore_eos and response[-1] in eos_ids, token_loops,
-                             time.perf_counter()-started, execution_depths, backfill, coda, policy, slots)
+    return GeneratedResponse(response, depths, finish_reason == 'stop', token_loops,
+                             time.perf_counter()-started, execution_depths, backfill, coda, policy, slots,
+                             finish_reason=finish_reason)
 
 
 def last_boxed(text):

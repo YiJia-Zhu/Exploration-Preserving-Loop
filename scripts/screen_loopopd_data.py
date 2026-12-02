@@ -87,6 +87,7 @@ def screen_model(config, tokenizer, records, loops, role, gpu, output, observer)
                 accepted_counts[record['id']] += qualified
                 row = dict(id=record['id'], problem_sha256=record['problem_sha256'], sample=sample, seed=seed,
                            response_tokens=len(response.token_ids), reached_eos=response.reached_eos,
+                           finish_reason=response.finish_reason,
                            qualified=qualified, text=text, **verdict)
                 stream.write(json.dumps(row, ensure_ascii=False) + '\n')
                 stream.flush()

@@ -24,6 +24,8 @@
   },
   "evaluation": {
     "data_path": "ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl",
+    "max_new_tokens": 16384,
+    "budget_slices": [2048, 4096, 8192, 16384],
     "ragged_thresholds": [0.20, 0.45]
   },
   "implementation": {

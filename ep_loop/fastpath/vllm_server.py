@@ -14,6 +14,7 @@ import sysconfig
 import time
 from ep_loop.fastpath.actor import align_teacher_traces, validate_weight_workers, leader_teacher_traces
 from ep_loop.fastpath.speculation import ngram_speculative_config, validate_ngram_actor
+from ep_loop.repetition import REPETITION_DETECTION, vllm_repetition_detection
 
 vllm_version = version('vllm')
 modern = tuple(int(x) for x in vllm_version.split('.')[:2]) >= (0, 26)
@@ -72,6 +73,7 @@ def main():
             os.environ['VLLM_USE_V2_MODEL_RUNNER']='1'
         with redirect_stdout(sys.stderr):
             from vllm import LLM,SamplingParams
+            repetition_detection = vllm_repetition_detection()
             extra={}
             if args.rollout_ngram:
                 extra['speculative_config']=ngram_speculative_config()
@@ -98,6 +100,7 @@ def main():
                     ep_loop_teacher_trace=args.teacher_trace,
                     ep_loop_stop_threshold=args.stop_threshold,ep_loop_native_threshold=args.native_threshold),**extra)
         runtime=dict(vllm_version=vllm_version,attention_backend=args.attention_backend,
+                     repetition_detection=REPETITION_DETECTION,
                      native_fixed_student=native_fixed,teacher_trace=args.teacher_trace,
                      native_readout=native_readout,
                      native_threshold=args.native_threshold if native_readout else None,
@@ -148,7 +151,8 @@ def main():
                         start=time.perf_counter()
                         try:
                             sampling=[SamplingParams(max_tokens=1,temperature=1.,seed=42+i,
-                                      logprobs=None,detokenize=False) for i,_ in enumerate(request['requests'])]
+                                      logprobs=None,detokenize=False,
+                                      repetition_detection=repetition_detection) for i,_ in enumerate(request['requests'])]
                             outputs=engine.generate([dict(prompt_token_ids=r['input_ids']) for r in request['requests']],
                                                     sampling,use_tqdm=False)
                         finally:
@@ -165,7 +169,7 @@ def main():
                         sampling=[SamplingParams(temperature=r['temperature'],top_p=r['top_p'],
                             max_tokens=r['max_new_tokens'],seed=r['seed'],logprobs=request.get('logprobs',20),
                             min_tokens=r.get('min_new_tokens',0),ignore_eos=r.get('ignore_eos',False),
-                            detokenize=False) for r in request['requests']]
+                            detokenize=False,repetition_detection=repetition_detection) for r in request['requests']]
                         before=counters()
                         if native_readout:
                             engine.collective_rpc('ep_begin_native_readout')

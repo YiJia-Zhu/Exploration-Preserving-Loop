@@ -24,13 +24,14 @@
       "fixed": null
     }
   },
-  "rollout": {"max_new_tokens": 16384, "use_cache": true},
+  "optimization": {"student_mixed_precision": "none"},
+  "rollout": {"max_new_tokens": 16384, "use_cache": true, "mask_repetitive_suffix": true},
   "evaluation": {
     "student_policy": "ragged",
     "student_loops": [4],
-    "max_new_tokens": 16384,
+    "max_new_tokens": 32768,
     "ragged_thresholds": [0.15, 0.20, 0.25, 0.30, 0.45, 0.75],
-    "budget_slices": [2048, 4096, 8192, 16384],
+    "budget_slices": [2048, 4096, 8192, 16384, 32768],
     "samples_per_problem": 4,
     "expected_examples": 30,
     "suite": "aime",

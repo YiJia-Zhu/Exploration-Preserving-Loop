@@ -12,7 +12,7 @@
     "teacher_top_k": null,
     "stop_loss_weight": 0.0
   },
-  "optimization": {"updates": 16, "global_batch_size": 16},
+  "optimization": {"updates": 16, "global_batch_size": 16, "student_mixed_precision": "none"},
   "rollout": {"prompts_per_batch": 4, "responses_per_prompt": 4},
   "screening": {"candidate_questions": 512},
   "evaluation": {
@@ -20,9 +20,11 @@
     "student_policy": "fixed",
     "student_loops": [2],
     "samples_per_problem": 4,
-    "data_path": "ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl",
-    "expected_examples": 30,
-    "suite": "aime"
+    "max_new_tokens": 8192,
+    "data_path": "../huggingface_datasets/MATH-500/test.jsonl",
+    "expected_examples": 500,
+    "suite": "math500",
+    "scope": "MATH-500 boxed answers scored with Math-Verify"
   },
   "distillation": {"question_filter": "all", "require_eos": false},
   "implementation": {

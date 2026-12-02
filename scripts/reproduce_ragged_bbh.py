@@ -23,6 +23,7 @@ from ep_loop.evaluation_data import ouro_evaluation_group, rad_pass_metrics
 from ep_loop.fastpath.actor import VllmActor
 from ep_loop.fastpath.rlt_actor import RltActor, verified_release
 from ep_loop.reproducibility import SAMPLE_SEED_SCHEME, sample_seed
+from ep_loop.repetition import REPETITION_DETECTION, REPETITION_FINISH_REASON
 from scripts.prepare_ragged_bbh import (
     DATASET, DATASET_REVISION, DEFAULT_FRONTIER_DIR, PER_TASK, PROMPT_REVISION, SEED, TASKS,
 )
@@ -41,7 +42,8 @@ CORE = ('fixed_2', 'fixed_4', *(f'ragged_{tau:.2f}' for tau in THRESHOLDS))
 CONTRASTS = (('ragged_0.20', 'ragged_0.30'), ('ragged_0.30', 'fixed_2'), ('ragged_0.30', 'fixed_4'))
 LEGACY_CONTRASTS = (('ragged_0.20', 'ragged_0.28'), ('ragged_0.28', 'fixed_2'), ('ragged_0.28', 'fixed_4'))
 ROLLOUTS = 4
-SAMPLING = dict(max_new_tokens=1024, temperature=1.0, top_p=.7, top_k=0)
+SAMPLING = dict(max_new_tokens=1024, temperature=1.0, top_p=.7, top_k=0,
+                repetition_detection=REPETITION_DETECTION)
 GENERATION_SEED = 42
 REQUESTS_PER_BATCH = 8
 VLLM_PYTHON = ROOT / 'ep_loop_envs/vllm026/bin/python'
@@ -143,6 +145,7 @@ def make_native_plan(args):
     native = [dict(case, name=f"native_{case['threshold']:.2f}", endpoint='native', backend='vllm',
                    experiment_group=ouro_evaluation_group('native', case['loops'])) for case in ragged]
     plan.update(cases=native, stages={'native': [case['name'] for case in native]},
+                sampling={**plan['sampling'], 'repetition_detection': REPETITION_DETECTION},
                 engines={'vllm': plan['engines']['vllm']}, contrasts=[],
                 completions={'native': len(native) * plan['questions'] * plan['samples_per_question']},
                 base_plan=dict(path=project_relative_path(args.base_plan, ROOT),
@@ -300,7 +303,7 @@ def generate_case(actor, tokenizer, case, pending, batch_size):
             example, sample, request = batch[index]
             tokens, depths = response['token_ids'], response['exit_depths']
             if (not 0 < len(tokens) <= request['max_new_tokens'] or len(depths) != len(tokens)
-                    or depths[0] != case['loops'] or response['finish_reason'] not in ('stop', 'length')
+                    or depths[0] != case['loops'] or response['finish_reason'] not in ('stop', 'length', REPETITION_FINISH_REASON)
                     or (response['finish_reason'] == 'length' and len(tokens) != request['max_new_tokens'])):
                 raise RuntimeError(f"Invalid completion for {case['name']}/{example['id']}/{sample}")
             execution_depths = depths
@@ -317,7 +320,7 @@ def generate_case(actor, tokenizer, case, pending, batch_size):
                        prompt_sha256=example['prompt_sha256'], prompt_tokens=len(request['input_ids']),
                        seed=request['seed'], target=example['target'], parsed_answer=parsed, correct=correct,
                        text=text, tokens=tokens, exit_depths=depths, execution_depths=execution_depths,
-                       reached_eos=response['finish_reason'] == 'stop',
+                       reached_eos=response['finish_reason'] == 'stop', finish_reason=response['finish_reason'],
                        seconds=seconds, executed_token_loops=response['executed_token_loops'])
 
 
@@ -355,7 +358,9 @@ def summarize_case(rows):
                                              if total_decode else None),
                   readout_depth_one_fraction=readouts[1] / total_decode if total_decode else None,
                   mean_response_tokens=mean(len(row['tokens']) for row in rows),
-                  truncation_rate=mean(not row['reached_eos'] for row in rows),
+                  truncation_rate=mean(row.get('finish_reason', 'stop' if row['reached_eos'] else 'length') == 'length'
+                                       for row in rows),
+                  repetition_stop_rate=mean(row.get('finish_reason') == REPETITION_FINISH_REASON for row in rows),
                   no_answer_rate=mean(row['parsed_answer'] is None for row in rows),
                   executed_token_loops=sum(row['executed_token_loops'] for row in rows),
                   generation_seconds_sum=sum(row['seconds'] for row in rows))

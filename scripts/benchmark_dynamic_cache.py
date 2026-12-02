@@ -136,7 +136,8 @@ def main():
                 with gate_context(), fixed_init(cached), patch('ep_loop.inference.sample_token',
                         new=lambda *args: torch.tensor([next(tokens)], device=device)):
                     out = generate(backend, prompt, args.loops, args.new_tokens, 1., 1.,
-                        torch.Generator(device=device).manual_seed(42), 'learned', .5, cached)
+                        torch.Generator(device=device).manual_seed(42), 'learned', .5, cached,
+                        min_new_tokens=args.new_tokens)
                 assert out.token_ids == suffix and out.exit_depths == schedule
                 return out
 

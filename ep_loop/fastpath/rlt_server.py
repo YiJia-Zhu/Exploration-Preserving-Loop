@@ -2,10 +2,33 @@
 import argparse
 from contextlib import redirect_stdout
 from dataclasses import replace
+from enum import Enum
 import json
 import sys
 import time
 import traceback
+
+from ep_loop.repetition import REPETITION_DETECTION, REPETITION_FINISH_REASON, has_repeating_suffix
+
+
+class RepetitionFinishReason(str, Enum):
+    REPETITION = REPETITION_FINISH_REASON
+
+
+def install_repetition_stop(scheduler, min_tokens_by_id):
+    record_token = scheduler._record_token
+
+    def record_with_repetition(request, token, depth):
+        if record_token(request, token, depth):
+            return True
+        tokens = request.generated_token_ids
+        if len(tokens) >= min_tokens_by_id[request.request_id] and has_repeating_suffix(tokens):
+            # RLT retires this request through its normal finish path.
+            request.finish_reason = RepetitionFinishReason.REPETITION
+            return True
+        return False
+
+    scheduler._record_token = record_with_repetition
 
 
 def execution_token_loops(output, params, prefill_loops):
@@ -27,6 +50,7 @@ def main():
     parser.add_argument('--max-num-batched-tokens', type=int)
     parser.add_argument('--prefill-chunk-size', type=int)
     parser.add_argument('--kv-block-size', type=int)
+    parser.add_argument('--dtype', choices=('bfloat16', 'float16', 'float32'), default='bfloat16')
     parser.add_argument('--attention-backend', default='triton')
     parser.add_argument('--eager', action='store_true')
     parser.add_argument('--async-scheduling', action='store_true')
@@ -49,6 +73,8 @@ def main():
             from vllm_rlt.engine.stage_engine import StageEngine
             from vllm_rlt.models import AutoModelForCausalLM, ModelConfig, resolve_model_config
 
+            if args.dtype == 'float32':
+                torch.set_float32_matmul_precision('highest')
             source, revision, values = resolve_model_config(args.model)
             # RAD-OPD records its rollout policy in the Hugging Face checkpoint.
             if values.get('model_type') == 'ouro' and values.get('ep_loop_student_policy') == 'ragged':
@@ -63,7 +89,7 @@ def main():
             config = replace(config, model_specific_config=replace(
                 config.model_specific_config, total_ut_steps=args.loops))
             model = AutoModelForCausalLM.from_pretrained(
-                source, revision=revision, model_config=config, device='cuda:0', dtype=torch.bfloat16)
+                source, revision=revision, model_config=config, device='cuda:0', dtype=getattr(torch, args.dtype))
             scheduler = SchedulerConfig(**{
                 name: getattr(args, name)
                 for name in ('max_num_seqs', 'max_num_batched_tokens', 'prefill_chunk_size')
@@ -83,10 +109,15 @@ def main():
                     async_scheduling=args.async_scheduling, static_buffers=args.async_scheduling,
                     pad_to_power_of_two=args.async_scheduling),
             )
+            min_tokens_by_id = {}
+            install_repetition_stop(engine.scheduler, min_tokens_by_id)
         effective = engine.scheduler.config
         runtime = dict(
             ready=True, executed_loops=args.loops, backend='vllm-rlt',
             module_path=vllm_rlt.__file__,
+            weight_dtype=str(next(model.parameters()).dtype).removeprefix('torch.'),
+            kv_dtype=str(engine.cache_manager.dtype).removeprefix('torch.'),
+            float32_matmul_precision=torch.get_float32_matmul_precision(),
             attention_backend=args.attention_backend, async_scheduling=args.async_scheduling,
             kv_layout=cache_config.layout, torch_version=torch.__version__, cuda_version=torch.version.cuda,
             gpu_memory_utilization=cache_config.gpu_memory_utilization,
@@ -96,8 +127,10 @@ def main():
             max_num_batched_tokens=effective.max_num_batched_tokens,
             prefill_chunk_size=effective.prefill_chunk_size,
             kv_block_size=engine.cache_manager.block_size,
+            kv_storage_depths=engine.cache_manager.storage_depths,
             kv_tokens=engine.cache_manager.num_blocks * engine.cache_manager.block_size,
             speculative_config=None,
+            repetition_detection=REPETITION_DETECTION,
         )
         print(json.dumps(dict(event='rlt_engine_ready', **runtime)), file=sys.stderr, flush=True)
         emit(runtime)
@@ -111,6 +144,7 @@ def main():
             start = time.perf_counter()
             first_token_times = {}
             params_by_id = {}
+            min_tokens_by_id.clear()
             with redirect_stdout(sys.stderr):
                 for index, request in enumerate(message['requests']):
                     if len(request['input_ids']) + request['max_new_tokens'] > args.max_model_len:
@@ -122,12 +156,15 @@ def main():
                         min_loops=request.get('min_loops', args.loops), max_loops=args.loops,
                         exit_threshold=request.get('exit_threshold', 1.0), **stop_options)
                     params_by_id[str(index)] = params
+                    min_tokens_by_id[str(index)] = request.get('min_new_tokens', 0)
                     engine.add_request(str(index), request['input_ids'], params)
                 while engine.has_unfinished_requests():
                     for output in engine.step():
                         elapsed = time.perf_counter() - start
-                        if output.token_ids:
-                            first_token_times.setdefault(output.request_id, elapsed)
+                        if output.token_ids and output.request_id not in first_token_times:
+                            first_token_times[output.request_id] = elapsed
+                            print(json.dumps(dict(event='rlt_request_first_token', request_id=output.request_id,
+                                                  seconds=elapsed)), file=sys.stderr, flush=True)
                         if not output.finished:
                             continue
                         ids = output.token_ids

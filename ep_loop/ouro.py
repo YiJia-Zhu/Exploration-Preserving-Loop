@@ -215,10 +215,11 @@ and the original cached fixed-depth baseline remain on the author's path.
             torch.clear_autocast_cache()
 
     def autocast(self):
-        if self.device.type == "cuda" and self.mixed_precision == "bf16":
+        dtype = {"bf16": torch.bfloat16, "fp16": torch.float16}.get(self.mixed_precision)
+        if self.device.type == "cuda" and dtype is not None:
             # Separate contexts prevent no_grad teacher casts from masking
             # gradients through the same shared weights in D-LoopOPD.
-            return torch.autocast("cuda", dtype=torch.bfloat16,
+            return torch.autocast("cuda", dtype=dtype,
                                   cache_enabled=getattr(self, "_generation_cast_cache", False))
         return nullcontext()
 

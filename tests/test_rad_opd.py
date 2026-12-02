@@ -106,6 +106,39 @@ class RadOpdTests(unittest.TestCase):
                 self.assertEqual(response.token_ids, expected)
                 self.assertEqual(response.reached_eos, not ignore_eos)
 
+    def test_sampled_repetition_stops_on_eighth_copy(self):
+        backend = self.backend()
+        pattern = [35, 36]
+        with patch('ep_loop.inference.sample_token', side_effect=map(torch.tensor, pattern * 8)):
+            response = generate(backend, [1, 5, 7], 4, 64, 1., 1., torch.Generator(),
+                                endpoint='ragged', exit_threshold=1.)
+        self.assertEqual(response.token_ids, pattern * 8)
+        self.assertEqual(response.finish_reason, 'repetition')
+        self.assertFalse(response.reached_eos)
+
+    @unittest.skipUnless(find_spec('vllm_rlt'), 'requires vLLM-RLT')
+    def test_rlt_stops_repetitive_requests_through_scheduler(self):
+        from vllm_rlt import SamplingParams
+        from vllm_rlt.core.scheduler import Scheduler
+        from vllm_rlt.request import Request, RequestOutput
+        from ep_loop.fastpath.rlt_server import install_repetition_stop
+
+        scheduler = Scheduler.__new__(Scheduler)
+        scheduler.eos_token_ids = (2,)
+        install_repetition_stop(scheduler, {'repeat': 0, 'fixed_budget': 16, 'eos': 0})
+        for name, cap, pattern, reason in (
+            ('repeat', 64, [8, 9] * 8, 'repetition'),
+            ('fixed_budget', 16, [9] * 16, 'length'),
+            ('eos', 64, [9] * 7 + [2], 'stop'),
+        ):
+            request = Request(name, [1, 5], SamplingParams(max_tokens=cap))
+            for token in pattern[:-1]:
+                self.assertFalse(scheduler._record_token(request, token, 4))
+            self.assertTrue(scheduler._record_token(request, pattern[-1], 4))
+            result = RequestOutput.from_request(request)
+            self.assertEqual(result.token_ids, pattern)
+            self.assertEqual(result.finish_reason, reason)
+
     def test_reused_kv_gradient_reaches_shallow_projection_unless_detached(self):
         for detach in (False, True):
             old = [torch.ones(1, 1, 2, 1, requires_grad=True) for _ in range(2)]
@@ -156,15 +189,42 @@ class RadOpdTests(unittest.TestCase):
                          {'p_at_1': .125, 'p_at_4': .5})
         self.assertIsNone(rad_pass_metrics({'a': [1]})['p_at_4'])
 
-    @unittest.skipUnless(find_spec('verl'), 'requires verl')
-    def test_verl_rollout_repetition_requires_a_long_exact_run(self):
-        from ep_loop.fastpath.verl_training import has_contiguous_repetition
+    def test_detects_first_eight_copy_repetition(self):
+        from ep_loop.repetition import first_repetition_start
 
-        self.assertTrue(has_contiguous_repetition([9] * 128))
-        self.assertTrue(has_contiguous_repetition([999] + list(range(64)) * 8 + [999]))
-        self.assertFalse(has_contiguous_repetition([9] * 127))
-        self.assertFalse(has_contiguous_repetition(list(range(64)) * 7))
-        self.assertFalse(has_contiguous_repetition((list(range(16)) * 7 + [999]) * 2))
+        self.assertEqual(first_repetition_start([9] * 8), 0)
+        self.assertEqual(first_repetition_start([998, 999] + list(range(64)) * 8 + [999]), 2)
+        self.assertIsNone(first_repetition_start([9] * 7))
+        self.assertIsNone(first_repetition_start(list(range(65)) * 8))
+        self.assertIsNone(first_repetition_start((list(range(16)) * 7 + [999]) * 2))
+
+    @unittest.skipUnless(find_spec('verl'), 'requires verl')
+    def test_verl_masks_repetitive_suffix_and_keeps_prefix_in_batch(self):
+        from ep_loop.fastpath.verl_training import build_batch, select_training_prefixes
+        from verl.utils import tensordict_utils as tu
+
+        record = dict(id='question', input_ids=[1, 15, 27])
+        iterations = [4, 1, 3]
+        normal = GeneratedResponse([42, 39, 2], iterations, True, 0)
+        repeated = GeneratedResponse([42, 39, 17] + [65, 66] * 8, iterations + [1] * 16,
+                                     False, 0, finish_reason='repetition')
+        generated = [(record, sample, repeated if sample == 0 else normal) for sample in range(16)]
+        samples, lengths, starts = select_training_prefixes(generated, mask_repetitive_suffix=True)
+        self.assertEqual(len(samples), 16)
+        self.assertEqual(lengths, [3] * 16)
+        self.assertEqual(starts, {('question', 0): 3})
+        teacher = self.backend()
+        teacher.model.eval()
+        batch = build_batch(samples, teacher, 4, True, response_lengths=lengths)
+        self.assertEqual(tu.get(batch, 'opd_response_count'), 16)
+        self.assertEqual(batch['input_ids'][0].tolist(), [1, 15, 27, 42, 39])
+        self.assertEqual(batch['exit_depths'][0].tolist(), iterations)
+        self.assertEqual(len(batch['teacher_states'][0]), 3)
+        self.assertEqual(batch['loss_mask'].sum().item(), 48)
+        self.assertEqual(len(repeated.token_ids), 19)
+
+        empty = GeneratedResponse([65] * 8, [4] + [1] * 7, False, 0, finish_reason='repetition')
+        self.assertEqual(select_training_prefixes([(record, 0, empty)], True), ([], [], {('question', 0): 0}))
 
     @unittest.skipUnless(find_spec('verl'), 'requires verl')
     def test_verl_microbatches_match_opd_loss_and_gradients(self):
@@ -174,7 +234,7 @@ class RadOpdTests(unittest.TestCase):
         from torch.distributed import init_process_group, destroy_process_group
         from torch.distributed.fsdp import FullyShardedDataParallel
         from verl.utils.fsdp_utils import get_fsdp_wrap_policy
-        from verl.workers.config import DistillationLossConfig
+        from verl.workers.config import DistillationLossConfig, FSDPOptimizerConfig
         from verl.workers.engine.utils import prepare_micro_batches
 
         directory = TemporaryDirectory()
@@ -204,6 +264,9 @@ class RadOpdTests(unittest.TestCase):
                 engine.opd_config = config
                 with patch.object(FSDPEngine, '_build_module', return_value=student.model):
                     model = engine._build_module()
+                gate_parameters = tuple(model.model.early_exit_gate.parameters())
+                gate_ids = {id(p) for p in gate_parameters}
+                self.assertEqual([p.requires_grad for p in gate_parameters], [not ragged, not ragged])
                 engine.module = FullyShardedDataParallel(
                     model, device_id=torch.device('cpu'), use_orig_params=True,
                     auto_wrap_policy=None if ragged else get_fsdp_wrap_policy(model),
@@ -211,9 +274,9 @@ class RadOpdTests(unittest.TestCase):
 
                 def readout(backend, states, targets):
                     if top_k:
-                        return student_topk_reverse_kl(backend, teacher.model.lm_head, states, targets, 2, True,
+                        return student_topk_reverse_kl(backend, teacher.head, states, targets, 2, True,
                                                        top_k=top_k, policy_config=policy)
-                    return reverse_kl(backend, teacher.model.lm_head, states, targets, 2, True)
+                    return reverse_kl(backend, teacher.head, states, targets, 2, True)
 
                 actual = 0
                 for row in microbatches:
@@ -243,8 +306,93 @@ class RadOpdTests(unittest.TestCase):
                 torch.testing.assert_close(actual, expected, atol=2e-7, rtol=3e-4)
                 expected.backward()
                 for parameter, target in zip(student.model.parameters(), reference.model.parameters(), strict=True):
-                    torch.testing.assert_close(parameter.grad, target.grad, atol=3e-6, rtol=3e-4)
+                    if not ragged and id(parameter) in gate_ids:
+                        self.assertIsNone(target.grad)
+                        if parameter.grad is not None:
+                            self.assertEqual(torch.count_nonzero(parameter.grad).item(), 0)
+                    else:
+                        torch.testing.assert_close(parameter.grad, target.grad, atol=3e-6, rtol=3e-4)
+                if ragged:
+                    self.assertTrue(all(p.grad is None for p in gate_parameters))
                 self.assertTrue(all(p.grad is None for p in teacher.model.parameters()))
+
+                if not top_k:
+                    # Compare the first AdamW update with the unwrapped PyTorch objective.
+                    opt = config['optimization']
+                    optimizer_args = dict(lr=opt['learning_rate'], weight_decay=opt['weight_decay'],
+                                          betas=tuple(opt['betas']))
+                    engine.optimizer_config = FSDPOptimizerConfig(
+                        **optimizer_args, clip_grad=float('inf'), override_optimizer_config={'eps': opt['eps']},
+                    )
+                    engine.optimizer = engine._build_optimizer(engine.module)
+                    engine._qat_enabled = False
+                    old_optimizer = torch.optim.AdamW(reference.model.parameters(), **optimizer_args, eps=opt['eps'])
+                    initial = [param.detach().clone() for param in reference.model.parameters()]
+                    torch.nn.utils.clip_grad_norm_(reference.model.parameters(), float('inf'))
+                    old_optimizer.step()
+                    engine.optimizer_step()
+                    for param, target, before in zip(student.model.parameters(), reference.model.parameters(),
+                                                     initial, strict=True):
+                        if ragged or id(param) not in gate_ids:
+                            torch.testing.assert_close(param.detach() - before, target.detach() - before,
+                                                       atol=6e-8, rtol=2e-3)
+                    if not ragged:
+                        # Older fixed-depth checkpoints contain no AdamW state for the gate.
+                        engine.optimizer.load_state_dict(old_optimizer.state_dict())
+
+    @unittest.skipUnless(find_spec('verl') and torch.cuda.is_available(), 'requires verl and CUDA')
+    def test_fp32_student_keeps_offloaded_teacher_readout_in_bf16(self):
+        from ep_loop.fastpath.verl_training import FSDPEngine, OuroOPDEngine, student_topk_reverse_kl
+        from verl.workers.config import DistillationLossConfig
+
+        if not torch.cuda.is_bf16_supported():
+            self.skipTest('requires CUDA BF16 support')
+        config = load_config(DEFAULT_CONFIG)
+        opt = config['optimization']
+        teacher = self.backend()
+        teacher.mixed_precision = opt['mixed_precision']
+        teacher.model.cuda().eval().requires_grad_(False)
+        student_model = self.backend().model.cuda().train()
+        student_model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant': False})
+
+        observed = {}
+        for name, module in (
+            ('teacher_attention', teacher.model.model.layers[0].self_attn.q_proj),
+            ('teacher_head', teacher.model.lm_head),
+            ('student_attention', student_model.model.layers[0].self_attn.q_proj),
+            ('student_head', student_model.lm_head),
+        ):
+            hook = module.register_forward_hook(
+                lambda _module, _args, result, name=name: observed.setdefault(name, set()).add(result.dtype))
+            self.addCleanup(hook.remove)
+
+        ids = torch.tensor([[1, 15, 27, 42, 39]], device='cuda')
+        depths = torch.tensor([4, 1, 3], device='cuda')
+        targets = teacher.response_trace(ids, 4, 2).states[-1].cpu()
+        teacher.model.cpu()
+        teacher.model.lm_head.cuda()
+        engine = OuroOPDEngine.__new__(OuroOPDEngine)
+        engine.opd_config = config
+        with patch.object(FSDPEngine, '_build_module', return_value=student_model):
+            model = engine._build_module()
+        policy = DistillationLossConfig(loss_mode='k1', use_task_rewards=False, use_policy_gradient=True)
+
+        def readout(student, states, targets):
+            return student_topk_reverse_kl(student, teacher.head, states, targets, 2, True,
+                                           top_k=16, policy_config=policy)
+
+        head = model.lm_head.weight
+        before = head.detach().clone()
+        optimizer = torch.optim.AdamW(model.parameters(), lr=opt['learning_rate'])
+        model(ids, targets.cuda(), depths, readout).backward()
+        optimizer.step()
+        self.assertEqual(observed, dict(teacher_attention={torch.bfloat16}, teacher_head={torch.bfloat16},
+                                        student_attention={torch.float32}, student_head={torch.float32}))
+        self.assertEqual(head.dtype, torch.float32)
+        self.assertEqual(head.grad.dtype, torch.float32)
+        self.assertEqual(optimizer.state[head]['exp_avg'].dtype, torch.float32)
+        self.assertFalse(torch.equal(before, head))
+        self.assertIsNone(teacher.model.lm_head.weight.grad)
 
     def test_initial_thresholds_are_shared_by_questions_in_each_update(self):
         tau = load_config(DEFAULT_CONFIG)['algorithm']['rad_tau']

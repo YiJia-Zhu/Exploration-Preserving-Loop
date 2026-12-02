@@ -9,19 +9,33 @@
   "algorithm": {
     "rad_tau": {
       "initial_thresholds": [],
-      "fixed": 0.20
+      "fixed": 0.20,
+      "low_probability": 0.8,
+      "low_range": [0.18, 0.40],
+      "anchors": [0.40, 0.50, 0.60, 1.0]
     }
   },
+  "optimization": {
+    "updates": 8,
+    "learning_rate": 1e-6,
+    "mixed_precision": "none",
+    "student_mixed_precision": "none"
+  },
   "rollout": {
-    "max_new_tokens": 31744,
-    "drop_repetitive": true
+    "max_new_tokens": 4096,
+    "top_p": 0.7,
+    "mask_repetitive_suffix": false
   },
   "distillation": {
-    "student_top_k": 16
+    "student_top_k": 0
   },
   "evaluation": {
-    "max_new_tokens": 31744,
+    "data_path": "../huggingface_datasets/MATH-500/test.jsonl",
+    "expected_examples": 500,
+    "suite": "math500",
+    "scope": "MATH-500 boxed answers scored with Math-Verify",
+    "max_new_tokens": 8192,
     "ragged_thresholds": [0.20, 0.40],
-    "budget_slices": [2048, 4096, 8192, 16384, 31744]
+    "budget_slices": [2048, 4096, 8192]
   }
 }

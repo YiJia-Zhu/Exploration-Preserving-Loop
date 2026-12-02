@@ -59,18 +59,20 @@ def main():
     if args.smoke or args.device!='cuda':p.error('vLLM evaluation requires CUDA; use HF training modes for CPU smoke checks')
     from transformers import AutoTokenizer
     from ep_loop.data import prompt_ids
-    from ep_loop.inference import verify_integer_response,math_metrics
+    from ep_loop.inference import math_metrics
     from ep_loop.observability import RunLogger
     from ep_loop.reproducibility import sample_seed
+    from ep_loop.repetition import REPETITION_DETECTION, REPETITION_FINISH_REASON
     from ep_loop.fastpath.actor import VllmActor
     from ep_loop.fastpath.parallel import gpu_groups
     tensor_parallel_size=config['implementation'].get('vllm_tensor_parallel_size',1)
     if backend=='vllm-rlt' and tensor_parallel_size!=1:
         p.error('vLLM-RLT evaluation uses one replica per GPU; set evaluation config TP to 1')
     inference_groups=gpu_groups(devices,tensor_parallel_size)
-    from ep_loop.evaluation_data import load_evaluation_records, benchmark_math_metrics
+    from ep_loop.evaluation_data import load_evaluation_records, benchmark_math_metrics, evaluation_verifier
     if args.output.exists():raise FileExistsError(args.output)
     settings=dict(config['evaluation'])
+    settings['repetition_detection']=REPETITION_DETECTION
     if backend=='vllm-rlt':
         for key in ('rlt_max_num_seqs','rlt_max_num_batched_tokens','rlt_prefill_chunk_size'):
             if key in settings and (type(settings[key]) is not int or settings[key] < 1):
@@ -86,8 +88,10 @@ def main():
     samples=args.samples_per_problem if args.samples_per_problem is not None else settings['samples_per_problem']
     if samples<1:raise ValueError('samples-per-problem must be positive')
     settings['samples_per_problem']=samples
-    records,data_metadata=load_evaluation_records(args.data,settings.get('expected_examples'),settings.get('suite'))
+    records,data_metadata=load_evaluation_records(args.data,settings.get('expected_examples'),
+        settings.get('suite'),max_questions=settings.get('max_questions'))
     if not records or len({row['id'] for row in records})!=len(records):raise ValueError('Unique nonempty evaluation records required')
+    verifier,verify_response=evaluation_verifier(settings.get('suite'))
     directory=(args.checkpoint or ROOT/config['model']['path']).resolve()
     tokenizer=AutoTokenizer.from_pretrained(directory,local_files_only=True)
     encoded=[prompt_ids(tokenizer,record,config['model']['enable_thinking'],
@@ -162,11 +166,11 @@ def main():
                                     policy=endpoint,max_loops=loops,sample=job['sample'],
                                     sampling_seed=sample_seed(config['seed'],record['problem_sha256'],job['sample']),
                                     text=text,response_tokens=len(response['token_ids']),reached_eos=response['finish_reason']=='stop',
+                                    finish_reason=response['finish_reason'],
                                     actual_student_exit_depths=response['exit_depths'],actual_execution_depths=[loops]*len(response['token_ids']),
                                     executed_token_loops=response['executed_token_loops'],backfill_token_loops=0,coda_token_positions=0,
                                     cache_policy=cache_policy,gpu=gpu,
-                                    **({'request_elapsed_seconds':seconds} if backend=='vllm-rlt' else {'batch_wall_seconds':seconds}),
-                                    **verify_integer_response(text,record['answer'],record['messages']))
+                                    **({'request_elapsed_seconds':seconds} if backend=='vllm-rlt' else {'batch_wall_seconds':seconds}))
                                 messages.put(('row',row))
                     except BaseException as error:messages.put(('error',error))
                     finally:messages.put(('done',gpu))
@@ -177,6 +181,8 @@ def main():
                         kind,value=messages.get()
                         if kind=='error':raise value
                         if kind=='done':done+=1;continue
+                        # Math-Verify uses signal.alarm and must run on the main thread.
+                        value.update(verify_response(value['text'],value['reference_answer'],value['messages']))
                         rows.append(value);output.write(json.dumps(value,ensure_ascii=False)+'\n');output.flush()
                         observer.event('evaluation_sample_complete',echo=True,id=value['id'],sample=value['sample'],gpu=value['gpu'],response_tokens=value['response_tokens'])
                         bar.update(1)
@@ -194,7 +200,8 @@ def main():
                     mean_response_tokens=sum(row['response_tokens'] for row in rows)/len(rows),
                     correct_responses=sum(row['correct'] for row in rows),
                     accuracy=sum(row['correct'] for row in rows)/len(rows),
-                    backfill_token_loops=0,truncated_responses=sum(not row['reached_eos'] for row in rows))
+                    backfill_token_loops=0,truncated_responses=sum(row['finish_reason']=='length' for row in rows),
+                    repetition_stopped_responses=sum(row['finish_reason']==REPETITION_FINISH_REASON for row in rows))
                 all_results+=rows
     # Stable content ordering despite parallel completion; seeds already depend
     # only on the original problem fingerprint and sample, never GPU/shard order.
@@ -209,6 +216,7 @@ def main():
         tensor_parallel_size=tensor_parallel_size,inference_gpu_groups=inference_groups,
         cpu_threads_per_process=cpu_threads,
         data=data_metadata,
+        verifier=verifier,
         backend=backend,
         inference_python=sys.executable if backend=='vllm-rlt' else config['implementation'].get('vllm_python_bin') or os.environ.get('VLLM_PYTHON_BIN') or sys.executable,
         attention_backend=settings.get('rlt_attention_backend','triton') if backend=='vllm-rlt' else config['implementation'].get('vllm_attention_backend') or os.environ.get('VLLM_ATTENTION_BACKEND'),

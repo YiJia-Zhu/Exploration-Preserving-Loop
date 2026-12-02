@@ -135,3 +135,50 @@ KL 为回答内按 token 平均、再按每步 16 条平均的 Reverse KL，单�
 
 未筛选训练的历史运行还记录了教师唤醒 CUDA OOM，以及第 3、7 步教师引擎初始化失败。后续恢复完成了 16 步，上方的评测和训练表均来自已完成的记录。 [教师唤醒错误](../ep_loop_runs/rad_opd_rlt_vllm_16k_retry_SNsDmG/failed_teacher_wake/failure.json) · [第 3 步初始化错误](../ep_loop_runs/rad_opd_rlt_vllm_16k_retry_SNsDmG/failed_teacher_start_step3/failure.json) · [第 7 步初始化错误](../ep_loop_runs/rad_opd_rlt_vllm_16k_retry_SNsDmG/failed_teacher_start_step7/failure.json) · [未筛选训练汇总](../ep_loop_runs/rad_opd_rlt_vllm_16k_retry_SNsDmG/summary.json)
 
+## MATH-500 快测（2026-12-01）
+
+各组使用 MATH-500 原顺序前 30 题、每题 1 条，配对题目哈希与采样种子。采样温度为 1.0，top-p 为 0.7，上限为 8,192 新 token，使用 Math-Verify 判分。输出末尾的 1–64-token 片段连续重复 8 次时停止。Dense 4-Loop 用官方 vLLM 0.26，动态组用 vLLM-RLT 按表中精度加载权重和 KV。平均解码轮数排除 prefill 预测的首个 token。 [Dense 4-Loop 汇总](../ep_loop_runs/rad_opd_math30_20261201/dense4_8k/responses.summary.json) · [原始 Ragged KV 汇总](../ep_loop_runs/rad_opd_math30_20261201/base_rlt_8k/responses.summary.json) · [RAD-OPD 汇总](../ep_loop_runs/rad_opd_math30_20261201/fp32_fullkl/RAD-OPD/evaluation/math500/responses.summary.json)
+
+快测训练从教师筛出的 45 道 DAPO 题抽样，训练 2 步，每步 4 题 × 2 条，生成上限 4,096 tokens，学习率为 `1e-5`。训练按题采样 `τ`，以 80% 概率均匀采样 `[0.18, 0.32]`，其余概率在 `0.60 / 1.0` 之间均匀采样。学生生成和 No-Detach 重放均使用 FP32，初始四轮教师使用 BF16 混合精度，优化全词表 Reverse KL。导出的退出门权重和偏置共 2,049 个值均与原权重逐元素一致。两步共 16 条 rollout，其中 12 条达到长度上限，4 条 EOS 并答对。 [当时的快测配置](../ep_loop_runs/rad_opd_math30_20261201/fp32_fullkl/RAD-OPD/resolved_config.json) · [训练指标](../ep_loop_runs/rad_opd_math30_20261201/fp32_fullkl/RAD-OPD/metrics.jsonl) · [rollout 引擎日志](../ep_loop_runs/rad_opd_math30_20261201/fp32_fullkl/RAD-OPD/rlt_rollout.log)
+
+| 实验组 | 权重 | 学生精度 | `τ` | Pass@1 | 平均实际解码轮数 | 平均新 token | 平均 token-loop | 重复退出 | 8K 截断 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Dense 4-Loop | 原模型 | BF16 | — | 80.0%（24/30） | 4.000 | 2,773 | 11,625 | 0 | 4 |
+| Ragged KV | 原模型 | FP32 | 0.20 | 36.7%（11/30） | 2.343 | 5,148 | 12,599 | 8 | 8 |
+| Ragged KV | RAD-OPD Step 2 | FP32 | 0.20 | 53.3%（16/30） | 2.083 | 4,598 | 10,112 | 2 | 10 |
+| Ragged KV | RAD-OPD 短题池 Step 2 | FP32 | 0.20 | 63.3%（19/30） | 2.085 | 3,597 | 8,035 | 1 | 7 |
+| Ragged KV | RAD-OPD 短题池 Step 2 | BF16 | 0.20 | 50.0%（15/30） | 2.126 | 4,821 | 10,786 | 5 | 11 |
+| Ragged KV | RAD-OPD 短题池 Step 2 | FP16 | 0.20 | 60.0%（18/30） | 2.240 | 4,129 | 9,783 | 1 | 10 |
+| Ragged KV | 原模型 | FP32 | 0.40 | 83.3%（25/30） | 2.523 | 2,830 | 7,677 | 0 | 4 |
+| Ragged KV | RAD-OPD Step 2 | FP32 | 0.40 | 76.7%（23/30） | 2.586 | 3,555 | 9,728 | 0 | 8 |
+
+在 `τ=0.20`，相对原始 Ragged KV 有 6 题由错转对、1 题由对转错，净增 5 题，平均 token-loop 减少 19.7%。在 `τ=0.40`，训练后比 Dense 4-Loop 少答对 1 题，平均 token-loop 减少 16.3%。同阈值的原始 Ragged KV 比训练后多答对 2 题，平均 token-loop 也更低。这是同一批 30 题的单次采样结果。 [逐题配对统计](../ep_loop_runs/rad_opd_math30_20261201/comparison.json)
+
+45 题模型在 `τ=0.20` 达到 8K 上限的 10 条回答均没有可提取的最终答案。短题池从同一批 DAPO 题中保留 19 道题，要求四轮教师在 4,096 tokens 内至少两次答对并正常 EOS。对照运行仅调整题池，16 条训练 rollout 的长度截断从 12 条降到 8 条，生成量从 60,683 降到 47,098 tokens。规范化完整题面检查在训练题池和这 30 道测试题之间检出 0 条重合。 [短预算筛题记录](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k/screening.json) · [短题池训练指标](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k/training/metrics.jsonl)
+
+FP32 短题池 checkpoint 在 `τ=0.20` 相对原始 Ragged KV 新答对 8 题，原来答对的 11 题全部保留。相对 45 题模型净增 3 题，平均实际解码轮数从 2.083 变为 2.085，平均 token-loop 减少 20.5%。相对 Dense 4-Loop 还差 5 题，平均 token-loop 减少 30.9%。快测结果均来自单次两步训练，短题池 checkpoint 只测了 `τ=0.20`。 [FP32 短题池评测汇总](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k/evaluation/responses.summary.json) · [逐题配对统计](../ep_loop_runs/rad_opd_math30_20261201/comparison.json)
+
+短题池精度消融同时将学生 rollout、重放和评测从 FP32 切到 BF16，教师沿用 BF16 混合精度，AdamW 主权重保留 FP32。两组逐条配对了 16 条训练请求的题目、阈值和种子，以及 30 条评测请求的题目和种子。BF16 相对 FP32 有 2 题由错转对、6 题由对转错，净少答对 4 题，平均 token-loop 增加 34.2%。单卡训练墙钟时间由 7 分 28 秒降至 4 分 44 秒，评测由 12 分 29 秒降至 11 分 26 秒。 [BF16 配置](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_bf16/config.json) · [BF16 评测汇总](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_bf16/evaluation/responses.summary.json) · [精度消融配对统计](../ep_loop_runs/rad_opd_math30_20261201/comparison.json)
+
+FP16 沿用同一短题池和配对设置，学生 rollout 的权重和 KV、学生重放混合精度以及评测的权重和 KV 均切到 FP16。学生重放启用动态损失缩放，两步均以初始缩放值完成更新。FP16 相对 FP32 有 3 题由错转对、4 题由对转错，平均 token-loop 增加 21.8%。相对 BF16 净增 3 题。单卡训练用时 5 分 09 秒，评测用时 11 分 16 秒。 [FP16 配置](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_fp16/config.json) · [FP16 评测汇总](../ep_loop_runs/rad_opd_math30_20261201/teacher_short_4k_fp16/evaluation/responses.summary.json) · [精度消融配对统计](../ep_loop_runs/rad_opd_math30_20261201/comparison.json)
+
+### 原生 Thinking 开关和 rollout 批量快测
+
+两组追加快测沿用同一个 19 道 DAPO 题池、原始 Ouro-1.4B-Thinking 权重、FP32 学生和两步训练。训练单条最多生成 4,096 个新 token，沿用按题采样的阈值分布。评测使用 MATH-500 原顺序前 30 题、每题一次、8,192-token 上限，所有生成开启重复退出。动态组评测 `τ=0.20 / 0.40`，逐题对齐题面哈希、样本和种子。 [原生开关关闭配置](../ep_loop_runs/rad_opd_math30_20261201/no_think/config.json) · [8 题 × 4 条配置](../ep_loop_runs/rad_opd_math30_20261201/batch_8x4/config.json) · [逐题配对统计](../ep_loop_runs/rad_opd_math30_20261201/quick_followups_comparison.json)
+
+关闭原生 `enable_thinking` 开关会省去预填的 `<think>\n`。关闭组的 Dense 4-Loop、原始 Ragged KV 和训练后 Ragged KV 均在所测的每条回答中自行生成了 `<think>` 开头。关闭组与原短题池 4 题 × 2 条的 16 条训练请求按题目、采样种子和阈值逐条配对。 [Dense 4-Loop 汇总](../ep_loop_runs/rad_opd_math30_20261201/no_think/dense4/responses.summary.json) · [原始 Ragged KV 汇总](../ep_loop_runs/rad_opd_math30_20261201/no_think/base_rlt/responses.summary.json) · [关闭组 Step 2 汇总](../ep_loop_runs/rad_opd_math30_20261201/no_think/evaluation/responses.summary.json)
+
+| 原生开关 | 实验组 | 权重 | `τ` | Pass@1 | 平均实际解码轮数 | 平均新 token | 平均 token-loop | 重复退出 | 8K 截断 |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 开 | Ragged KV | RAD-OPD 短题池 4 题 × 2 条 Step 2 | 0.20 | 63.3%（19/30） | 2.085 | 3,597 | 8,035 | 1 | 7 |
+| 开 | Ragged KV | RAD-OPD 短题池 8 题 × 4 条 Step 2 | 0.20 | 56.7%（17/30） | 2.201 | 3,854 | 9,015 | 3 | 7 |
+| 开 | Ragged KV | RAD-OPD 短题池 8 题 × 4 条 Step 2 | 0.40 | 83.3%（25/30） | 2.643 | 3,084 | 8,685 | 0 | 4 |
+| 关 | Dense 4-Loop | 原模型 | — | 83.3%（25/30） | 4.000 | 2,619 | 11,001 | 0 | 3 |
+| 关 | Ragged KV | 原模型 | 0.20 | 36.7%（11/30） | 2.324 | 4,850 | 11,797 | 8 | 9 |
+| 关 | Ragged KV | RAD-OPD 短题池 4 题 × 2 条 Step 2 | 0.20 | 70.0%（21/30） | 2.133 | 4,148 | 9,374 | 0 | 9 |
+| 关 | Ragged KV | 原模型 | 0.40 | 90.0%（27/30） | 2.544 | 2,975 | 8,096 | 0 | 3 |
+| 关 | Ragged KV | RAD-OPD 短题池 4 题 × 2 条 Step 2 | 0.40 | 83.3%（25/30） | 2.610 | 2,992 | 8,335 | 0 | 5 |
+
+关闭组在 `τ=0.20` 相对同设置的原权重新增答对 10 题，原来答对的 11 题全部保留。相对开启 Thinking 开关的 4 题 × 2 条模型，关闭组净增 2 题，平均 token-loop 增加 16.7%。在 `τ=0.40`，关闭组和 Dense 4-Loop 同为 25/30，相对同设置的原权重少答对 2 题。 [逐题配对统计](../ep_loop_runs/rad_opd_math30_20261201/quick_followups_comparison.json)
+
+8 题 × 4 条组每步抽取 8 道不同题，两步覆盖 12 道不同题，共生成并蒸馏 64 条 rollout。其中 29 条达到训练长度上限，4 条因重复结束。两步训练耗时 22 分 26 秒，原 4 题 × 2 条组为 7 分 28 秒。在 `τ=0.20`，8 题 × 4 条组相对原始 Ragged KV 净增 6 题，相对 4 题 × 2 条组净少答对 2 题，平均解码多 0.116 轮。在 `τ=0.40`，8 题 × 4 条组和开启开关的原始 Ragged KV 同为 25/30。 [训练指标](../ep_loop_runs/rad_opd_math30_20261201/batch_8x4/training/metrics.jsonl) · [8 题 × 4 条评测汇总](../ep_loop_runs/rad_opd_math30_20261201/batch_8x4/evaluation/responses.summary.json) · [逐题配对统计](../ep_loop_runs/rad_opd_math30_20261201/quick_followups_comparison.json)

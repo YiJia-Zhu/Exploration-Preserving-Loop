@@ -162,6 +162,9 @@ def worker(path):
     from ep_loop.cpu_runtime import configure_cpu_threads
     configure_cpu_threads()
     from vllm import LLM, SamplingParams
+    from ep_loop.repetition import REPETITION_DETECTION, vllm_repetition_detection
+    repetition_detection = vllm_repetition_detection()
+    report['repetition_detection'] = REPETITION_DETECTION
     options = case['options']
     extra = {key: options[key] for key in ('speculative_config','calculate_kv_scales') if key in options}
     start = time.perf_counter()
@@ -185,7 +188,8 @@ def worker(path):
     def run(requests, label, save_answers=False):
         parameters = [SamplingParams(temperature=r['temperature'], top_p=r['top_p'],
             seed=r['seed'], max_tokens=r['max_new_tokens'], min_tokens=r.get('min_new_tokens',0),
-            ignore_eos=r.get('ignore_eos',False), logprobs=None, detokenize=False) for r in requests]
+            ignore_eos=r.get('ignore_eos',False), logprobs=None, detokenize=False,
+            repetition_detection=repetition_detection) for r in requests]
         before = counters()
         started = time.perf_counter()
         outputs = engine.generate([dict(prompt_token_ids=r['input_ids']) for r in requests],

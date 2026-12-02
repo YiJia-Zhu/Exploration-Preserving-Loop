@@ -39,7 +39,7 @@ class RltActor(VllmActor):
     def __init__(self, model, gpu, log_path, *, loops, max_model_len, eager=False,
                  max_num_seqs=None, max_num_batched_tokens=None, prefill_chunk_size=None,
                  attention_backend='triton', async_scheduling=False, prefix_caching=False,
-                 python_bin=None, kv_block_size=None):
+                 python_bin=None, kv_block_size=None, dtype=None):
         checkout = Path(__file__).resolve().parents[2] / 'external/vllm-rlt'
         if python_bin is None and not (checkout / 'vllm_rlt').is_dir():
             raise FileNotFoundError(f'Clone InferMatrixLab/vllm-rlt into {checkout}')
@@ -52,6 +52,7 @@ class RltActor(VllmActor):
             ('--max-num-batched-tokens', max_num_batched_tokens),
             ('--prefill-chunk-size', prefill_chunk_size),
             ('--kv-block-size', kv_block_size),
+            ('--dtype', dtype),
         ):
             if value is not None:
                 command.extend([flag, str(value)])
@@ -62,6 +63,12 @@ class RltActor(VllmActor):
         if prefix_caching:
             command.append('--enable-prefix-caching')
         self._start(command, gpu, log_path, python_paths=(checkout,) if python_bin is None else ())
+        precision = {} if dtype is None else {'weight_dtype': dtype, 'kv_dtype': dtype}
+        if dtype == 'float32':
+            precision['float32_matmul_precision'] = 'highest'
+        if any(self.runtime.get(key) != value for key, value in precision.items()):
+            self.close()
+            raise RuntimeError(f'vLLM-RLT did not start with the requested {dtype} precision')
 
     def iter_responses(self, requests):
         self.process.stdin.write(json.dumps(dict(op='generate', requests=requests)) + '\n')

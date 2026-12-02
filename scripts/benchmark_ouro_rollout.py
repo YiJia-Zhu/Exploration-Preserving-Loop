@@ -72,6 +72,9 @@ def worker(case_path):
     from ep_loop.cpu_runtime import configure_cpu_threads
     configure_cpu_threads()
     from vllm import LLM,SamplingParams
+    from ep_loop.repetition import REPETITION_DETECTION, vllm_repetition_detection
+    repetition_detection=vllm_repetition_detection()
+    report['repetition_detection']=REPETITION_DETECTION
     import torch
     options=case['options'];extra={}
     if options['max_num_seqs'] is not None:extra['max_num_seqs']=options['max_num_seqs']
@@ -95,7 +98,7 @@ def worker(case_path):
     def run(requests,label):
         params=[SamplingParams(temperature=1.,top_p=1.,max_tokens=r['max_new_tokens'],
             min_tokens=r.get('min_new_tokens',0),ignore_eos=r.get('ignore_eos',False),seed=r['seed'],
-            logprobs=None,detokenize=False) for r in requests]
+            logprobs=None,detokenize=False,repetition_detection=repetition_detection) for r in requests]
         before=counters();start=time.perf_counter()
         rows=engine.generate([dict(prompt_token_ids=r['input_ids']) for r in requests],params,use_tqdm=False)
         seconds=time.perf_counter()-start;after=counters()

@@ -19,7 +19,11 @@ def ouro_evaluation_group(policy, loops):
 def load_evaluation_records(path, expected_examples=None, suite=None, *, max_questions=None):
     path = Path(path)
     data = path.read_bytes()
-    records = [normalize_record(json.loads(line), i) for i, line in enumerate(data.splitlines()) if line.strip()]
+    rows = [json.loads(line) for line in data.splitlines() if line.strip()]
+    if suite == 'math500':
+        for row in rows:
+            row['benchmark'] = 'MATH-500'
+    records = [normalize_record(row, i) for i, row in enumerate(rows)]
     if not records or len({r['id'] for r in records}) != len(records):
         raise ValueError('Unique nonempty evaluation records required')
     if expected_examples is not None and len(records) != expected_examples:
@@ -30,6 +34,8 @@ def load_evaluation_records(path, expected_examples=None, suite=None, *, max_que
             raise ValueError('AIME evaluation requires all 30 questions of each selected benchmark')
         if any(not str(r['answer']).isdigit() or not 0 <= int(r['answer']) <= 999 for r in records):
             raise ValueError('AIME ground truths must be integers in 0..999')
+    if suite == 'math500' and any(not (r['answer'] or '').strip() for r in records):
+        raise ValueError('MATH-500 ground truths must be nonempty')
     metadata = dict(path=str(path.resolve()), sha256=hashlib.sha256(data).hexdigest(),
                     examples=len(records), benchmarks=counts)
     if max_questions is not None:
@@ -40,6 +46,27 @@ def load_evaluation_records(path, expected_examples=None, suite=None, *, max_que
         metadata.update(examples=len(records), question_ids=[row['id'] for row in records],
                         benchmarks=dict(Counter(row.get('benchmark', 'unspecified') for row in records)))
     return records, metadata
+
+
+def evaluation_verifier(suite):
+    from .inference import last_boxed, verify_integer_response
+
+    if suite != 'math500':
+        return 'prompt_aligned_integer_v2', verify_integer_response
+
+    from math_verify import LatexExtractionConfig, parse, verify
+
+    extraction = (LatexExtractionConfig(boxed_match_priority=0, try_extract_without_anchor=False),)
+    name = 'boxed_math_verify_v1'
+
+    def verify_boxed_response(text, ground_truth, messages=None):
+        answer = last_boxed(text)
+        correct = bool(answer) and verify(
+            parse(r'\boxed{' + ground_truth + '}', extraction, extraction_mode='first_match'),
+            parse(r'\boxed{' + answer + '}', extraction, extraction_mode='first_match'))
+        return dict(correct=correct, parsed_answer=answer, verifier=name)
+
+    return name, verify_boxed_response
 
 
 def benchmark_math_metrics(records, correctness):

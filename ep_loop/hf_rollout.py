@@ -13,6 +13,7 @@ from transformers.cache_utils import Cache, StaticLayer
 
 from .inference import GeneratedResponse
 from .ouro import evaluation_mode
+from .repetition import REPETITION_FINISH_REASON, has_repeating_suffix
 
 
 class PrefixStaticLayer(StaticLayer):
@@ -90,10 +91,10 @@ def generate_batch(backend, prompts, loops, max_new_tokens, temperature, top_p,
     for index,prompt in enumerate(prompts):
         ids[index,-len(prompt):]=torch.tensor(prompt,device=device)
         mask[index,-len(prompt):]=1
-    token_buffer=torch.empty((size,max_new_tokens),device=device,dtype=torch.long)
-    lengths=torch.full((size,),max_new_tokens,device=device,dtype=torch.long)
-    active=torch.arange(size,device=device)
-    eos=torch.tensor(sorted(backend.stop_token_ids),device=device)
+    tokens=[[] for _ in range(size)]
+    finish_reasons=['length']*size
+    active=list(range(size))
+    eos=backend.stop_token_ids
     start=time.perf_counter();last_report=start
     generated=0
     with evaluation_mode(backend.model),backend.generation_context():
@@ -110,35 +111,39 @@ def generate_batch(backend, prompts, loops, max_new_tokens, temperature, top_p,
                 attention_mask=None if unmasked else mask,position_ids=position_ids,cache_position=cache_position)
             logits=backend.head(trace.states[-1][:,-1])
             sampled=sample_tokens(logits,temperature,top_p,generator)
-            token_buffer[active,step]=sampled
-            generated+=active.numel()
-            keep=(sampled[:,None]!=eos[None]).all(-1)
-            if not bool(keep.all()):
-                lengths[active[~keep]]=step+1
-                if not bool(keep.any()):break
-                selected=keep.nonzero(as_tuple=False).flatten()
-                active=active.index_select(0,selected)
+            generated+=len(active)
+            continuing=[]
+            for position,(index,token) in enumerate(zip(active,sampled.tolist(),strict=True)):
+                sequence=tokens[index]
+                sequence.append(token)
+                if token in eos:
+                    finish_reasons[index]='stop'
+                elif step+1<max_new_tokens and has_repeating_suffix(sequence):
+                    finish_reasons[index]=REPETITION_FINISH_REASON
+                else:
+                    continuing.append(position)
+            if not continuing or step+1==max_new_tokens:break
+            if len(continuing)!=len(active):
+                selected=torch.tensor(continuing,device=device,dtype=torch.long)
+                active=[active[position] for position in continuing]
                 sampled=sampled.index_select(0,selected)
                 mask=mask.index_select(0,selected)
                 cache.batch_select_indices(selected)
-            if step+1==max_new_tokens:break
             ids=sampled[:,None]
             if not unmasked:mask=torch.cat((mask,mask.new_ones((mask.shape[0],1))),dim=1)
             now=time.perf_counter()
             if observer and now-last_report>=30:
                 observer.event('hf_generation_progress',**(context or {}),generated_tokens=generated,
-                    active_responses=active.numel(),decode_steps=step+1,seconds=now-start)
+                    active_responses=len(active),decode_steps=step+1,seconds=now-start)
                 last_report=now
     if device.type=='cuda':torch.cuda.synchronize(device)
     elapsed=time.perf_counter()-start
-    lengths=lengths.cpu().tolist()
-    tokens=[token_buffer[index,:length].cpu().tolist() for index,length in enumerate(lengths)]
     result=[]
-    for index,length in enumerate(lengths):
-        sequence=tokens[index][:length]
-        result.append(GeneratedResponse(sequence,[loops]*length,sequence[-1] in backend.stop_token_ids,
-            loops*(width+length-1),elapsed,[loops]*length,0,0,'hf_batched_static_prefix'))
-    del trace,cache,logits,token_buffer
+    for sequence,finish in zip(tokens,finish_reasons,strict=True):
+        length=len(sequence)
+        result.append(GeneratedResponse(sequence,[loops]*length,finish=='stop',
+            loops*(width+length-1),elapsed,[loops]*length,0,0,'hf_batched_static_prefix',finish_reason=finish))
+    del trace,cache,logits
     return result,elapsed
 
 

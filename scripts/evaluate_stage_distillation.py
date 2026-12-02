@@ -9,6 +9,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from ep_loop.repetition import REPETITION_DETECTION, REPETITION_FINISH_REASON
+
 PHASE_ZERO_BACKENDS = {'fixed': 'vllm', 'ragged': 'vllm-rlt', 'native': 'vllm'}
 
 
@@ -37,9 +39,10 @@ def evaluation_engines(modes, pending, args, config, directory, max_model_len, g
                             backend=name, device=args.device, loops=loops, policy=policy,
                             exit_threshold=threshold):
             if name == 'pytorch':
+                opt = config['optimization']
                 with model_progress(observer.show_progress):
                     backend, _ = load_backend(config['model'], directory, args.device,
-                        config['optimization']['mixed_precision'], False,
+                        opt.get('student_mixed_precision', opt['mixed_precision']), False,
                         smoke=args.smoke and args.checkpoint is None)
                 backend.model.eval()
             elif name == 'vllm':
@@ -53,7 +56,7 @@ def evaluation_engines(modes, pending, args, config, directory, max_model_len, g
                 from ep_loop.fastpath.rlt_actor import RltActor
                 backend = RltActor.from_release(directory, gpu, log, loops=loops,
                     max_model_len=max_model_len, max_num_batched_tokens=4096,
-                    prefill_chunk_size=128, kv_block_size=64)
+                    prefill_chunk_size=128, kv_block_size=64, dtype=args.rlt_dtype)
         if name == 'pytorch':
             if any(mode[0] == 'learned' for mode in group) and getattr(
                     backend.model.config, 'ep_loop_student_policy', None) != 'learned':
@@ -108,14 +111,16 @@ def evaluation_responses(backend, engine, mode, jobs, settings, observer):
                 execution_depths = output['execution_depths'] if endpoint == 'native' else depths
                 finish = output['finish_reason']
                 if (not 0 < len(tokens) <= limit or len(tokens) != len(depths) or depths[0] != loops
-                        or finish not in ('stop', 'length') or (finish == 'length' and len(tokens) != limit)):
+                        or finish not in ('stop', 'length', REPETITION_FINISH_REASON)
+                        or (finish == 'length' and len(tokens) != limit)):
                     raise RuntimeError(f"Invalid {engine} completion for {record['id']}/{sample}")
                 if endpoint == 'native' and (execution_depths != [loops] * len(tokens)
                         or output['executed_token_loops'] != loops * (len(ids) + len(tokens) - 1)):
                     raise RuntimeError(f"Invalid full-depth Ouro trace for {record['id']}/{sample}")
                 yield record, sample, seed, GeneratedResponse(token_ids=tokens, exit_depths=depths,
                     reached_eos=finish == 'stop', executed_token_loops=output['executed_token_loops'],
-                    seconds=seconds, execution_depths=execution_depths, cache_policy=cache_policy)
+                    seconds=seconds, execution_depths=execution_depths, cache_policy=cache_policy,
+                    finish_reason=finish)
 
 
 def load_completed_responses(stream, modes, jobs, settings):
@@ -143,12 +148,18 @@ def load_completed_responses(stream, modes, jobs, settings):
         mode = (row['policy'], row['max_loops'], row['exit_threshold'])
         key = (row['id'], row['sample'])
         tokens = row.get('tokens', [])
+        finish = row.get('finish_reason', 'stop' if row['reached_eos'] else 'length')
+        if (row['inference_backend'] == 'vllm-rlt'
+                and row.get('weight_dtype', 'bfloat16') != settings['rlt_dtype']):
+            raise ValueError(f'Incompatible vLLM-RLT weight dtype for {mode}/{key}')
         if (mode not in completed or key in completed[mode]
                 or expected.get(key) != (row['problem_sha256'], row['sampling_seed'])
                 or row['inference_backend'] != PHASE_ZERO_BACKENDS[mode[0]]
                 or budgets != set(row['budget_correct'])
                 or not 0 < len(tokens) == row['response_tokens'] <= limit
-                or (not row['reached_eos'] and len(tokens) != limit)
+                or finish not in ('stop', 'length', REPETITION_FINISH_REASON)
+                or (finish == 'length' and len(tokens) != limit)
+                or row['reached_eos'] != (finish == 'stop')
                 or len(row['actual_student_exit_depths']) != len(tokens)
                 or len(row['actual_execution_depths']) != len(tokens)):
             raise ValueError(f'Incompatible or duplicate saved response for {mode}/{key}')
@@ -157,7 +168,7 @@ def load_completed_responses(stream, modes, jobs, settings):
             executed_token_loops=row['executed_token_loops'], seconds=row['generation_seconds'],
             execution_depths=row['actual_execution_depths'], backfill_token_loops=row['backfill_token_loops'],
             coda_token_positions=row['coda_token_positions'], cache_policy=row['cache_policy'],
-            physical_kv_token_slots=row['physical_kv_token_slots'])
+            physical_kv_token_slots=row['physical_kv_token_slots'], finish_reason=finish)
     return completed
 
 
@@ -174,6 +185,8 @@ def main():
     p.add_argument('--phase-zero', action='store_true',
                    help='Compare fixed loops and 原生 Ouro KV (vLLM) with Ragged KV (vLLM-RLT)')
     p.add_argument('--vllm-rlt', action='store_true', help='Evaluate a RAD-OPD checkpoint with vLLM-RLT')
+    p.add_argument('--rlt-dtype', choices=('bfloat16', 'float16', 'float32'),
+                   help='Weight and KV dtype for --vllm-rlt')
     p.add_argument('--skip-native', action='store_true',
                    help='Run Phase 0 fixed loops and Ragged KV')
     p.add_argument('--resume', action='store_true', help='Resume accelerated evaluation recorded with --write-token-ids')
@@ -184,6 +197,8 @@ def main():
     args = p.parse_args()
     if args.skip_native and not args.phase_zero:
         p.error('--skip-native requires --phase-zero')
+    if args.rlt_dtype is not None and not args.vllm_rlt:
+        p.error('--rlt-dtype requires --vllm-rlt')
     if args.resume and not (args.phase_zero or args.vllm_rlt):
         p.error('--resume requires --phase-zero or --vllm-rlt')
     if args.resume and not args.write_token_ids:
@@ -207,11 +222,12 @@ def main():
 def evaluate(args, p, observer):
     import torch
     from transformers import AutoTokenizer
-    from ep_loop.config import load_config, validate_config, student_budget, smoke_config
+    from ep_loop.config import load_config, validate_config, student_budget, student_rlt_dtype, smoke_config
     from ep_loop.data import prompt_ids, ByteTokenizer
-    from ep_loop.inference import integer_answer, math_metrics, verify_integer_response
+    from ep_loop.inference import integer_answer, math_metrics
     from ep_loop.reproducibility import execution_provenance, sample_seed, seed_everything
-    from ep_loop.evaluation_data import load_evaluation_records, benchmark_math_metrics, rad_pass_metrics, ouro_evaluation_group
+    from ep_loop.evaluation_data import (load_evaluation_records, evaluation_verifier,
+        benchmark_math_metrics, rad_pass_metrics, ouro_evaluation_group)
     from ep_loop.cpu_runtime import configure_cpu_threads
     observer.event('cpu_runtime', echo=True, num_threads=configure_cpu_threads())
     config = load_config(args.config)
@@ -235,12 +251,14 @@ def evaluate(args, p, observer):
     # Validate and hash the source before selecting any subset.
     data_span = observer.start('evaluation_data_load', echo=True, data=str(args.data))
     settings = dict(config['evaluation'])
+    settings['repetition_detection'] = REPETITION_DETECTION
     records, data_metadata = load_evaluation_records(args.data, settings.get('expected_examples'),
         settings.get('suite'), max_questions=settings.get('max_questions'))
     if not records or len({r['id'] for r in records}) != len(records):
         raise ValueError('Evaluation problems must be nonempty and have unique IDs')
-    if any(integer_answer(r['answer']) is None for r in records):
+    if settings.get('suite') != 'math500' and any(integer_answer(r['answer']) is None for r in records):
         raise ValueError('Use an external official evaluator for noninteger/symbolic answers')
+    verifier, verify_response = evaluation_verifier(settings.get('suite'))
     observer.finish(data_span, problems=len(records))
     directory = (args.checkpoint or ROOT / config['model']['path']).resolve()
     if args.smoke and args.checkpoint and json.loads((directory/'config.json').read_text()).get('vocab_size') != 260:
@@ -263,6 +281,9 @@ def evaluate(args, p, observer):
         settings.update(budget_slices=budgets, phase_zero=args.phase_zero)
     if args.vllm_rlt:
         settings['inference_backend'] = 'vllm-rlt'
+    if accelerated:
+        args.rlt_dtype = args.rlt_dtype or (student_rlt_dtype(config) if args.vllm_rlt else 'bfloat16')
+        settings['rlt_dtype'] = args.rlt_dtype
     if rad_eval and not args.loops and (policy == 'ragged' or args.phase_zero):
         thresholds = args.threshold or settings['ragged_thresholds']
         if not all(0 < t <= 1 for t in thresholds) or len(set(thresholds)) != len(thresholds):
@@ -327,7 +348,8 @@ def evaluate(args, p, observer):
             backfill_token_loops, coda_token_positions = 0, 0
             if rad_eval:
                 sliced = {cap: {record['id']: [] for record in records} for cap in budgets}
-                output_tokens = truncated = decode_tokens = decode_loops = decode_readout_loops = depth_one = 0
+                output_tokens = truncated = repetition_stops = 0
+                decode_tokens = decode_loops = decode_readout_loops = depth_one = 0
                 physical_slots = []
             saved = completed[mode]
             restored = ((record, sample, seed, saved[record['id'], sample])
@@ -336,7 +358,7 @@ def evaluate(args, p, observer):
                          if pending[mode] else ())
             for record, sample, completion_seed, response in chain(restored, generated):
                 text = tokenizer.decode(response.token_ids)
-                verdict = verify_integer_response(text, record['answer'], record['messages'])
+                verdict = verify_response(text, record['answer'], record['messages'])
                 correctness[record['id']].append(verdict['correct'])
                 selected_depths.extend(response.exit_depths)
                 depths.extend(response.execution_depths)
@@ -347,10 +369,16 @@ def evaluate(args, p, observer):
                 extra = {}
                 if args.write_token_ids:
                     extra['tokens'] = response.token_ids
+                if engine == 'vllm-rlt':
+                    extra['weight_dtype'] = settings['rlt_dtype']
+                if settings.get('suite') == 'math500':
+                    extra.update(problem=record['problem'], messages=record['messages'],
+                                 reference_answer=record['answer'])
                 if rad_eval:
                     decode_depths = response.execution_depths[1:]
                     output_tokens += len(response.token_ids)
-                    truncated += not response.reached_eos
+                    truncated += response.finish_reason == 'length'
+                    repetition_stops += response.finish_reason == REPETITION_FINISH_REASON
                     if response.physical_kv_token_slots is not None:
                         physical_slots.append(response.physical_kv_token_slots)
                     decode_tokens += len(decode_depths)
@@ -360,8 +388,8 @@ def evaluate(args, p, observer):
                     slices = {}
                     for cap in budgets:
                         correct = (verdict['correct'] if cap >= len(response.token_ids) else
-                                   verify_integer_response(tokenizer.decode(response.token_ids[:cap]),
-                                                           record['answer'], record['messages'])['correct'])
+                                   verify_response(tokenizer.decode(response.token_ids[:cap]),
+                                                   record['answer'], record['messages'])['correct'])
                         slices[cap] = correct
                         sliced[cap][record['id']].append(correct)
                     extra.update(experiment_group=experiment_group, exit_threshold=threshold,
@@ -374,6 +402,7 @@ def evaluate(args, p, observer):
                     policy=endpoint,max_loops=loops,sample=sample,inference_backend=engine,
                     sampling_seed=completion_seed,text=text,
                     response_tokens=len(response.token_ids),reached_eos=response.reached_eos,
+                    finish_reason=response.finish_reason,
                     actual_student_exit_depths=response.exit_depths,executed_token_loops=response.executed_token_loops,
                     actual_execution_depths=response.execution_depths,
                     cache_policy=response.cache_policy,backfill_token_loops=response.backfill_token_loops,
@@ -405,11 +434,12 @@ def evaluate(args, p, observer):
                     mean_decode_readout_depth=decode_readout_loops/decode_tokens if decode_tokens else None,
                     decode_depth_one_fraction=depth_one/decode_tokens if decode_tokens else None,
                     mean_response_tokens=output_tokens/len(seconds), truncation_rate=truncated/len(seconds),
+                    repetition_stopped_responses=repetition_stops, repetition_stop_rate=repetition_stops/len(seconds),
                     mean_executed_token_loops=token_loops/len(seconds),
                     mean_physical_kv_token_slots=(sum(physical_slots)/len(physical_slots) if physical_slots else None),
                     budget_slices={cap: rad_pass_metrics(scores) for cap, scores in sliced.items()})
             observer.finish(mode_span, metrics=summaries[name])
-        report = dict(settings=settings,results=summaries,verifier='prompt_aligned_integer_v2',smoke=args.smoke,
+        report = dict(settings=settings,results=summaries,verifier=verifier,smoke=args.smoke,
             experiment=config.get('experiment',{}),
             reproducibility=reproducibility,
             observability=observer.metadata(),
