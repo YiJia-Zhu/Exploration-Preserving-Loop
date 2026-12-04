@@ -1,0 +1,11 @@
+{
+  "rows": 256,
+  "retained_original_rows": 128,
+  "added_rows": 128,
+  "unique_normalized_questions": 256,
+  "remaining_evaluation_matches": [],
+  "original_sha256": "08df487a6fc7b3a9b7e97ed19ef9ece52e02e39f5873d75b71fa5acd43f39610",
+  "output_sha256": "7341a8ae7700e8f31bbc27dc7bc0ef1801cd258ace695aa1a8c2c4487bc50008",
+  "legacy_id_map": "legacy_id_map.json",
+  "pre_normalization_output_sha256": "95dd679c97ee0d9b798e086caea08b6e8b4429ba5969e47d43dd0a33d9b74e2c"
+}

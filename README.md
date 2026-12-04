@@ -71,7 +71,7 @@ ln -srT -- "$MODELS_DIR/Ouro-1.4B" models/Ouro-1.4B
 
 ## 训练与自动评测
 
-LoopOPD 和 RAD-OPD 共用单卡 verl FSDP 训练入口。标准 RAD-OPD 实验用 `configs/rad_opd_top16.json`。`configs/rad_opd_pilot.json` 读取本机的原始 DAPO Parquet，`configs/rad_opd.json` 读取 17,309 条去重训练池。
+LoopOPD 和 RAD-OPD 共用单卡 verl FSDP 训练入口。标准 RAD-OPD 实验用 `configs/rad_opd_top16.json`。`configs/rad_opd.json` 与标准实验都读取 256 道正确性筛选题，试跑配置 `configs/rad_opd_pilot.json` 读取本机原始 DAPO Parquet。[256 道训练题](data/rad_opd/train.jsonl) · [109 道 4K 短题](data/rad_opd/short_train.jsonl)
 
 ```bash
 .venv/bin/python scripts/train_stage_distillation.py --config configs/rad_opd_top16.json --check-assets
@@ -96,7 +96,7 @@ Phase 0 先用非 Thinking Ouro 和 BBH 复现 Ragged KV 图 1(c)，随后在 AI
 | 正式跑（默认） | 8 | Step 8，每个阈值测全部 500 题，每题生成 4 条 | `0.20 / 0.40` |
 | 快测 `--quick` | 2 | Step 2，每个阈值按原顺序取前 30 题，每题生成 1 条，最多生成 8,192 token | `0.20 / 0.40` |
 
-两档均复用教师筛出的 45 道 DAPO 题，根种子为 `42`，训练使用全词表 Reverse KL，top-p 为 `0.7`。两档每步 4 题 × 4 条，每条训练 rollout 上限 4,096 token，从第一步起固定训练阈值 `τ=0.20`。正式档学习率为 `1e-6`，快测为 `1e-5`。评测预算切片按同一条回答的前缀计算。[正式配置](configs/rad_opd_top16.json) · [快测配置](configs/rad_opd_quick.json)
+两档均使用教师筛出的 256 道 DAPO 题，根种子为 `42`，训练使用全词表 Reverse KL，top-p 为 `0.7`。两档每步 4 题 × 4 条，每条训练 rollout 上限 4,096 token，从第一步起固定训练阈值 `τ=0.20`。正式档学习率为 `1e-6`，快测为 `1e-5`。评测预算切片按同一条回答的前缀计算。[正式配置](configs/rad_opd_top16.json) · [快测配置](configs/rad_opd_quick.json)
 
 生成默认使用 vLLM 的重复检测口径。输出末尾有 1–64 token 的片段连续重复 8 次即停止，按 `finish_reason=repetition` 记录。正式档和快测档均使用截至停止位置的完整在策略回答，并汇报参与更新的 `loss_tokens`。启用 `rollout.mask_repetitive_suffix` 时，教师打分和学生重放只覆盖重复段之前的前缀。
 

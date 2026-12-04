@@ -21,7 +21,8 @@ dist/
 # Shared model links, local datasets, and downloaded third-party repositories.
 /models/*
 !/models/.gitkeep
-/data
+/data/*
+!/data/rad_opd/
 /datasets/
 /external/
 /audit/vllm_rlt_v020_release_20261120_144351/vllm-rlt/

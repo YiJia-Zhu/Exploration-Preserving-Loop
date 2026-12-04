@@ -74,7 +74,7 @@ Exploration-Preserving-Loop/
 | --- | --- | --- |
 | BBH frontier | 27 个子任务各 5 题，共 135 题，供非 Thinking 模型 Phase 0 评测 | [eval.jsonl](../data/bbh_frontier/eval.jsonl) · [manifest.json](../data/bbh_frontier/manifest.json) |
 | AIME 2024 | 30 题，供 Thinking 模型 Phase 0 和 checkpoint 评测 | [首批运行使用的 aime2024.jsonl](../ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl) · [冻结清单](../ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/manifest.json) |
-| RAD-OPD 主配置的 DAPO 训练池 | 配置预期 17,309 条 | `data/dapo_ablation/ouro_seed42_trainall_dev64_eval64_prompt1024_aime30_clean/train.jsonl`，本机资产检查当前缺这一文件。[主配置](../configs/rad_opd.json) |
+| RAD-OPD DAPO 训练池 | 256 道正确性筛选题，含 109 道 4K 短题 | [训练题池](../data/rad_opd/train.jsonl) · [短题池](../data/rad_opd/short_train.jsonl) · [主配置](../configs/rad_opd.json) |
 | RAD-OPD 本机试跑训练池 | 1,791,700 行，保留源文件中的重复记录 | [原始 Parquet](../data/DAPO-Math-17k/data/dapo-math-17k.parquet) · [试跑配置](../configs/rad_opd_pilot.json) |
 
 本机试跑按 Parquet 的原始行顺序加载，用行号标识样本。重复行分别参与采样，相同提示的 token 编码可复用。训练记录可用题池和顺序的哈希供续跑核对。历史 JSONL 训练池可用 `prepare_stage_data.py` 从本地数据准备。 [记录与提示编码](../ep_loop/data.py) · [历史数据准备](../scripts/prepare_stage_data.py)

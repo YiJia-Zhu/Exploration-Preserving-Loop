@@ -36,12 +36,13 @@ def main():
     from safetensors.torch import load_file,save_file
     from transformers import AutoTokenizer
     from ep_loop.ouro import load_ouro
+    from ep_loop.config import DEFAULT_CONFIG, load_config
     from ep_loop.data import prompt_ids
     from ep_loop.selection import native_ouro_exits
     from ep_loop.fastpath.actor import VllmActor
     torch.set_num_threads(16);torch.manual_seed(42)
     model=ROOT/'models/Ouro-1.4B-Thinking'
-    data=ROOT/'data/dapo_ablation/ouro_seed42_trainall_dev64_eval64_prompt1024_aime30_clean/train.jsonl'
+    data=ROOT/load_config(DEFAULT_CONFIG)['data']['train_path']
     with data.open() as f:records=[json.loads(next(f)) for _ in range(2)]
     tokenizer=AutoTokenizer.from_pretrained(model,local_files_only=True)
     prompts=[prompt_ids(tokenizer,r) for r in records]
