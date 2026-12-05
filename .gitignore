@@ -23,6 +23,7 @@ dist/
 !/models/.gitkeep
 /data/*
 !/data/rad_opd/
+!/data/bbh_frontier/
 /datasets/
 /external/
 /audit/vllm_rlt_v020_release_20261120_144351/vllm-rlt/
