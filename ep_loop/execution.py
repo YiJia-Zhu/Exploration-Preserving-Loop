@@ -8,9 +8,12 @@ HF_ADAPTIVE = 'hf_adaptive'
 HYBRID = 'hybrid'
 HF_SHARED = 'hf_shared'
 HF_RAD_OPD = 'hf_rad_opd'
-MODES = (HF_DYNAMIC, HF_ADAPTIVE, HYBRID, HF_SHARED, HF_RAD_OPD, VLLM_TOP20, HF_TOP20, VLLM_FIXED)
+HF_RAGGED_AWARE = 'hf_ragged_aware'
+HF_RLTT = 'hf_rltt'
+MODES = (HF_DYNAMIC, HF_ADAPTIVE, HYBRID, HF_SHARED, HF_RAD_OPD, HF_RAGGED_AWARE, HF_RLTT,
+         VLLM_TOP20, HF_TOP20, VLLM_FIXED)
 VLLM_MODES = (VLLM_TOP20, VLLM_FIXED)
-HF_TRAIN_MODES = (HF_DYNAMIC, HF_ADAPTIVE, HYBRID, HF_SHARED, HF_RAD_OPD)
+HF_TRAIN_MODES = (HF_DYNAMIC, HF_ADAPTIVE, HYBRID, HF_SHARED, HF_RAD_OPD, HF_RLTT)
 VLLM_EVAL_MODES = (*VLLM_MODES, HYBRID)
 
 
@@ -33,6 +36,16 @@ def validate_execution(config):
     mode = execution_mode(config)
     implementation = config.get('implementation', {})
     algorithm = config.get('algorithm', {})
+    if mode == HF_RAGGED_AWARE:
+        if (config['model']['family'], algorithm.get('student_policy'),
+                implementation.get('rollout_backend')) != ('ouro', 'ragged', 'hf'):
+            raise ValueError('Ragged-aware training requires Ouro and the HF Ragged KV path')
+        return mode
+    if mode == HF_RLTT:
+        if (config['model']['family'], algorithm.get('student_policy'),
+                implementation.get('rollout_backend')) != ('ouro', 'ragged', 'vllm-rlt'):
+            raise ValueError('RLTT requires Ouro, full-depth vLLM-RLT rollouts, and a Ragged KV evaluation')
+        return mode
     backend = 'vllm' if mode in VLLM_MODES else 'hf'
     allowed_rollout = {'hf', 'vllm-rlt'} if mode == HF_RAD_OPD else {backend}
     if implementation.get('rollout_backend', backend) not in allowed_rollout:

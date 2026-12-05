@@ -152,7 +152,7 @@ def build_requests(model):
     config=load_config(ROOT/'configs/hf_shared_ep_d_loopopd.json')
     tokenizer=AutoTokenizer.from_pretrained(model,local_files_only=True)
     records,identity=prepare_training_records(config,tokenizer,ROOT)
-    indices=sample_rollout_indices(random.Random(42),len(records),32)
+    indices=sample_rollout_indices(random.Random(42),len(records),32,start=None)
     requests=[]
     for question,index in enumerate(indices):
         record=records[index]

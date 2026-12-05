@@ -1,10 +1,14 @@
 """The default must keep real early stopping and the full teacher distribution."""
+import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from ep_loop.checkpointing import validate_resume_config
 from ep_loop.config import DEFAULT_CONFIG, load_config, validate_config, validate_training_config
+from ep_loop.data import RANDOM_PROMPT_SAMPLING
 from ep_loop.execution import execution_mode
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -54,6 +58,24 @@ class ExecutionModeTests(unittest.TestCase):
             config = validate_config(load_config(ROOT / 'configs' / f'{name}.json'))
             with self.assertRaisesRegex(ValueError, 'Training uses verl'):
                 validate_training_config(config)
+
+    def test_training_defaults_to_sequential_and_legacy_resume_keeps_random(self):
+        for name in ('loopopd', 'rad_opd_top16', 'rad_opd_quick'):
+            config_path = ROOT / 'configs' / f'{name}.json'
+            with self.subTest(config=name):
+                fresh = validate_training_config(load_config(config_path))
+                self.assertEqual(fresh['data']['prompt_sampling'], 'sequential')
+
+        saved = load_config(ROOT / 'configs/rad_opd_top16.json')
+        self.assertNotIn('prompt_sampling', saved['data'])
+        with TemporaryDirectory() as directory:
+            (Path(directory) / 'run_config.json').write_text(json.dumps(saved))
+            resumed = validate_training_config(load_config(ROOT / 'configs/rad_opd_top16.json'), resume=directory)
+        self.assertEqual(resumed['data']['prompt_sampling'], RANDOM_PROMPT_SAMPLING)
+        validate_resume_config(saved, resumed, 2)
+        resumed['data']['prompt_sampling'] = 'sequential'
+        with self.assertRaisesRegex(ValueError, 'unchanged'):
+            validate_resume_config(saved, resumed, 2)
 
     def test_fast_evaluator_default_delegates_before_loading_vllm(self):
         from scripts.evaluate_fastpath import main

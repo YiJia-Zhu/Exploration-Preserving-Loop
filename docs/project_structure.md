@@ -180,7 +180,7 @@ flowchart LR
 ### 6.1 初始化、抽题与生成
 
 1. `scripts/train_stage_distillation.py` 检查配置和本地资产，载入原始权重。教师处于 eval 且全参数冻结。学生在 FSDP 包装前冻结原生退出门。主配置使用 FP32 参数、CUDA BF16 前向和梯度检查点。 [训练入口](../scripts/train_stage_distillation.py) · [共同训练实现](../ep_loop/fastpath/verl_training.py)
-2. 每次更新从训练池内无放回抽题，各更新独立抽样。`sample_training_threshold()` 依次检查初始阈值、固定阈值，最后根据根种子、题目哈希和更新索引抽混合分布。同一题在该次更新的所有回答使用同一 `τ`。 [抽题与编码](../ep_loop/data.py) · [训练阈值](../ep_loop/ragged.py)
+2. 默认按可用训练题的文件顺序取连续一批，池尾接回开头，更新编号决定取题位置。`sample_training_threshold()` 依次检查初始阈值、固定阈值，最后根据根种子、题目哈希和更新索引抽混合分布。同一题在该次更新的所有回答使用同一 `τ`。 [取题与编码](../ep_loop/data.py) · [训练阈值](../ep_loop/ragged.py)
 3. verl 先卸载学生和优化器状态，vLLM-RLT 用同一步学生权重生成一批回答。逐条保存 token IDs、读出轮次、`τ`、EOS 状态和实际 token-loop。完整和截断回答都参与在线训练。 [RLT 生成](../ep_loop/fastpath/rlt_rollout.py)
 
 ### 6.2 教师评分与学生可微重放

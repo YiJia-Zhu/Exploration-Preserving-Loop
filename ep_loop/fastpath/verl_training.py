@@ -27,7 +27,7 @@ from verl.workers.engine.fsdp.transformer_impl import FSDPEngine
 from ep_loop.checkpointing import copy_resume_metrics, validate_resume_config
 from ep_loop.config import assets_status, student_budget, validate_training_config
 from ep_loop.cpu_runtime import configure_cpu_threads
-from ep_loop.data import canonical_hash, prepare_training_records, sample_rollout_indices
+from ep_loop.data import SEQUENTIAL_PROMPT_SAMPLING, canonical_hash, prepare_training_records, sample_rollout_indices
 from ep_loop.observability import RunLogger, append_jsonl, write_json
 from ep_loop.ouro import OuroBackend, load_ouro
 from ep_loop.ragged import replay_trace, sample_training_threshold
@@ -57,7 +57,7 @@ def select_training_prefixes(generated, mask_repetitive_suffix):
 
 
 @torch.no_grad()
-def build_batch(samples, teacher, loops, ragged, *, response_lengths=None):
+def build_batch(samples, teacher, loops, ragged, *, response_lengths=None, teacher_steering_weight=0.0):
     """Store one set of predictor positions and dense teacher states per response."""
     predictors, targets, depths = [], [], []
     if response_lengths is None:
@@ -70,7 +70,13 @@ def build_batch(samples, teacher, loops, ragged, *, response_lengths=None):
         ids = torch.tensor(prompt + tokens[:length - 1])
         trace = teacher.response_trace(ids[None].to(teacher.device), loops, len(prompt) - 1)
         predictors.append(ids)
-        targets.append(trace.states[-1].cpu())
+        target = trace.states[-1]
+        if teacher_steering_weight:
+            # Both states already include the final norm. The shared linear head
+            # maps this state blend to the same extrapolation in logit space.
+            target = target.float()
+            target = torch.add(target, target - trace.states[0].float(), alpha=teacher_steering_weight)
+        targets.append(target.cpu())
         if ragged:
             depths.append(torch.tensor(response.exit_depths[:length]))
 
@@ -94,12 +100,18 @@ def readout_chunks(readout, student_states, teacher_states, chunk_size, checkpoi
     return [readout(predictors, targets) for predictors, targets in chunks]
 
 
-def reverse_kl(student, teacher_readout, student_states, teacher_states, chunk_size, checkpoint_readout):
+def reverse_kl(student, teacher_readout, student_states, teacher_states, chunk_size, checkpoint_readout,
+               *, forward_kl_weight=0.0):
     def token_kl(predictors, targets):
         log_p = student.head(predictors).log_softmax(-1)
         with torch.no_grad():
             log_q = teacher_readout(targets).log_softmax(-1)
-        return (log_p.exp() * (log_p - log_q)).sum(-1)
+        log_ratio = log_p - log_q
+        reverse = (log_p.exp() * log_ratio).sum(-1)
+        if forward_kl_weight:
+            forward = -(log_q.exp() * log_ratio).sum(-1)
+            return torch.lerp(reverse, forward, forward_kl_weight)
+        return reverse
 
     return torch.cat(readout_chunks(token_kl, student_states, teacher_states, chunk_size, checkpoint_readout))
 
@@ -210,7 +222,7 @@ def save_update(engine, output, config, update, data_identity, data_rng, generat
                 shutil.rmtree(previous)
 
 
-def restore_update(engine, resume, output, config, data_identity, data_rng, generator):
+def restore_update(engine, resume, output, config, data_identity, data_rng, generator, *, allow_fixed_tau_change=False):
     resume = Path(resume)
     marker = json.loads((resume / 'checkpoint.complete.json').read_text())
     saved = json.loads((resume / 'run_config.json').read_text())
@@ -218,7 +230,7 @@ def restore_update(engine, resume, output, config, data_identity, data_rng, gene
             or marker['config_hash'] != canonical_hash(saved) or marker['data_identity'] != data_identity):
         raise ValueError('Resume needs a complete matching single-GPU verl checkpoint')
     completed = marker['completed_updates']
-    validate_resume_config(saved, config, completed)
+    validate_resume_config(saved, config, completed, allow_fixed_tau_change=allow_fixed_tau_change)
     metrics = output / 'metrics.jsonl'
     if metrics.exists() and any(json.loads(line)['update'] > completed for line in metrics.read_text().splitlines()):
         raise ValueError('Run log is newer than the requested checkpoint')
@@ -232,8 +244,8 @@ def restore_update(engine, resume, output, config, data_identity, data_rng, gene
     return completed
 
 
-def train(config, output, device_name, resume=None, stop_after_updates=None):
-    config = validate_training_config(config)
+def train(config, output, device_name, resume=None, stop_after_updates=None, *, allow_fixed_tau_change=False):
+    config = validate_training_config(config, resume=resume)
     if device_name == 'cpu' or not torch.cuda.is_available() or int(os.environ.get('WORLD_SIZE', '1')) != 1:
         raise ValueError('verl OPD requires one CUDA rank')
     status = assets_status(config, ROOT)
@@ -258,7 +270,8 @@ def train(config, output, device_name, resume=None, stop_after_updates=None):
         try:
             with RunLogger(output / 'events_rank0.jsonl', output / 'console_rank0.log', 'train', 0) as observer:
                 with observer.stage('training_run', echo=True, training_backend='verl', run_name=config['run_name']):
-                    return train_updates(config, output, device, observer, resume, stop_after_updates)
+                    return train_updates(config, output, device, observer, resume, stop_after_updates,
+                                         allow_fixed_tau_change=allow_fixed_tau_change)
         finally:
             dist.destroy_process_group()
 
@@ -284,11 +297,14 @@ def collect_samples(engine, student, batcher, config, records, indices, update, 
     return samples
 
 
-def train_updates(config, output, device, observer, resume, stop_after_updates):
+def train_updates(config, output, device, observer, resume, stop_after_updates, *, allow_fixed_tau_change=False):
     opt, algorithm, rollout, implementation = (config[k] for k in ('optimization', 'algorithm', 'rollout', 'implementation'))
     ragged = algorithm['student_policy'] == 'ragged'
     mask_repetitive_suffix = rollout.get('mask_repetitive_suffix', False)
-    student_top_k = config.get('distillation', {}).get('student_top_k', 0)
+    distillation = config.get('distillation', {})
+    student_top_k = distillation.get('student_top_k', 0)
+    teacher_steering_weight = distillation.get('teacher_steering_weight', 0.0)
+    forward_kl_weight = distillation.get('forward_kl_weight', 0.0)
     student_loops, teacher_loops = student_budget(config), algorithm['teacher_max_loops']
     teacher_precision = opt['mixed_precision']
     student_precision = opt.get('student_mixed_precision', teacher_precision)
@@ -331,11 +347,19 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
     seed_everything(rank_seed(config['seed'], 0))
     data_rng = random.Random(config['seed'])
     generator = torch.Generator(device=device).manual_seed(rank_seed(config['seed'], 0))
-    completed = restore_update(engine, resume, output, config, data_identity, data_rng, generator) if resume else 0
+    completed = 0
+    if resume:
+        with observer.stage('checkpoint_restore', echo=True, checkpoint=str(resume),
+                            allow_fixed_tau_change=allow_fixed_tau_change):
+            completed = restore_update(engine, resume, output, config, data_identity, data_rng, generator,
+                                       allow_fixed_tau_change=allow_fixed_tau_change)
+            observer.event('checkpoint_restored', echo=True, completed_updates=completed)
     final_update = min(opt['updates'], stop_after_updates) if stop_after_updates else opt['updates']
+    prompts_per_batch = rollout['prompts_per_batch']
+    sequential = report['prompt_sampling'] == SEQUENTIAL_PROMPT_SAMPLING
     batcher = None if ragged else RolloutBatcher(student, config, output, 0, observer)
     teacher_head = teacher.model.lm_head
-    readout_loss = reverse_kl
+    readout_loss = partial(reverse_kl, forward_kl_weight=forward_kl_weight)
     if student_top_k:
         readout_loss = partial(student_topk_reverse_kl, top_k=student_top_k, policy_config=DistillationLossConfig(
             loss_mode='k1', use_task_rewards=False, use_policy_gradient=True,
@@ -353,7 +377,8 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
             start = time.perf_counter()
             with observer.stage('update', echo=True, update=step, total_updates=opt['updates'],
                                 rollout_batch=rollout_batch):
-                indices = sample_rollout_indices(data_rng, len(records), rollout['prompts_per_batch'])
+                indices = sample_rollout_indices(data_rng, len(records), prompts_per_batch,
+                                                 start=update * prompts_per_batch if sequential else None)
                 with observer.stage('training_state_offload', update=step):
                     engine.to('cpu')
                     gc.collect()
@@ -376,7 +401,8 @@ def train_updates(config, output, device, observer, resume, stop_after_updates):
                     continue
                 with observer.stage('teacher_forward_batch', echo=True, update=step, teacher_loops=teacher_loops):
                     teacher.model.to(device)
-                    batch = build_batch(samples, teacher, teacher_loops, ragged, response_lengths=loss_lengths)
+                    batch = build_batch(samples, teacher, teacher_loops, ragged, response_lengths=loss_lengths,
+                                        teacher_steering_weight=teacher_steering_weight)
                     teacher.model.to('cpu')
                     teacher_head.to(device)
                 with observer.stage('verl_train_batch', echo=True, update=step, responses=len(samples)):

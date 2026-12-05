@@ -86,20 +86,22 @@ def rad_pass_metrics(correctness):
     return dict(p_at_1=pass_one, p_at_4=pass_four)
 
 
+def normalized_problem_text(text):
+    return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text)).replace(r'\left', '').replace(r'\right', '')
+
+
 def exclude_evaluation_overlaps(records, evaluation):
     """Remove complete benchmark problem text contained in a training prompt.
 
     Whitespace, Unicode compatibility and redundant left/right commands are
     normalized. This checks text identity, not semantic or near-duplicate overlap.
     """
-    def normalized(text):
-        return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text)).replace(r'\left','').replace(r'\right','')
-    needles = [(r['id'],normalized(r['problem'])) for r in evaluation]
+    needles = [(r['id'],normalized_problem_text(r['problem'])) for r in evaluation]
     if any(not text for _,text in needles):
         raise ValueError('Evaluation problem text must be nonempty')
     kept, removed = [], []
     for record in records:
-        text = normalized('\n'.join(m['content'] for m in record['messages']))
+        text = normalized_problem_text('\n'.join(m['content'] for m in record['messages']))
         matches = [ident for ident,problem in needles if problem in text]
         if matches: removed.append(dict(train_id=record['id'],evaluation_ids=matches))
         else: kept.append(record)

@@ -5,6 +5,8 @@ set -euo pipefail
 declare -A METHOD_CONFIGS=(
     [LoopOPD]=configs/loopopd.json
     [RAD-OPD]=configs/rad_opd_top16.json
+    [RA]=configs/ragged_aware.json
+    [RLTT]=configs/rltt.json
 )
 
 # 路径相对于项目根目录，也可以填写绝对路径。
@@ -19,12 +21,12 @@ screen=0
 quick=0
 for arg in "$@"; do
     case "$arg" in
-        LoopOPD|RAD-OPD) methods+=("$arg") ;;
+        LoopOPD|RAD-OPD|RA|RLTT) methods+=("$arg") ;;
         --dry-run) dry_run=1 ;;
         --screen) screen=1 ;;
         --quick) quick=1 ;;
         *)
-            printf '用法  bash scripts/baselines.sh [LoopOPD] [RAD-OPD] [--screen] [--quick] [--dry-run]\n' >&2
+            printf '用法  bash scripts/baselines.sh [LoopOPD] [RAD-OPD] [RA] [RLTT] [--screen] [--quick] [--dry-run]\n' >&2
             exit 2 ;;
     esac
 done
@@ -61,11 +63,19 @@ for method in "${methods[@]}"; do
     if (( screen )) && [[ $method == LoopOPD ]]; then
         screen_method=1
     fi
-    if (( quick )) && [[ $method == RAD-OPD ]]; then
-        template=configs/rad_opd_quick.json
+    if [[ $method == RAD-OPD ]]; then
+        if (( quick )); then
+            template=configs/rad_opd_quick.json
+        else
+            template=${BASELINE_RAD_OPD_CONFIG:-$template}
+        fi
+    elif [[ $method == RA ]]; then
+        template=${BASELINE_RA_CONFIG:-$template}
+    elif [[ $method == RLTT ]]; then
+        template=${BASELINE_RLTT_CONFIG:-$template}
     fi
 
-    config_json=$("$TRAIN_PYTHON" -B - "$template" "$screen_method" <<'PY'
+    config_json=$("$TRAIN_PYTHON" -B - "$template" "$screen_method" "$method" <<'PY'
 import importlib.util
 import json
 import os
@@ -75,7 +85,7 @@ import sys
 from ep_loop.config import assets_status, load_config, validate_training_config
 from ep_loop.evaluation_data import load_evaluation_records
 
-template, screen = sys.argv[1:]
+template, screen, method = sys.argv[1:]
 config = load_config(template)
 data, rollout, opt, evaluation, implementation = (
     config[key] for key in ('data', 'rollout', 'optimization', 'evaluation', 'implementation')
@@ -97,7 +107,14 @@ if screen == '1' and (candidates := os.environ.get('BASELINE_SCREEN_CANDIDATES')
     data.update(train_path=candidates, expected_examples=None)
     if Path(data['train_path']).suffix != '.jsonl':
         sys.exit('筛选候选必须是 DAPO JSONL')
-validate_training_config(config)
+if method == 'RA':
+    from ep_loop.ragged_aware import validate_ra_config
+    validate_ra_config(config)
+elif method == 'RLTT':
+    from ep_loop.rltt import validate_rltt_config
+    validate_rltt_config(config)
+else:
+    validate_training_config(config)
 if importlib.util.find_spec('verl') is None:
     sys.exit('找不到 verl，请使用项目的 .venv')
 if implementation['rollout_backend'] == 'vllm' and not os.access(implementation['vllm_python_bin'], os.X_OK):
@@ -105,6 +122,15 @@ if implementation['rollout_backend'] == 'vllm' and not os.access(implementation[
 assets = assets_status(config, Path.cwd())
 if not assets['ready']:
     sys.exit(json.dumps(assets, ensure_ascii=False, indent=2))
+if method == 'RA':
+    from ep_loop.data import read_jsonl
+    from ep_loop.ragged_aware import load_references
+    load_references(Path.cwd(), config['ragged_aware']['reference_logs'], read_jsonl(data['train_path']),
+                    rollout['responses_per_prompt'])
+elif method == 'RLTT':
+    from ep_loop.data import normalize_record, read_jsonl
+    from ep_loop.rltt import check_reward_targets
+    check_reward_targets(normalize_record(row) for row in read_jsonl(data['train_path']))
 load_evaluation_records(Path(evaluation['data_path']), evaluation['expected_examples'], evaluation['suite'],
                         max_questions=evaluation.get('max_questions'))
 if evaluation['suite'] == 'math500' and importlib.util.find_spec('math_verify') is None:
@@ -130,7 +156,13 @@ PY
         printf '\n'
     fi
     eval_output="$output/evaluation/$eval_suite/responses.jsonl"
-    train_command=("$TRAIN_PYTHON" -u scripts/train_stage_distillation.py
+    train_script=scripts/train_stage_distillation.py
+    if [[ $method == RA ]]; then
+        train_script=scripts/train_ragged_aware.py
+    elif [[ $method == RLTT ]]; then
+        train_script=scripts/train_rltt.py
+    fi
+    train_command=("$TRAIN_PYTHON" -u "$train_script"
         --config "$launch_config" --output "$output" --device cuda)
     eval_command=("$TRAIN_PYTHON" -u)
     if [[ $method == LoopOPD ]]; then

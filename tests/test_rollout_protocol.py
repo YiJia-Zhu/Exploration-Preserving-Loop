@@ -33,18 +33,32 @@ class RolloutProtocolTests(unittest.TestCase):
 
     def test_batches_revisit_questions_and_resume_same_sampling_stream(self):
         rng = random.Random(42)
-        batches = [sample_rollout_indices(rng, 1000, 32) for _ in range(100)]
+        batches = [sample_rollout_indices(rng, 1000, 32, start=None) for _ in range(100)]
         self.assertTrue(all(len(set(batch)) == 32 for batch in batches))
         draws = [i for batch in batches for i in batch]
         self.assertEqual(len(draws), 3200)
         self.assertLess(len(set(draws)), len(draws))
         state = rng.getstate()
-        expected = sample_rollout_indices(rng, 1000, 32)
+        expected = sample_rollout_indices(rng, 1000, 32, start=None)
         resumed = random.Random()
         resumed.setstate(state)
-        self.assertEqual(expected, sample_rollout_indices(resumed, 1000, 32))
+        self.assertEqual(expected, sample_rollout_indices(resumed, 1000, 32, start=None))
         with self.assertRaisesRegex(ValueError, 'distinct questions'):
-            sample_rollout_indices(rng, 31, 32)
+            sample_rollout_indices(rng, 31, 32, start=None)
+
+    def test_sequential_batches_follow_file_order_and_resume_from_the_update(self):
+        rng = random.Random(42)
+        state = rng.getstate()
+        draws = [index for step in range(8)
+                 for index in sample_rollout_indices(rng, 128, 4, start=step * 4)]
+        self.assertEqual(draws, list(range(32)))
+        self.assertEqual(sample_rollout_indices(rng, 128, 4), draws[:4])
+        self.assertEqual(sample_rollout_indices(rng, 128, 4, start=7 * 4), draws[-4:])
+        self.assertEqual(sample_rollout_indices(rng, 10, 4, start=8), [8, 9, 0, 1])
+        self.assertEqual(sample_rollout_indices(rng, 10, 4, start=12), [2, 3, 4, 5])
+        self.assertEqual(rng.getstate(), state)
+        with self.assertRaisesRegex(ValueError, 'nonnegative'):
+            sample_rollout_indices(rng, 30, 4, start=-1)
 
     def test_teacher_storage_uses_selected_volume_checks_space_and_cleans(self):
         from ep_loop.fastpath.teacher import teacher_readout_directory

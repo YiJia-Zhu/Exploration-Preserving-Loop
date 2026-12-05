@@ -84,11 +84,14 @@ def validate_rad_opd(config):
 
 
 def validate_config(config):
+    from .data import RANDOM_PROMPT_SAMPLING, SEQUENTIAL_PROMPT_SAMPLING
     from .execution import HF_RAD_OPD, HF_SHARED, HF_TRAIN_MODES, VLLM_FIXED, validate_execution
     mode = validate_execution(config)
     from .fastpath.speculation import rollout_ngram_enabled
     rollout_ngram_enabled(config)
     a, o, r, d = (config[k] for k in ("algorithm", "optimization", "rollout", "data"))
+    if d.get("prompt_sampling", SEQUENTIAL_PROMPT_SAMPLING) not in (RANDOM_PROMPT_SAMPLING, SEQUENTIAL_PROMPT_SAMPLING):
+        raise ValueError("Unknown data.prompt_sampling")
     if type(config["seed"]) is not int or not 0 <= config["seed"] < 2**32:
         raise ValueError("Seed must be an integer in [0, 2**32), default 42")
     family = config["model"]["family"]
@@ -241,10 +244,18 @@ def validate_config(config):
     return config
 
 
-def validate_training_config(config):
+def validate_training_config(config, *, resume=None):
     """Validate the runnable verl methods while preserving old evaluation configs."""
+    from .data import RANDOM_PROMPT_SAMPLING, SEQUENTIAL_PROMPT_SAMPLING
     from .execution import HF_RAD_OPD, VLLM_FIXED, execution_mode
 
+    data = config['data']
+    if 'prompt_sampling' not in data:
+        sampling = SEQUENTIAL_PROMPT_SAMPLING
+        if resume is not None:
+            saved = json.loads((Path(resume) / 'run_config.json').read_text())
+            sampling = saved['data'].get('prompt_sampling', RANDOM_PROMPT_SAMPLING)
+        data['prompt_sampling'] = sampling
     config = validate_config(config)
     algorithm, implementation = config['algorithm'], config['implementation']
     mode = execution_mode(config)
@@ -278,9 +289,18 @@ def validate_training_config(config):
             raise ValueError(f'rollout.{key} must be a boolean')
     if 'drop_repetitive' in rollout:
         rollout.setdefault('mask_repetitive_suffix', rollout.pop('drop_repetitive'))
-    student_top_k = config.get('distillation', {}).get('student_top_k', 0)
+    distillation = config.get('distillation', {})
+    student_top_k = distillation.get('student_top_k', 0)
     if type(student_top_k) is not int or student_top_k < 0:
         raise ValueError('distillation.student_top_k must be a nonnegative integer')
+    steer = distillation.get('teacher_steering_weight', 0.0)
+    forward = distillation.get('forward_kl_weight', 0.0)
+    if type(steer) not in (int, float) or not math.isfinite(steer) or steer < 0:
+        raise ValueError('distillation.teacher_steering_weight must be finite and nonnegative')
+    if type(forward) not in (int, float) or not 0 <= forward <= 1:
+        raise ValueError('distillation.forward_kl_weight must be in [0, 1]')
+    if forward and student_top_k:
+        raise ValueError('distillation.forward_kl_weight requires full-vocabulary distillation')
     if type(implementation['readout_chunk_size']) is not int or implementation['readout_chunk_size'] < 1:
         raise ValueError('implementation.readout_chunk_size must be a positive integer')
     return config

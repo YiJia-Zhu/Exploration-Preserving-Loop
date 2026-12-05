@@ -16,9 +16,13 @@ def main():
     parser.add_argument("--show-config", action="store_true", help="Resolve/validate configuration without loading models")
     parser.add_argument("--check-assets", action="store_true", help="Check pinned local model and dataset without starting training")
     parser.add_argument("--resume", type=Path,help="Complete checkpoint directory, including optimizer and per-rank RNG")
+    parser.add_argument("--allow-fixed-tau-change", action="store_true",
+                        help="Allow a fixed RAD-OPD threshold change when restoring the checkpoint")
     parser.add_argument("--stop-after-updates", type=int,help="Stop at this absolute completed update; retain the configured final target")
     args = parser.parse_args()
-    config = validate_training_config(load_config(args.config))
+    if args.allow_fixed_tau_change and not args.resume:
+        parser.error("--allow-fixed-tau-change requires --resume")
+    config = validate_training_config(load_config(args.config), resume=args.resume)
     if args.show_config or args.check_assets:
         result = assets_status(config, Path(__file__).resolve().parents[1]) if args.check_assets else config
         print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -30,7 +34,8 @@ def main():
     if args.stop_after_updates is not None and args.stop_after_updates < 1:
         parser.error("--stop-after-updates must be positive")
     from ep_loop.fastpath.verl_training import train
-    train(config, args.output, args.device, args.resume, args.stop_after_updates)
+    train(config, args.output, args.device, args.resume, args.stop_after_updates,
+          allow_fixed_tau_change=args.allow_fixed_tau_change)
 
 
 if __name__ == "__main__":

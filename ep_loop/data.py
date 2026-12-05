@@ -6,14 +6,19 @@ import random
 
 
 MATH_SUFFIX = "\nPlease reason step by step, and put your final answer within \\boxed{}."
-PROMPT_SAMPLING = 'uniform_without_replacement_within_batch_independent_across_updates'
+RANDOM_PROMPT_SAMPLING = 'uniform_without_replacement_within_batch_independent_across_updates'
+SEQUENTIAL_PROMPT_SAMPLING = 'sequential'
 
 
-def sample_rollout_indices(rng, pool_size, prompts_per_batch):
-    """Sample distinct rows within an update and allow revisits across updates."""
+def sample_rollout_indices(rng, pool_size, prompts_per_batch, *, start=0):
+    """Read in order with wraparound, or draw a random batch when start is None."""
     if not 1 <= prompts_per_batch <= pool_size:
         raise ValueError('Training pool must contain at least prompts_per_batch distinct questions')
-    return rng.sample(range(pool_size), prompts_per_batch)
+    if start is None:
+        return rng.sample(range(pool_size), prompts_per_batch)
+    if start < 0:
+        raise ValueError('Sequential training batch offset must be nonnegative')
+    return [index % pool_size for index in range(start, start + prompts_per_batch)]
 
 
 def split_training_records(records, train_count, dev_count, eval_count, seed):
@@ -238,7 +243,7 @@ def prepare_training_records(config, tokenizer, root, smoke=False, observer=None
     if not encoded:
         raise ValueError("No usable training prompts after filtering/length checks")
     return encoded, dict(source_examples=source_count, correctness_rejected=filter_rejected,
-                         prompt_sampling=PROMPT_SAMPLING,
+                         prompt_sampling=config["data"].get("prompt_sampling", SEQUENTIAL_PROMPT_SAMPLING),
                          question_filter=question_filter,
                          overlong_prompts_dropped=overlong, usable_examples=len(encoded),
                          usable_prompt_hash=canonical_hash([r["problem_sha256"] for r in encoded]))

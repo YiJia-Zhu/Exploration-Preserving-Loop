@@ -30,6 +30,23 @@ class CheckpointTensorboardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'unchanged'):validate_resume_config(saved,bad,5)
         with self.assertRaisesRegex(ValueError,'cannot reduce'):validate_resume_config(current,saved,5)
 
+    def test_fixed_tau_resume_requires_explicit_opt_in(self):
+        saved = load_config(ROOT / 'configs/rad_opd_top16.json')
+        current = copy.deepcopy(saved)
+        current['optimization']['updates'] = 16
+        current['algorithm']['rad_tau']['fixed'] = 0.4
+        with self.assertRaisesRegex(ValueError, 'unchanged'):
+            validate_resume_config(saved, current, 8)
+        self.assertTrue(validate_resume_config(saved, current, 8, allow_fixed_tau_change=True)['target_extended'])
+        self.assertEqual(saved['algorithm']['rad_tau']['fixed'], 0.2)
+        bad = copy.deepcopy(current)
+        bad['optimization']['learning_rate'] *= 2
+        with self.assertRaisesRegex(ValueError, 'unchanged'):
+            validate_resume_config(saved, bad, 8, allow_fixed_tau_change=True)
+        current['algorithm']['rad_tau']['fixed'] = None
+        with self.assertRaisesRegex(ValueError, 'fixed-threshold'):
+            validate_resume_config(saved, current, 8, allow_fixed_tau_change=True)
+
     def test_resume_accepts_the_same_assets_through_project_links(self):
         saved = load_config(ROOT / 'configs/vllm_fixed_top_n.json')
         current = copy.deepcopy(saved)

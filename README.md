@@ -91,6 +91,8 @@ Phase 0 先用非 Thinking Ouro 和 BBH 复现 Ragged KV 图 1(c)，随后在 AI
 
 去掉 `--dry-run` 即开始训练。脚本核验最后一步的 `huggingface/` 权重后自动评测 MATH-500，每条最多生成 8,192 个新 token，并保留输入和逐条回答。LoopOPD 训练 16 步，按固定两轮评测全量 500 题，每题生成 4 条。
 
+新训练默认按可用题库的文件顺序取题，每步取连续一批，到池尾后接回开头。续跑沿用 checkpoint 记录的取题方式。`data.prompt_sampling` 也可以显式设为 `uniform_without_replacement_within_batch_independent_across_updates`，用于随机取题对照。
+
 | RAD-OPD 档位 | 训练步数 | 自动评测 | 评测阈值 |
 | --- | ---: | --- | --- |
 | 正式跑（默认） | 8 | Step 8，每个阈值测全部 500 题，每题生成 4 条 | `0.20 / 0.40` |

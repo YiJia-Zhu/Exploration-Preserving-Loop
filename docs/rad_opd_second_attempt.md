@@ -136,3 +136,37 @@ Checkpoint 8 的平均实际解码轮数为 **1.579**，74.3% 的 decode token �
 | `0.20 → 0.40` | 13 | 12 | 0 | 5 |
 
 MATH 的 `τ=0.15 / 0.20 / 0.40` 分别有 **11 / 17 / 1** 条回答缺少可提取的 `\boxed{}` 答案。AIME 本轮只观测了 `τ=0.15`，阈值变化的逐题对照来自 MATH。 [MATH 逐条输出](../ep_loop_runs/rad_opd_formal_32k_20261202_021642_6fqgpQ/evaluation/math500_first30_step8/responses.jsonl)
+
+## 2026-12-03 顺序取题正式版与历次快测
+
+顺序取题正式版完成 8 步训练并导出 Step 8，评测于 18:04 完成。扩容题库保留 44 道旧题的相对顺序并追加 84 道新题。训练每步按文件顺序取连续 4 题，每题生成 4 条，8 步恰好覆盖前 32 题。与当天早先的随机抽题 Step 8 共用初始权重、FP32 学生和教师、固定训练 `τ=0.20`、4,096 新 token 的训练 rollout 上限和 `1e-6` 学习率。顺序版训练约 59 分半，评测约 30 分半。 [题库导出报告](../ep_loop_runs/rad_opd_screening_128/export_report.json) · [顺序版配置](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/resolved_config.json) · [随机版配置](../ep_loop_runs/baselines/rad_opd_formal_after_tau020_caps_20261203/RAD-OPD/resolved_config.json) · [顺序版运行日志](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/queue.log)
+
+### MATH-500 前 30 题对照
+
+下表各组使用原顺序前 30 题、每题首条回答、8,192 新 token 的评测上限，按题号、题面哈希和采样种子逐题核对。4K、16K、32K 指训练 rollout 上限。随机正式版从已保存的每题四条中取 `sample=0`。破折号表示该阈值无完整结果。 [顺序版评测汇总](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/evaluation/math500/responses.summary.json) · [随机版逐条结果](../ep_loop_runs/baselines/rad_opd_formal_after_tau020_caps_20261203/RAD-OPD/evaluation/math500/responses.jsonl)
+
+| 实验 | `τ=0.20` Pass@1 | `τ=0.40` Pass@1 |
+| --- | ---: | ---: |
+| **12-03 正式版，顺序取题，Step 8，4K** | **43.33%（13/30）** | **83.33%（25/30）** |
+| 12-03 正式版，随机抽题，Step 8，4K | 56.67%（17/30） | — |
+| 原始权重 Ragged KV，FP32，Thinking 开关开启 | 36.67%（11/30） | 83.33%（25/30） |
+| 原始权重 Ragged KV，FP32，Thinking 开关关闭 | 36.67%（11/30） | 90.00%（27/30） |
+| 12-02 固定训练 `τ=0.20`，Step 2，4K | 56.67%（17/30） | 80.00%（24/30） |
+| 12-02 固定训练 `τ=0.20`，Step 2，16K | 50.00%（15/30） | 76.67%（23/30） |
+| 12-02 固定训练 `τ=0.20`，Step 2，32K | 46.67%（14/30） | 76.67%（23/30） |
+| 12-02 全 DAPO 池，Step 2，4K，BF16 教师 | 40.00%（12/30） | 83.33%（25/30） |
+| 12-02 全 DAPO 池，Step 2，4K，FP32 教师 | 40.00%（12/30） | 80.00%（24/30） |
+| 12-01 45 题池，Step 2，每步 4 题 × 2 条 | 53.33%（16/30） | 76.67%（23/30） |
+| 12-01 短题池，Step 2，FP32 | 63.33%（19/30） | — |
+| 12-01 短题池，Step 2，BF16 | 50.00%（15/30） | — |
+| 12-01 短题池，Step 2，FP16 | 60.00%（18/30） | — |
+| 12-01 短题池，Step 2，每步 8 题 × 4 条 | 56.67%（17/30） | 83.33%（25/30） |
+| 12-01 短题池，Step 2，Thinking 开关关闭 | 70.00%（21/30） | 83.33%（25/30） |
+
+同批题上，原始 Dense 4-Loop 为 **24/30**，Thinking 开关关闭时为 **25/30**。上文 12-02 的正式 Step 8 使用 32K 评测上限，在 `τ=0.15 / 0.20 / 0.40` 分别答对 **16 / 13 / 25** 题。12-03 随机版全量评测在 `τ=0.20` 留下 290 道完整四样本题，Pass@1 为 **53.71%（623/1,160）**，Pass@4 为 **72.41%（210/290）**。 [12-01 快测记录](rad_opd_first_attempt.md#math-500-快测2026-12-01) · [12-02 固定阈值快测汇总](../ep_loop_runs/rad_opd_quick_tau020_caps_20261202_205322_ueo1bF/comparison.json) · [全池 BF16 教师汇总](../ep_loop_runs/rad_opd_quick_caps_20261202_185250_qppTko/4k/evaluation/responses.summary.json) · [全池 FP32 教师汇总](../ep_loop_runs/rad_opd_quick_allfp32_caps_20261202_194732_RQrDKg/comparison.json) · [12-02 正式 32K 评测汇总](../ep_loop_runs/rad_opd_formal_32k_20261202_021642_6fqgpQ/evaluation/math500_first30_step8/responses.summary.json)
+
+### 顺序版与随机版的配对差异
+
+在 `τ=0.20`，顺序版比随机版**净少答对 4 题，下降 13.33 个百分点**。同题同种子配对中，12 题均对、12 题均错、1 题错转对、5 题对转错。平均实际解码轮数从 **2.075 降到 2.065**，平均生成长度从 **4,060 增到 5,345 token**，8K 截断从 **10 条增到 15 条**，平均 token-loop 从 **8,959 增到 11,571**。在 `τ=0.40`，顺序版与原始 Ragged KV 同为 **25/30**，平均 token-loop 分别为 **8,140** 和 **7,677**。 [顺序版逐条结果](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/evaluation/math500/responses.jsonl) · [随机版逐条结果](../ep_loop_runs/baselines/rad_opd_formal_after_tau020_caps_20261203/RAD-OPD/evaluation/math500/responses.jsonl) · [原始 Ragged KV 汇总](../ep_loop_runs/rad_opd_math30_20261201/base_rlt_8k/responses.summary.json)
+
+这批题上，浅阈值相对原始 Ragged KV 的净收益从 **6 题降到 2 题**。随机版的 32 次取题覆盖 **24 道不同题**，顺序版覆盖 **32 道**，两轮实际只共享 **15 道**。训练题组成、出现次数和进入更新的次序一并改变。评测请求也有区别，随机版每题提交四条，顺序版每题提交一条。要估计题序本身的影响，可以固定训练题和每题出现次数，只重排进入各步的顺序，并统一逐题单样本评测后做多次复跑。 [随机版训练轨迹](../ep_loop_runs/baselines/rad_opd_formal_after_tau020_caps_20261203/RAD-OPD/rollouts_rank0.jsonl) · [顺序版训练轨迹](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/rollouts_rank0.jsonl)

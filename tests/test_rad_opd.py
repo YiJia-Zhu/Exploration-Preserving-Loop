@@ -227,6 +227,34 @@ class RadOpdTests(unittest.TestCase):
         self.assertEqual(select_training_prefixes([(record, 0, empty)], True), ([], [], {('question', 0): 0}))
 
     @unittest.skipUnless(find_spec('verl'), 'requires verl')
+    def test_verl_steered_teacher_and_forward_kl_mix_match_vocab_reference(self):
+        from ep_loop.fastpath.verl_training import build_batch, reverse_kl
+
+        teacher = self.backend()
+        teacher.model.eval().requires_grad_(False)
+        record = dict(id='question', input_ids=[1, 15, 27])
+        response = GeneratedResponse([42, 39, 2], [4, 1, 3], True, 0)
+        batch = build_batch([(record, 0, response)], teacher, 4, True, teacher_steering_weight=0.25)
+        ids = batch['input_ids'][0].unsqueeze(0)
+        trace = teacher.response_trace(ids, 4, len(record['input_ids']) - 1)
+        logits4 = teacher.head(trace.states[-1])
+        logits1 = teacher.head(trace.states[0])
+        expected_logits = logits4 + 0.25 * (logits4 - logits1)
+        targets = batch['teacher_states'][0]
+        torch.testing.assert_close(teacher.head(targets), expected_logits)
+
+        states = trace.states[0].detach().clone().requires_grad_()
+        actual = reverse_kl(teacher, teacher.head, states, targets, 2, True, forward_kl_weight=0.10)
+        log_p = teacher.head(states).log_softmax(-1)
+        log_q = expected_logits.log_softmax(-1)
+        reverse = torch.nn.functional.kl_div(log_q, log_p, reduction='none', log_target=True).sum(-1)
+        forward = torch.nn.functional.kl_div(log_p, log_q, reduction='none', log_target=True).sum(-1)
+        expected = 0.9 * reverse + 0.1 * forward
+        torch.testing.assert_close(actual, expected)
+        torch.testing.assert_close(torch.autograd.grad(actual.sum(), states)[0],
+                                   torch.autograd.grad(expected.sum(), states)[0])
+
+    @unittest.skipUnless(find_spec('verl'), 'requires verl')
     def test_verl_microbatches_match_opd_loss_and_gradients(self):
         from ep_loop.fastpath.verl_training import (
             FSDPEngine, OuroOPDEngine, build_batch, reverse_kl, student_topk_reverse_kl,

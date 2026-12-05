@@ -3,7 +3,7 @@ import copy
 import json
 from pathlib import Path
 
-from .data import canonical_hash
+from .data import RANDOM_PROMPT_SAMPLING, canonical_hash
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -26,7 +26,7 @@ def read_checkpoint_weights(model, folder):
         raise RuntimeError(f"Checkpoint mismatch: missing={missing}, unexpected={unexpected}")
 
 
-def validate_resume_config(saved, current, completed):
+def validate_resume_config(saved, current, completed, *, allow_fixed_tau_change=False):
     """The implemented warmup/constant LR depends on step, not total updates."""
     old, new = copy.deepcopy(saved), copy.deepcopy(current)
     old_total = old['optimization'].pop('updates')
@@ -34,6 +34,8 @@ def validate_resume_config(saved, current, completed):
     if new_total < old_total or new_total < completed:
         raise ValueError('Resume may keep or extend the total updates; it cannot reduce the saved target')
     for config in (old,new):
+        # Older checkpoints omitted the policy and used random sampling.
+        config['data'].setdefault('prompt_sampling', RANDOM_PROMPT_SAMPLING)
         # A path can be written relative to the project or through an asset link.
         for section, key in (('model', 'path'), ('data', 'train_path'),
                              ('data', 'correctness_cache'), ('data', 'rad_offline_responses')):
@@ -60,6 +62,14 @@ def validate_resume_config(saved, current, completed):
                     'rlt_max_num_seqs','rlt_max_num_batched_tokens','rlt_prefill_chunk_size',
                     'rlt_async_scheduling','rlt_prefix_caching'):
             config.get('evaluation',{}).pop(key,None)
+    if allow_fixed_tau_change:
+        old_algorithm, new_algorithm = old['algorithm'], new['algorithm']
+        old_tau = old_algorithm.get('rad_tau', {}).get('fixed')
+        new_tau = new_algorithm.get('rad_tau', {}).get('fixed')
+        if (old_algorithm.get('student_policy') != 'ragged' or new_algorithm.get('student_policy') != 'ragged'
+                or not all(type(tau) in (int, float) and 0 < tau <= 1 for tau in (old_tau, new_tau))):
+            raise ValueError('Changing fixed tau on resume requires two fixed-threshold RAD-OPD configs')
+        old_algorithm['rad_tau']['fixed'] = new_tau
     if old != new:
         raise ValueError('Resume requires unchanged model, data, sampling, optimizer and algorithm settings')
     return dict(saved_target_updates=old_total,target_updates=new_total,target_extended=new_total>old_total)
