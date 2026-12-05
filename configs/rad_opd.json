@@ -3,7 +3,7 @@
   "run_name": "rad_opd",
   "data": {
     "train_path": "data/rad_opd/train.jsonl",
-    "expected_examples": 256
+    "expected_examples": 512
   },
   "algorithm": {
     "student_policy": "ragged",

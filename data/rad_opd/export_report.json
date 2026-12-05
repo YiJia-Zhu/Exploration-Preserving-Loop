@@ -1,11 +1,15 @@
 {
-  "rows": 256,
-  "retained_original_rows": 128,
-  "added_rows": 128,
-  "unique_normalized_questions": 256,
+  "rows": 512,
+  "retained_original_rows": 256,
+  "added_rows": 256,
+  "short_rows": 212,
+  "retained_short_rows": 109,
+  "added_short_rows": 103,
+  "unique_normalized_questions": 512,
   "remaining_evaluation_matches": [],
-  "original_sha256": "08df487a6fc7b3a9b7e97ed19ef9ece52e02e39f5873d75b71fa5acd43f39610",
-  "output_sha256": "7341a8ae7700e8f31bbc27dc7bc0ef1801cd258ace695aa1a8c2c4487bc50008",
   "legacy_id_map": "legacy_id_map.json",
-  "pre_normalization_output_sha256": "95dd679c97ee0d9b798e086caea08b6e8b4429ba5969e47d43dd0a33d9b74e2c"
+  "original_sha256": "7341a8ae7700e8f31bbc27dc7bc0ef1801cd258ace695aa1a8c2c4487bc50008",
+  "output_sha256": "b8bb15e07aeda51d5b31a75c91ec16c6dda8a8e9099710a8324b6622d0427dfe",
+  "short_original_sha256": "31f372d54fd7a8d4a8c58cda4890a2d94c810353ce7cff50b39c742aa202201d",
+  "short_output_sha256": "e7475f787b4e076f161d3cf66f3a5bf9a70c1500962962319f48148515472c94"
 }
