@@ -26,9 +26,9 @@ def generate_rlt_rollouts(student, snapshot, config, records, update, generator,
 
     jobs, requests = [], []
     for record in records:
-        threshold = sample_training_threshold(config['algorithm']['rad_tau'], config['seed'],
-                                              record['problem_sha256'], update)
         for sample in range(samples):
+            threshold = sample_training_threshold(config['algorithm']['rad_tau'], config['seed'],
+                                                  record['problem_sha256'], update, sample=sample)
             seed = seeds[len(jobs)]
             jobs.append((record['id'], sample, seed))
             requests.append(dict(input_ids=record['input_ids'], min_loops=1, exit_threshold=threshold,

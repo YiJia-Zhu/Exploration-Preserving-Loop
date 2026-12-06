@@ -4,7 +4,7 @@ import random
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from ep_loop.data import sample_rollout_indices, split_training_records
 
@@ -59,6 +59,39 @@ class RolloutProtocolTests(unittest.TestCase):
         self.assertEqual(rng.getstate(), state)
         with self.assertRaisesRegex(ValueError, 'nonnegative'):
             sample_rollout_indices(rng, 30, 4, start=-1)
+
+    def test_rad_opd_requests_use_one_threshold_per_response(self):
+        from ep_loop.config import load_config, validate_training_config
+        from ep_loop.fastpath.rlt_rollout import generate_rlt_rollouts
+
+        config = load_config(Path(__file__).resolve().parents[1] / 'configs/rad_opd_sequential.json')
+        thresholds = [0.0, 0.1, 0.5, 1.0]
+        route = config['algorithm']['rad_tau']
+        route.update(fixed=None, per_rollout=thresholds[:3])
+        with self.assertRaisesRegex(ValueError, 'one threshold'):
+            validate_training_config(config)
+        route['per_rollout'] = thresholds
+        validate_training_config(config)
+
+        records = [dict(id=str(i), problem_sha256=str(i), input_ids=[1, 2, 3]) for i in range(4)]
+        expected = list(zip(thresholds, config['rollout']['sample_seeds'], strict=True))
+        actor = MagicMock()
+        actor.runtime = dict(kv_layout='last_exited', executed_loops=4)
+
+        def responses(requests):
+            self.assertEqual([(r['exit_threshold'], r['seed']) for r in requests], expected * len(records))
+            for i, request in enumerate(requests):
+                depth = i % len(thresholds) + 1
+                yield i, dict(token_ids=[7, 2], exit_depths=[4, depth],
+                              finish_reason='stop', executed_token_loops=4 * len(request['input_ids']) + depth), 0.1
+
+        actor.iter_responses.side_effect = responses
+        student = SimpleNamespace(stop_token_ids={2})
+        with patch('ep_loop.fastpath.rlt_rollout.RltActor.from_release', return_value=actor), patch(
+            'ep_loop.fastpath.rlt_rollout.record_gpu_memory'
+        ):
+            generated = generate_rlt_rollouts(student, 'snapshot', config, records, 0, None, '.', '0', MagicMock())
+        self.assertEqual([response.exit_depths[1] for _, _, response, _ in generated], [1, 2, 3, 4] * len(records))
 
     def test_teacher_storage_uses_selected_volume_checks_space_and_cleans(self):
         from ep_loop.fastpath.teacher import teacher_readout_directory

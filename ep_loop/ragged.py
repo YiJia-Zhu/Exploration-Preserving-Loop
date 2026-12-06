@@ -10,8 +10,13 @@ from .ouro import LoopTrace
 from .reproducibility import sample_seed
 
 
-def sample_training_threshold(settings, seed, problem_hash, update):
-    """Use the configured threshold for an initial update, then sample per question."""
+def sample_training_threshold(settings, seed, problem_hash, update, *, sample=None):
+    """Resolve a configured per-response or per-question training threshold."""
+    per_rollout = settings.get("per_rollout")
+    if per_rollout is not None:
+        if sample is None:
+            raise ValueError("A response index is required for rad_tau.per_rollout")
+        return per_rollout[sample]
     initial = settings.get("initial_thresholds", [])
     if update < len(initial):
         return initial[update]

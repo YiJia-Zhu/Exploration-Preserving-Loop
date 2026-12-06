@@ -463,7 +463,7 @@ def train_updates(config, output, device, observer, resume, stop_after_updates, 
                         )
                         if ragged:
                             entry['exit_threshold'] = sample_training_threshold(
-                                algorithm['rad_tau'], config['seed'], record['problem_sha256'], update)
+                                algorithm['rad_tau'], config['seed'], record['problem_sha256'], update, sample=sample)
                         if mask_repetitive_suffix:
                             start = repetition_starts.get((record['id'], sample))
                             entry.update(repetition_start=start, dropped_for_repetition=start == 0,

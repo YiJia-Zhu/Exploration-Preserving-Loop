@@ -67,8 +67,15 @@ def validate_rad_opd(config):
     if not isinstance(initial, list) or not all(map(valid_threshold, initial)):
         raise ValueError("rad_tau.initial_thresholds must be a list of thresholds in (0, 1]")
     fixed = tau.get("fixed")
+    per_rollout = tau.get("per_rollout")
     low, anchors, p = tau.get("low_range", []), tau.get("anchors", []), tau.get("low_probability")
-    if (type(p) not in (int, float) or not 0 <= p <= 1
+    if per_rollout is not None:
+        if fixed is not None or initial:
+            raise ValueError("rad_tau.per_rollout cannot be combined with fixed or initial thresholds")
+        if (not isinstance(per_rollout, list) or len(per_rollout) != config["rollout"]["responses_per_prompt"]
+                or any(type(value) not in (int, float) or not 0 <= value <= 1 for value in per_rollout)):
+            raise ValueError("rad_tau.per_rollout requires one threshold in [0, 1] per response")
+    elif (type(p) not in (int, float) or not 0 <= p <= 1
             or not isinstance(low, list) or len(low) != 2 or not all(map(valid_threshold, low)) or low[0] > low[1]
             or not isinstance(anchors, list) or not anchors or not all(map(valid_threshold, anchors))
             or (fixed is not None and not valid_threshold(fixed))):
