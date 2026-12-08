@@ -4,6 +4,7 @@ import argparse
 from contextlib import ExitStack
 from fcntl import LOCK_EX, LOCK_NB, flock
 import hashlib
+from itertools import islice
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ sys.path.insert(0, str(ROOT))
 
 from ep_loop.data import normalize_record, prompt_ids, read_jsonl
 from ep_loop.evaluation_data import exclude_evaluation_overlaps, normalized_problem_text
+from ep_loop.teacher_screening import PROMPT_LIMIT, SEEDS, read_responses, screen_candidates, teacher_actor, teacher_passes
 
 BENCHMARKS = Path('data/rad_opd_benchmarks')
 OUTPUT = Path('ep_loop_runs/rad_opd_screening_128')
@@ -32,9 +34,6 @@ BENCHMARK_SOURCES = {
     'OlympiadBench': ('OlympiadBench/OlympiadBench/*/*.parquet', 'question', 8476),
     'amc23': ('amc23/*.parquet', 'question', 40),
 }
-MODE = ('fixed', 4, 1.0)
-SEEDS = (42, 43, 44, 45)
-SETTINGS = dict(temperature=1.0, top_p=1.0, max_new_tokens=16384)
 DAPO_ANSWER_INSTRUCTION = 'Remember to put your answer on its own line after "Answer:".'
 
 
@@ -100,21 +99,6 @@ def prepare():
     print(f'DAPO: {len(source)} → {len(eligible)}; original overlaps: {original_audit["matches"]}', flush=True)
 
 
-def read_responses(stream):
-    completed = {}
-    while line := stream.readline():
-        if not line.endswith(b'\n'):
-            stream.seek(-len(line), os.SEEK_CUR)
-            stream.truncate()
-            break
-        row = json.loads(line)
-        key = row['id'], row['sample']
-        if key in completed:
-            raise ValueError(f'Duplicate response {key}')
-        completed[key] = row
-    return completed
-
-
 def screening_pool():
     from ep_loop.inference import integer_answer
 
@@ -138,75 +122,49 @@ def screen(gpu, output, pool, needed, *, save_accepted=True):
     from transformers import AutoTokenizer
 
     from ep_loop.config import load_config
-    from ep_loop.fastpath.actor import VllmActor
     from ep_loop.gpu_resources import require_idle_gpus
-    from ep_loop.inference import verify_integer_response
     from ep_loop.observability import RunLogger
-    from scripts.evaluate_stage_distillation import evaluation_responses
 
     tokenizer_config = load_config('configs/rad_opd_top16.json')['model']
     model = tokenizer_config['path']
     tokenizer = AutoTokenizer.from_pretrained(model, local_files_only=True)
+
+    def eligible_inputs():
+        for record in pool:
+            ids = prompt_ids(tokenizer, record, tokenizer_config['enable_thinking'],
+                             tokenizer_config['repair_template_newlines'])
+            if 0 < len(ids) <= PROMPT_LIMIT:
+                yield record, ids
+
+    candidates = eligible_inputs()
     accepted, screened = [], 0
     with (output / 'teacher_responses.jsonl').open('a+b') as stream:
         flock(stream.fileno(), LOCK_EX | LOCK_NB)
         stream.seek(0)
         completed = read_responses(stream)
-        with RunLogger(output / 'screen.events.jsonl', output / 'screen.console.log', 'teacher_filter') as observer:
-            pending_records = []
-            with ExitStack() as engines:
-                actor = None
-                for record in pool:
-                    ids = prompt_ids(tokenizer, record, tokenizer_config['enable_thinking'],
-                                     tokenizer_config['repair_template_newlines'])
-                    if not 0 < len(ids) <= 1024:
-                        continue
-                    pending_records.append((record, ids))
-                    if len(pending_records) < 2:
-                        continue
-                    jobs = []
-                    for candidate, input_ids in pending_records:
-                        for sample, seed in enumerate(SEEDS):
-                            key = (candidate['id'], sample)
-                            if key not in completed:
-                                jobs.append((candidate, sample, seed, input_ids))
-                            else:
-                                saved = completed[key]
-                                if (saved['problem_sha256'], saved['seed']) != (candidate['problem_sha256'], seed):
-                                    raise ValueError(f'Incompatible saved response {key}')
-                    if jobs and actor is None:
-                        require_idle_gpus([gpu])
-                        actor = engines.enter_context(VllmActor(
-                            model, str(gpu), output / 'screen.engine.log', loops=4,
-                            policy='fixed', max_model_len=1024 + SETTINGS['max_new_tokens'],
-                            memory_fraction=0.90, python_bin='ep_loop_envs/vllm026/bin/python',
-                            attention_backend='FLASHINFER'))
-                        runtime = actor.runtime
-                        if (runtime['vllm_version'] != '0.26.0+cu129' or not runtime['native_fixed_student']
-                                or runtime.get('speculative_config') is not None):
-                            raise RuntimeError(f'Unexpected teacher runtime {runtime}')
-                    if jobs:
-                        for candidate, sample, seed, response in evaluation_responses(
-                                actor, 'vllm', MODE, jobs, SETTINGS, observer):
-                            text = tokenizer.decode(response.token_ids)
-                            verdict = verify_integer_response(text, candidate['answer'], candidate['messages'])
-                            row = dict(id=candidate['id'], problem_sha256=candidate['problem_sha256'],
-                                       sample=sample, seed=seed, text=text, response_tokens=len(response.token_ids),
-                                       reached_eos=response.reached_eos, **verdict)
-                            stream.write(jsonl([row]))
-                            stream.flush()
-                            completed[candidate['id'], sample] = row
-                    for candidate, _ in pending_records:
-                        correct = sum(completed[candidate['id'], sample]['correct'] for sample in range(len(SEEDS)))
-                        if correct >= 2:
-                            accepted.append(candidate)
-                        screened += 1
-                    pending_records.clear()
-                    if save_accepted:
-                        write_file(output / 'new_teacher_correct.jsonl', jsonl(accepted))
-                    print(f'Screened {screened}, accepted {len(accepted)}/{needed}', flush=True)
-                    if len(accepted) >= needed:
-                        return accepted[:needed]
+        with (RunLogger(output / 'screen.events.jsonl', output / 'screen.console.log', 'teacher_filter') as observer,
+              ExitStack() as engines):
+            actor = None
+            while len(accepted) < needed:
+                # Use enough candidates to reach the target if every candidate passes.
+                inputs = list(islice(candidates, needed - len(accepted)))
+                if not inputs:
+                    break
+                jobs = sum((record['id'], i) not in completed
+                           for record, _ in inputs for i in range(len(SEEDS)))
+                if jobs and actor is None:
+                    require_idle_gpus([gpu])
+                    actor = engines.enter_context(teacher_actor(
+                        model, gpu, output / 'screen.engine.log', 'ep_loop_envs/vllm026/bin/python'))
+                with observer.stage('evaluation_batch', echo=True, backend='vllm', requests=jobs):
+                    screen_candidates(actor, tokenizer, inputs, stream, completed)
+                accepted.extend(record for record, _ in inputs if teacher_passes(record, completed))
+                screened += len(inputs)
+                if save_accepted:
+                    write_file(output / 'new_teacher_correct.jsonl', jsonl(accepted))
+                print(f'Screened {screened}, accepted {len(accepted)}/{needed}', flush=True)
+            if len(accepted) == needed:
+                return accepted
     raise RuntimeError(f'Only {len(accepted)} candidates passed screening')
 
 
