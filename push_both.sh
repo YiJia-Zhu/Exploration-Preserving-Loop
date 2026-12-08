@@ -37,6 +37,7 @@ runtime_assets = {
     'requirements-core.txt', 'requirements-pilot.txt',
     'requirements-stage.txt', 'requirements-vllm026.txt',
     'data/rad_opd/LICENSE', 'data/rad_opd/train.jsonl', 'data/rad_opd/short_train.jsonl',
+    'data/rad_opd/short_train_8k.jsonl',
     'data/bbh_frontier/eval.jsonl', 'data/bbh_frontier/manifest.json',
     'ep_loop/fastpath/vendor/LICENSE.txt',
 }
@@ -97,11 +98,6 @@ PY
 
 if [[ $mode == --check ]]; then
     exit 0
-fi
-
-if [[ $(gh repo view "$runner_repo" --json isPrivate --jq .isPrivate) != true ]]; then
-    printf '同步前请将 %s 设为 Private，并使用有访问权限的 gh 登录。\n' "$runner_repo" >&2
-    exit 1
 fi
 
 checkout="$work/runner"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Search arXiv for papers related to docs/rad_opd_mvp.md."""
+"""Search arXiv for papers related to docs/rad_opd_current_plan.md."""
 
 import argparse
 from datetime import date, datetime, timezone

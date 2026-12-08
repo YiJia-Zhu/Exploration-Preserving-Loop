@@ -1,6 +1,6 @@
 # Exploration-Preserving Loop Distillation
 
-当前默认路线为 **RAD-OPD**。Ouro-1.4B-Thinking 用原生 gate 和 Ragged KV 在策略生成。训练时每题抽取一个退出阈值，冻结的满四轮教师在相同文本上打分，学生沿实际退出轨迹可微重放并做全词表 Reverse KL。退出头参数冻结。[方案](docs/rad_opd_mvp.md) · [默认配置](configs/rad_opd.json)
+当前主方案为 **RAD-OPD**。Ouro-1.4B-Thinking 用原生退出门和 Ragged KV 在策略生成，每道短预算题在四个固定阈值下各生成一条回答。冻结教师在相同前缀上产生跨轮外推目标，学生沿实际退出轨迹可微重放并优化全词表 Reverse KL。退出头参数冻结。[主方案](docs/rad_opd_current_plan.md) · [基础配置](configs/rad_opd.json)
 
 ## Python 环境
 

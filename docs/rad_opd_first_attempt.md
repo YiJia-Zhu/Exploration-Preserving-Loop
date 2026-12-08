@@ -4,7 +4,7 @@
 
 本页保存 16K 试跑的配置与结果。旧 PyTorch 训练循环和旧 shell 入口可在 Git 的 `e65a073` 查阅，原目录为 `ep_loop/training.py`、`ep_loop/fastpath/training.py` 和 `scripts/run_*ablation.sh`。历史 RAD-OPD 使用 RLT rollout、vLLM 教师前向和 PyTorch 重放。历史 LoopOPD 与固定轮次结果见下表。当前两种方法统一使用 [verl 训练入口](../scripts/train_stage_distillation.py) · [训练与自动评测](../README.md#训练与自动评测)。
 
-筛题后第 16 步在 AIME 2024 的 `τ=0.45` 上回升到 **44.17% P@1**，接近原模型的 **45.83%**。在目标深度区间 `[1.5, 2.0]` 内，本次测试的 `τ=0.20` 仍是 **0/120 条答对**。 [RAD-OPD 方案](rad_opd_mvp.md) · [筛选后评测汇总](../ep_loop_runs/rad_opd_dapo_teacher_filter_20261129/evaluation/responses.summary.json)
+筛题后第 16 步在 AIME 2024 的 `τ=0.45` 上回升到 **44.17% P@1**，接近原模型的 **45.83%**。在目标深度区间 `[1.5, 2.0]` 内，本次测试的 `τ=0.20` 仍是 **0/120 条答对**。[RAD-OPD 主方案](rad_opd_current_plan.md) · [筛选后评测汇总](../ep_loop_runs/rad_opd_dapo_teacher_filter_20261129/evaluation/responses.summary.json)
 
 ## 训练与评测设置
 

@@ -1,6 +1,6 @@
 # 项目目录与实现逻辑
 
-Exploration-Preserving-Loop 以 Ouro 循环语言模型为主。Phase 0 用原始权重测固定轮数、原生 Ouro KV 和 Ragged KV。RAD-OPD 在学生自己生成的文本上，用冻结的四轮教师监督学生实际使用的读出轮次。实验定义、当前参数和已完成结果见已有方案。 [项目约定](../AGENTS.md) · [RAD-OPD 方案](rad_opd_mvp.md) · [Phase 0 结果](ragged_kv_reproduction.md)
+Exploration-Preserving-Loop 以 Ouro 循环语言模型为主。Phase 0 用原始权重测固定轮数、原生 Ouro KV 和 Ragged KV。RAD-OPD 在学生自己生成的文本上，用冻结的四轮教师监督学生实际使用的读出轮次。[项目约定](../AGENTS.md) · [RAD-OPD 主方案](rad_opd_current_plan.md) · [Phase 0 结果](ragged_kv_reproduction.md)
 
 ## 1. 目录结构
 
@@ -112,7 +112,7 @@ Exploration-Preserving-Loop/
 | **原生 Ouro KV** | 整段提示跑 4 轮，评测规定首个 token 用第 4 轮 | 官方 vLLM 每步执行 4 轮，退出门决定从哪一轮采样 | 四轮各有自己的 KV |
 | **Ragged KV** | 整段提示跑 4 轮，首个 token 用第 4 轮 | vLLM-RLT `LAST_EXITED` 逐轮判定，达到阈值就采样 | 深轮读取该历史位置最后实际执行轮次的 KV |
 
-例如，输入位置 `x` 在第 2 轮给出了采样分布，采得 `y`。原生 Ouro KV 已计算 `x` 的四轮 KV，下一步输入 `y` 时，第 3 轮 attention 读取 `x` 的第 3 轮 KV。Ragged KV 在第 2 轮结束 `x` 的计算，处理 `y` 若走到第 3 轮，attention 读取 `x` 的第 2 轮 KV。 [Ragged KV 方案](rad_opd_mvp.md) · [本机组别约定](../AGENTS.md) · [Ragged KV 实现](../ep_loop/ragged.py)
+例如，输入位置 `x` 在第 2 轮给出了采样分布，采得 `y`。原生 Ouro KV 已计算 `x` 的四轮 KV，下一步输入 `y` 时，第 3 轮 attention 读取 `x` 的第 3 轮 KV。Ragged KV 在第 2 轮结束 `x` 的计算，处理 `y` 若走到第 3 轮，attention 读取 `x` 的第 2 轮 KV。[可微重放方案](rad_opd_current_plan.md#54-可微重放与回答等权的-reverse-kl) · [本机组别约定](../AGENTS.md) · [Ragged KV 实现](../ep_loop/ragged.py)
 
 `exit_depths[i]` 记录预测第 `i+1` 个回答 token 时使用的读出轮次。数组第一项来自 prompt 最后的预测位置。之后的每一项来自对前一个回答 token 的前向。`execution_depths` 与它逐步对齐，表示对应前向实际执行的轮数。对提示长度 `P`、回答长度 `T`，实际消费的位置是 `P + T − 1`，即整段提示和前 `T−1` 个回答 token。四轮路径的有效 `token-loop` 是 `4 × (P + T − 1)`。Ragged KV 的计数是 `4 × P + sum(execution_depths[1:])`。例如 `P=3`、`T=4`、Ragged 轨迹 `[4, 2, 4, 1]` 对应 `3 × 4 + 2 + 4 + 1 = 19` 个 token-loop，四轮路径对应 24 个。 [生成循环](../ep_loop/inference.py) · [RLT 计数](../ep_loop/fastpath/rlt_server.py) · [AIME 汇总](../scripts/evaluate_stage_distillation.py)
 
@@ -241,7 +241,7 @@ flowchart LR
 | 覆盖 Ragged rollout 与重放、KV 别名、反向梯度和阈值 | [test_rad_opd.py](../tests/test_rad_opd.py) |
 | 覆盖混合/分块 prefill 的 vLLM 读出、进程环境和请求对齐 | [test_fastpath.py](../tests/test_fastpath.py) · [test_vllm_runtime.py](../tests/test_vllm_runtime.py) |
 | 覆盖评分、分片和配对、检查点和随机状态 | [test_ragged_bbh.py](../tests/test_ragged_bbh.py) · [test_aime_evaluation.py](../tests/test_aime_evaluation.py) · [test_reproducibility.py](../tests/test_reproducibility.py) · [test_checkpoint_tensorboard.py](../tests/test_checkpoint_tensorboard.py) |
-| 方案、运行说明与结果 | [rad_opd_mvp.md](rad_opd_mvp.md) · [ragged_kv_reproduction.md](ragged_kv_reproduction.md) · [core_environment.md](core_environment.md) · [runtime_timing.md](runtime_timing.md) |
+| 方案、运行说明与结果 | [rad_opd_current_plan.md](rad_opd_current_plan.md) · [ragged_kv_reproduction.md](ragged_kv_reproduction.md) · [core_environment.md](core_environment.md) · [runtime_timing.md](runtime_timing.md) |
 
 ## 8. 运行产物和指标读法
 
