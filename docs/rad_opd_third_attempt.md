@@ -2,6 +2,8 @@
 
 2026-12-03 至 12-04 在单张 H100 上完成三次 **4K rollout、固定训练阈值的 Step 8 正式跑**，以及 A、B、C、A+B 四组 **Step 2 快测**。[前次实验记录](rad_opd_second_attempt.md) · [快测方案](rad_opd_改进方案.md)
 
+MATH-500 前 30 题快测、早期对照和全 500 题结果见[统一结果表](#math-500-统一结果表)。
+
 ## 共同设置
 
 学生和冻结教师从同一份原始 `Ouro-1.4B-Thinking` 权重初始化，使用 FP32，冻结学生原生退出门。学生用 vLLM-RLT Ragged KV `LAST_EXITED`，prefill 固定 4 轮，decode 训练阈值固定为 `τ=0.20`。每步 4 题 × 每题 4 条，每条最多生成 4,096 个新 token，采样种子为 `42–45`，温度 `1.0`，top-p `0.7`。冻结 HF 教师在学生前缀上执行 4 轮，学生在实际退出轮做 No-Detach 重放。除 C 的混合 KL 外，损失为全词表 Reverse KL。[正式跑配置](../configs/rad_opd_top16.json) · [顺序跑配置](../configs/rad_opd_sequential.json) · [快测配置](../configs/rad_opd_ablation_quick.json) · [训练实现](../ep_loop/fastpath/verl_training.py)
@@ -23,12 +25,6 @@
 
 随机版原计划全 500 题、每题每阈值生成 4 条。评测在 `τ=0.20` 运行 9 小时 3 分后中断，保存了 **290 道完整四样本题、1,160 条回答**。该子集的 **Pass@1 为 53.71%（623/1,160）**，**Pass@4 为 72.41%（210/290）**。顺序版直接评测前 30 题、每题每阈值生成一条，两档合计 60 条，评测耗时 30 分 29 秒。[随机版评测日志](../ep_loop_runs/baselines/rad_opd_formal_after_tau020_caps_20261203/queue.log) · [随机版逐条评测](../ep_loop_runs/baselines/rad_opd_formal_after_tau020_caps_20261203/RAD-OPD/evaluation/math500/responses.jsonl) · [顺序版评测汇总](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/evaluation/math500/responses.summary.json)
 
-| MATH-500 前 30 题 | `τ` | Pass@1 | 平均实际解码轮数 | 平均新 token | 平均 token-loop | 8K 截断 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 随机版 Step 8，取 `sample=0` | 0.20 | 56.67%（17/30） | 2.075 | 4,060 | 8,959 | 10 |
-| 顺序版 Step 8 | 0.20 | 43.33%（13/30） | 2.065 | 5,345 | 11,571 | 15 |
-| 顺序版 Step 8 | 0.40 | 83.33%（25/30） | 2.587 | 2,940 | 8,140 | 5 |
-
 在 `τ=0.20`，从随机版到顺序版有 1 题由错转对、5 题由对转错。两组平均实际解码轮数接近，顺序版生成更长，平均 token-loop 增加 29.2%。随机版评测每题提交四条请求后提取首条，顺序版每题提交一条。原始权重同批题的 Pass@1 为 `τ=0.20` 的 **11/30** 和 `τ=0.40` 的 **25/30**。[顺序版逐条评测](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/evaluation/math500/responses.jsonl) · [原始权重评测](../ep_loop_runs/rad_opd_math30_20261201/base_rlt_8k/responses.summary.json)
 
 ## 两步消融快测
@@ -44,17 +40,6 @@
 
 A+B 首次启动在第 1 步前遇到 PyTorch FileStore 的路径转义错误。更换输出目录为 `A_plus_B` 后，以同一配置从初始权重重跑，于 21:55 完成两档评测。表内耗时来自成功运行的进程日志。[队列日志](../ep_loop_runs/baselines/rad_opd_ablations_20261203/queue.log) · [A+B 重跑日志](../ep_loop_runs/baselines/rad_opd_ablations_20261203/retry_A_plus_B.log)
 
-| 组 | `τ` | Pass@1 | 平均实际解码轮数 | 平均新 token | 平均 token-loop | 8K 截断 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A | 0.20 | 53.33%（16/30） | 2.228 | 4,657 | 10,913 | 10 |
-| B | 0.20 | 56.67%（17/30） | 2.157 | 4,857 | 11,010 | 12 |
-| C | 0.20 | 56.67%（17/30） | 2.249 | 4,450 | 10,542 | 12 |
-| **A+B** | 0.20 | **63.33%（19/30）** | 2.243 | 3,890 | 9,259 | 9 |
-| A | 0.40 | 76.67%（23/30） | 2.676 | 3,315 | 9,405 | 6 |
-| **B** | 0.40 | **83.33%（25/30）** | 2.652 | 3,634 | 10,171 | 6 |
-| C | 0.40 | 76.67%（23/30） | 2.702 | 3,345 | 9,573 | 6 |
-| A+B | 0.40 | 80.00%（24/30） | 2.673 | 2,938 | 8,388 | 4 |
-
 [A 评测汇总](../ep_loop_runs/baselines/rad_opd_ablations_20261203/A/RAD-OPD/evaluation/math500/responses.summary.json) · [B 评测汇总](../ep_loop_runs/baselines/rad_opd_ablations_20261203/B/RAD-OPD/evaluation/math500/responses.summary.json) · [C 评测汇总](../ep_loop_runs/baselines/rad_opd_ablations_20261203/C/RAD-OPD/evaluation/math500/responses.summary.json) · [A+B 评测汇总](../ep_loop_runs/baselines/rad_opd_ablations_20261203/A_plus_B/RAD-OPD/evaluation/math500/responses.summary.json)
 
 ### 配对结果与解释
@@ -67,11 +52,6 @@ A+B 首次启动在第 1 步前遇到 PyTorch FileStore 的路径转义错误。
 ## A+B 正式跑
 
 本轮从初始权重训练，使用外推教师目标 `z₄ + 0.25 × (z₄ − z₁)` 和 56 道短预算题。逐步核对了题号，8 步按文件顺序取前 32 题，每题出现一次，每步 4 题 × 4 条。训练固定 `τ=0.20`，学习率 `1e-6`，每条 rollout 上限 4,096 个新 token。共生成 **128 条、449,782 个新 token**，其中 80 条达到 4K 上限、10 条重复停止。训练于 12-03 23:37 完成，用时 **56 分 04 秒**，随后评测用时 **27 分 11 秒**，于 12-04 00:05 结束。[生效配置](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/resolved_config.json) · [短预算题池](../ep_loop_runs/baselines/rad_opd_ablations_20261203/short_train.jsonl) · [训练逐条轨迹](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/rollouts_rank0.jsonl) · [训练指标](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/metrics.jsonl) · [运行日志](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/queue.log)
-
-| MATH-500 前 30 题 | `τ` | Pass@1 | 平均实际解码轮数 | 平均新 token | 平均 token-loop | 8K 截断 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| A+B Step 8 | 0.20 | **56.67%（17/30）** | 2.031 | 4,069 | 8,799 | 10 |
-| A+B Step 8 | 0.40 | **83.33%（25/30）** | 2.566 | 2,774 | 7,654 | 5 |
 
 与 128 题顺序正式版逐题配对，`τ=0.20` 有 **6 题由错转对、2 题由对转错**，Pass@1 从 13/30 升到 17/30，8K 截断从 15 条降到 10 条，平均 token-loop 降 **24.0%**。在 `τ=0.40`，两组各有 2 道独有的答对题，总分同为 25/30，平均 token-loop 降 **6.0%**。两轮实际共享 17 道训练题，这组对照衡量外推教师与更换题池的联合变化。[A+B Step 8 评测汇总](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/evaluation/math500/responses.summary.json) · [A+B Step 8 逐条评测](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/evaluation/math500/responses.jsonl) · [128 题顺序版评测汇总](../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/evaluation/math500/responses.summary.json)
 
@@ -87,31 +67,13 @@ A+B 首次启动在第 1 步前遇到 PyTorch FileStore 的路径转义错误。
 
 四个 checkpoint 均在 MATH-500 的前 30 题上评测，每题每档一条，使用相同采样种子和 8K 生成上限。Step 32 的评测在 01:38 结束。Step 8、16、24 后续补测于 14:52 完成，共追加 180 条回答。[Step 8 汇总](../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/checkpoints/update_000008/math500/responses.summary.json) · [Step 16 汇总](../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/checkpoints/update_000016/math500/responses.summary.json) · [Step 24 汇总](../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/checkpoints/update_000024/math500/responses.summary.json) · [Step 32 汇总](../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/math500/responses.summary.json)
 
-| Checkpoint | 评测 `τ` | 8K Pass@1 | 平均实际解码轮数 | 平均 token-loop | 无可提取答案 | 8K 截断 | 重复停止 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Step 8 | 0.20 | 8/30 | 2.064 | 11,079 | 18 | 11 | 9 |
-| Step 8 | 0.40 | 26/30 | 2.475 | 7,890 | 3 | 3 | 0 |
-| Step 16 | 0.20 | 10/30 | 1.646 | 7,234 | 19 | 6 | 15 |
-| Step 16 | 0.40 | 25/30 | 2.403 | 7,327 | 4 | 4 | 0 |
-| Step 24 | 0.20 | 11/30 | 1.687 | 8,806 | 16 | 10 | 6 |
-| Step 24 | 0.40 | 25/30 | 2.357 | 7,289 | 4 | 3 | 1 |
-| Step 32 | 0.20 | 11/30 | 1.743 | 9,144 | 16 | 11 | 7 |
-| Step 32 | 0.40 | 25/30 | 2.370 | 7,342 | 3 | 2 | 1 |
-
 与同题序的旧 A+B Step 8 比较，四阈值版在评测 `τ=0.20` 时平均实际解码轮数接近（2.031 → 2.064），答对数从 17 降到 8。逐题配对有 11 题对转错、2 题错转对，失去的 11 道正确题中有 8 道未提取到答案。到 Step 16，实际解码降到 1.646 轮，复读停止从 9 条增到 15 条。Step 24 和 32 的两档准确率相同，Step 24 的平均 token-loop 两档均较低。[旧 A+B 逐题输出](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/evaluation/math500/responses.jsonl) · [四阈值 Step 8 逐题输出](../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/checkpoints/update_000008/math500/responses.jsonl)
 
 按 DAPO 整数 verifier 离线复判训练轨迹，`τ=0 / 0.10` 的 256 条生成中，有 39 条得到可判分整数，22 条答对，177 条达到 4K 上限，40 条复读停止。`τ=0.50 / 1.00` 的 256 条中，有 213 条得到可判分整数，207 条答对。训练时四档的回答等权，教师在这些学生生成的前缀上计算目标。
 
 ### 固定训练阈值 Step 8 对照
 
-固定 `τ=0.10` 与 `0.50` 各从原始权重独立训练 8 步。与旧固定 `τ=0.20` A+B 核对了全部 128 条训练请求，题目、题序、样本号和采样种子一致。下表每格依次为 **8K Pass@1 / 平均实际解码轮数 / 平均 token-loop**。[原始权重汇总](../ep_loop_runs/rad_opd_math30_20261201/base_rlt_8k/responses.summary.json) · [固定 0.10 汇总](../ep_loop_runs/baselines/rad_opd_ab_fixed_tau_queue_20261206/tau010/RAD-OPD/evaluation/math500/responses.summary.json) · [固定 0.20 汇总](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/evaluation/math500/responses.summary.json) · [固定 0.50 汇总](../ep_loop_runs/baselines/rad_opd_ab_fixed_tau_queue_20261206/tau050/RAD-OPD/evaluation/math500/responses.summary.json)
-
-| 实验 | 评测 `τ=0.20` | 评测 `τ=0.40` |
-| --- | ---: | ---: |
-| 原始 Ragged KV | 11/30 / 2.343 / 12,599 | 25/30 / 2.523 / 7,677 |
-| A+B 固定训练 `τ=0.10`，Step 8 | 19/30 / 2.202 / 10,676 | 25/30 / 2.575 / 7,658 |
-| A+B 固定训练 `τ=0.20`，Step 8 | 17/30 / 2.031 / 8,799 | 25/30 / 2.566 / 7,654 |
-| A+B 固定训练 `τ=0.50`，Step 8 | 11/30 / 2.385 / 12,151 | 23/30 / 2.552 / 8,220 |
+固定 `τ=0.10` 与 `0.50` 各从原始权重独立训练 8 步。与旧固定 `τ=0.20` A+B 核对了全部 128 条训练请求，题目、题序、样本号和采样种子一致。[原始权重汇总](../ep_loop_runs/rad_opd_math30_20261201/base_rlt_8k/responses.summary.json) · [固定 0.10 汇总](../ep_loop_runs/baselines/rad_opd_ab_fixed_tau_queue_20261206/tau010/RAD-OPD/evaluation/math500/responses.summary.json) · [固定 0.20 汇总](../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/evaluation/math500/responses.summary.json) · [固定 0.50 汇总](../ep_loop_runs/baselines/rad_opd_ab_fixed_tau_queue_20261206/tau050/RAD-OPD/evaluation/math500/responses.summary.json)
 
 评测 `τ=0.20` 时，固定训练 `0.10` 相对 `0.20` 多答对 2 题，平均 token-loop 多 21.3%。四阈值 Step 32 的两档正确数均与原始权重持平，对应平均 token-loop 分别低 27.4% 和 4.4%。
 
@@ -125,13 +87,100 @@ Step 1–16 训练耗时 **1 小时 34 分 04 秒**。从 Step 16 恢复模型�
 
 Step 16 和 Step 32 均使用 MATH-500 原顺序前 30 题，每题每档一条，生成上限 8K。与旧四阈值 Step 32 逐题核对，题目和采样种子一致。两次评测各保存 60 条回答，分别耗时 **28 分 38 秒**和 **29 分 06 秒**。[Step 16 评测汇总](../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step16_20261206/RAD-OPD/evaluation/math500/responses.summary.json) · [Step 32 评测汇总](../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step32_20261206/RAD-OPD/evaluation/math500/responses.summary.json)
 
-| Checkpoint | 评测 `τ` | 8K Pass@1 | 平均实际解码轮数 | 平均 token-loop | 无可提取答案 | 8K 截断 | 重复停止 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Step 16 | 0.20 | 16/30 | 2.242 | 10,348 | 11 | 10 | 1 |
-| Step 16 | 0.40 | 25/30 | 2.629 | 8,204 | 4 | 5 | 0 |
-| Step 32 | 0.20 | **19/30** | 2.337 | 10,162 | 10 | 10 | 0 |
-| Step 32 | 0.40 | **25/30** | 2.707 | 7,794 | 4 | 4 | 0 |
-
 从 Step 16 续训到 Step 32，评测 `τ=0.20` 有 **5 题由错转对、2 题由对转错**，净增 3 题。`τ=0.40` 两次答对的是同样 25 题。两档平均实际解码轮数均略升，平均 token-loop 分别下降 **1.8%** 和 **5.0%**。[Step 16 逐题输出](../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step16_20261206/RAD-OPD/evaluation/math500/responses.jsonl) · [Step 32 逐题输出](../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step32_20261206/RAD-OPD/evaluation/math500/responses.jsonl)
 
 与旧四阈值 Step 32 相比，新方案在评测 `τ=0.20` 的正确数从 **11/30 升至 19/30**，重复停止从 7 条降至 0 条，平均实际解码轮数从 **1.743 升至 2.337**，平均 token-loop 从 **9,144 升至 10,162**。在 `τ=0.40`，正确数同为 **25/30**，平均实际解码轮数从 **2.370 升至 2.707**，平均 token-loop 从 **7,342 升至 7,794**。[旧四阈值 Step 32 评测汇总](../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/math500/responses.summary.json)
+
+## MATH-500 统一结果表
+
+2026-12-06 从新四阈值方案的 Step 32 恢复模型、优化器、学习率调度器和随机数状态，按顺序使用短题池第 129–192 题续训至 Step 48。续训耗时 **1 小时 27 分 13 秒**，保存 Step 40 和 Step 48 完整 checkpoint，裁剪前最大梯度范数为 **3.151**。[续训日志](../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step48_20261206/queue.log) · [逐步训练指标](../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step48_20261206/RAD-OPD/metrics.jsonl)
+
+表从 A+B 的 Step 2 消融起，汇总此后的 MATH-500 快测和全量评测，并附原始权重基线及早期的随机与顺序 Step 8 对照。旧四阈值指训练 `[0, 0.10, 0.50, 1.00]`，新四阈值指训练 `[0.10, 0.20, 0.30, 0.40]` 加梯度裁剪上限 `10.0`。表中 Ragged KV 后的 `τ` 是评测阈值。更早的训练 rollout 上限和精度快测见前两次实验记录。[首轮快测](rad_opd_first_attempt.md#math-500-快测2026-12-01) · [第二轮历史对照](rad_opd_second_attempt.md#math-500-前-30-题对照)
+
+各组在单张 H100 上运行，生成上限 8,192 个新 token，温度 `1.0`，top-p `0.7`，使用 Math-Verify 判分。表中 **前 30 题**和**全 500 题**各自逐条核对题号、题面哈希、`sample=0` 和采样种子。随机版 Step 8 从四样本评测中取前 30 题首样本。平均实际解码轮数按 decode token 加权，token-loop 计入 prefill 和 decode。
+
+**生成吞吐**用每组输出的新 token 总数除以批次生成墙钟时间之和。计时覆盖 prefill 和 decode，模型加载与外部判分在计时范围之外。Ragged KV 使用 FP32 vLLM-RLT，每批最多 8 条，取引擎日志的 `rlt_batch_finished.seconds`。Dense 4-Loop 和 Static 2-Loop 使用 BF16 官方 vLLM 0.26，把该组请求一次提交给引擎进行连续批处理，取一次 `batch_wall_seconds`。随机版首样本行的吞吐留空，原始批次计时覆盖每题的四条回答。计数列依次是无可提取答案、8K 截断和因重复停止的回答数。[Ragged KV 计时](../ep_loop/fastpath/rlt_server.py#L140) · [固定轮数计时](../ep_loop/fastpath/vllm_server.py#L178)
+
+| 评测范围 | 训练方案 / 权重 | 推理配置 | 8K Pass@1 | 平均实际解码轮数 | 平均新 token | 平均每题 token-loop | 生成吞吐（token/s） | 未提取 / 截断 / 重复 | 来源 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 前 30 题 | 原始 Ouro | Dense 4-Loop | 24/30（80.0%） | 4.000 | 2,773 | 11,625 | 458.8 | 4 / 4 / 0 | [汇总][quick-dense] |
+| 前 30 题 | 原始 Ouro | Ragged KV `τ=0.20` | 11/30（36.7%） | 2.343 | 5,148 | 12,599 | 131.2 | 16 / 8 / 8 | [汇总][quick-ouro] |
+| 前 30 题 | 原始 Ouro | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.523 | 2,830 | 7,677 | 118.4 | 3 / 4 / 0 | [汇总][quick-ouro] |
+| 前 30 题 | 随机取题 Step 8（45 题池，首样本） | Ragged KV `τ=0.20` | 17/30（56.7%） | 2.075 | 4,060 | 8,959 | — | 10 / 10 / 1 | [逐题][quick-random] |
+| 前 30 题 | 顺序取题 Step 8（128 题池） | Ragged KV `τ=0.20` | 13/30（43.3%） | 2.065 | 5,345 | 11,571 | 147.9 | 14 / 15 / 0 | [汇总][quick-seq] |
+| 前 30 题 | 顺序取题 Step 8（128 题池） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.587 | 2,940 | 8,140 | 120.1 | 5 / 5 / 1 | [汇总][quick-seq] |
+| 前 30 题 | A Step 2（外推教师） | Ragged KV `τ=0.20` | 16/30（53.3%） | 2.228 | 4,657 | 10,913 | 139.8 | 12 / 10 / 2 | [汇总][quick-a] |
+| 前 30 题 | A Step 2（外推教师） | Ragged KV `τ=0.40` | 23/30（76.7%） | 2.676 | 3,315 | 9,405 | 116.4 | 6 / 6 / 1 | [汇总][quick-a] |
+| 前 30 题 | B Step 2（短题池） | Ragged KV `τ=0.20` | 17/30（56.7%） | 2.157 | 4,857 | 11,010 | 132.8 | 12 / 12 / 0 | [汇总][quick-b] |
+| 前 30 题 | B Step 2（短题池） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.652 | 3,634 | 10,171 | 117.4 | 5 / 6 / 0 | [汇总][quick-b] |
+| 前 30 题 | C Step 2（混合 KL） | Ragged KV `τ=0.20` | 17/30（56.7%） | 2.249 | 4,450 | 10,542 | 135.6 | 12 / 12 / 0 | [汇总][quick-c] |
+| 前 30 题 | C Step 2（混合 KL） | Ragged KV `τ=0.40` | 23/30（76.7%） | 2.702 | 3,345 | 9,573 | 115.8 | 6 / 6 / 0 | [汇总][quick-c] |
+| 前 30 题 | A+B Step 2（56 题池） | Ragged KV `τ=0.20` | 19/30（63.3%） | 2.243 | 3,890 | 9,259 | 127.0 | 9 / 9 / 1 | [汇总][quick-ab] |
+| 前 30 题 | A+B Step 2（56 题池） | Ragged KV `τ=0.40` | 24/30（80.0%） | 2.673 | 2,938 | 8,388 | 113.9 | 5 / 4 / 1 | [汇总][quick-ab] |
+| 前 30 题 | A+B Step 8（56 题池，固定 `0.20`） | Ragged KV `τ=0.20` | 17/30（56.7%） | 2.031 | 4,069 | 8,799 | 146.4 | 11 / 10 / 1 | [汇总][quick-fixed020] |
+| 前 30 题 | A+B Step 8（56 题池，固定 `0.20`） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.566 | 2,774 | 7,654 | 106.7 | 5 / 5 / 0 | [汇总][quick-fixed020] |
+| 前 30 题 | A+B Step 16（56 题池，`0.20 → 0.40`） | Ragged KV `τ=0.20` | 20/30（66.7%） | 2.116 | 4,032 | 9,067 | 131.0 | 7 / 7 / 0 | [汇总][quick-staged16] |
+| 前 30 题 | A+B Step 16（56 题池，`0.20 → 0.40`） | Ragged KV `τ=0.40` | 27/30（90.0%） | 2.618 | 2,833 | 7,953 | 116.5 | 2 / 2 / 0 | [汇总][quick-staged16] |
+| 前 30 题 | A+B Step 24（56 题池，`0.20 → 0.40 → 0.80`） | Ragged KV `τ=0.20` | 18/30（60.0%） | 2.162 | 3,823 | 8,800 | 137.3 | 12 / 9 / 3 | [汇总][quick-staged24] |
+| 前 30 题 | A+B Step 24（56 题池，`0.20 → 0.40 → 0.80`） | Ragged KV `τ=0.40` | 24/30（80.0%） | 2.634 | 2,487 | 7,083 | 107.5 | 4 / 4 / 0 | [汇总][quick-staged24] |
+| 前 30 题 | 外推教师 + 512 题全池，旧四阈值 Step 8 | Ragged KV `τ=0.20` | 8/30（26.7%） | 1.951 | 5,297 | 10,868 | 153.4 | 19 / 12 / 8 | [汇总][quick-fullpool] |
+| 前 30 题 | 外推教师 + 512 题全池，旧四阈值 Step 8 | Ragged KV `τ=0.40` | 27/30（90.0%） | 2.469 | 3,143 | 8,294 | 117.7 | 3 / 4 / 0 | [汇总][quick-fullpool] |
+| 前 30 题 | A+B 旧四阈值 Step 8（212 题池） | Ragged KV `τ=0.20` | 8/30（26.7%） | 2.064 | 5,108 | 11,079 | 141.3 | 18 / 11 / 9 | [汇总][quick-old8] |
+| 前 30 题 | A+B 旧四阈值 Step 8（212 题池） | Ragged KV `τ=0.40` | 26/30（86.7%） | 2.475 | 2,972 | 7,890 | 118.0 | 3 / 3 / 0 | [汇总][quick-old8] |
+| 前 30 题 | A+B 旧四阈值 Step 16（212 题池） | Ragged KV `τ=0.20` | 10/30（33.3%） | 1.646 | 4,070 | 7,234 | 184.9 | 19 / 6 / 15 | [汇总][quick-old16] |
+| 前 30 题 | A+B 旧四阈值 Step 16（212 题池） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.403 | 2,827 | 7,327 | 124.6 | 4 / 4 / 0 | [汇总][quick-old16] |
+| 前 30 题 | A+B 旧四阈值 Step 24（212 题池） | Ragged KV `τ=0.20` | 11/30（36.7%） | 1.687 | 4,903 | 8,806 | 181.6 | 16 / 10 / 6 | [汇总][quick-old24] |
+| 前 30 题 | A+B 旧四阈值 Step 24（212 题池） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.357 | 2,866 | 7,289 | 140.6 | 4 / 3 / 1 | [汇总][quick-old24] |
+| 前 30 题 | A+B 旧四阈值 Step 32（212 题池） | Ragged KV `τ=0.20` | 11/30（36.7%） | 1.743 | 4,941 | 9,144 | 174.7 | 16 / 11 / 7 | [汇总][quick-old32] |
+| 前 30 题 | A+B 旧四阈值 Step 32（212 题池） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.370 | 2,872 | 7,342 | 123.3 | 3 / 2 / 1 | [汇总][quick-old32] |
+| 前 30 题 | A+B Step 8（212 题池，固定 `0.10`） | Ragged KV `τ=0.20` | 19/30（63.3%） | 2.202 | 4,606 | 10,676 | 135.9 | 10 / 10 / 1 | [汇总][quick-fixed010] |
+| 前 30 题 | A+B Step 8（212 题池，固定 `0.10`） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.575 | 2,767 | 7,658 | 116.2 | 3 / 3 / 0 | [汇总][quick-fixed010] |
+| 前 30 题 | A+B Step 8（212 题池，固定 `0.50`） | Ragged KV `τ=0.20` | 11/30（36.7%） | 2.385 | 4,871 | 12,151 | 130.2 | 18 / 11 / 7 | [汇总][quick-fixed050] |
+| 前 30 题 | A+B Step 8（212 题池，固定 `0.50`） | Ragged KV `τ=0.40` | 23/30（76.7%） | 2.552 | 3,012 | 8,220 | 119.0 | 4 / 6 / 0 | [汇总][quick-fixed050] |
+| 前 30 题 | A+B 新四阈值 Step 16（212 题池） | Ragged KV `τ=0.20` | 16/30（53.3%） | 2.242 | 4,376 | 10,348 | 136.9 | 11 / 10 / 1 | [汇总][quick-new16] |
+| 前 30 题 | A+B 新四阈值 Step 16（212 题池） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.629 | 2,917 | 8,204 | 116.8 | 4 / 5 / 0 | [汇总][quick-new16] |
+| 前 30 题 | A+B 新四阈值 Step 32（212 题池） | Ragged KV `τ=0.20` | 19/30（63.3%） | 2.337 | 4,120 | 10,162 | 125.0 | 10 / 10 / 0 | [汇总][quick-new32] |
+| 前 30 题 | A+B 新四阈值 Step 32（212 题池） | Ragged KV `τ=0.40` | 25/30（83.3%） | 2.707 | 2,682 | 7,794 | 107.7 | 4 / 4 / 0 | [汇总][quick-new32] |
+| 前 30 题 | A+B 新四阈值 Step 48（212 题池） | Ragged KV `τ=0.20` | 23/30（76.7%） | 2.355 | 3,500 | 8,778 | 130.4 | 5 / 6 / 0 | [汇总][quick-new48] |
+| 前 30 题 | A+B 新四阈值 Step 48（212 题池） | Ragged KV `τ=0.40` | 24/30（80.0%） | 2.795 | 2,865 | 8,541 | 101.8 | 4 / 4 / 0 | [汇总][quick-new48] |
+| 全 500 题 | 原始 Ouro | Static 2-Loop | 387/500（77.4%） | 2.000 | 3,116 | 6,462 | 1,364.8 | 88 / 80 / 13 | [汇总][full-static] |
+| 全 500 题 | 原始 Ouro | Dense 4-Loop | 432/500（86.4%） | 4.000 | 2,741 | 11,424 | 662.6 | 58 / 53 / 9 | [汇总][full-dense] |
+| 全 500 题 | 原始 Ouro | Ragged KV `τ=0.15` | 203/500（40.6%） | 2.144 | 4,732 | 10,607 | 142.1 | 243 / 146 / 108 | [汇总][full-ouro015] |
+| 全 500 题 | 原始 Ouro | Ragged KV `τ=0.20` | 202/500（40.4%） | 2.308 | 4,766 | 11,462 | 130.9 | 254 / 140 / 126 | [汇总][full-ouro] |
+| 全 500 题 | 原始 Ouro | Ragged KV `τ=0.40` | 421/500（84.2%） | 2.490 | 2,858 | 7,578 | 118.0 | 66 / 69 / 5 | [汇总][full-ouro] |
+| 全 500 题 | A+B 新四阈值 Step 32（212 题池） | Ragged KV `τ=0.20` | 338/500（67.6%） | 2.284 | 3,674 | 8,852 | 130.0 | 138 / 127 / 18 | [汇总][full-step32] |
+| 全 500 题 | A+B 新四阈值 Step 32（212 题池） | Ragged KV `τ=0.40` | 424/500（84.8%） | 2.691 | 2,648 | 7,588 | 108.7 | 61 / 55 / 7 | [汇总][full-step32] |
+| 全 500 题 | A+B 新四阈值 Step 48（212 题池） | Ragged KV `τ=0.15` | 358/500（71.6%） | 2.247 | 3,471 | 8,262 | 131.6 | 118 / 110 / 13 | [汇总][full-step48-015] |
+| 全 500 题 | A+B 新四阈值 Step 48（212 题池） | Ragged KV `τ=0.20` | 353/500（70.6%） | 2.362 | 3,567 | 8,886 | 126.3 | 130 / 118 / 17 | [汇总][full-step48] |
+| 全 500 题 | A+B 新四阈值 Step 48（212 题池） | Ragged KV `τ=0.40` | 420/500（84.0%） | 2.749 | 2,731 | 7,970 | 107.9 | 67 / 63 / 11 | [汇总][full-step48] |
+
+在 `τ=0.15`，Step 48 相对原始 Ouro 多答对 **155 题**，输出 token 总量从 **236.6 万降至 173.6 万**，整组引擎生成时间从 **4 小时 37 分 27 秒降至 3 小时 39 分 50 秒**（−20.8%）。同一 Step 48 从 `τ=0.20` 降至 `0.15` 后，Pass@1 从 **70.6% 升至 71.6%**，平均每题 token-loop 降 **7.0%**。Static 2-Loop 相对 Step 48 `τ=0.15` 多答对 **29 题**，平均每题 token-loop 少 **21.8%**。在 `τ=0.40`，Step 32 相对原始 Ragged KV 多答对 **3 题**，平均每题 token-loop 增加 **0.13%**。
+
+[quick-dense]: ../ep_loop_runs/rad_opd_math30_20261201/dense4_8k/responses.summary.json
+[quick-ouro]: ../ep_loop_runs/rad_opd_math30_20261201/base_rlt_8k/responses.summary.json
+[quick-random]: ../ep_loop_runs/baselines/rad_opd_formal_after_tau020_caps_20261203/RAD-OPD/evaluation/math500/responses.jsonl
+[quick-seq]: ../ep_loop_runs/baselines/rad_opd_sequential_after_data_20261203/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-a]: ../ep_loop_runs/baselines/rad_opd_ablations_20261203/A/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-b]: ../ep_loop_runs/baselines/rad_opd_ablations_20261203/B/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-c]: ../ep_loop_runs/baselines/rad_opd_ablations_20261203/C/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-ab]: ../ep_loop_runs/baselines/rad_opd_ablations_20261203/A_plus_B/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-fixed020]: ../ep_loop_runs/baselines/rad_opd_short_steering_formal_20261203/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-staged16]: ../ep_loop_runs/baselines/rad_opd_short_steering_tau040_step16_20261204/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-staged24]: ../ep_loop_runs/baselines/rad_opd_short_steering_tau080_step24_20261204/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-fullpool]: ../ep_loop_runs/baselines/rad_opd_per_rollout_tau_formal_20261205/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-old8]: ../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/checkpoints/update_000008/math500/responses.summary.json
+[quick-old16]: ../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/checkpoints/update_000016/math500/responses.summary.json
+[quick-old24]: ../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/checkpoints/update_000024/math500/responses.summary.json
+[quick-old32]: ../ep_loop_runs/baselines/rad_opd_ab_per_rollout_tau_step32_20261205/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-fixed010]: ../ep_loop_runs/baselines/rad_opd_ab_fixed_tau_queue_20261206/tau010/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-fixed050]: ../ep_loop_runs/baselines/rad_opd_ab_fixed_tau_queue_20261206/tau050/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-new16]: ../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step16_20261206/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-new32]: ../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step32_20261206/RAD-OPD/evaluation/math500/responses.summary.json
+[quick-new48]: ../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step48_20261206/RAD-OPD/evaluation/math500/responses.summary.json
+[full-static]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/static2/responses.summary.json
+[full-dense]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/dense4/responses.summary.json
+[full-ouro015]: ../ep_loop_runs/baselines/rad_opd_ouro_step48_math500_tau015_20261208/ouro/responses.summary.json
+[full-ouro]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/ragged/responses.summary.json
+[full-step32]: ../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_math500_step32_step48_20261206/step32/responses.summary.json
+[full-step48-015]: ../ep_loop_runs/baselines/rad_opd_ouro_step48_math500_tau015_20261208/step48/responses.summary.json
+[full-step48]: ../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_math500_step32_step48_20261206/step48/responses.summary.json
