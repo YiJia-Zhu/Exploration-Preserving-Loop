@@ -71,7 +71,7 @@ ln -srT -- "$MODELS_DIR/Ouro-1.4B" models/Ouro-1.4B
 
 ## 训练与自动评测
 
-LoopOPD 和 RAD-OPD 共用单卡 verl FSDP 训练入口。标准 RAD-OPD 实验用 `configs/rad_opd_top16.json`。`configs/rad_opd.json` 与标准实验都读取 512 道正确性筛选题，试跑配置 `configs/rad_opd_pilot.json` 读取本机原始 DAPO Parquet。[512 道训练题](data/rad_opd/train.jsonl) · [212 道 4K 短题](data/rad_opd/short_train.jsonl)
+LoopOPD 和 RAD-OPD 共用单卡 verl FSDP 训练入口。标准 RAD-OPD 实验用 `configs/rad_opd_top16.json`。`configs/rad_opd.json` 与标准实验都读取 686 道正确性筛选题，试跑配置 `configs/rad_opd_pilot.json` 读取本机原始 DAPO Parquet。[686 道训练题](data/rad_opd/train.jsonl) · [291 道 4K 短题](data/rad_opd/short_train.jsonl)
 
 ```bash
 .venv/bin/python scripts/train_stage_distillation.py --config configs/rad_opd_top16.json --check-assets

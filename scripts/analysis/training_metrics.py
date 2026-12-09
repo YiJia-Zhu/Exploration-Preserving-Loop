@@ -25,7 +25,7 @@ GREEN = "#4E7869"
 GRAY = "#8B9BA4"
 
 
-def render(rows, config, output):
+def set_plot_style():
     plt.rcParams.update({
         "font.family": "STIXGeneral",
         "font.size": 10,
@@ -35,6 +35,46 @@ def render(rows, config, output):
         "xtick.color": "#334550",
         "ytick.color": "#334550",
     })
+
+
+def plot_loss(axis, steps, losses):
+    window = 8
+    axis.plot(steps, losses, color=RED, alpha=0.38, linewidth=1.15, label="Per update")
+    axis.plot(steps[window - 1:], [mean(losses[i - window:i]) for i in range(window, len(losses) + 1)],
+              color=RED, linewidth=2, label=f"{window}-update trailing mean")
+
+
+def render_loss(rows, config, output, resume_step):
+    set_plot_style()
+    steps = [row["update"] for row in rows]
+    losses = [row["mean_response_loss"] for row in rows]
+    dataset = Path(config["data"]["train_path"]).stem
+    weight = config["distillation"]["teacher_steering_weight"]
+    token_cap = config["rollout"]["max_new_tokens"]
+
+    figure, axis = plt.subplots(figsize=(8.4, 4.1), layout="constrained")
+    figure.suptitle("RAD-OPD training loss", fontsize=19, weight="bold")
+    axis.set(title=f"{dataset} · Teacher w = {weight:g} · {token_cap:,}-token rollout cap",
+             xlabel="Optimizer step", ylabel="Reverse KL (nats / token)",
+             xlim=(steps[0] - 1, steps[-1] + 1))
+    interval = config["implementation"]["save_every_updates"]
+    if steps[-1] % interval == 0 and steps[-1] // interval <= 8:
+        axis.set_xticks(range(0, steps[-1] + 1, interval))
+    axis.grid(axis="y", color="#E8EDF0", linewidth=0.75)
+    axis.set_axisbelow(True)
+    axis.spines[["top", "right"]].set_visible(False)
+    plot_loss(axis, steps, losses)
+    if resume_step is not None:
+        axis.axvline(resume_step + 0.5, color=GRAY, linestyle="--", linewidth=1.1,
+                     label=f"Resumed after Step {resume_step}")
+    axis.legend(loc="upper right", frameon=False)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    figure.savefig(output, dpi=300)
+    plt.close(figure)
+
+
+def render(rows, config, output):
+    set_plot_style()
     figure, axes = plt.subplots(2, 3, figsize=(11.5, 6.5), sharex=True)
     figure.subplots_adjust(left=0.075, right=0.982, top=0.785, bottom=0.13, wspace=0.34, hspace=0.4)
     figure.text(0.075, 0.945, "RAD-OPD training", fontsize=22, weight="bold", va="top")
@@ -68,11 +108,7 @@ def render(rows, config, output):
         axis.spines[["left", "bottom"]].set_color("#26343D")
         axis.tick_params(direction="out", length=3, color="#647580", pad=4)
 
-    losses = [row["mean_response_loss"] for row in rows]
-    window = 8
-    loss.plot(steps, losses, color=RED, alpha=0.38, linewidth=1.15, label="Per update")
-    loss.plot(steps[window - 1:], [mean(losses[i - window:i]) for i in range(window, len(rows) + 1)],
-              color=RED, linewidth=2, label=f"{window}-update trailing mean")
+    plot_loss(loss, steps, [row["mean_response_loss"] for row in rows])
     loss.legend(loc="upper right", frameon=False, fontsize=8.5)
 
     grad.plot(steps, [row["gradient_norm"] for row in rows], color=BLUE, linewidth=1.5)
@@ -100,6 +136,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-dir", type=Path, default=DEFAULT_RUN)
     parser.add_argument("--output", type=Path, default=Path(__file__).with_suffix(".png"))
+    parser.add_argument("--loss-only", action="store_true", help="Render only the training loss")
+    parser.add_argument("--resume-step", type=int, help="Mark the checkpoint where training resumed")
     args = parser.parse_args()
     source = args.run_dir / "metrics.jsonl"
     rows = [json.loads(line) for line in source.read_text().splitlines() if line.strip()]
@@ -107,7 +145,14 @@ def main():
     updates = config["optimization"]["updates"]
     if updates < 1 or [row["update"] for row in rows] != list(range(1, updates + 1)):
         raise ValueError(f"Expected one record per update from 1 through {updates} in {source}")
-    render(rows, config, args.output)
+    if args.loss_only:
+        if args.resume_step is not None and not 1 <= args.resume_step < updates:
+            parser.error("--resume-step must fall between the first and final update")
+        render_loss(rows, config, args.output, args.resume_step)
+    else:
+        if args.resume_step is not None:
+            parser.error("--resume-step requires --loss-only")
+        render(rows, config, args.output)
     print(f"Plotted training metrics for {len(rows)} updates to {args.output}")
 
 
