@@ -4,8 +4,8 @@
 
 | 文件 | 题数 | 筛选条件 |
 | --- | ---: | --- |
-| [train.jsonl](train.jsonl) | 686 | 四轮教师独立作答 4 次，至少答对 2 次 |
-| [short_train.jsonl](short_train.jsonl) | 291 | `train.jsonl` 的顺序子集，至少 2 条教师回答在 4,096 个新 token 内答对并正常 EOS |
-| [short_train_8k.jsonl](short_train_8k.jsonl) | 524 | `train.jsonl` 的顺序子集，至少 2 条教师回答在 8,192 个新 token 内答对并正常 EOS |
+| [train.jsonl](train.jsonl) | 1094 | 四轮教师独立作答 4 次，至少答对 2 次 |
+| [short_train.jsonl](short_train.jsonl) | 435 | `train.jsonl` 的顺序子集，至少 2 条教师回答在 4,096 个新 token 内答对并正常 EOS |
+| [short_train_8k.jsonl](short_train_8k.jsonl) | 823 | `train.jsonl` 的顺序子集，至少 2 条教师回答在 8,192 个新 token 内答对并正常 EOS |
 
 每行包含 `id`、`messages`、`answer` 和 `problem_sha256`。`id` 使用 DAPO 原始 UUID，历史教师记录中的 Parquet 行号可通过映射查回。[导出校验](export_report.json) · [旧 ID 映射](legacy_id_map.json)
