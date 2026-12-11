@@ -1,6 +1,6 @@
 # RAD-OPD Fourth Attempt：保持冻结退出门、主攻 `d=1` 质量与长链截断的改进方案
 
-基于 2026-12-08 完成的第三轮全量 MATH-500 评测（含新完成的 `Step 48 τ=0.10` 全 500 题结果）及逐条输出拆解，本文档聚焦一个核心问题：**为什么低阈值 RAD-OPD 已大幅修复崩塌，却仍打不过固定两轮基线（`Static 2-Loop`）？** 在坚持**冻结原生退出门**的前提下，给出按优先级排序的第四轮改进方案。[第三轮实验记录](rad_opd_third_attempt.md) · [RAD-OPD 主方案](rad_opd_current_plan.md)
+基于 2026-12-08 完成的第三轮全量 MATH-500 评测（含新完成的 `Step 48 τ=0.10` 全 500 题结果）及逐条输出拆解，本文档聚焦一个核心问题：**为什么低阈值 RAD-OPD 已大幅修复崩塌，却仍打不过固定两轮基线（`Static 2-Loop`）？** 在坚持**冻结原生退出门**的前提下，给出按优先级排序的第四轮改进方案。[第三轮实验记录](rad_opd_third_attempt.md) · [RAD-OPD 主方案](rad_opd_current_plan.md) · [MATH-500 统一结果表](#math-500-统一结果表)
 
 ---
 
@@ -10,18 +10,7 @@
 
 ### 1.1 全量 MATH-500 汇总与 EOS / 截断拆解
 
-| 模型 & 配置 | 8K Pass@1 | 正常 EOS 题数 | **EOS 准确率** | **EOS 平均长度** | 8K 截断 / 重复 | 平均解码轮数（`d1 / d2 / d3 / d4`） | 平均新 token | 平均 token-loop | 来源 |
-| --- | ---: | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- |
-| 原始 Ouro `Static 2-Loop` | **77.4%（387/500）** | 407 | 93.6% | 2,162 | **80 / 13** | 2.000（0 / 100 / 0 / 0%） | 3,116 | **6,462** | [汇总][full-static] |
-| 原始 Ouro `Dense 4-Loop` | **86.4%（432/500）** | 438 | 97.9% | 2,095 | 53 / 9 | 4.000（0 / 0 / 0 / 100%） | 2,741 | 11,424 | [汇总][full-dense] |
-| 原始 Ouro `Ragged τ=0.40` | **84.2%（421/500）** | 426 | 97.2% | 2,011 | 69 / 5 | 2.490（0 / 54.8 / 41.3 / 3.9%） | 2,858 | **7,578** | [汇总][full-ouro] |
-| 原始 Ouro `Ragged τ=0.20` | 40.4%（202/500） | 234 | 84.6% | 2,457 | 140 / 126 | 2.308（43.0 / 13.2 / 13.7 / 30.1%） | 4,766 | 11,462 | [汇总][full-ouro] |
-| 原始 Ouro `Ragged τ=0.15` | 40.6%（203/500） | — | — | — | 146 / 108 | 2.144（50.3 / 10.8 / 13.0 / 25.9%） | 4,732 | 10,607 | [汇总][full-ouro015] |
-| 原始 Ouro `Ragged τ=0.10` | 42.0%（210/500） | — | — | — | 170 / 76 | 1.994（55.6 / 10.6 / 12.5 / 21.3%） | 4,715 | 9,863 | [汇总][full-ouro010] |
-| Step 48 `Ragged τ=0.40` | 84.0%（420/500） | 426 | 97.4% | 1,934 | 63 / 11 | 2.749（0 / 41.8 / 41.5 / 16.7%） | 2,731 | 7,970 | [汇总][full-step48] |
-| Step 48 `Ragged τ=0.20` | 70.6%（353/500） | 365 | **95.6%** | **2,095** | 118 / 17 | 2.362（34.8 / 19.1 / 21.3 / 24.9%） | 3,567 | 8,886 | [汇总][full-step48] |
-| Step 48 `Ragged τ=0.15` | 71.6%（358/500） | 377 | **93.9%** | **2,116** | **110 / 13** | 2.247（40.9 / 16.3 / 20.1 / 22.7%） | 3,471 | 8,262 | [汇总][full-step48-015] |
-| Step 48 `Ragged τ=0.10` | 69.0%（345/500） | 367 | **94.0%** | **2,015** | 116 / 17 | 2.145（45.3 / 15.3 / 19.2 / 20.3%） | 3,488 | 7,946 | [汇总][full-step48-010] |
+原始 Ouro 与第三轮训练的准确率、EOS 拆解和解码轮次分布见 [MATH-500 统一结果表](#math-500-统一结果表)。
 
 ### 1.2 第一笔账（主要矛盾）：为什么准确率少 29 题？
 
@@ -108,11 +97,113 @@ $$\mathcal{L}_{\text{gate-align}}(\theta) = \frac{1}{3T}\sum_{t=1}^{T}\sum_{d=1}
 
 ---
 
-[full-static]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/static2/responses.summary.json
-[full-dense]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/dense4/responses.summary.json
+## 4. 4K 短题池无外推教师 Step 48 实测
+
+四组评测均加载 **`w=0`、4K 短题池实验的 `update_000048/huggingface`**。该实验从原始 `Ouro-1.4B-Thinking` 开始训练，按顺序取当时 212 道短题池的前 192 道。每步 4 题，每题按训练阈值 `0.10 / 0.20 / 0.30 / 0.40` 各生成一条，学生 rollout 上限为 4,096 个新 token，重复后缀屏蔽开启。188 上的四组评测共享同一份权重，权重文件的 SHA-256 与本机 Step 48 导出一致。[Step 48 权重](../ep_loop_runs/baselines/rad_opd_teacher_w0_step48_20261208/RAD-OPD/checkpoints/update_000048/huggingface) · [生效配置](../ep_loop_runs/baselines/rad_opd_teacher_w0_step48_20261208/RAD-OPD/resolved_config.json) · [权重校验清单](../ep_loop_runs/baselines/rad_opd_w0_4k_step48_math500_188_20261209/huggingface.sha256)
+
+作业 `1252` 和 `1253` 在 188 的 RTX PRO 5000 72GB 上完成四组全量评测，数据见统一结果表。[作业 A 日志](../ep_loop_runs/baselines/rad_opd_w0_4k_step48_math500_188_20261209/logs/rad_w0_4k48_A-1252.out) · [作业 B 日志](../ep_loop_runs/baselines/rad_opd_w0_4k_step48_math500_188_20261209/logs/rad_w0_4k48_B-1253.out)
+
+与第三轮 `w=0.25` 逐条核对了 768 个训练请求的题序、题面和 rollout 编号，并按推理配置核对了 500 道评测题和采样种子。两轮训练同时改变了教师外推权重和重复后缀屏蔽，第三轮的屏蔽值为 `false`。在 `τ=0.10`，`w=0` 这轮有 37 题由错转对、28 题由对转错。在 `τ=0.40`，对应为 25 和 21 题。第三轮吞吐在 H100 上测得。[第三轮汇总](rad_opd_third_attempt.md) · [第三轮训练配置](../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_step48_20261206/RAD-OPD/resolved_config.json)
+
+---
+
+## 5. 8K 筛选题池无外推教师 Step 96 实测
+
+四组评测均加载 **`w=0`、8K 筛选题池实验的 `update_000096/huggingface`**。该实验用同一训练的 Step 48 恢复优化器和采样状态，训练到 Step 96，共按顺序使用 384 道题。每步 4 题，每题在 `0.10 / 0.20 / 0.30 / 0.40` 各生成一条，开启重复后缀屏蔽。教师筛题上限为 8,192 个新 token，学生训练 rollout 上限为 4,096 个新 token。这轮训练的 checkpoint 已清理。[生效训练配置](../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/resolved_config.json)
+
+本机 H100 于 2026-12-10 完成四组全量评测，数据见统一结果表。[本机评测日志](../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/eval_step96_math500.log)
+
+同一 Step 96 权重下，`τ=0.40` 比 Dense 4-Loop 多答对 1 题，平均 token-loop 少 26.3%。`τ=0.10` 比 Static 2-Loop 少答对 13 题，平均 token-loop 多 22.9%。
+
+与 §4 的 4K 筛选题池 Step 48 对照时，四组均核对了 500 道题的题面和采样种子。两次训练同时改变了题池和训练步数，且 §4 的吞吐在 RTX PRO 5000 72GB 上测得。
+
+### 5.1 训练 rollout 上限偏差与复验
+
+本轮原计划观察 8K 训练对长链截断的影响。Step 48 续训配置继承了原 checkpoint 的 `rollout.max_new_tokens=4096`，所以 Step 1–96 的学生生成始终封顶 4K。逐条统计训练日志，**850/1,536 条 rollout（55.3%）在 4,096 token 处因长度上限结束**。其中 `τ=0.10` 为 **245/384（63.8%）**，`τ=0.20` 为 **260/384（67.7%）**。[续训配置](../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/launch_config_step96.json) · [训练 rollout](../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/rollouts_rank0.jsonl)
+
+这项偏差是低阈值组仍落后 Static 2-Loop 的首要待验证原因。训练重放只覆盖学生实际生成的位置，因此 4K 封顶使教师无法给第 4,097–8,192 个生成位置提供纠偏信号。评测时 `τ=0.10` 仍有 90 道题达到 8K 上限，Static 2-Loop 为 82 道。需要单独调整 rollout 上限来估计它对截断和答题正确率的影响。[Ragged KV 评测汇总][full-w0-short8k-96-010] · [Static 2-Loop 评测汇总][full-w0-short8k-96-static]
+
+复验从相同的初始 Ouro 权重开始，把 **`rollout.max_new_tokens` 改为 `8192`**。沿用本轮的 8K 筛选题池及题序、每步 4 题、每题 4 条、阈值 `0.10 / 0.20 / 0.30 / 0.40`、采样种子、`w=0` 和重复后缀屏蔽。在相同步数比较两组权重，读取生效配置核对上限，并统计超过 4,096 token 的实际训练 rollout。评测沿用 MATH-500 全量、每题一条和 8K 生成上限，重点对照 `τ=0.10` 下的 Pass@1、8K 截断数和平均 token-loop。
+
+这次配对复验已于 2026-12-11 在本机训到 Step 96，生效 rollout 上限为 8,192。四组 MATH-500 评测已启动，当前正在跑 Ragged KV `τ=0.10`。[生效配置](../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/resolved_config.json) · [复验评测日志](../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/eval_step96_math500.log)
+
+---
+
+## 6. 8K 训练、固定阈值 Step 48 的教师外推对照
+
+188 上的训练作业 `1284`（`w=0`）和 `1285`（`w=0.25`）从同一原始 Ouro 权重训练到 Step 48。两组都按顺序取 8K 筛选题池的前 192 题，每步 4 题、每题 4 条 rollout，训练阈值固定为 `τ=0.05`，学生生成上限为 **8,192 个新 token**，开启重复后缀屏蔽。核对了两份生效配置及 768 个训练请求的题序、题面、rollout 编号和阈值，训练参数的差异是教师外推权重。[无外推训练配置](../ep_loop_runs/baselines/rad_opd_short8k_tau005_step48_20261209/w0.json) · [外推训练配置](../ep_loop_runs/baselines/rad_opd_short8k_tau005_step48_20261209/w025.json)
+
+评测作业 `1296–1299` 均已完成，每种推理配置的两组结果按题目和采样种子配对。[Slurm 日志](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/logs)
+
+本机已保存八组共 4,000 条逐题记录及汇总、引擎日志和作业日志，56 个文件通过 SHA-256 校验。逐题记录包含生成文本、实际执行轮次和读出轮次。Ragged KV 另外记录生成 token ID。[无外推逐题结果](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results) · [外推逐题结果](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w025/results) · [校验清单](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/download.sha256)
+
+---
+
+## MATH-500 统一结果表
+
+每组都使用 MATH-500 同一份 500 题输入，每题一条，生成上限 8,192 个新 token，温度 `1.0`、top-p `0.7`，按 Math-Verify 判分。训练设置中的 `8K / 4K` 一类标记依次表示教师筛选题池的长度预算和学生训练 rollout 上限。四阈值指训练 `0.10 / 0.20 / 0.30 / 0.40`，推理配置列的 `τ` 是评测阈值。4K、`w=0.25` 的 Step 32 和 Step 48 沿用关闭重复后缀屏蔽的第三轮配置，其余训练组均开启。[第三轮全量与快测](rad_opd_third_attempt.md#math-500-统一结果表)
+
+实际解码轮数及各轮分布均按 decode token 加权，去掉 prefill 采出的首 token。每题 token-loop 计入 prefill 和实际 decode。EOS 三项依次为正常结束题数、这些题的正确率和平均生成长度。截断指达到 8K 生成上限。
+
+生成吞吐取输出新 token 总数除以引擎生成时间。Ragged KV 采用 FP32 vLLM-RLT，累加每批 `rlt_batch_finished.seconds`。固定轮次采用 BF16 官方 vLLM，取 `batch_wall_seconds`。H100 是本机，PRO 5000 是 188 的 RTX PRO 5000 72GB。[Ragged KV 计时](../ep_loop/fastpath/rlt_server.py#L140) · [固定轮次计时](../ep_loop/fastpath/vllm_server.py#L178)
+
+| 权重与训练设置 | 推理配置 | Pass@1 | 平均实际解码轮数（第 1 / 2 / 3 / 4 轮占比 %） | 平均新 token | 平均每题 token-loop | 吞吐（token/s · GPU） | EOS 题数 / 准确率 / 平均 token | 未提取 / 截断 / 复读 | 来源 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 原始 Ouro | Ragged KV `τ=0.10` | 210/500（42.0%） | 1.994（55.6 / 10.6 / 12.5 / 21.3） | 4,715 | 9,863 | 150.3 · H100 | 254 / 81.1% / 2,401 | 239 / 170 / 76 | [汇总][full-ouro010] |
+| 原始 Ouro | Ragged KV `τ=0.15` | 203/500（40.6%） | 2.144（50.3 / 10.8 / 13.0 / 25.8） | 4,732 | 10,607 | 142.1 · H100 | 246 / 79.7% / 2,448 | 243 / 146 / 108 | [汇总][full-ouro015] |
+| 原始 Ouro | Ragged KV `τ=0.20` | 202/500（40.4%） | 2.308（43.0 / 13.2 / 13.7 / 30.0） | 4,766 | 11,462 | 130.9 · H100 | 234 / 84.6% / 2,457 | 254 / 140 / 126 | [汇总][full-ouro] |
+| 原始 Ouro | Ragged KV `τ=0.40` | 421/500（84.2%） | 2.490（0.0 / 54.8 / 41.3 / 3.8） | 2,858 | 7,578 | 118.0 · H100 | 426 / 97.2% / 2,011 | 66 / 69 / 5 | [汇总][full-ouro] |
+| 原始 Ouro | Static 2-Loop | 387/500（77.4%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,116 | 6,462 | 1,364.8 · H100 | 407 / 93.6% / 2,162 | 88 / 80 / 13 | [汇总][full-static] |
+| 原始 Ouro | Dense 4-Loop | 432/500（86.4%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,741 | 11,424 | 662.6 · H100 | 438 / 97.9% / 2,095 | 58 / 53 / 9 | [汇总][full-dense] |
+| Step 32 · 4K / 4K · 四阈值 · `w=0.25` | Ragged KV `τ=0.20` | 338/500（67.6%） | 2.284（38.9 / 17.7 / 19.4 / 23.9） | 3,674 | 8,852 | 130.0 · H100 | 355 / 94.1% / 2,066 | 138 / 127 / 18 | [汇总][full-step32] |
+| Step 32 · 4K / 4K · 四阈值 · `w=0.25` | Ragged KV `τ=0.40` | 424/500（84.8%） | 2.691（0.0 / 44.8 / 41.3 / 13.9） | 2,648 | 7,588 | 108.7 · H100 | 438 / 96.6% / 1,972 | 61 / 55 / 7 | [汇总][full-step32] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0.25` | Ragged KV `τ=0.10` | 345/500（69.0%） | 2.145（45.3 / 15.3 / 19.2 / 20.3） | 3,488 | 7,946 | 136.5 · H100 | 367 / 94.0% / 2,015 | 128 / 116 / 17 | [汇总][full-step48-010] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0.25` | Ragged KV `τ=0.15` | 358/500（71.6%） | 2.247（40.9 / 16.3 / 20.1 / 22.7） | 3,471 | 8,262 | 131.6 · H100 | 377 / 93.9% / 2,116 | 118 / 110 / 13 | [汇总][full-step48-015] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0.25` | Ragged KV `τ=0.20` | 353/500（70.6%） | 2.362（34.8 / 19.1 / 21.3 / 24.8） | 3,567 | 8,886 | 126.3 · H100 | 365 / 95.6% / 2,095 | 130 / 118 / 17 | [汇总][full-step48] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0.25` | Ragged KV `τ=0.40` | 420/500（84.0%） | 2.749（0.0 / 41.8 / 41.5 / 16.7） | 2,731 | 7,970 | 107.9 · H100 | 426 / 97.4% / 1,934 | 67 / 63 / 11 | [汇总][full-step48] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0.25` | Static 2-Loop | 388/500（77.6%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,129 | 6,489 | 1,335.3 · H100 | 403 / 94.0% / 2,073 | 89 / 83 / 14 | [汇总][full-step48-static] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0.25` | Dense 4-Loop | 429/500（85.8%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,760 | 11,500 | 652.6 · H100 | 443 / 96.2% / 2,137 | 54 / 52 / 5 | [汇总][full-step48-dense] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0` | Ragged KV `τ=0.10` | 354/500（70.8%） | 2.118（45.6 / 15.5 / 20.5 / 18.4） | 3,661 | 8,217 | 125.9 · PRO 5000 | 373 / 93.6% / 2,224 | 122 / 114 / 13 | [汇总][full-w0-4k-010] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0` | Ragged KV `τ=0.40` | 424/500（84.8%） | 2.712（0.0 / 42.7 / 43.5 / 13.9） | 2,842 | 8,169 | 100.3 · PRO 5000 | 437 / 96.6% / 2,136 | 59 / 56 / 7 | [汇总][full-w0-4k-040] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0` | Static 2-Loop | 389/500（77.8%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,216 | 6,662 | 849.6 · PRO 5000 | 399 / 95.0% / 2,109 | 93 / 89 / 12 | [汇总][full-w0-4k-static] |
+| Step 48 · 4K / 4K · 四阈值 · `w=0` | Dense 4-Loop | 441/500（88.2%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,689 | 11,216 | 435.9 · PRO 5000 | 451 / 97.1% / 2,190 | 46 / 42 / 7 | [汇总][full-w0-4k-dense] |
+| Step 96 · 8K / 4K · 四阈值 · `w=0` | Ragged KV `τ=0.10` | 371/500（74.2%） | 2.262（36.9 / 19.3 / 24.7 / 19.2） | 3,271 | 7,861 | 129.0 · H100 | 396 / 93.7% / 2,151 | 103 / 90 / 14 | [汇总][full-w0-short8k-96-010] |
+| Step 96 · 8K / 4K · 四阈值 · `w=0` | Ragged KV `τ=0.40` | 429/500（85.8%） | 2.871（0.0 / 33.1 / 46.7 / 20.2） | 2,744 | 8,338 | 103.9 · H100 | 440 / 97.0% / 2,101 | 56 / 53 / 7 | [汇总][full-w0-short8k-96-040] |
+| Step 96 · 8K / 4K · 四阈值 · `w=0` | Static 2-Loop | 384/500（76.8%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,082 | 6,395 | 1,346.1 · H100 | 403 / 94.3% / 2,042 | 94 / 82 / 15 | [汇总][full-w0-short8k-96-static] |
+| Step 96 · 8K / 4K · 四阈值 · `w=0` | Dense 4-Loop | 428/500（85.6%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,714 | 11,319 | 645.8 · H100 | 438 / 96.8% / 2,036 | 57 / 54 / 8 | [汇总][full-w0-short8k-96-dense] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Ragged KV `τ=0.10` | 371/500（74.2%） | 2.310（40.1 / 15.4 / 17.9 / 26.6） | 3,382 | 8,277 | 117.2 · PRO 5000 | 390 / 94.9% / 2,150 | 107 / 102 / 8 | [汇总][full-005-w0-10] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Ragged KV `τ=0.20` | 367/500（73.4%） | 2.525（29.9 / 18.8 / 20.2 / 31.1） | 3,429 | 9,122 | 108.1 · PRO 5000 | 380 / 95.3% / 2,170 | 114 / 104 / 16 | [汇总][full-005-w0-20] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Static 2-Loop | 378/500（75.6%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,290 | 6,810 | 845.3 · PRO 5000 | 402 / 93.3% / 2,274 | 94 / 86 / 12 | [汇总][full-005-w0-static2] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Dense 4-Loop | 440/500（88.0%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,658 | 11,094 | 437.5 · PRO 5000 | 450 / 97.1% / 2,148 | 47 / 43 / 7 | [汇总][full-005-w0-dense4] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0.25` | Ragged KV `τ=0.10` | 372/500（74.4%） | 2.323（38.5 / 16.7 / 18.8 / 26.0） | 3,312 | 8,156 | 115.9 · PRO 5000 | 390 / 95.1% / 2,088 | 108 / 97 / 13 | [汇总][full-005-w025-10] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0.25` | Ragged KV `τ=0.20` | 373/500（74.6%） | 2.515（29.5 / 19.2 / 21.5 / 29.7） | 3,326 | 8,828 | 107.7 · PRO 5000 | 388 / 94.3% / 2,109 | 104 / 99 / 13 | [汇总][full-005-w025-20] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0.25` | Static 2-Loop | 371/500（74.2%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,157 | 6,544 | 857.0 · PRO 5000 | 401 / 91.3% / 2,147 | 100 / 83 / 16 | [汇总][full-005-w025-static2] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0.25` | Dense 4-Loop | 437/500（87.4%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,642 | 11,029 | 435.5 · PRO 5000 | 448 / 96.7% / 2,063 | 48 / 48 / 4 | [汇总][full-005-w025-dense4] |
+
 [full-ouro010]: ../ep_loop_runs/baselines/rad_opd_step48_fixed_ouro_step48_tau010_math500_20261208/ouro_tau010/responses.summary.json
 [full-ouro015]: ../ep_loop_runs/baselines/rad_opd_ouro_step48_math500_tau015_20261208/ouro/responses.summary.json
 [full-ouro]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/ragged/responses.summary.json
+[full-static]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/static2/responses.summary.json
+[full-dense]: ../ep_loop_runs/baselines/rad_opd_ouro_math500_baselines_20261207/dense4/responses.summary.json
+[full-step32]: ../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_math500_step32_step48_20261206/step32/responses.summary.json
 [full-step48-010]: ../ep_loop_runs/baselines/rad_opd_step48_fixed_ouro_step48_tau010_math500_20261208/step48_tau010/responses.summary.json
 [full-step48-015]: ../ep_loop_runs/baselines/rad_opd_ouro_step48_math500_tau015_20261208/step48/responses.summary.json
 [full-step48]: ../ep_loop_runs/baselines/rad_opd_ab_four_tau_clip10_math500_step32_step48_20261206/step48/responses.summary.json
+[full-step48-static]: ../ep_loop_runs/baselines/rad_opd_step48_fixed_ouro_step48_tau010_math500_20261208/step48_static2/responses.summary.json
+[full-step48-dense]: ../ep_loop_runs/baselines/rad_opd_step48_fixed_ouro_step48_tau010_math500_20261208/step48_dense4/responses.summary.json
+[full-w0-4k-010]: ../ep_loop_runs/baselines/rad_opd_w0_4k_step48_math500_188_20261209/results/ragged_tau_0.10/responses.summary.json
+[full-w0-4k-040]: ../ep_loop_runs/baselines/rad_opd_w0_4k_step48_math500_188_20261209/results/ragged_tau_0.40/responses.summary.json
+[full-w0-4k-static]: ../ep_loop_runs/baselines/rad_opd_w0_4k_step48_math500_188_20261209/results/static2/responses.summary.json
+[full-w0-4k-dense]: ../ep_loop_runs/baselines/rad_opd_w0_4k_step48_math500_188_20261209/results/dense4/responses.summary.json
+[full-w0-short8k-96-010]: ../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500/tau_0.10/responses.summary.json
+[full-w0-short8k-96-040]: ../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500/tau_0.40/responses.summary.json
+[full-w0-short8k-96-static]: ../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500/static2/responses.summary.json
+[full-w0-short8k-96-dense]: ../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500/dense4/responses.summary.json
+[full-005-w0-10]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results/ragged_tau_0.10/responses.summary.json
+[full-005-w0-20]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results/ragged_tau_0.20/responses.summary.json
+[full-005-w0-static2]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results/static2/responses.summary.json
+[full-005-w0-dense4]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results/dense4/responses.summary.json
+[full-005-w025-10]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w025/results/ragged_tau_0.10/responses.summary.json
+[full-005-w025-20]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w025/results/ragged_tau_0.20/responses.summary.json
+[full-005-w025-static2]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w025/results/static2/responses.summary.json
+[full-005-w025-dense4]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w025/results/dense4/responses.summary.json

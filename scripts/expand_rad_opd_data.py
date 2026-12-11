@@ -31,6 +31,9 @@ BENCHMARK_SOURCES = {
     'AIME2024': ('AIME2024/*.parquet', 'Problem', 30),
     'AIME2025': ('AIME2025/*/*.jsonl', 'question', 30),
     'AIME2026': ('AIME2026/*/*.parquet', 'problem', 30),
+    'BeyondAIME': ('BeyondAIME/data/*.parquet', 'problem', 100),
+    'GPQA-Diamond': ('GPQA/test.jsonl', 'problem', 198),
+    'HumanEval': ('openai_humaneval/test.jsonl', 'problem', 164),
     'OlympiadBench': ('OlympiadBench/OlympiadBench/*/*.parquet', 'question', 8476),
     'amc23': ('amc23/*.parquet', 'question', 40),
 }
