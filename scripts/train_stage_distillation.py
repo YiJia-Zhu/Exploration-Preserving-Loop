@@ -22,9 +22,24 @@ def main():
     args = parser.parse_args()
     if args.allow_fixed_tau_change and not args.resume:
         parser.error("--allow-fixed-tau-change requires --resume")
-    config = validate_training_config(load_config(args.config), resume=args.resume)
+    config = load_config(args.config)
+    root = Path(__file__).resolve().parents[1]
+    if args.check_assets or not args.show_config:
+        paths = {
+            "Model": root / config["model"]["path"],
+            "Training data": root / config["data"]["train_path"],
+        }
+        if args.output:
+            paths["Output"] = Path(args.output)
+        if args.resume:
+            paths["Resume checkpoint"] = args.resume
+        for name, path in paths.items():
+            resolved = path.resolve()
+            if not resolved.is_relative_to(root):
+                parser.error(f"{name} must be inside {root}: {resolved}")
+    config = validate_training_config(config, resume=args.resume)
     if args.show_config or args.check_assets:
-        result = assets_status(config, Path(__file__).resolve().parents[1]) if args.check_assets else config
+        result = assets_status(config, root) if args.check_assets else config
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if args.check_assets and not result["ready"]:
             raise SystemExit(2)

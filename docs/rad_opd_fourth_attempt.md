@@ -2,6 +2,8 @@
 
 基于 2026-12-08 完成的第三轮全量 MATH-500 评测（含新完成的 `Step 48 τ=0.10` 全 500 题结果）及逐条输出拆解，本文档聚焦一个核心问题：**为什么低阈值 RAD-OPD 已大幅修复崩塌，却仍打不过固定两轮基线（`Static 2-Loop`）？** 在坚持**冻结原生退出门**的前提下，给出按优先级排序的第四轮改进方案。[第三轮实验记录](rad_opd_third_attempt.md) · [RAD-OPD 主方案](rad_opd_current_plan.md) · [MATH-500 统一结果表](#math-500-统一结果表)
 
+当前训练默认采用 §5.1 的 8K 复验设置。顺序使用 8K 筛选题池，每题分别按 `0.10 / 0.20 / 0.30 / 0.40` 生成，训练 rollout 上限 8,192 个新 token，教师外推 `w=0`，从原始权重训到 Step 96。[默认训练配置](../configs/rad_opd.json)
+
 ---
 
 ## 1. 第三轮终点诊断：输给 Static 2-Loop 的两笔账
@@ -121,11 +123,55 @@ $$\mathcal{L}_{\text{gate-align}}(\theta) = \frac{1}{3T}\sum_{t=1}^{T}\sum_{d=1}
 
 本轮原计划观察 8K 训练对长链截断的影响。Step 48 续训配置继承了原 checkpoint 的 `rollout.max_new_tokens=4096`，所以 Step 1–96 的学生生成始终封顶 4K。逐条统计训练日志，**850/1,536 条 rollout（55.3%）在 4,096 token 处因长度上限结束**。其中 `τ=0.10` 为 **245/384（63.8%）**，`τ=0.20` 为 **260/384（67.7%）**。[续训配置](../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/launch_config_step96.json) · [训练 rollout](../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/rollouts_rank0.jsonl)
 
-这项偏差是低阈值组仍落后 Static 2-Loop 的首要待验证原因。训练重放只覆盖学生实际生成的位置，因此 4K 封顶使教师无法给第 4,097–8,192 个生成位置提供纠偏信号。评测时 `τ=0.10` 仍有 90 道题达到 8K 上限，Static 2-Loop 为 82 道。需要单独调整 rollout 上限来估计它对截断和答题正确率的影响。[Ragged KV 评测汇总][full-w0-short8k-96-010] · [Static 2-Loop 评测汇总][full-w0-short8k-96-static]
+这项偏差当时被列为低阈值组落后 Static 2-Loop 的首要待验证原因。训练重放只覆盖学生实际生成的位置，因此 4K 封顶使教师无法给第 4,097–8,192 个生成位置提供纠偏信号。旧评测中 `τ=0.10` 有 90 道题达到 8K 上限，Static 2-Loop 为 82 道。[Ragged KV 评测汇总][full-w0-short8k-96-010] · [Static 2-Loop 评测汇总][full-w0-short8k-96-static]
 
-复验从相同的初始 Ouro 权重开始，把 **`rollout.max_new_tokens` 改为 `8192`**。沿用本轮的 8K 筛选题池及题序、每步 4 题、每题 4 条、阈值 `0.10 / 0.20 / 0.30 / 0.40`、采样种子、`w=0` 和重复后缀屏蔽。在相同步数比较两组权重，读取生效配置核对上限，并统计超过 4,096 token 的实际训练 rollout。评测沿用 MATH-500 全量、每题一条和 8K 生成上限，重点对照 `τ=0.10` 下的 Pass@1、8K 截断数和平均 token-loop。
+复验从相同的初始 Ouro 权重训到 Step 96，把 **`rollout.max_new_tokens` 改为 `8192`**。两份题池快照分别包含 390 和 603 题，实际使用的前 384 题和 1,536 个 rollout 请求逐条匹配了题序、题面、样本号和训练阈值。采样种子、优化参数、`w=0` 和重复后缀屏蔽均一致，新跑次每步保存一次恢复状态。复验有 **804/1,536 条 rollout（52.3%）**超过 4,096 token，其中 410 条在 8,192 token 处因长度上限截断。[生效配置](../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/resolved_config.json) · [复验训练 rollout](../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/rollouts_rank0.jsonl)
 
-这次配对复验已于 2026-12-11 在本机训到 Step 96，生效 rollout 上限为 8,192。四组 MATH-500 评测已启动，当前正在跑 Ragged KV `τ=0.10`。[生效配置](../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/resolved_config.json) · [复验评测日志](../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/eval_step96_math500.log)
+四组 MATH-500 评测于 **2026-12-11 20:39** 完成，各组都按题目和采样种子与旧 Step 96 配对。将训练 rollout 上限从 4K 提到 8K 后，`τ=0.10` 有 35 题由错转对、37 题由对转错，8K 评测截断从 90 增至 96 题。`τ=0.40` 对应为 20 题由错转对、26 题由对转错，截断从 53 增至 63 题。[复验评测日志](../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/eval_step96_math500.log)
+
+### 5.2 Step 96 复验权重的多基准固定轮次评测
+
+两组均加载 8K 题池、8K 训练 rollout、无外推教师的 Step 96 权重，于 2026-12-11 在 4 张 RTX 5090 上用官方 vLLM 0.26.0、BF16、DP=4 完成。评测覆盖下表 1,266 道题，每组共 1,656 条回答，每条最多生成 8,192 token。两组按题目、rollout 编号和采样种子配对，采样温度 1.0、top-p 0.7。Pass@1 是先对每题的回答正确率取平均，再对题取平均。每题 4 条的基准另外统计至少答对一条的 Pass@4。[Static 2-Loop 配置](../ep_loop_runs/benchmark_suite_step96_20261211/static2/settings.json) · [Dense 4-Loop 配置](../ep_loop_runs/benchmark_suite_step96_20261211/dense4/settings.json)
+
+| 基准 | 题数 | 每题回答数 | Static 2-Loop Pass@1 | Static 2-Loop Pass@4 | Dense 4-Loop Pass@1 | Dense 4-Loop Pass@4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AIME2024 | 30 | 4 | 13.3% | 30.0% | 37.5% | 56.7% |
+| AIME2025 | 30 | 4 | 20.8% | 26.7% | 31.7% | 43.3% |
+| AIME2026 | 30 | 4 | 11.7% | 23.3% | 30.0% | 43.3% |
+| AMC23 | 40 | 4 | 50.6% | 67.5% | 75.0% | 90.0% |
+| BeyondAIME | 100 | 1 | 7.0% | — | 12.0% | — |
+| GPQA-Diamond | 198 | 1 | 15.2% | — | 26.8% | — |
+| OlympiadBench | 674 | 1 | 42.3% | — | 51.6% | — |
+| HumanEval | 164 | 1 | 69.5% | — | 86.0% | — |
+
+| 推理配置 | 平均新 token | 正常结束 / 8K 截断 / 重复退出 | 耗时 | 4 卡总吞吐（token/s） |
+| --- | ---: | ---: | ---: | ---: |
+| Static 2-Loop | 5,724 | 753 / 799 / 104 | 1 小时 01 分 03 秒 | 2,587.6 |
+| Dense 4-Loop | 5,449 | 912 / 698 / 46 | 2 小时 01 分 18 秒 | 1,239.8 |
+
+耗时从等待 vLLM API 就绪开始，到最后一条生成落盘为止，包含引擎初始化。吞吐用两组各自的生成 token 总数除以该耗时。两组共 3,312 条逐条输出和评分文件已回传本机，21 个文件通过 SHA-256 校验。[Static 2-Loop 结果](../ep_loop_runs/benchmark_suite_step96_20261211/static2) · [Dense 4-Loop 结果](../ep_loop_runs/benchmark_suite_step96_20261211/dense4) · [校验清单](../ep_loop_runs/benchmark_suite_step96_20261211/download.sha256)
+
+### 5.3 原始 Ouro 的多基准固定轮次对照
+
+原始 `Ouro-1.4B-Thinking` 的权重、配置和 tokenizer 与本机文件的 SHA-256 一致。Static 2-Loop 和 Dense 4-Loop 使用 §5.2 的同一份 1,266 题输入和逐题采样种子，每组 1,656 条。AIME 2024／2025／2026 和 AMC23 每题 4 条，其余每题 1 条。两组使用官方 vLLM 0.26.0、BF16、FlashInfer，生成上限 8,192 token，温度 1.0，top-p 0.7。[输入清单](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/results/input_manifest.json) · [Static 2-Loop 配置](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/results/static2/settings.json) · [Dense 4-Loop 配置](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/results/dense4/settings.json)
+
+| 基准 | 题数 | 每题回答数 | Static 2-Loop Pass@1 | Static 2-Loop Pass@4 | Dense 4-Loop Pass@1 | Dense 4-Loop Pass@4 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AIME2024 | 30 | 4 | 15.8% | 26.7% | 39.2% | 56.7% |
+| AIME2025 | 30 | 4 | 20.8% | 30.0% | 28.3% | 40.0% |
+| AIME2026 | 30 | 4 | 16.7% | 26.7% | 32.5% | 46.7% |
+| AMC23 | 40 | 4 | 51.9% | 72.5% | 73.8% | 85.0% |
+| BeyondAIME | 100 | 1 | 8.0% | — | 14.0% | — |
+| GPQA-Diamond | 198 | 1 | 12.6% | — | 26.3% | — |
+| OlympiadBench | 674 | 1 | 40.2% | — | 54.0% | — |
+| HumanEval | 164 | 1 | 75.6% | — | 85.4% | — |
+
+| 推理配置 | 平均新 token | 正常结束 / 8K 截断 / 重复退出 |
+| --- | ---: | ---: |
+| Static 2-Loop | 5,869 | 736 / 846 / 74 |
+| Dense 4-Loop | 5,396 | 948 / 665 / 43 |
+
+评测于 2026-12-12 07:09 在 `tsinghua3090` 完成。Static 2-Loop 保留已有的 117 条回答，随后在 3090 上用两副本生成 153 条、四副本生成 1,386 条。Dense 4-Loop 全程使用四副本。逐条回答文件包含文本、生成 token ID、固定执行轮数 `max_loops`、采样种子和结束原因，另存逐条评分和引擎日志。[Static 2-Loop 回答](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/results/static2/responses.jsonl) · [Static 2-Loop 评分](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/results/static2/scores.jsonl) · [Dense 4-Loop 回答](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/results/dense4/responses.jsonl) · [Dense 4-Loop 评分](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/results/dense4/scores.jsonl) · [校验清单](../ep_loop_runs/benchmark_suite_base_ouro_tsinghua3090_20261212/download.sha256)
 
 ---
 
@@ -136,6 +182,16 @@ $$\mathcal{L}_{\text{gate-align}}(\theta) = \frac{1}{3T}\sum_{t=1}^{T}\sum_{d=1}
 评测作业 `1296–1299` 均已完成，每种推理配置的两组结果按题目和采样种子配对。[Slurm 日志](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/logs)
 
 本机已保存八组共 4,000 条逐题记录及汇总、引擎日志和作业日志，56 个文件通过 SHA-256 校验。逐题记录包含生成文本、实际执行轮次和读出轮次。Ragged KV 另外记录生成 token ID。[无外推逐题结果](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results) · [外推逐题结果](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w025/results) · [校验清单](../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/download.sha256)
+
+### 6.1 无外推 Step 48 在推理阈值 `τ=0.05` 的 MATH-500 补测
+
+使用同一组 8K 训练、固定训练阈值 `τ=0.05` 的 `w=0` Step 48 权重，评测阈值也取 `τ=0.05`。2026-12-12 00:56 在 `tsinghua3090` 完成全部 500 题。vLLM-RLT 0.2.0 使用 FP32 权重和 KV、`LAST_EXITED`、满四轮 prefill 和 64-token KV block。为在 3090 上容纳 8K 生成，`max_num_batched_tokens` 设为 128。运行中两次调整分片，已完成的回答按题号和采样种子校验后复用。[评测入口](../ep_loop_runs/baselines/rad_opd_w0_tau005_step48_math500_tsinghua3090_20261211/results/run_math500.sh) · [评测日志](../ep_loop_runs/baselines/rad_opd_w0_tau005_step48_math500_tsinghua3090_20261211/results/evaluation.log)
+
+| 生成预算切片 | 2K | 4K | 8K |
+| --- | ---: | ---: | ---: |
+| Pass@1 | 263/500（52.6%） | 332/500（66.4%） | 369/500（73.8%） |
+
+每题平均生成 3,429 token，实际解码 2.191 轮，平均消耗 7,976 token-loop。500 条逐题记录已回传，包含生成文本、token ID、逐 token 实际执行与读出轮次、终止原因和预算切片判分。分片轨迹、引擎日志和配置一并保留。[逐题轨迹](../ep_loop_runs/baselines/rad_opd_w0_tau005_step48_math500_tsinghua3090_20261211/results/responses.jsonl) · [汇总][full-005-w0-005] · [校验清单](../ep_loop_runs/baselines/rad_opd_w0_tau005_step48_math500_tsinghua3090_20261211/download.sha256)
 
 ---
 
@@ -171,6 +227,11 @@ $$\mathcal{L}_{\text{gate-align}}(\theta) = \frac{1}{3T}\sum_{t=1}^{T}\sum_{d=1}
 | Step 96 · 8K / 4K · 四阈值 · `w=0` | Ragged KV `τ=0.40` | 429/500（85.8%） | 2.871（0.0 / 33.1 / 46.7 / 20.2） | 2,744 | 8,338 | 103.9 · H100 | 440 / 97.0% / 2,101 | 56 / 53 / 7 | [汇总][full-w0-short8k-96-040] |
 | Step 96 · 8K / 4K · 四阈值 · `w=0` | Static 2-Loop | 384/500（76.8%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,082 | 6,395 | 1,346.1 · H100 | 403 / 94.3% / 2,042 | 94 / 82 / 15 | [汇总][full-w0-short8k-96-static] |
 | Step 96 · 8K / 4K · 四阈值 · `w=0` | Dense 4-Loop | 428/500（85.6%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,714 | 11,319 | 645.8 · H100 | 438 / 96.8% / 2,036 | 57 / 54 / 8 | [汇总][full-w0-short8k-96-dense] |
+| Step 96 · 8K / 8K · 四阈值 · `w=0` | Ragged KV `τ=0.10` | 369/500（73.8%） | 2.291（36.1 / 19.0 / 24.6 / 20.3） | 3,282 | 7,983 | 128.7 · H100 | 390 / 94.1% / 2,047 | 101 / 96 / 14 | [汇总][full-w0-8krollout-96-010] |
+| Step 96 · 8K / 8K · 四阈值 · `w=0` | Ragged KV `τ=0.40` | 423/500（84.6%） | 2.885（0.0 / 32.7 / 46.2 / 21.1） | 2,850 | 8,685 | 104.4 · H100 | 431 / 97.0% / 2,087 | 61 / 63 / 6 | [汇总][full-w0-8krollout-96-040] |
+| Step 96 · 8K / 8K · 四阈值 · `w=0` | Static 2-Loop | 389/500（77.8%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,193 | 6,617 | 1,341.4 · H100 | 407 / 94.6% / 2,199 | 89 / 82 / 11 | [汇总][full-w0-8krollout-96-static] |
+| Step 96 · 8K / 8K · 四阈值 · `w=0` | Dense 4-Loop | 429/500（85.8%） | 4.000（0.0 / 0.0 / 0.0 / 100.0） | 2,705 | 11,279 | 667.3 · H100 | 445 / 96.2% / 2,109 | 54 / 50 / 5 | [汇总][full-w0-8krollout-96-dense] |
+| Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Ragged KV `τ=0.05` | 369/500（73.8%） | 2.191（44.6 / 15.0 / 17.2 / 23.2） | 3,429 | 7,976 | — | 385 / 94.5% / 2,179 | 107 / 99 / 16 | [汇总][full-005-w0-005] |
 | Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Ragged KV `τ=0.10` | 371/500（74.2%） | 2.310（40.1 / 15.4 / 17.9 / 26.6） | 3,382 | 8,277 | 117.2 · PRO 5000 | 390 / 94.9% / 2,150 | 107 / 102 / 8 | [汇总][full-005-w0-10] |
 | Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Ragged KV `τ=0.20` | 367/500（73.4%） | 2.525（29.9 / 18.8 / 20.2 / 31.1） | 3,429 | 9,122 | 108.1 · PRO 5000 | 380 / 95.3% / 2,170 | 114 / 104 / 16 | [汇总][full-005-w0-20] |
 | Step 48 · 8K / 8K · 固定 `τ=0.05` · `w=0` | Static 2-Loop | 378/500（75.6%） | 2.000（0.0 / 100.0 / 0.0 / 0.0） | 3,290 | 6,810 | 845.3 · PRO 5000 | 402 / 93.3% / 2,274 | 94 / 86 / 12 | [汇总][full-005-w0-static2] |
@@ -199,6 +260,11 @@ $$\mathcal{L}_{\text{gate-align}}(\theta) = \frac{1}{3T}\sum_{t=1}^{T}\sum_{d=1}
 [full-w0-short8k-96-040]: ../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500/tau_0.40/responses.summary.json
 [full-w0-short8k-96-static]: ../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500/static2/responses.summary.json
 [full-w0-short8k-96-dense]: ../ep_loop_runs/baselines/rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500/dense4/responses.summary.json
+[full-w0-8krollout-96-010]: ../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/evaluation/checkpoints/update_000096/math500/tau_0.10/responses.summary.json
+[full-w0-8krollout-96-040]: ../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/evaluation/checkpoints/update_000096/math500/tau_0.40/responses.summary.json
+[full-w0-8krollout-96-static]: ../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/evaluation/checkpoints/update_000096/math500/static2/responses.summary.json
+[full-w0-8krollout-96-dense]: ../ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/evaluation/checkpoints/update_000096/math500/dense4/responses.summary.json
+[full-005-w0-005]: ../ep_loop_runs/baselines/rad_opd_w0_tau005_step48_math500_tsinghua3090_20261211/results/responses.summary.json
 [full-005-w0-10]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results/ragged_tau_0.10/responses.summary.json
 [full-005-w0-20]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results/ragged_tau_0.20/responses.summary.json
 [full-005-w0-static2]: ../ep_loop_runs/baselines/rad_opd_tau005_w0_w025_step48_math500_188_20261210/w0/results/static2/responses.summary.json

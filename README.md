@@ -1,6 +1,6 @@
 # Exploration-Preserving Loop Distillation
 
-当前主方案为 **RAD-OPD**。Ouro-1.4B-Thinking 用原生退出门和 Ragged KV 在策略生成，每道短预算题在四个固定阈值下各生成一条回答。冻结教师在相同前缀上产生跨轮外推目标，学生沿实际退出轨迹可微重放并优化全词表 Reverse KL。退出头参数冻结。[主方案](docs/rad_opd_current_plan.md) · [基础配置](configs/rad_opd.json)
+当前主方案为 **RAD-OPD**。Ouro-1.4B-Thinking 使用 8K 筛选题池和 8K 生成上限训练 96 步。每题用四档阈值各生成一条 Ragged KV 回答，冻结教师的第四轮原始分布作为蒸馏目标，外推权重 `w=0`。学生沿实际退出轨迹可微重放，优化全词表 Reverse KL，原生退出门保持冻结。[主方案](docs/rad_opd_current_plan.md) · [默认配置](configs/rad_opd.json)
 
 ## Python 环境
 
@@ -53,17 +53,9 @@ uv pip install --python .venv/bin/python --torch-backend cu128 \
 
 ## 数据和模型
 
-项目从 `data/` 读取实验数据。RAD-OPD 本机试跑直接读 `data/DAPO-Math-17k/data/dapo-math-17k.parquet`。迁移时 `data` 可链接到存放原始数据与 `aime/`、`bbh_frontier/`、`dapo_ablation/` 等实验数据的目录。`models/` 通过 `.gitkeep` 随仓库保留，各模型按目录建立相对软链接。以下命令在项目根目录运行。
+模型、训练数据和 checkpoint 放在项目目录内。将原始 DAPO Parquet 放到 `data/DAPO-Math-17k/data/dapo-math-17k.parquet`，将 MATH-500 放到 `data/rad_opd_benchmarks/MATH-500/test.jsonl`。本机和远端 runner 默认都在 `ep_loop_runs/baselines/` 下保存实验输出。
 
-```bash
-DATA_DIR=../huggingface_datasets/Exploration-Preserving-Loop
-MODELS_DIR=../huggingface_models
-ln -srT -- "$DATA_DIR" data
-ln -srT -- "$MODELS_DIR/Ouro-1.4B-Thinking" models/Ouro-1.4B-Thinking
-ln -srT -- "$MODELS_DIR/Ouro-1.4B" models/Ouro-1.4B
-```
-
-需要重新下载默认模型时，下载脚本会在相邻的 `huggingface_models/` 下保存固定版本并建立软链接。共享模型盘可通过 `--model-dir` 指定。
+以下命令将固定版本下载到 `models/Ouro-1.4B-Thinking/`。若通过 `--model-dir` 指定项目内的其他位置，训练配置的 `model.path` 也应指向该位置。
 
 ```bash
 .venv/bin/python scripts/download_pilot_model.py
@@ -71,10 +63,10 @@ ln -srT -- "$MODELS_DIR/Ouro-1.4B" models/Ouro-1.4B
 
 ## 训练与自动评测
 
-LoopOPD 和 RAD-OPD 共用单卡 verl FSDP 训练入口。标准 RAD-OPD 实验用 `configs/rad_opd_top16.json`。`configs/rad_opd.json` 与标准实验都读取 1094 道正确性筛选题，试跑配置 `configs/rad_opd_pilot.json` 读取本机原始 DAPO Parquet。[1094 道训练题](data/rad_opd/train.jsonl) · [435 道 4K 短题](data/rad_opd/short_train.jsonl)
+LoopOPD 和 RAD-OPD 共用单卡 verl FSDP 训练入口。`train_stage_distillation.py` 的默认配置和 `baselines.sh RAD-OPD` 都读取 823 道 8K 筛选题。`rad_opd_pilot.json` 对应读取原始 DAPO Parquet 的试跑。[8K 题池](data/rad_opd/short_train_8k.jsonl) · [历史试跑配置](configs/rad_opd_pilot.json)
 
 ```bash
-.venv/bin/python scripts/train_stage_distillation.py --config configs/rad_opd_top16.json --check-assets
+.venv/bin/python scripts/train_stage_distillation.py --check-assets
 bash scripts/baselines.sh LoopOPD --screen --dry-run
 bash scripts/baselines.sh RAD-OPD --dry-run
 bash scripts/baselines.sh RAD-OPD --quick --dry-run
@@ -85,7 +77,7 @@ bash scripts/baselines.sh RAD-OPD --quick --dry-run
 Phase 0 先用非 Thinking Ouro 和 BBH 复现 Ragged KV 图 1(c)，随后在 AIME 2024 上测试原始 Thinking 权重。固定 1／2／4 轮和**原生 Ouro KV** 用官方 vLLM，**Ragged KV** 用 vLLM-RLT `LAST_EXITED`。默认 AIME 配置每条最多生成 32,768 个新 token。[复现方案](docs/ragged_kv_reproduction.md)
 
 ```bash
-.venv/bin/python scripts/evaluate_stage_distillation.py --config configs/rad_opd.json --phase-zero \
+.venv/bin/python scripts/evaluate_stage_distillation.py --config configs/rad_opd_legacy.json --phase-zero \
   --data data/aime/aime2024.jsonl --output ep_loop_runs/rad_phase0/responses.jsonl
 ```
 
@@ -95,12 +87,12 @@ Phase 0 先用非 Thinking Ouro 和 BBH 复现 Ragged KV 图 1(c)，随后在 AI
 
 | RAD-OPD 档位 | 训练步数 | 自动评测 | 评测阈值 |
 | --- | ---: | --- | --- |
-| 正式跑（默认） | 8 | Step 8，每个阈值测全部 500 题，每题生成 4 条 | `0.20 / 0.40` |
+| 正式跑（默认） | 96 | Step 96，每个阈值测全部 500 题，每题生成 4 条 | `0.20 / 0.40` |
 | 快测 `--quick` | 2 | Step 2，每个阈值按原顺序取前 30 题，每题生成 1 条，最多生成 8,192 token | `0.20 / 0.40` |
 
-两档均使用教师筛出的 256 道 DAPO 题，根种子为 `42`，训练使用全词表 Reverse KL，top-p 为 `0.7`。两档每步 4 题 × 4 条，每条训练 rollout 上限 4,096 token，从第一步起固定训练阈值 `τ=0.20`。正式档学习率为 `1e-6`，快测为 `1e-5`。评测预算切片按同一条回答的前缀计算。[正式配置](configs/rad_opd_top16.json) · [快测配置](configs/rad_opd_quick.json)
+两档都顺序取题，每步 4 题，每题生成 4 条，阈值 `0.10 / 0.20 / 0.30 / 0.40` 分别绑定采样种子 `42 / 43 / 44 / 45`。训练 rollout 上限为 **8,192 个新 token**，温度 `1.0`、top-p `0.7`、学习率 `1e-6`、梯度裁剪 `10.0`。正式档使用题池前 384 题，每步更新可恢复的 `latest`，每 16 步导出权重。评测预算切片按同一条回答的前缀计算。[正式配置](configs/rad_opd.json) · [快测配置](configs/rad_opd_quick.json)
 
-生成默认使用 vLLM 的重复检测口径。输出末尾有 1–64 token 的片段连续重复 8 次即停止，按 `finish_reason=repetition` 记录。正式档和快测档均使用截至停止位置的完整在策略回答，并汇报参与更新的 `loss_tokens`。启用 `rollout.mask_repetitive_suffix` 时，教师打分和学生重放只覆盖重复段之前的前缀。
+生成默认使用 vLLM 的重复检测口径。输出末尾有 1–64 token 的片段连续重复 8 次即停止，按 `finish_reason=repetition` 记录。两档默认开启 `rollout.mask_repetitive_suffix`，教师打分和学生重放覆盖重复段之前的前缀，并汇报参与更新的 `loss_tokens`。
 
 RAD-OPD 正式档和快测档的学生在线 rollout、学生重放、冻结四轮教师打分和 checkpoint 评测均默认使用 FP32。`optimization.student_mixed_precision` 和 `optimization.mixed_precision` 分别控制学生和教师前向，均取 `"none"` 表示 FP32。在线 rollout 和评测的 vLLM-RLT 权重和 KV 也使用 FP32，评测可用 `--rlt-dtype` 覆盖。LoopOPD 默认使用 FP32 学生前向和 BF16 混合精度教师打分。
 
@@ -112,7 +104,7 @@ bash scripts/baselines.sh RAD-OPD --quick
 
 LoopOPD 训练和筛题直接使用 DAPO 原始的 `Answer:` 提示，最多生成 31,744 个新 token。MATH-500 评测要求把最终答案放入 `\boxed{}`，用 Math-Verify 判定数学等价。两种提示的上限均为 1,024 prompt token。`--screen` 从原始 DAPO Parquet 去重、排除标签冲突后，按种子 `42` 抽取 512 道长度合格的题。每条筛题回答的种子由根种子、题目哈希及样本编号派生。四轮教师每题生成四次，至少两次答对且 EOS 后，再由初始两轮学生生成四次，至少两次 EOS 且可解析出整数答案即可。筛选计划、题池和回答记录写入本次运行的 `screening/`。
 
-RAD-OPD 用 vLLM-RLT 生成并记录退出轨迹。verl 反向前用 `torch.where` 重放各轮有效 KV，梯度沿复用 KV 回传到浅轮。可设置 `algorithm.rad_detach_reused_kv=true` 或 `algorithm.rad_tau.fixed` 做消融。 [训练代码与记录口径](docs/project_structure.md#6-rad-opd-训练实现)
+RAD-OPD 用 vLLM-RLT 生成并记录退出轨迹。verl 反向前用 `torch.where` 重放各轮有效 KV，梯度沿复用 KV 回传到浅轮。固定单阈值对照将 `algorithm.rad_tau.per_rollout` 设为 `null` 后设置 `algorithm.rad_tau.fixed`。梯度对照使用 `algorithm.rad_detach_reused_kv=true`。 [训练代码与记录口径](docs/project_structure.md#6-rad-opd-训练实现)
 
 ## 历史实验
 

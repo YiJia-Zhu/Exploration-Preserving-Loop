@@ -1,5 +1,5 @@
 {
-  "extends": "rad_opd.json",
+  "extends": "rad_opd_legacy.json",
   "run_name": "rad_opd_pilot",
   "data": {
     "train_path": "data/DAPO-Math-17k/data/dapo-math-17k.parquet",

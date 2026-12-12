@@ -74,7 +74,7 @@ Exploration-Preserving-Loop/
 | --- | --- | --- |
 | BBH frontier | 27 个子任务各 5 题，共 135 题，供非 Thinking 模型 Phase 0 评测 | [eval.jsonl](../data/bbh_frontier/eval.jsonl) · [manifest.json](../data/bbh_frontier/manifest.json) |
 | AIME 2024 | 30 题，供 Thinking 模型 Phase 0 和 checkpoint 评测 | [首批运行使用的 aime2024.jsonl](../ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl) · [冻结清单](../ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/manifest.json) |
-| RAD-OPD DAPO 训练池 | 256 道正确性筛选题，含 109 道 4K 短题 | [训练题池](../data/rad_opd/train.jsonl) · [短题池](../data/rad_opd/short_train.jsonl) · [主配置](../configs/rad_opd.json) |
+| RAD-OPD 默认训练池 | 823 道 8K 筛选题，正式训练顺序使用前 384 道 | [8K 题池](../data/rad_opd/short_train_8k.jsonl) · [主配置](../configs/rad_opd.json) |
 | RAD-OPD 本机试跑训练池 | 1,791,700 行，保留源文件中的重复记录 | [原始 Parquet](../data/DAPO-Math-17k/data/dapo-math-17k.parquet) · [试跑配置](../configs/rad_opd_pilot.json) |
 
 本机试跑按 Parquet 的原始行顺序加载，用行号标识样本。重复行分别参与采样，相同提示的 token 编码可复用。训练记录可用题池和顺序的哈希供续跑核对。历史 JSONL 训练池可用 `prepare_stage_data.py` 从本地数据准备。 [记录与提示编码](../ep_loop/data.py) · [历史数据准备](../scripts/prepare_stage_data.py)
@@ -83,23 +83,23 @@ Exploration-Preserving-Loop/
 
 ### 2.4 配置如何生效
 
-`config.load_config()` 按子配置所在目录解析 `extends`。主链是 `default.json → rad_opd.json → paper_ouro_base.json`，LoopOPD 入口使用 `loopopd.json`。`validate_training_config()` 检查两种方法的 verl 训练配置，`validate_config()` 也用于识别已保存实验的评测配置。 [配置解析](../ep_loop/config.py) · [执行模式检查](../ep_loop/execution.py)
+`config.load_config()` 按子配置所在目录解析 `extends`。主链是 `default.json → rad_opd.json → rad_opd_legacy.json → paper_ouro_base.json`，LoopOPD 入口使用 `loopopd.json`。`validate_training_config()` 检查两种方法的 verl 训练配置，`validate_config()` 也用于识别已保存实验的评测配置。 [配置解析](../ep_loop/config.py) · [执行模式检查](../ep_loop/execution.py)
 
 | 参数 | 主配置生效值 | 本机试跑 |
 | --- | --- | --- |
 | 教师和学生 | Ouro-1.4B-Thinking，教师固定 4 轮，学生最多 4 轮 | 同主配置 |
 | 执行模式 | vLLM-RLT 学生生成、HF 四轮教师前向、verl FSDP 重放与更新 | 同主配置 |
-| 每步训练题数与 rollout 数 | 32 题，每题 8 条，共 256 条 | 4 题，每题 4 条，共 16 条 |
-| 训练步数、学习率 | 100 次更新，AdamW，`1e-6` | 16 次更新，学习率继承 |
-| 权重与续跑状态 | 每步保存续跑状态，每 20 步导出 HF 权重 | 每步保存续跑状态，第 4、8、12、16 步导出 HF 权重 |
-| 单条训练回答的生成上限 | 16,384 个新 token | 16,384 个新 token |
-| rollout 采样 | 温度 1.0，top-p 1.0 | 温度 1.0，top-p 1.0。每题 4 条依次使用种子 `42 / 43 / 44 / 45` |
-| 训练阈值 | 80% 从 `[0.15, 0.40]` 均匀抽样，其余从 `{0.60, 1.00}` 选取 | 前七次更新依次用 `0.8 / 0.6 / 0.4 / 0.3 / 0.25 / 0.2 / 0.15`，随后使用混合分布 |
-| AIME 阈值和预算 | `0.15 / 0.20 / 0.25 / 0.30 / 0.45 / 0.75`，2K／4K／8K／16K 切片 | 阈值 `0.20 / 0.45`，评测预算继承 |
+| 每步训练题数与 rollout 数 | 顺序取 4 题，每题 4 条，共 16 条 | 4 题，每题 4 条，共 16 条 |
+| 训练步数、学习率 | 96 次更新，AdamW，`1e-6`，梯度裁剪 `10.0` | 16 次更新，AdamW，`1e-6` |
+| 权重与续跑状态 | 每步更新 `latest`，每 16 步导出 HF 权重 | 每步保存续跑状态，Step 16 导出 HF 权重 |
+| 单条训练回答的生成上限 | 8,192 个新 token | 16,384 个新 token |
+| rollout 采样 | 温度 1.0，top-p 0.7，每题 4 条依次使用种子 `42 / 43 / 44 / 45` | 温度 1.0，top-p 1.0，种子同主配置 |
+| 训练阈值 | 每题按 rollout 顺序使用 `0.10 / 0.20 / 0.30 / 0.40` | 前七次更新依次用 `0.8 / 0.6 / 0.4 / 0.3 / 0.25 / 0.2 / 0.15`，随后使用混合分布 |
+| 评测阈值和预算 | MATH-500，`0.20 / 0.40`，2K／4K／8K 切片 | AIME 2024，`0.20 / 0.45`，2K／4K／8K／16K 切片 |
 
 参数来源见 [基础配置](../configs/paper_ouro_base.json) · [主配置](../configs/rad_opd.json) · [当前试跑配置](../configs/rad_opd_pilot.json) · [已停止的首轮试跑配置快照](../ep_loop_runs/rad_opd_pilot_cS16xeF4/resolved_config.json)
 
-训练教师使用冻结的初始权重。用 `baselines.sh RAD-OPD` 运行本机试跑，保存第 16 步后自动评测 AIME 2024。 [共同训练实现](../ep_loop/fastpath/verl_training.py) · [历史训练记录](rad_opd_first_attempt.md)
+训练教师使用冻结的初始权重，主方案直接取第四轮分布，外推权重 `w=0`。`baselines.sh RAD-OPD` 保存 Step 96 后自动评测 MATH-500。 [共同训练实现](../ep_loop/fastpath/verl_training.py) · [历史训练记录](rad_opd_first_attempt.md)
 
 ## 3. Ouro 循环、读出轮次与 KV
 
@@ -179,9 +179,9 @@ flowchart LR
 
 ### 6.1 初始化、抽题与生成
 
-1. `scripts/train_stage_distillation.py` 检查配置和本地资产，载入原始权重。教师处于 eval 且全参数冻结。学生在 FSDP 包装前冻结原生退出门。主配置使用 FP32 参数、CUDA BF16 前向和梯度检查点。 [训练入口](../scripts/train_stage_distillation.py) · [共同训练实现](../ep_loop/fastpath/verl_training.py)
-2. 默认按可用训练题的文件顺序取连续一批，池尾接回开头，更新编号决定取题位置。`sample_training_threshold()` 依次检查初始阈值、固定阈值，最后根据根种子、题目哈希和更新索引抽混合分布。同一题在该次更新的所有回答使用同一 `τ`。 [取题与编码](../ep_loop/data.py) · [训练阈值](../ep_loop/ragged.py)
-3. verl 先卸载学生和优化器状态，vLLM-RLT 用同一步学生权重生成一批回答。逐条保存 token IDs、读出轮次、`τ`、EOS 状态和实际 token-loop。完整和截断回答都参与在线训练。 [RLT 生成](../ep_loop/fastpath/rlt_rollout.py)
+1. `scripts/train_stage_distillation.py` 检查配置和本地资产，载入原始权重。教师处于 eval 且全参数冻结。学生在 FSDP 包装前冻结原生退出门。主配置采用 FP32 参数和前向，启用梯度检查点。 [训练入口](../scripts/train_stage_distillation.py) · [共同训练实现](../ep_loop/fastpath/verl_training.py)
+2. 默认按 8K 题池的文件顺序每步取 4 题，更新编号决定取题位置。`sample_training_threshold()` 用 rollout 编号索引固定的四档 `τ`。历史配置可使用初始阈值序列、固定单阈值或阈值混合分布。 [取题与编码](../ep_loop/data.py) · [训练阈值](../ep_loop/ragged.py)
+3. verl 先卸载学生和优化器状态，vLLM-RLT 用同一步学生权重生成一批回答。逐条保存 token IDs、读出轮次、`τ`、EOS 状态和实际 token-loop。训练默认屏蔽重复后缀，对有效前缀计算损失。 [RLT 生成](../ep_loop/fastpath/rlt_rollout.py)
 
 ### 6.2 教师评分与学生可微重放
 
@@ -278,7 +278,7 @@ flowchart LR
 
 ```bash
 .venv/bin/python scripts/evaluate_stage_distillation.py \
-  --config configs/rad_opd.json \
+  --config configs/rad_opd_legacy.json \
   --phase-zero --resume --write-token-ids \
   --data ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl \
   --output ep_loop_runs/aime2024_phase0_vllm_Ah7meM4r/responses.jsonl

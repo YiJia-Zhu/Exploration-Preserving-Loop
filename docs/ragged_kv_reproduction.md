@@ -51,7 +51,7 @@ Ragged KV 从 `τ=0.30` 降到 `τ=0.20` 时，论文的 P@1 下降约 17.22 个
 
 ## AIME 2024 · 目标模型与原生 Ouro KV 对照
 
-使用 AIME 2024 的全部 30 道题与原始 `Ouro-1.4B-Thinking`（revision `3aaa222`）。各组使用 0-shot Thinking chat template，温度 1.0，top-p 0.7，关闭 top-k，种子 42，每题 4 条，EOS 或 16,384 个新 token。从同一条回答截取 2K／4K／8K／16K 评分，用严格 `\boxed{整数}` 判分。论文 Table 6 的 AIME 使用 8 条／题、32,768 上限与 Qwen 判分。这里检验的是 RAD-OPD 计划中实际要训练的模型和预算。[现有 RAD-OPD 配置](../configs/rad_opd.json) · [论文 Table 6](https://arxiv.org/html/2610.09013v1#A4.T6)
+使用 AIME 2024 的全部 30 道题与原始 `Ouro-1.4B-Thinking`（revision `3aaa222`）。各组使用 0-shot Thinking chat template，温度 1.0，top-p 0.7，关闭 top-k，种子 42，每题 4 条，EOS 或 16,384 个新 token。从同一条回答截取 2K／4K／8K／16K 评分，用严格 `\boxed{整数}` 判分。论文 Table 6 的 AIME 使用 8 条／题、32,768 上限与 Qwen 判分。[AIME Phase 0 配置](../configs/rad_opd_legacy.json) · [论文 Table 6](https://arxiv.org/html/2610.09013v1#A4.T6)
 
 固定 1／2／4 轮和**原生 Ouro KV** 用官方 vLLM `0.26.0+cu129` 和 FlashInfer。**Ragged KV** 用 vLLM-RLT v0.2.0 `c08b9d7` 的 `LAST_EXITED`、Triton、同步 CUDA Graph 和 KV block 64。两套引擎均用单张 H100、BF16、`gpu_memory_utilization=0.90` 和引擎默认 `max_num_seqs`，vLLM-RLT 生效值为 8。每批最多提交 8 条，关闭前缀缓存和投机解码。两个动态组满 4 轮 prefill，从第 4 轮采样首个 token，decode 按原生退出门扫 `0.15, 0.20, 0.25, 0.30, 0.45, 0.75`。原生 Ouro KV 每步执行 4 轮，保存每轮的 KV 并用退出门选出的 logits 采样。Ragged KV 以实际退出轮次统计执行深度。[AIME 评测入口](../scripts/evaluate_stage_distillation.py) · [vLLM-RLT 日志](../ep_loop_runs/aime2024_phase0_vllm_Ah7meM4r/responses.vllm-rlt.4.engine.log)
 
@@ -125,7 +125,7 @@ native_run=ep_loop_runs/ragged_bbh_native_1p4b
 AIME 下列命令复现本轮的 9 组，使用实际评测的 30 题 JSONL 和新的输出路径。移除 `--skip-native` 即包含原生 Ouro KV 的六个阈值。对同一输出路径使用 `--resume` 可从已保存的 token IDs 恢复统计并生成其余回答。
 
 ```bash
-.venv/bin/python scripts/evaluate_stage_distillation.py --config configs/rad_opd.json --phase-zero --skip-native --write-token-ids \
+.venv/bin/python scripts/evaluate_stage_distillation.py --config configs/rad_opd_legacy.json --phase-zero --skip-native --write-token-ids \
   --max-new-tokens 16384 \
   --data ep_loop_runs/aime2024_phase0_20261125_FI3s1w/aime/aime2024.jsonl \
   --output ep_loop_runs/ragged_aime2024/responses.jsonl

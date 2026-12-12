@@ -1,5 +1,5 @@
 {
-  "extends": "rad_opd.json",
+  "extends": "rad_opd_legacy.json",
   "run_name": "rad_opd_formal_fp32",
   "model": {
     "enable_thinking": true

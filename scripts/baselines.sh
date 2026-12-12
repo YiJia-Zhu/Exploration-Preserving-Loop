@@ -4,7 +4,7 @@ set -euo pipefail
 # 按命令行给出的顺序训练，每个方法完成后评测其最终权重。
 declare -A METHOD_CONFIGS=(
     [LoopOPD]=configs/loopopd.json
-    [RAD-OPD]=configs/rad_opd_top16.json
+    [RAD-OPD]=configs/default.json
     [RA]=configs/ragged_aware.json
     [RLTT]=configs/rltt.json
 )
@@ -46,8 +46,13 @@ if (( quick )) && [[ " ${methods[*]} " != *" RAD-OPD "* ]]; then
     exit 2
 fi
 
-repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)
 cd -- "$repo_root"
+BASELINE_RUN_ROOT=$(realpath -m -- "$BASELINE_RUN_ROOT")
+if [[ "$BASELINE_RUN_ROOT" != "$repo_root" && "$BASELINE_RUN_ROOT" != "$repo_root/"* ]]; then
+    printf '实验输出目录必须位于 %s 内：%s\n' "$repo_root" "$BASELINE_RUN_ROOT" >&2
+    exit 2
+fi
 if [[ -x "$BASELINE_CUDA_TOOLKIT/bin/nvcc" ]]; then
     export CUDA_HOME="$BASELINE_CUDA_TOOLKIT"
     export CUDA_PATH="$CUDA_HOME"

@@ -181,6 +181,9 @@ class RadOpdTests(unittest.TestCase):
 
     def test_tau_schedule_and_pass_metrics(self):
         tau = load_config(DEFAULT_CONFIG)['algorithm']['rad_tau']
+        for index, threshold in enumerate((.1, .2, .3, .4)):
+            self.assertEqual(sample_training_threshold(tau, 42, 'abc', 5, sample=index), threshold)
+        tau = load_config(ROOT / 'configs/rad_opd_legacy.json')['algorithm']['rad_tau']
         sample = sample_training_threshold(tau, 42, 'abc', 5)
         self.assertEqual(sample, sample_training_threshold(tau, 42, 'abc', 5))
         self.assertTrue(.15 <= sample <= .4 or sample in tau['anchors'])
@@ -377,6 +380,7 @@ class RadOpdTests(unittest.TestCase):
             self.skipTest('requires CUDA BF16 support')
         config = load_config(DEFAULT_CONFIG)
         opt = config['optimization']
+        opt['mixed_precision'] = 'bf16'
         teacher = self.backend()
         teacher.mixed_precision = opt['mixed_precision']
         teacher.model.cuda().eval().requires_grad_(False)
@@ -423,7 +427,7 @@ class RadOpdTests(unittest.TestCase):
         self.assertIsNone(teacher.model.lm_head.weight.grad)
 
     def test_initial_thresholds_are_shared_by_questions_in_each_update(self):
-        tau = load_config(DEFAULT_CONFIG)['algorithm']['rad_tau']
+        tau = load_config(ROOT / 'configs/rad_opd_legacy.json')['algorithm']['rad_tau']
         initial = [.8, .6, .4, .3, .25, .2, .15]
         scheduled = {**tau, 'initial_thresholds': initial}
         for update, threshold in enumerate(initial):

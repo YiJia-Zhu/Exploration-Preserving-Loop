@@ -31,6 +31,13 @@ class ExecutionModeTests(unittest.TestCase):
         self.assertEqual(default['algorithm']['teacher_distribution'],'full_vocab')
         self.assertEqual(default['algorithm']['student_policy'],'ragged')
         self.assertIsNone(default['algorithm']['student_loops'])
+        self.assertEqual(default['data']['train_path'], 'data/rad_opd/short_train_8k.jsonl')
+        self.assertEqual(default['data']['prompt_sampling'], 'sequential')
+        self.assertEqual(default['optimization']['updates'], 96)
+        self.assertEqual(default['rollout']['max_new_tokens'], 8192)
+        self.assertEqual(default['rollout']['sample_seeds'], [42, 43, 44, 45])
+        self.assertEqual(default['algorithm']['rad_tau']['per_rollout'], [.1, .2, .3, .4])
+        self.assertEqual(default['distillation']['teacher_steering_weight'], 0)
 
     def test_approximation_cannot_be_labeled_as_the_full_default(self):
         config=load_config(DEFAULT_CONFIG)

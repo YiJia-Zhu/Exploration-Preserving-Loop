@@ -29,7 +29,7 @@
     "student_top_k": 0
   },
   "evaluation": {
-    "data_path": "../huggingface_datasets/MATH-500/test.jsonl",
+    "data_path": "data/rad_opd_benchmarks/MATH-500/test.jsonl",
     "expected_examples": 500,
     "suite": "math500",
     "scope": "MATH-500 boxed answers scored with Math-Verify",
