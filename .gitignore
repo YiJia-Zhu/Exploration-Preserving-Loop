@@ -18,6 +18,7 @@ build/
 dist/
 .ipynb_checkpoints/
 
+acl-style-files/img2pptx
 # Shared model links, local datasets, and downloaded third-party repositories.
 /models/*
 !/models/.gitkeep

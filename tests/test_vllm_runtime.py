@@ -59,6 +59,9 @@ class VllmRuntimeTests(unittest.TestCase):
     def test_modern_native_student_keeps_requested_depth_and_batch_submission(self):
         self.check_native_submission(None)
 
+    def test_native_student_fp32_reaches_the_engine(self):
+        self.check_native_submission(None, dtype='float32')
+
     def test_engine_concurrency_limit_keeps_one_generate_call_for_all_requests(self):
         self.check_native_submission(2)
 
@@ -79,7 +82,7 @@ class VllmRuntimeTests(unittest.TestCase):
             config['implementation']['vllm_max_num_seqs']=value
             validate_config(config)
 
-    def check_native_submission(self,maximum,tensor_parallel_size=1,rollout_ngram=False):
+    def check_native_submission(self,maximum,tensor_parallel_size=1,rollout_ngram=False,dtype=None):
         captures = []
         rpc = []
 
@@ -109,11 +112,14 @@ class VllmRuntimeTests(unittest.TestCase):
             dict(input_ids=[1, 2], temperature=1., top_p=1., max_new_tokens=2, seed=42+i)
             for i in range(3)])
         output = io.StringIO()
-        argv=['server','--model','unused','--loops','2','--policy','fixed','--attention-backend','FLASHINFER']
+        backend='TRITON_ATTN' if dtype=='float32' else 'FLASHINFER'
+        argv=['server','--model','unused','--loops','2','--policy','fixed','--attention-backend',backend]
+        if dtype is not None:argv+=['--dtype',dtype]
         argv+=['--tensor-parallel-size',str(tensor_parallel_size)]
         if maximum is not None:argv+=['--max-num-seqs',str(maximum)]
         if rollout_ngram:argv+=['--rollout-ngram']
-        with patch.dict('sys.modules', {'vllm': fake}), \
+        fake_sampling = SimpleNamespace(RepetitionDetectionParams=lambda **kwargs: kwargs)
+        with patch.dict('sys.modules', {'vllm': fake, 'vllm.sampling_params': fake_sampling}), \
              patch('importlib.metadata.version', return_value='0.26.0'), \
              patch('sys.argv', argv), \
              patch('sys.stdin', io.StringIO(json.dumps(request)+'\n')), \
@@ -124,10 +130,11 @@ class VllmRuntimeTests(unittest.TestCase):
         ready, response = map(json.loads, output.getvalue().splitlines())
         self.assertTrue(ready['native_fixed_student'])
         kwargs = captures[0]
-        self.assertEqual(kwargs['attention_config'], {'backend': 'FLASHINFER'})
+        self.assertEqual(kwargs['attention_config'], {'backend': backend})
         self.assertEqual(kwargs['hf_overrides']['total_ut_steps'], 2)
         self.assertEqual(kwargs['hf_overrides']['architectures'], ['OuroForCausalLM'])
-        self.assertEqual(kwargs['dtype'],'bfloat16')
+        self.assertEqual(kwargs['dtype'],dtype or 'bfloat16')
+        self.assertEqual(ready['weight_dtype'],dtype or 'bfloat16')
         self.assertNotIn('kv_cache_dtype',kwargs)
         self.assertEqual(kwargs['tensor_parallel_size'],tensor_parallel_size)
         self.assertEqual(ready['tensor_parallel_size'],tensor_parallel_size)

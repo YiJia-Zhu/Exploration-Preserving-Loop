@@ -50,6 +50,7 @@ def main():
     parser.add_argument('--enable-prefix-caching', action='store_true')
     parser.add_argument('--sleep',action='store_true')
     parser.add_argument('--teacher-trace',action='store_true')
+    parser.add_argument('--dtype',choices=('bfloat16','float16','float32'),default='bfloat16')
     parser.add_argument('--attention-backend',choices=['FLASHINFER','FLASH_ATTN','TRITON_ATTN'])
     parser.add_argument('--max-logprobs',type=int,default=20)
     parser.add_argument('--max-num-seqs',type=int)
@@ -88,7 +89,7 @@ def main():
                 if args.teacher_trace:extra['async_scheduling']=False
             elif args.attention_backend:
                 os.environ['VLLM_ATTENTION_BACKEND']=args.attention_backend
-            engine=LLM(model=args.model,trust_remote_code=True,dtype='bfloat16',
+            engine=LLM(model=args.model,trust_remote_code=True,dtype=args.dtype,
                 generation_config='vllm',
                 tensor_parallel_size=args.tensor_parallel_size,seed=42,enforce_eager=args.eager,
                 enable_prefix_caching=args.enable_prefix_caching,enable_chunked_prefill=modern,
@@ -101,7 +102,7 @@ def main():
                     total_ut_steps=args.loops,ep_loop_readout_policy=args.policy,
                     ep_loop_teacher_trace=args.teacher_trace,
                     ep_loop_stop_threshold=args.stop_threshold,ep_loop_native_threshold=args.native_threshold),**extra)
-        runtime=dict(vllm_version=vllm_version,attention_backend=args.attention_backend,
+        runtime=dict(vllm_version=vllm_version,attention_backend=args.attention_backend,weight_dtype=args.dtype,
                      repetition_detection=REPETITION_DETECTION,
                      native_fixed_student=native_fixed,teacher_trace=args.teacher_trace,
                      native_readout=native_readout,

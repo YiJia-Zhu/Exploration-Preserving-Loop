@@ -287,7 +287,7 @@ class ThreeRouteTests(unittest.TestCase):
 
     def test_vllm_actor_does_not_inherit_incompatible_hf_allocator(self):
         from ep_loop.fastpath.actor import VllmActor
-        process=MagicMock()
+        process=MagicMock(pid=123)
         process.stdout=iter(['{"ready":true}\n'])
         process.poll.return_value=0
         with tempfile.TemporaryDirectory() as directory,patch.dict(os.environ,
