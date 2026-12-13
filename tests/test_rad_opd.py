@@ -139,6 +139,20 @@ class RadOpdTests(unittest.TestCase):
             self.assertEqual(result.token_ids, pattern)
             self.assertEqual(result.finish_reason, reason)
 
+    def test_full_kv_probe_preserves_selected_readouts(self):
+        backend = self.backend()
+        backend.model.eval()
+        tokens = torch.tensor([[1, 19, 31, 42, 54, 66, 78]])
+        exits = torch.tensor([4, 1, 4, 2, 3])
+        with torch.no_grad():
+            states = backend.trace(tokens, 4).states
+            expected = torch.stack([states[d-1][0, i+2] for i, d in enumerate(exits)])
+            full = replay_trace(backend, tokens, 4, 2, exits, full_kv=True).states[0]
+            actual = replay_trace(backend, tokens, 4, 2, exits).states[0]
+        torch.testing.assert_close(full, expected)
+        torch.testing.assert_close(actual[:2], full[:2])
+        self.assertGreater((actual[2:] - full[2:]).abs().max().item(), 1e-6)
+
     def test_reused_kv_gradient_reaches_shallow_projection_unless_detached(self):
         for detach in (False, True):
             old = [torch.ones(1, 1, 2, 1, requires_grad=True) for _ in range(2)]

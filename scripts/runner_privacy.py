@@ -663,6 +663,7 @@ def patch_checkpoint_and_output_paths(source, src_rel_path):
         source = source.replace('MODES = {"static2": 2, "ragged": 4, "dense4": 4}',
                                 'MODES = {"p1": 2, "p2": 4, "p3": 4}', 1)
         source = source.replace('if mode == "ragged":', 'if mode == "p2":', 1)
+        source = source.replace('args.modes != ["ragged"]', 'args.modes != ["p2"]')
         source = source.replace('if any(mode != "ragged" for mode in args.modes)',
                                 'if any(mode != "p2" for mode in args.modes)', 1)
         source = source.replace('ragged = mode == "ragged"', 'ragged = mode == "p2"', 1)
