@@ -1,8 +1,10 @@
 """Validate the main table against the original questions before writing any paper cells."""
 import argparse
+import ast
 from collections import Counter, defaultdict
 from functools import lru_cache
 import json
+import re
 from statistics import mean
 
 from paper_data import (BASE_SUITE, LOOP, LOOP_EVAL, ORIG, PAPER, REF10, ROOT, TRAJECTORY,
@@ -109,6 +111,51 @@ def benchmark_stats(rows):
     return result, {'p_at_1':p1, 'p_at_4':p4}
 
 
+def timing(name, folder, generated):
+    """Only divide by runtime when the timed records are identifiable."""
+    rows = list(generated.values())
+    if dynamic(name):
+        total = Counter()
+        elapsed = 0.
+        devices = {}
+        for path in sorted(folder.glob('gpu*.engine.log')):
+            index = path.name.split('.')[0][3:]
+            for line in path.read_text(errors='replace').splitlines():
+                try:
+                    event = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if not isinstance(event,dict):
+                    continue
+                if event.get('event') in ('rlt_engine_ready','dyn_srv_ready'):
+                    require(event['weight_dtype'] == event['kv_dtype'] == 'float32'
+                            and event['kv_layout'] == 'last_exited'
+                            and event['kv_storage_depths'] == 4, path)
+                    devices[index] = event['kv_tokens']
+                if event.get('event') in ('rlt_batch_finished','dyn_srv_done'):
+                    elapsed += event['seconds']
+                    total[index] += event['requests']
+        complete = sum(total.values())
+        if total != Counter(str(r['gpu']) for r in rows) or not devices or elapsed <= 0:
+            return dict(timed=complete,seconds=elapsed,kv_slots=devices,rate=None)
+        replicas = 1  # elapsed is the sum of GPU-seconds
+        hardware = ' / '.join(sorted({str(g['memory_total_MiB']) for attempt in lines(folder/'attempts.jsonl')
+                                      for g in attempt['gpus']}))+' MiB'
+    else:
+        last = 1386 if name=='static2' else 1656
+        log = LOOP/'step96_benchmark_suite.log' if name=='loop' else BASE_SUITE/'launch.log'
+        record, = re.findall(rf'^{last}/{last} new responses after ([\d.]+)s (\{{.*\}})$',
+                             log.read_text(), re.M)
+        elapsed = float(record[0])
+        rows = rows[-last:]
+        require(Counter(r['benchmark'] for r in rows) == ast.literal_eval(record[1]),log,name)
+        replicas,hardware = (1,'H100') if name=='loop' else (4,'RTX 3090')
+        devices = None
+    tokens = sum(r['response_tokens'] for r in rows)
+    return dict(timed=len(rows),seconds=elapsed,hardware=hardware,kv_slots=devices,
+                tokens=tokens,rate=tokens/(replicas*elapsed),replicas=replicas)
+
+
 def main_group(name, step, folder):
     settings = verify_inputs(folder, name, step)
     scores = keyed(folder/'scores.jsonl')
@@ -135,6 +182,7 @@ def main_group(name, step, folder):
         require(r.get('executed_token_loops',cost) == cost, folder,key,'cost')
         by_bench[q['benchmark']].append(dict(id=q['id'], correct=score['correct'], response_tokens=n,
             decode_loops=decode, executed_token_loops=cost, finish_reason=r['finish_reason']))
+    runtime = timing(name,folder,generated)
     del generated
     if dynamic(name):
         mode = 'tau_0.'+name[1:]
@@ -155,7 +203,7 @@ def main_group(name, step, folder):
         stats[b] = s
     require(sum(x['responses'] for x in stats.values()) == 2156 and
             sum(x['questions'] for x in stats.values()) == 1766, folder)
-    return stats, outcomes
+    return stats, outcomes, runtime
 
 
 def intervals(outcomes):
@@ -190,7 +238,20 @@ def markdown(result):
             text.append(f"| {bench} | {s['questions']} / {s['responses']} | {s['p_at_1']:.1%} | {p4} | "
                         f"{s['depth']:.3f} | {s['length']:,.1f} | {s['cost']:,.1f} |")
         text.append('')
-    text += ['#### 按题配对的增益及 95% 区间', '',
+    text += ['#### 八套合并推理的实测吞吐', '',
+             '官方 vLLM BF16 从驱动等待服务就绪计至最后一条落盘，取各卡平均吞吐。原始固定两轮仅计最后一次四卡续跑，之前 270 条只计入质量与算量。vLLM-RLT FP32 按各卡完成批次的秒数求和，另列引擎报告的物理 KV token 槽数。若中断造成已保存回答与完成批次不一致，空置吞吐。两种后端的计时口径与硬件不同，不能据此计算加速比。', '',
+             '| 执行组 | 后端 | 硬件或单卡容量 | 计时回答数 | 计时秒数 | 新 token / 秒 / GPU | 物理 KV 槽 / 卡 |',
+             '|---|---|---|---:|---:|---:|---:|']
+    for name,runtime in result['timing'].items():
+        backend = 'vLLM-RLT FP32' if dynamic(name) else 'vLLM BF16'
+        slots = sorted(set((runtime['kv_slots'] or {}).values()))
+        rate = '' if runtime['rate'] is None else f"{runtime['rate']:.1f}"
+        hardware = runtime.get('hardware','')
+        if not dynamic(name):
+            hardware = f"{runtime['replicas']} × {hardware}"
+        text.append(f"| {NAMES[name]} | {backend} | {hardware} | {runtime['timed']:,} | "
+                    f"{runtime['seconds']:,.1f} | {rate} | {', '.join(map(str,slots))} |")
+    text += ['', '#### 按题配对的增益及 95% 区间', '',
              '差值按表头方向相减，单位为百分点。每套独立抽题，保留同题所有回答，种子 42，10,000 次重采样。', '']
     for pair, entries in result['intervals'].items():
         a,b = pair.split('-')
@@ -223,14 +284,14 @@ def main():
     parser.add_argument('--require-all',action='store_true')
     args = parser.parse_args()
     outcomes = {}
-    data = dict(step=args.step, groups={})
+    data = dict(step=args.step, groups={}, timing={})
     for name in NAMES:
         folder = folder_for(name,args.step)
         if name.startswith('r') and not args.step:
             continue
         if dynamic(name) and not (folder/'summary.json').exists():
             continue
-        stats, outcomes[name] = main_group(name,args.step,folder)
+        stats, outcomes[name], data['timing'][name] = main_group(name,args.step,folder)
         data['groups'][name] = stats
         print(name, sum(s['responses'] for s in stats.values()), flush=True)
     if args.require_all:

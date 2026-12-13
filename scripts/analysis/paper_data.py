@@ -11,7 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from ep_loop.data import canonical_hash, prompt_ids
-from ep_loop.evaluation_data import load_evaluation_records
+from ep_loop.evaluation_data import exclude_evaluation_overlaps, load_evaluation_records
 from ep_loop.reproducibility import sample_seed
 
 RUNS = ROOT / 'ep_loop_runs'
@@ -33,6 +33,7 @@ S96 = TRAIN / 'evaluation/checkpoints/update_000096/math500'
 S128 = BASE / 'rad_opd_w0_short8k_step128_math500_tsinghua3090_20261212/results'
 S192 = RAD / 'resume_step192/RAD-OPD/evaluation/checkpoints/update_000192/math500'
 SHORT = BASE / 'rad_opd_teacher_w0_short8k_step48_20261208/RAD-OPD/evaluation/checkpoints/update_000096/math500'
+EARLY = BASE / 'rad_opd_w0_short8k_static2_midpoints_tsinghua3090_20261212/results'
 TRAJECTORY = {96: S96, 128: S128, 160: LATE/'step160', 192: LATE/'step192'}
 MODES = ('tau_0.10', 'tau_0.40', 'static2', 'dense4')
 
@@ -145,24 +146,40 @@ def training_audit():
             and canonical_hash(keys[:524]) == read(low/'checkpoint.complete.json')['data_identity'], low)
     visits = Counter()
     summaries = {}
-    for start, end, path in [(1,96,TRAIN), (97,128,RAD/'resume_step128/RAD-OPD'),
-                             (129,192,RAD/'resume_step192/RAD-OPD'), (1,96,EIGHT/'m1')]:
+    segments = [(1,96,TRAIN), (97,128,RAD/'resume_step128/RAD-OPD'),
+                (129,192,RAD/'resume_step192/RAD-OPD'), (1,96,EIGHT/'m1'), (1,96,SHORT.parents[3])]
+    detach = PAPER/'detach48/RAD-OPD'
+    if (detach/'summary.json').exists() and read(detach/'summary.json').get('status')=='completed':
+        segments.append((1,48,detach))
+    for start, end, path in segments:
         eight = path == EIGHT/'m1'
         width = 8 if eight else 4
         config = read(path/('cfg_resolved.json' if eight else 'resolved_config.json'))
+        pool_size = 524 if eight else 390 if path == SHORT.parents[3] else 603
+        require(config['data']['expected_examples']==pool_size and
+                config['rollout']['max_new_tokens']==(4096 if path==SHORT.parents[3] else 8192),path)
+        if path == detach:
+            original = read(TRAIN/'resolved_config.json')
+            for k in ('algorithm','rollout','distillation','optimization'):
+                expected = original[k].copy()
+                if k=='algorithm':
+                    expected['rad_detach_reused_kv'] = True
+                elif k=='optimization':
+                    expected['updates'] = 48
+                require(expected==config[k],path,k)
         thresholds = [.1,.2,.3,.4,.5,.6,.8,1.][:width]
         require(config['algorithm']['rad_tau']['per_rollout'] == thresholds and
                 config['rollout']['sample_seeds'] == list(range(42,42+width)), path)
         report = read(path/('data_meta.json' if eight else 'data_report.json'))
-        require(report['usable_prompt_hash'] == canonical_hash(keys[:524 if eight else 603]), path)
+        require(report['usable_prompt_hash'] == canonical_hash(keys[:pool_size]), path)
         tokens = 0
         count = 0
         for i, row in enumerate(lines(path/('samples_r0.jsonl' if eight else 'rollouts_rank0.jsonl'))):
             index = (start-1)*4+i//width
-            ref = pool[index % (524 if eight else 603)]
+            ref = pool[index % pool_size]
             require((row['update'], row['id'],row['problem_sha256'],row['sample'],row['exit_threshold']) ==
                     (index//4+1,ref['id'],ref['problem_sha256'],i%width,thresholds[i%width]), path, i)
-            if not eight and row['sample'] == 0:
+            if path.is_relative_to(RAD) and row['sample'] == 0:
                 visits[row['problem_sha256']] += 1
             tokens += len(row['tokens'])
             count += 1
@@ -171,8 +188,12 @@ def training_audit():
         metrics = metrics[start-1:]
         require([m['update'] for m in metrics] == list(range(start,end+1)) and
                 tokens == sum(m['response_tokens'] for m in metrics) and count == (end-start+1)*4*width, path)
-        summaries[str(path.relative_to(BASE))] = dict(rollouts=count, tokens=tokens)
+        summaries[str(path.relative_to(BASE if path.is_relative_to(BASE) else RUNS))] = dict(rollouts=count, tokens=tokens)
     summaries['visits'] = dict(Counter(visits.values()))
+    require(summaries['visits']=={1:438,2:165} and len(visits)==603,visits)
+    evaluation = [*questions().values(),*lines(BASE_SUITE/'questions.jsonl')]
+    require(len(evaluation)==1766, 'incomplete overlap audit')
+    _, summaries['overlaps'] = exclude_evaluation_overlaps(pool,evaluation)
     return summaries
 
 
@@ -190,6 +211,8 @@ def measurements():
     yield 'base','tau_0.15',REF15
     yield 'base','tau_0.20',ORIG/'ragged'
     yield 'low48','tau_0.10',FIXED_LOW
+    for step in range(16,96,16):
+        yield f'step{step}', 'static2', EARLY/f'update_{step:06d}'
     for name in ('original48','detach48'):
         path = PAPER/name/'math500/tau_0.10'
         if (path/'responses.summary.json').is_file():
@@ -208,6 +231,7 @@ def audit():
         result['math'][label] = dict(path=str(folder.relative_to(ROOT)), **summary)
         outcomes[label] = np.array([int(r['correct']) for r in rows.values()])
     for before, after in [('step96','eight'), ('4k','step96'), ('step128','step192'),
+                          ('step96','step128'), ('step128','step160'), ('step160','step192'),
                           ('detach48','original48'), ('low48','original48')]:
         for mode in MODES:
             x, y = (outcomes.get(n+'_'+mode) for n in (before,after))
