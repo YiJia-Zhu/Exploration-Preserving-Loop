@@ -1,104 +1,54 @@
-#!/usr/bin/env python3
-"""Generate Appendix Figure 5: Real Training Dynamics of RAD-OPD (Steps 1-96).
-
-Styled identically to scripts/analysis/training_metrics.py & depth_performance.py.
-100% REAL MEASURED DATA from metrics.jsonl.
-"""
-
-import json
-from pathlib import Path
-import sys
-import numpy as np
+"""Render the cumulative Step 192 training history and only completed evaluation points."""
 import matplotlib
-matplotlib.use("Agg")
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
+import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+from paper_data import PAPER, RAD, TRAJECTORY, lines, read, require
+from plot_motivation import save
 import paper_style as ps
 
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "acl-style-files" / "figures"
-
-
-def moving_avg(arr, k=7):
-    arr = np.asarray(arr, dtype=float)
-    out = np.empty_like(arr)
-    for i in range(len(arr)):
-        lo = max(0, i - k + 1)
-        out[i] = arr[lo:i + 1].mean()
-    return out
-
-
 def render():
-    mpath = ROOT / "ep_loop_runs/baselines/rad_opd_w0_short8k_rollout8k_step96_20261210/RAD-OPD/metrics.jsonl"
-    rows = [json.loads(line) for line in mpath.read_text().splitlines() if line.strip()]
-    steps = np.array([r["update"] for r in rows])
-    loss = np.array([r["mean_response_loss"] for r in rows])
-    gnorm = np.array([r["gradient_norm"] for r in rows])
-    depth = np.array([r["mean_rollout_decode_depth"] for r in rows])
-    trunc = np.array([r["truncated_responses"] for r in rows])
-    rep = np.array([r["repetition_stopped_responses"] for r in rows])
-
-    ps.apply_style(base_size=9.5, title_size=11.0, label_size=9.8)
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.6))
-    fig.subplots_adjust(left=0.072, right=0.925, top=0.86, bottom=0.22, wspace=0.33)
-
-    # Panel (a): Reverse KL Loss (RED, matching training_metrics.py!) & Gradient Norm (BLUE)
-    ax1.plot(steps, loss, color=ps.RED, alpha=0.30, lw=1.0)
-    ax1.plot(steps, moving_avg(loss, 7), color=ps.RED, lw=2.0, label="Reverse KL (7-step MA)")
-    ax1.set_title("(a) Reverse KL loss and gradient norm", pad=8)
-    ax1.set_xlabel("Optimizer step")
-    ax1.set_ylabel("Reverse KL (nats / token)", color=ps.RED)
-    ax1.set_xlim(1, 96)
-    ax1.set_ylim(0, 0.122)
-    ps.style_axes(ax1, grid_axis="y")
-
-    ax1_r = ax1.twinx()
-    ax1_r.plot(steps, gnorm, color=ps.BLUE, alpha=0.22, lw=0.9)
-    ax1_r.plot(steps, moving_avg(gnorm, 7), color=ps.BLUE, lw=1.65, ls="--", label="Grad norm (7-step MA)")
-    ax1_r.set_ylabel("Global gradient norm", color=ps.BLUE)
-    ax1_r.set_ylim(0, 4.4)
-    ax1_r.spines["top"].set_visible(False)
-    ax1_r.spines["right"].set_color(ps.SPINE)
-    ax1_r.spines["right"].set_linewidth(0.9)
-    ax1_r.tick_params(direction="out", length=3, color=ps.TICK_MARK, pad=4)
-
-    h1, l1 = ax1.get_legend_handles_labels()
-    h2, l2 = ax1_r.get_legend_handles_labels()
-    ax1.legend(h1 + h2, l1 + l2, loc="upper right", frameon=False, fontsize=8.2)
-
-    # Panel (b): Rollout Decode Depth (GREEN, matching training_metrics.py!) & Degenerate Rollouts
-    ax2.plot(steps, depth, color=ps.GREEN, alpha=0.28, lw=1.0)
-    ax2.plot(steps, moving_avg(depth, 7), color=ps.GREEN, lw=2.0, label="Mean rollout decode depth")
-    ax2.set_title("(b) Rollout decode depth and degenerate stops", pad=8)
-    ax2.set_xlabel("Optimizer step")
-    ax2.set_ylabel("Mean actual decode depth", color=ps.GREEN)
-    ax2.set_xlim(1, 96)
-    ax2.set_ylim(2.05, 2.95)
-    ps.style_axes(ax2, grid_axis="y")
-
-    ax2_r = ax2.twinx()
-    ax2_r.plot(steps, moving_avg(rep, 9), color=ps.RED, lw=1.7, ls="-.", label="Repetition stops / 16 (MA)")
-    ax2_r.plot(steps, moving_avg(trunc, 9), color=ps.GRAY, lw=1.55, ls=":", label="8K truncations / 16 (MA)")
-    ax2_r.set_ylabel("Rollouts per batch (out of 16)", color=ps.SUBINK)
-    ax2_r.set_ylim(0, 8.8)
-    ax2_r.spines["top"].set_visible(False)
-    ax2_r.spines["right"].set_color(ps.SPINE)
-    ax2_r.spines["right"].set_linewidth(0.9)
-    ax2_r.tick_params(direction="out", length=3, color=ps.TICK_MARK, pad=4)
-
-    h1, l1 = ax2.get_legend_handles_labels()
-    h2, l2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(h1 + h2, l1 + l2, loc="upper left", frameon=False, fontsize=8.0)
-
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT_DIR / "fig_training_dynamics.pdf", bbox_inches="tight", pad_inches=0.05)
-    fig.savefig(OUT_DIR / "fig_training_dynamics.png", dpi=300, bbox_inches="tight", pad_inches=0.05)
-    plt.close(fig)
-    print(f"Saved training dynamics figure to {OUT_DIR / 'fig_training_dynamics.pdf'}")
+    ps.apply_style()
+    metrics = list(lines(RAD/'resume_step192/RAD-OPD/metrics.jsonl'))
+    x = [m['update'] for m in metrics]
+    require(x == list(range(1,193)), 'training history')
+    scores = read(PAPER/'audit.json')['math']
+    fig, axes = plt.subplots(2,3,figsize=(10.6,4.95),layout='constrained')
+    for ax in axes.flat:
+        ps.style_axes(ax,grid_axis='y')
+    for ax,title,key,color in zip(axes[0],('Reverse KL','Rollout decode loops','Stopped completions'),
+                ('mean_response_loss','mean_rollout_decode_depth','truncated_responses'),
+                (ps.BLUE,ps.GREEN,ps.OCHRE),strict=True):
+        for field,c,label in ([(key,color,'Length'),('repetition_stopped_responses',ps.RED,'Repetition')]
+                              if ax is axes[0,2] else [(key,color,None)]):
+            y = np.array([m[field] for m in metrics])
+            if label:
+                y = 100*y/np.array([m['responses'] for m in metrics])
+                ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
+            ax.plot(x,y,color=c,alpha=.28,linewidth=.72)
+            ax.plot(x[6:],np.convolve(y,np.ones(7)/7,'valid'),color=c,lw=1.45,label=label)
+        ax.set(title=title,xlim=(0,195),xticks=[1,48,96,144,192])
+    axes[0,2].legend(fontsize=8,loc='upper right',frameon=False)
+    for ax,title,key,scale in zip(axes[1],('MATH-500 Pass@1','Mean decode loops','Token-loops per answer (k)'),
+                                  ('correct','depth','cost'),(.2,1,.001),strict=True):
+        for tau,c,marker in [(.1,ps.RED,'o'),(.4,ps.BLUE,'s')]:
+            for step in TRAJECTORY:
+                label = f'step{step}_tau_{tau:.2f}'
+                if label in scores:
+                    ax.scatter(step,scores[label][key]*scale,marker=marker,color=c,zorder=4,
+                               s=37,label=rf'$\tau={tau:.2f}$' if step==96 else None)
+                    if ax is axes[1,0]:
+                        axes[0,1].axvline(step,color=ps.SLATE,alpha=.17,lw=.65)
+                        axes[0,1].scatter(step,scores[label]['depth'],color=c,marker=marker,s=27,zorder=3)
+        ax.set(title=title,xticks=list(TRAJECTORY),xlim=(87,201),xlabel='Update')
+    axes[1,0].yaxis.set_major_formatter(PercentFormatter(decimals=0))
+    axes[1,0].legend(ncol=2,frameon=False,loc='lower right',fontsize=8)
+    axes[1,0].set_ylim(68,91)
+    save(fig,'fig_training_dynamics')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     render()

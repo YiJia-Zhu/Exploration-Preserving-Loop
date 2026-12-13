@@ -241,7 +241,7 @@ def render():
     # Bottom gutter: Updated theta -> Student
     ax.plot([0.853, 0.853, 0.1645], [0.085, 0.044, 0.044], color=ps.GREEN, lw=1.25, ls="-.", zorder=6)
     draw_arrow(ax, 0.1645, 0.044, 0.1645, 0.085, color=ps.GREEN, lw=1.25, ls="-.", head=8, zorder=6)
-    ax.text(0.518, 0.016, r"Iterative on-policy updates (96 steps) $\longrightarrow$ single student checkpoint sweeps $\tau$ at inference",
+    ax.text(0.518, 0.016, r"On-policy updates $\longrightarrow$ one student evaluated at $\tau=0.10$ and $0.40$",
             ha="center", va="center", fontsize=7.8, color=ps.GREEN)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
