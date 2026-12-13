@@ -6,10 +6,59 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import runner_privacy as rp
+
+
+class RunnerPublishTests(unittest.TestCase):
+    @mock.patch.object(rp.time, 'sleep')
+    @mock.patch.object(rp.subprocess, 'run')
+    def test_clone_retries_interrupted_tls_in_a_fresh_directory(self, run, sleep):
+        run.side_effect = [
+            subprocess.CompletedProcess([], 128, stderr=(
+                'fatal: gnutls_handshake() failed: The TLS connection was non-properly terminated.')),
+            subprocess.CompletedProcess([], 0, stderr=''),
+        ]
+        checkout = rp._remote_git(ROOT, 'clone', rp.RUNNER_REMOTE)
+        first, second = (call.args[0] for call in run.call_args_list)
+        self.assertEqual(first[:-1], second[:-1])
+        self.assertNotEqual(first[-1], second[-1])
+        self.assertEqual(Path(second[-1]), checkout)
+        sleep.assert_called_once_with(1)
+
+    @mock.patch.object(rp.time, 'sleep')
+    @mock.patch.object(rp.subprocess, 'run')
+    def test_push_retries_same_ref_with_bounded_backoff(self, run, sleep):
+        run.return_value = subprocess.CompletedProcess([], 128, stderr='Connection reset by peer')
+        with self.assertRaises(SystemExit) as error:
+            rp._remote_git(ROOT, 'push', 'origin', 'HEAD:refs/heads/main')
+        self.assertEqual(error.exception.code, 128)
+        self.assertEqual(sleep.call_args_list, [mock.call(1), mock.call(2), mock.call(4)])
+        self.assertEqual([call.args[0] for call in run.call_args_list],
+                         [['git', 'push', 'origin', 'HEAD:refs/heads/main']] * 4)
+
+    @mock.patch.object(rp.time, 'sleep')
+    @mock.patch.object(rp.subprocess, 'run')
+    def test_permanent_failures_are_not_retried(self, run, sleep):
+        for message in ('Authentication failed', 'server certificate verification failed',
+                        'rejected (non-fast-forward)'):
+            with self.subTest(message=message):
+                run.reset_mock()
+                run.return_value = subprocess.CompletedProcess([], 128, stderr=message)
+                with self.assertRaises(SystemExit):
+                    rp._remote_git(ROOT, 'push', 'origin', 'HEAD:refs/heads/main')
+                run.assert_called_once()
+                sleep.assert_not_called()
+
+    @mock.patch.object(rp.subprocess, 'check_output', return_value=rp.RUNNER_REMOTE + '\n')
+    @mock.patch.object(rp, '_remote_git')
+    def test_no_research_push_to_runner(self, remote, get_urls):
+        with self.assertRaises(SystemExit):
+            rp.publish('HEAD', push_main=True)
+        remote.assert_not_called()
 
 
 class RunnerPrivacyTests(unittest.TestCase):

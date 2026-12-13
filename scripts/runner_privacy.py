@@ -19,10 +19,12 @@ import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import time
 import tokenize
 
 
-RUNNER_REMOTE = 'https://github.com/YiJia-Zhu/Exploration-Preserving-Loop-runner.git'
+RESEARCH_REPO = 'YiJia-Zhu/Exploration-Preserving-Loop'
+RUNNER_REMOTE = f'https://github.com/{RESEARCH_REPO}-runner.git'
 MAIN_PACKAGE = 'ep_loop'
 PUBLIC_PACKAGE = 'rtcore'
 
@@ -914,15 +916,54 @@ def export(commit, destination, *, verify=True):
     return sorted(exported)
 
 
-def publish(commit):
+_TRANSIENT_GIT_ERROR = re.compile(
+    r'gnutls_handshake\(\) failed: The TLS connection was non-properly terminated'
+    r'|gnutls recv error \(-110\)|SSL_ERROR_SYSCALL|connection (?:reset|timed out)'
+    r'|operation timed out|could not resolve host|failed to connect to'
+    r'|(?:returned error:|HTTP) (?:502|503|504)\b|curl (?:18|28|52|56|92)\b',
+    re.IGNORECASE,
+)
+
+
+def _remote_git(cwd, operation, *args):
+    """Retry transient transport failures without replaying local commits."""
+    for attempt in range(4):
+        command = ['git', operation, *args]
+        checkout = None
+        if operation == 'clone':
+            # A failed transfer can leave an incomplete checkout behind.
+            checkout = cwd / f'checkout-{attempt}'
+            command.append(str(checkout))
+        result = subprocess.run(command, cwd=cwd, env={**os.environ, 'LC_ALL': 'C'},
+                                stderr=subprocess.PIPE, text=True, errors='replace')
+        if result.stderr:
+            print(result.stderr, file=sys.stderr, end='', flush=True)
+        if result.returncode == 0:
+            return checkout
+        if attempt == 3 or result.returncode < 0 or not _TRANSIENT_GIT_ERROR.search(result.stderr):
+            raise SystemExit(result.returncode)
+        delay = 2 ** attempt
+        print(f'Retrying git {operation} in {delay}s (attempt {attempt + 2}/4)',
+              file=sys.stderr, flush=True)
+        time.sleep(delay)
+
+
+def publish(commit, *, push_main=False):
+    if push_main:
+        urls = subprocess.check_output(
+            ['git', 'remote', 'get-url', '--push', '--all', 'origin'], text=True).splitlines()
+        if len(urls) != 1 or urls[0].removesuffix('.git') not in (
+                f'https://github.com/{RESEARCH_REPO}', f'git@github.com:{RESEARCH_REPO}'):
+            raise SystemExit(f'Expected a single origin push URL for {RESEARCH_REPO}')
+
     with TemporaryDirectory(prefix='runner-publish-') as temporary:
         work = Path(temporary)
-        snapshot, checkout = work / 'snapshot', work / 'checkout'
+        snapshot = work / 'snapshot'
         snapshot.mkdir()
         exported = export(commit, snapshot, verify=True)
         print(f'Runner snapshot verified: {len(exported)} files', flush=True)
-        subprocess.run(['git', 'clone', '-q', '--depth', '1', '--no-tags', '--branch', 'main',
-                        RUNNER_REMOTE, str(checkout)], check=True)
+        checkout = _remote_git(work, 'clone', '-q', '--depth', '1', '--no-tags',
+                               '--branch', 'main', RUNNER_REMOTE)
 
         def git(*args, **options):
             return subprocess.run(['git', '-C', str(checkout), *args], **options)
@@ -931,15 +972,21 @@ def publish(commit):
         shutil.copytree(snapshot, checkout, dirs_exist_ok=True)
         git('add', '--all', '--', '.', check=True)
         difference = git('diff', '--cached', '--quiet')
+        if difference.returncode == 1:
+            git('diff', '--cached', '--check', check=True)
+            git('-c', 'user.name=Runner Sync', '-c', 'user.email=runner-sync@users.noreply.github.com',
+                'commit', '-qm', 'Publish minimal runtime snapshot', check=True)
+        else:
+            difference.check_returncode()
+
+        # Prepare both sides before the first push. A rerun after a partial
+        # publish can safely push the same research commit again.
+        if push_main:
+            _remote_git(Path.cwd(), 'push', 'origin', f'{commit}:refs/heads/main')
         if difference.returncode == 0:
             print('Runner snapshot is already current.')
-            return
-        if difference.returncode != 1:
-            difference.check_returncode()
-        git('diff', '--cached', '--check', check=True)
-        git('-c', 'user.name=Runner Sync', '-c', 'user.email=runner-sync@users.noreply.github.com',
-            'commit', '-qm', 'Publish minimal runtime snapshot', check=True)
-        git('push', 'origin', 'HEAD:refs/heads/main', check=True)
+        else:
+            _remote_git(checkout, 'push', 'origin', 'HEAD:refs/heads/main')
         git('rev-parse', 'HEAD', check=True)
 
 
@@ -1202,6 +1249,8 @@ def main():
 
     p_pub = actions.add_parser('publish', help='Export, verify, and push to the runner GitHub repository')
     p_pub.add_argument('commit', nargs='?', default='HEAD')
+    p_pub.add_argument('--push-main', action='store_true',
+                       help='Also push the verified source commit to origin/main before the runner')
 
     p_names = actions.add_parser('names', help='Print source-to-runner mapping tables')
     p_names.add_argument('--json', action='store_true')
@@ -1248,7 +1297,9 @@ def main():
         print('Privacy audit and runtime import checks PASSED.')
     elif args.action == 'publish':
         os.chdir(args.source)
-        publish(args.commit)
+        commit = subprocess.check_output(['git', 'rev-parse', '--verify', '--end-of-options',
+                                          args.commit + '^{commit}'], text=True).strip()
+        publish(commit, push_main=args.push_main)
     elif args.action == 'names':
         if args.json:
             print(json.dumps(dump_mapping_json(), ensure_ascii=False, indent=2))

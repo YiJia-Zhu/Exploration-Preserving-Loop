@@ -27,6 +27,4 @@ if [[ $mode == --check ]]; then
     exit 0
 fi
 
-python3 scripts/runner_privacy.py --source "$project_root" audit "$research_commit"
-git push origin "$research_commit:refs/heads/main"
-python3 scripts/runner_privacy.py --source "$project_root" publish "$research_commit"
+python3 scripts/runner_privacy.py --source "$project_root" publish "$research_commit" --push-main
