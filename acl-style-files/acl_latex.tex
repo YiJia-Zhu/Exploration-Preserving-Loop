@@ -232,6 +232,8 @@ MATH-500 informs model selection, and the bootstrap intervals condition on one t
 \section{Training and data checks}
 We train with verl \citep{sheng2025verl} and AdamW in FP32. The learning rate is $10^{-6}$ without warmup, weight decay is 0.01, $\beta_1=0.9$, $\beta_2=0.999$, and $\epsilon=10^{-8}$. We clip the gradient norm at 10. Each microbatch contains one response. We use gradient checkpointing and evaluate the vocabulary head in chunks of 128 prediction positions.
 
+We compare all 2,049 exit gate parameters with their initial values. They match exactly in FP32 at updates 48, 96, 128, 160 and 192 of the main run and at updates 16, 32 and 48 of the Detach run.
+
 We verify prompt order against the recorded problem fingerprints. Across the 192 updates we observe 768 prompt visits. Of 603 distinct prompts, 438 appear once and 165 appear twice. The three contiguous training segments contribute 1,536, 512 and 1,024 responses, respectively, totaling 14,081,556 new tokens. The eight-threshold run uses a 524-question snapshot, and the 4K rollout run uses a 390-question snapshot. Both begin with the same 384 prompts used in the first 96 updates of the main run.
 
 We check whether any of the 1,766 full benchmark problem texts occurs in the 603 training prompts after Unicode NFKC normalization and removal of whitespace and LaTeX delimiter commands \verb|\left| and \verb|\right|. We find zero matches. This retrospective check can miss paraphrases, related problems and overlap in pretraining.

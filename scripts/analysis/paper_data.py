@@ -135,6 +135,36 @@ def paired_ci(deltas, seed=42):
     return [float(100*x) for x in (a.mean(), *np.quantile(boot, [.025, .975]))]
 
 
+def audit_frozen_gate():
+    """Check gate weights without loading the rest of each model."""
+    from safetensors import safe_open
+    from probe_kv import model_for_step
+
+    def gate(path):
+        index = path/'model.safetensors.index.json'
+        files = read(index)['weight_map'] if index.exists() else None
+        tensors = []
+        for suffix in ('weight','bias'):
+            key = 'model.early_exit_gate.'+suffix
+            with safe_open(path/(files[key] if files else 'model.safetensors'),
+                           framework='pt',device='cpu') as model:
+                tensors.append(model.get_tensor(key).float().numpy().ravel())
+        return np.concatenate(tensors)
+
+    original = gate(model_for_step(0))
+    paths = {f'step{step}':model_for_step(step) for step in TRAJECTORY}
+    paths['original48'] = TRAIN/'checkpoints/update_000048/huggingface'
+    for step in (16,32,48):
+        folder = PAPER/f'detach48/RAD-OPD/checkpoints/update_{step:06d}'
+        marker = folder/'checkpoint.complete.json'
+        if marker.exists() and read(marker).get('exported_model'):
+            paths[f'detach{step}'] = folder/'huggingface'
+    for label,path in paths.items():
+        require(np.array_equal(original,gate(path)),label,'native exit gate changed')
+    return dict(parameters=original.size,fp32_sha256=hashlib.sha256(original.tobytes()).hexdigest(),
+                checkpoints=list(paths))
+
+
 def training_audit():
     pool = list(lines(LOOP/'data/short_train_8k.jsonl'))
     keys = [r['problem_sha256'] for r in pool]
@@ -194,6 +224,7 @@ def training_audit():
     evaluation = [*questions().values(),*lines(BASE_SUITE/'questions.jsonl')]
     require(len(evaluation)==1766, 'incomplete overlap audit')
     _, summaries['overlaps'] = exclude_evaluation_overlaps(pool,evaluation)
+    summaries['gate'] = audit_frozen_gate()
     return summaries
 
 
