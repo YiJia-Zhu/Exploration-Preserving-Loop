@@ -158,12 +158,32 @@ def probe_plot(step):
     if not (paths[1]/'summary.json').exists():
         return
     settings = [read(p/'settings.json') for p in paths]
-    for k in ('source_sha256','device','dtype','kl_dtype','interval','max_decode','ids'):
+    for k in ('source_sha256','device','dtype','kl_dtype','interval','max_decode','ids','torch','threads'):
         require(settings[0][k]==settings[1][k],k)
-    for p in paths[0].glob('?'*64+'.json'):
+    files = sorted(paths[0].glob('?'*64+'.json'))
+    require(len(files)==24 and [read(p)['id'] for p in files]==settings[0]['ids'], 'probe questions')
+    differences = []
+    for p in files:
         a,b = read(p),read(paths[1]/p.name)
-        require(a['id']==b['id'] and [(t['position'],t['depth']) for t in a['points']]==
+        require(all(a[k]==b[k] for k in ('id','sampling_seed','problem_sha256','response_tokens')), p)
+        require([(t['position'],t['depth']) for t in a['points']]==
                 [(t['position'],t['depth']) for t in b['points']],p)
+        per_query = defaultdict(list)
+        for old,new in zip(a['points'],b['points'],strict=True):
+            per_query[(old['position']-1)//512].append(new['kl']-old['kl'])
+        differences.append({k:mean(x) for k,x in per_query.items()})
+    summary = [read(path/'summary.json') for path in paths]
+    result = []
+    for i,(orig,trained) in enumerate(zip(*summary,strict=True)):
+        delta = np.array([r[i] for r in differences if i in r])
+        require(len(delta)==orig['questions']==trained['questions'] and
+                np.isclose(delta.mean(), trained['mean_kl']-orig['mean_kl'], atol=1e-12), i)
+        rng = np.random.default_rng(42)
+        samples = rng.choice(delta,size=(10000,len(delta)),replace=True).mean(axis=1)
+        result.append(dict(start=orig['start'],end=orig['end'],questions=len(delta),
+                           original=orig['mean_kl'],student=trained['mean_kl'],change=delta.mean(),
+                           ci95=np.quantile(samples,[.025,.975]).tolist(),lower_count=int((delta<0).sum())))
+    (PAPER/'probe'/f'paired_step{step}.json').write_text(json.dumps(result,indent=2)+'\n')
     fig,ax = plt.subplots(figsize=(5.6,2.6),layout='constrained')
     ps.style_axes(ax,grid_axis='y')
     for i,path in enumerate(paths):
