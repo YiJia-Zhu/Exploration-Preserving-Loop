@@ -65,6 +65,32 @@ class PairedBackend(HuginnBackend):
         return super().trace(ids, loops, cache=cache, use_cache=use_cache, **kwargs)
 
 
+def check_lookup(depths, prompt):
+    """Trace the source position, layer and loop of each KV read without model weights."""
+    exits = torch.tensor([depths[0]]*prompt + depths[1:], dtype=torch.int32)
+    cache = LatestM4(len(exits))
+    # Each prompt token shares the first recorded depth. A distinct integer
+    # tags each possible (position, loop, layer) for the four-layer block.
+    positions = torch.arange(len(exits), dtype=torch.int32) * (4*(LOOPS+1))
+    expected = [(positions+4*exits.clamp_max(d)).view(1,1,-1,1) for d in range(LOOPS+1)]
+    calls = 0
+    for j, depth in enumerate(depths):
+        end = prompt+j
+        start = end-1 if j else 0
+        chunk = expected[0][:,:,start:end]
+        for layer in range(2):
+            cache.update(chunk,chunk,layer)
+        for d in range(1,depth+1):
+            for layer in range(4):
+                current = chunk+4*d+layer
+                key, value = cache.update(current,-current,2+4*(d-1)+layer)
+                target = expected[d][:,:,:end]+layer
+                if not torch.equal(key,target) or not torch.equal(value,-target):
+                    raise ValueError('Unexpected KV source', j, d, layer)
+                calls += 1
+    return calls
+
+
 def selection(path):
     questions, meta = load_evaluation_records(path, 500, 'math500')
     return sorted(questions, key=lambda q: q['problem_sha256'])[:32], meta['sha256']
@@ -141,6 +167,7 @@ def score(args):
     _, verify = evaluation_verifier('math500')
     stats = {}
     rows = []
+    review = []
     for mode in ('fixed','native'):
         hist = Counter()
         results = []
@@ -155,6 +182,10 @@ def score(args):
                     and row['executed_token_loops'] == len(cfg['prompts'][q['id']])*depths[0]+sum(depths[1:])):
                 raise ValueError((i, mode))
             hist.update(depths[1:])
+            if mode == 'native' and args.check_lookup:
+                prompt = len(cfg['prompts'][q['id']])
+                review.append(dict(id=q['id'],prefill=prompt,decode=len(depths)-1,
+                                   layer_calls=check_lookup(depths,prompt)))
             results.append(dict(id=q['id'],mode=mode,length=len(depths),finish_reason=row['finish_reason'],
                                 **verify(row['text'],q['answer'],q['messages'])))
         stats[mode] = dict(questions=len(results),correct=sum(r['correct'] for r in results),
@@ -163,6 +194,8 @@ def score(args):
                            length=sum(r['length'] for r in results)/len(results),
                            finishes=Counter(r['finish_reason'] for r in results))
         rows.extend(results)
+    if review:
+        (args.output/'lookup_review.json').write_text(json.dumps(review,indent=2)+'\n')
     (args.output/'scores.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in rows))
     (args.output/'summary.json').write_text(json.dumps(stats,indent=2)+'\n')
     print(stats)
@@ -174,9 +207,12 @@ if __name__ == '__main__':
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--model',type=Path)
     parser.add_argument('--score',action='store_true')
+    parser.add_argument('--check-lookup',action='store_true',help='Verify recorded native KV reads when scoring')
     parser.add_argument('--rank',type=int,default=0)
     parser.add_argument('--shards',type=int,default=1)
     args = parser.parse_args()
+    if args.check_lookup and not args.score:
+        parser.error('--check-lookup requires --score')
     if not 0 <= args.rank < args.shards or (not args.score and args.model is None):
         parser.error('Provide a model and a valid shard rank for inference')
     (score if args.score else run)(args)

@@ -311,6 +311,8 @@ An earlier set of fixed two-loop checks on MATH-500 scores 75.6\%, 76.2\%, 76.2\
 \section{Exploratory Huginn comparison}
 We tested whether native adaptive depth changes answer quality for a second looped model before attempting any distillation. We used the released Huginn-0125 weights \citep{geiping2025huginn} and the first 32 MATH-500 problems sorted by problem hash. For each problem, both policies used the same prompt and seed, BF16 inference, temperature 1.0, top-$p$ 0.7 and a cap of 2,048 new tokens. Adaptive inference used the native KL criterion with threshold $0.0005$, the \texttt{latest-m4} cache policy and a maximum of 32 loops.
 
+Huginn's recurrent block has four layers. For each layer, the native lookup selects the last available KV at or before the current loop, as in Eq.~\eqref{eq:ragged_kv}. We replayed the dynamic traces with position, loop and layer identifiers in place of KV values. All 616,500 recurrent layer calls, including prefill, retrieved the expected identifiers. We used a PyTorch implementation for this comparison.
+
 \begin{table}[t]
 \centering
 \small
@@ -327,5 +329,5 @@ Adaptive & 24/32 & 2/32 & 10.063 & 477.03 \\
 \label{tab:huginn}
 \end{table}
 
-With adaptive inference, depth varied within every answer. Only 19 of 15,233 decode positions reached 32 loops. Two questions changed from correct to incorrect and one changed in the other direction (Table~\ref{tab:huginn}). The paired difference was $-3.1$ points with a 95\% interval of $[-15.6,6.3]$. Few correct answers and frequent extraction failures leave the accuracy effect uncertain. We stopped at this comparison. Transfer of RAD-OPD to Huginn remains untested, and the two architectures differ in cost per loop.
+With adaptive inference, depth varied within every answer. Only 19 of 15,233 decode positions reached 32 loops. Two questions changed from correct to incorrect and one changed in the other direction (Table~\ref{tab:huginn}). The paired difference was $-3.1$ points with a 95\% interval of $[-15.6,6.3]$. Reviewing all 11 unboxed outputs revealed one correct adaptive answer in plain text. Counting this answer would give both policies three correct answers. We retained the original scoring rule. The small sample and extraction failures leave the accuracy effect uncertain. Transfer of RAD-OPD to Huginn remains untested, and the two architectures differ in cost per loop.
 \end{document}
