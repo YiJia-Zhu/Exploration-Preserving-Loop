@@ -22,25 +22,30 @@ def render(step):
                xlabel='Mean executed decode loops' if not j else 'Token-loops per answer (k)')
         ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
 
-        def point(group, color, marker, name, text, offsets):
+        def point(group, color, marker, name, text, offsets, *, hollow=False):
             r = rows[group]
             x = r['cost']/1000 if j else r['depth']
             y = r['correct']/5
-            ax.scatter(x,y,s=43,marker=marker,color=color,label=name,zorder=3)
+            ax.scatter(x,y,s=88 if hollow else 34,marker=marker,edgecolor=color,
+                       facecolor='none' if hollow else color,label=name,zorder=3)
             dx,dy = offsets[j]
             ax.annotate(text,(x,y),xytext=(dx,dy),textcoords='offset points',
                         ha='center',color=color,fontsize=9)
 
         point('base_static2',ps.BLUE,'s','Ouro fixed','2',[(-4,7),(-4,7)])
         point('base_dense4',ps.BLUE,'s',None,'4',[(0,7),(0,7)])
-        point('loop96_static2',ps.PLUM,'x','LoopOPD 96','2',[(4,-14),(4,-14)])
+        if f'step{step}_static2' in rows:
+            point(f'step{step}_static2',ps.GREEN,'o',f'RAD {step} fixed','2',
+                  [(0,-14),(0,-14)],hollow=True)
+        if f'step{step}_dense4' in rows:
+            point(f'step{step}_dense4',ps.GREEN,'o',None,'4',[(0,-15),(0,-15)],hollow=True)
         for i,tau in enumerate(('0.10','0.15','0.20','0.40')):
             point('base_tau_'+tau, ps.RED,'o','Ouro Ragged KV' if not i else None,tau,
                   [((0,-14),(0,7),(0,-14),(-10,7))[i], ((0,7),(0,7),(0,7),(-7,8))[i]])
         if step != 96:
-            point('step96_tau_0.10', ps.OCHRE,'D','RAD-OPD 96','0.10',[(7,-13),(0,-14)])
+            point('step96_tau_0.10', ps.OCHRE,'D','RAD 96 Ragged KV','0.10',[(7,-13),(0,-14)])
         for i,tau in enumerate(('0.10','0.40')):
-            point(f'step{step}_tau_'+tau,ps.GREEN,'^',f'RAD-OPD {step}' if not i else None,tau,
+            point(f'step{step}_tau_'+tau,ps.GREEN,'^',f'RAD {step} Ragged KV' if not i else None,tau,
                   [((-10,-1),(5,6))[i], ((-11,-10),(9,7))[i]])
     axes[0].set_ylabel('MATH-500 Pass@1')
     handles, labels = axes[0].get_legend_handles_labels()

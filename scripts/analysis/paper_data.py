@@ -261,7 +261,7 @@ def audit():
         print(label, summary, flush=True)
         result['math'][label] = dict(path=str(folder.relative_to(ROOT)), **summary)
         outcomes[label] = np.array([int(r['correct']) for r in rows.values()])
-    for before, after in [('step96','eight'), ('4k','step96'), ('step128','step192'),
+    for before, after in [('base','step128'), ('step96','eight'), ('4k','step96'), ('step128','step192'),
                           ('step96','step128'), ('step128','step160'), ('step160','step192'),
                           ('detach48','original48'), ('low48','original48')]:
         for mode in MODES:

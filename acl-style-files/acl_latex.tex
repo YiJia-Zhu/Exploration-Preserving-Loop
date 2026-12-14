@@ -12,6 +12,7 @@
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \input{observations}
+\newcommand{\fitwidth}[1]{\resizebox{\ifdim\width>\textwidth\textwidth\else\width\fi}{!}{#1}}
 
 \title{RAD-OPD for Early Exit in Looped Language Models}
 \author{Anonymous ACL submission}
@@ -119,7 +120,7 @@ This gives each valid response the same weight. The first prediction in both str
 
 \section{Experiments}
 \subsection{Protocol}
-We compare seven settings on nine benchmarks (Table~\ref{tab:main_results}). The original model runs at fixed depths two and four and with Ragged KV at 0.10 and 0.40. LoopOPD uses the student after 96 updates and runs at fixed depth two. Both RAD-OPD thresholds use the same student. To show a comparison at equal update count, we also report RAD-OPD at update 96 on MATH-500.
+We evaluate two sets of weights in four execution modes each (Table~\ref{tab:main_results}). For both the original Ouro and the same RAD-OPD student, we use fixed depths two and four and Ragged KV at $\tau=0.10$ and $0.40$. The fixed-depth runs test whether changes in accuracy persist when the exit gate is bypassed. On MATH-500 we also compare with an earlier two-loop LoopOPD run at 96 updates.
 
 \paragraph{Selection.}
 We use MATH-500 \citep{hendrycks2021math,lightman2024verify} to compare updates 96, 128, 160 and 192. Selection prioritizes low-threshold accuracy and mean depth, with checks on the higher threshold, total token-loops and available dense results. Small gains paired with increased depth favor the earlier checkpoint. We selected update 128 before evaluating the student on the other eight tasks. It had the highest observed accuracy and the lowest token-loops per answer at both thresholds among the four checkpoints. Selection makes results on this benchmark descriptive. We reserve the other eight benchmarks for evaluating the chosen model and keep both thresholds fixed.
@@ -127,7 +128,7 @@ We use MATH-500 \citep{hendrycks2021math,lightman2024verify} to compare updates 
 \paragraph{Tasks and sampling.}
 For each AIME year from 2024 through 2026 (30 problems each) and AMC23 (40 problems), we sample four answers per question. We sample one answer on MATH-500 (500), BeyondAIME (100) \citep{bytedance2025beyondaime}, GPQA-Diamond (198) \citep{rein2024gpqa}, the English text-only mathematics subset of OlympiadBench (674) \citep{he2024olympiadbench}, and HumanEval (164) \citep{chen2021humaneval}. This gives 1,766 questions and 2,156 responses per setting. The separate BBH analysis uses the non-Thinking \texttt{Ouro-1.4B}, five items per task across 27 tasks, and four draws per item \citep{suzgun2023bbh}.
 
-We use identical prompts across the seven settings, a limit of 8,192 new tokens, temperature 1.0 and top-$p$ 0.7. A hash of the base seed 42, problem fingerprint and sample index fixes each sampling seed across models and devices. Different execution engines and numerical precision can still affect sampling. Fixed-depth inference uses BF16 in vLLM 0.26 \citep{kwon2023vllm}, and Ragged KV uses FP32 in vLLM-RLT 0.2.0. We compute costs from recorded depths or reconstruct them from prompt and output lengths for fixed-depth responses.
+All eight settings use the same prompts, temperature 1.0, top-$p$ 0.7 and the repetition stopping rule used for rollouts. MATH-500 and HumanEval allow 8,192 new tokens. We raised the limit to 16,384 for the other seven benchmarks after observing frequent truncation at 8,192 (Appendix~\ref{sec:scoring}). A hash of the base seed 42, problem fingerprint and sample index fixes each sampling seed across models and devices. Different execution engines and numerical precision can still affect sampling. Fixed-depth inference uses BF16 in vLLM 0.26 \citep{kwon2023vllm}, and Ragged KV uses FP32 in vLLM-RLT 0.2.0. We compute costs from recorded depths or reconstruct them from prompt and output lengths for fixed-depth responses.
 
 \paragraph{Metrics.}
 Pass@1 is the mean of per-question correct fractions. Pass@4 is the fraction of questions with a correct answer among the four draws. Scoring includes truncated and repetition-stopped answers. We obtain percentile intervals for paired differences using 10,000 bootstrap samples of questions within each benchmark, preserving all draws for each question. These intervals describe variation over items, conditional on the models and sampled outputs.
@@ -136,15 +137,15 @@ Pass@1 is the mean of per-question correct fractions. Pass@4 is the fraction of 
 \centering
 \small
 \setlength{\tabcolsep}{4.2pt}
-\resizebox{\textwidth}{!}{\MainResults}
-\caption{Pass@1 (\%) on the nine Thinking-model benchmarks. MATH-500 is used for checkpoint selection. A24--A26 denote the three AIME years, AMC denotes AMC23, Beyond denotes BeyondAIME, GPQA denotes Diamond, Olymp.\ denotes OlympiadBench and HE denotes HumanEval. Both RAD-OPD rows use update 128. Decimal suffixes indicate Ragged KV thresholds. Empty cells have no accepted measurement.}
+\fitwidth{\MainResults}
+\caption{Pass@1 (\%) on the nine Thinking-model benchmarks. MATH-500 is used for checkpoint selection. A24--A26 denote the three AIME years, AMC denotes AMC23, Beyond denotes BeyondAIME, GPQA denotes Diamond, Olymp.\ denotes OlympiadBench and HE denotes HumanEval. All four RAD-OPD rows use update 128. Decimal suffixes indicate Ragged KV thresholds. Empty cells have no accepted measurement.}
 \label{tab:main_results}
 \end{table*}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_pareto.pdf}
-  \caption{MATH-500 accuracy versus mean executed decode loops (left) and mean token-loops per answer (right). Numbers by dynamic points are exit thresholds. Integers by fixed points are loop counts. The static baselines nearly overlap in the left panel. Each marker represents an evaluation of 500 questions.}
+  \caption{MATH-500 accuracy versus mean executed decode loops (left) and mean token-loops per answer (right). Numbers by dynamic points give exit thresholds. Integers denote fixed loop counts. The two fixed four-loop markers nearly overlap. RAD denotes RAD-OPD, with the update number in the legend. Each marker represents an evaluation of 500 questions.}
   \label{fig:pareto}
 \end{figure*}
 
@@ -157,8 +158,8 @@ Figure~\ref{fig:pareto} shows why ranking the systems by depth alone can be misl
 
 At 0.40, update 128 achieves 87.0\% with 8,327 token-loops per answer, compared with 86.4\% and 11,424 for the original dense model. Compared with the original model at the same threshold, cost increases by 9.9\%. The accuracy change of $+2.8$ points has a 95\% interval of $[-0.2,5.8]$.
 
-\paragraph{Fixed-depth comparisons across tasks.}
-Static 2 has lower observed accuracy than Dense 4 on every benchmark. The gaps range from 6.0 points on BeyondAIME to 21.9 points on AMC23. LoopOPD at 96 updates exhibits small changes in both directions relative to Static 2. The paired 95\% intervals include zero on all nine tasks.
+\paragraph{Fixed-depth controls.}
+On MATH-500 the student scores 74.4\% at fixed depth two and 85.8\% at fixed depth four. The changes from the original model are $-3.0$ points at two loops and $-0.6$ points at four loops. Both paired intervals include zero (Table~\ref{tab:ci}). We observe the large gain at $\tau=0.10$ only with dynamic execution.
 
 \begin{figure*}[t]
   \centering
@@ -239,14 +240,20 @@ We verify prompt order against the recorded problem fingerprints. Across the 192
 We check whether any of the 1,766 full benchmark problem texts occurs in the 603 training prompts after Unicode NFKC normalization and removal of whitespace and LaTeX delimiter commands \verb|\left| and \verb|\right|. We find zero matches. This retrospective check can miss paraphrases, related problems and overlap in pretraining.
 
 \section{Scoring and sampling}
+\label{sec:scoring}
 For MATH-500 and OlympiadBench we compare the last boxed answer to the reference with Math-Verify. The AIME years, AMC23 and BeyondAIME use the integer verifier. GPQA-Diamond uses the final boxed option. HumanEval runs the extracted function against the provided tests in an isolated process. The separate BBH comparison takes the last answer phrase before the first new question marker and charges the entire generated sequence to the cost.
+
+\paragraph{Generation limits.}
+At the initial 8,192-token cap, the original Dense 4 model reached the cap in 218 of 360 AIME responses, 36 of 160 AMC23 responses, 78 of 100 BeyondAIME responses, 101 of 198 GPQA-Diamond responses and 219 of 674 OlympiadBench responses. The corresponding counts were 53 of 500 for MATH-500 and 13 of 164 for HumanEval. The final caps apply uniformly across settings within each benchmark.
+
+For the seven tasks with higher limits we generated all fixed-depth responses afresh. For Ragged KV we kept previously completed answers and resumed length-limited ones by replaying the saved tokens and exit depths to rebuild the cache. We checked the saved prefix, depth trace and seed against each resumed response. We count each final answer once in Eq.~\eqref{eq:cost}. This accounting describes the model's trajectory and excludes extra work to reconstruct a cache. The two budget settings share samples and cannot serve as independent replicates.
 
 \begin{table}[t]
 \centering
 \small
 \setlength{\tabcolsep}{3pt}
 \MultiSample
-\caption{Pass@4 (\%) on tasks with four draws per question. Base and RAD denote Ragged KV with original and trained weights. Loop 96 denotes LoopOPD.}
+\caption{Pass@4 (\%) with four draws per question. RAD denotes RAD-OPD at update 128. Decimal suffixes give the Ragged KV threshold.}
 \label{tab:multi}
 \end{table}
 
@@ -257,11 +264,11 @@ Table~\ref{tab:multi} reports the four-sample results. Tables~\ref{tab:compute} 
 \small
 \setlength{\tabcolsep}{3.6pt}
 \textbf{Mean executed decode loops}\\[2pt]
-\resizebox{\textwidth}{!}{\Depths}\\[5pt]
+\fitwidth{\Depths}\\[5pt]
 \textbf{Mean new tokens per answer}\\[2pt]
-\resizebox{\textwidth}{!}{\Lengths}\\[5pt]
+\fitwidth{\Lengths}\\[5pt]
 \textbf{Mean token-loops per answer including prefill}\\[2pt]
-\resizebox{\textwidth}{!}{\Costs}
+\fitwidth{\Costs}
 \caption{Depth, length and cost for Table~\ref{tab:main_results}. Decode depth is weighted by the number of decode positions. Answer lengths include the first generated token.}
 \label{tab:compute}
 \end{table*}
@@ -270,8 +277,8 @@ Table~\ref{tab:multi} reports the four-sample results. Tables~\ref{tab:compute} 
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\Intervals}
-\caption{Paired Pass@1 differences in percentage points with 95\% bootstrap intervals. Each difference is the first model minus the second.}
+\fitwidth{\Intervals}
+\caption{Paired Pass@1 differences in percentage points with 95\% bootstrap intervals. Each column subtracts the original Ouro score from the RAD-OPD score in the same execution mode.}
 \label{tab:ci}
 \end{table*}
 
@@ -298,4 +305,25 @@ An earlier set of fixed two-loop checks on MATH-500 scores 75.6\%, 76.2\%, 76.2\
 \caption{Top, individual training updates and trailing seven-update means. Markers on the depth plot show evaluation depths at the two thresholds. Bottom, measured MATH-500 checkpoint results for both thresholds.}
 \label{fig:dynamics}
 \end{figure*}
+
+\section{Exploratory Huginn comparison}
+We tested whether native adaptive depth changes answer quality for a second looped model before attempting any distillation. We used the released Huginn-0125 weights \citep{geiping2025huginn} and the first 32 MATH-500 problems sorted by problem hash. For each problem, both policies used the same prompt and seed, BF16 inference, temperature 1.0, top-$p$ 0.7 and a cap of 2,048 new tokens. Adaptive inference used the native KL criterion with threshold $0.0005$, the \texttt{latest-m4} cache policy and a maximum of 32 loops.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Huginn & Boxed & Correct & Loops & Length \\
+\midrule
+Fixed 32 & 29/32 & 3/32 & 32.000 & 419.94 \\
+Adaptive & 24/32 & 2/32 & 10.063 & 477.03 \\
+\bottomrule
+\end{tabular}
+\caption{Huginn on 32 paired questions. Boxed counts answers with an extractable final box. Unextractable answers count as incorrect. Loops exclude the first generated token. Length includes it.}
+\label{tab:huginn}
+\end{table}
+
+With adaptive inference, depth varied within every answer. Only 19 of 15,233 decode positions reached 32 loops. Two questions changed from correct to incorrect and one changed in the other direction (Table~\ref{tab:huginn}). The paired difference was $-3.1$ points with a 95\% interval of $[-15.6,6.3]$. Few correct answers and frequent extraction failures leave the accuracy effect uncertain. We stopped at this comparison. Transfer of RAD-OPD to Huginn remains untested, and the two architectures differ in cost per loop.
 \end{document}
