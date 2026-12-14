@@ -74,3 +74,51 @@ def test_benchmark_limits_on_resume(tmp_path):
             else:
                 with pytest.raises(ValueError, match="Invalid generation length"):
                     suite.completed_responses(path, jobs, settings, questions)
+
+
+def test_saved_dynamic_prefix_keeps_tokens_depths_and_stop_boundary():
+    from ep_loop.fastpath.rlt_server import install_prefix_replay, install_repetition_stop
+
+    scheduler = SimpleNamespace(_should_exit=lambda r: r.loops_done == 3)
+
+    def record(request, token, depth):
+        request.generated_token_ids.append(token)
+        request.exit_depths.append(depth)
+        return False
+
+    scheduler._record_token = record
+    request = SimpleNamespace(request_id="0", input_token_tensor=None,
+                              generated_token_ids=[], exit_depths=[])
+    install_repetition_stop(scheduler, {"0": 0})
+    depths = [4, 2, 1, 3, 2, 4, 1]
+    install_prefix_replay(scheduler, {"0": dict(tokens=[45]*7, depths=depths)})
+    for i, depth in enumerate(depths + [3]):
+        for d in range(1, depth+1):
+            request.loops_done = d
+            assert scheduler._should_exit(request) == (d == depth)
+        assert scheduler._record_token(request, 12 if i < 7 else 45, depth) == (i == 7)
+    assert request.exit_depths == depths + [3]
+    assert request.generated_token_ids == [45]*8
+    assert request.finish_reason.value == "repetition"
+
+
+def test_source_must_match_checkpoint_and_protocol(tmp_path):
+    import pytest
+
+    settings = dict(max_new_tokens=16384, max_model_len=16484, max_prompt_tokens=100,
+                    max_new_tokens_by_benchmark=suite.BENCHMARK_LIMITS,
+                    checkpoint_sha256={"weights": "abc"}, exit_threshold=.1)
+    source = dict(settings, max_new_tokens=8192, max_model_len=9216)
+    source.pop("max_new_tokens_by_benchmark")
+    (tmp_path/"settings.json").write_text(json.dumps(source))
+    row = dict(id="q", sample=0, benchmark="AMC23", token_ids=[1, 2, 3], response_tokens=3,
+               sampling_seed=123, max_loops=4, finish_reason="stop", exit_depths=[4, 2, 3],
+               executed_token_loops=405)
+    (tmp_path/"responses.jsonl").write_text(json.dumps(row)+"\n")
+    jobs = {("q", 0): 123}
+    questions = {"q": dict(benchmark="AMC23", encoded=[1]*100)}
+    for change in [dict(exit_threshold=.4), dict(checkpoint_sha256={"weights": "def"})]:
+        with pytest.raises(ValueError, match="Source settings"):
+            suite.prior_responses(tmp_path, dict(settings, **change), questions, jobs)
+    assert suite.prior_responses(tmp_path, settings, questions, jobs) == {("q", 0): row}
+    assert settings["source_responses_sha256"] == suite.file_digest(tmp_path/"responses.jsonl")

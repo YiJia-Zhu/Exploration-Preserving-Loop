@@ -144,6 +144,36 @@ def completed_responses(path, jobs, settings, questions):
     return completed
 
 
+def prior_responses(source, settings, questions, jobs):
+    """Use only immutable 8K outputs from the same model, prompts and policy."""
+    config = source / "settings.json"
+    path = source / "responses.jsonl"
+    original = json.loads(config.read_text())
+    expected = dict(settings, max_new_tokens=8192, max_model_len=max(9216, settings["max_prompt_tokens"]+8192))
+    expected.pop("max_new_tokens_by_benchmark")
+    if original != expected or settings["max_new_tokens"] != 16384:
+        raise ValueError("Source settings must match apart from the longer generation budget")
+    before = file_digest(path)
+    with path.open("rb") as stream:
+        if not stream.seek(0, os.SEEK_END):
+            raise ValueError("Empty source responses")
+        stream.seek(-1, os.SEEK_END)
+        if stream.read(1) != b"\n":
+            raise ValueError("Incomplete source row")
+    rows = completed_responses(path, jobs, original, questions)
+    if file_digest(path) != before:
+        raise ValueError("Source changed while reading")
+    for (ident, sample), row in rows.items():
+        depths, n = row["exit_depths"], row["response_tokens"]
+        if (len(depths) != n or depths[0] != 4 or not set(depths) <= {1, 2, 3, 4} or
+                row["max_loops"] != 4 or row["finish_reason"] not in ("stop", "length", "repetition") or
+                (row["finish_reason"] == "length" and n != 8192) or
+                row["executed_token_loops"] != 4*len(questions[ident]["encoded"])+sum(depths[1:])):
+            raise ValueError(f"Invalid source trace for {ident}, sample {sample}")
+    settings["source_responses_sha256"] = before
+    return rows
+
+
 async def await_ready(session, url, server):
     until = time.monotonic() + 600
     while time.monotonic() < until:
@@ -222,7 +252,7 @@ async def evaluate_api(jobs, questions, pending, response_path, url, server, set
 
 
 def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, checkpoint, tokenizer, eager,
-                    *, grow_to=None, claim_idle=None):
+                    *, grow_to=None, claim_idle=None, replay=None):
     from ep_loop.fastpath.rlt_actor import RltActor
 
     updates = queue.Queue()
@@ -252,6 +282,11 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
                                 max_new_tokens=generation_limit(settings, questions[ident]["benchmark"]), min_loops=1,
                                 exit_threshold=settings["exit_threshold"], temperature=settings["temperature"],
                                 top_p=settings["top_p"]) for ident, sample in batch]
+                    if replay:
+                        for key, req in zip(batch, requests, strict=True):
+                            if key in replay:
+                                original = replay[key]
+                                req["saved_prefix"] = dict(tokens=original["token_ids"], depths=original["exit_depths"])
                     for index, response, elapsed in actor.iter_responses(requests):
                         ident, sample = batch[index]
                         tokens = response["token_ids"]
@@ -259,7 +294,9 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
                         if (not 0 < len(tokens) <= requests[index]["max_new_tokens"] or
                             len(tokens) != len(depths) or depths[0] != 4):
                             raise ValueError(f"Invalid Ragged KV trace: {(ident, sample)}")
-                        updates.put(("row", dict(id=ident, sample=sample, max_loops=4,
+                        provenance = {"replayed_tokens": len(requests[index]["saved_prefix"]["tokens"])} if (
+                            "saved_prefix" in requests[index]) else {}
+                        updates.put(("row", dict(id=ident, sample=sample, max_loops=4, **provenance,
                             benchmark=questions[ident]["benchmark"], sampling_seed=jobs[(ident, sample)],
                             text=tokenizer.decode(tokens, skip_special_tokens=False), token_ids=tokens,
                             response_tokens=len(tokens), finish_reason=response["finish_reason"],
@@ -530,9 +567,26 @@ def claim_extra_gpus(indices, locks, count, folder):
 
 
 def infer_mode(args, mode, mode_out, questions, jobs, settings, checkpoint, tokenizer):
+    replay = prior_responses(args.extend_from, settings, questions, jobs) if args.extend_from else {}
     save_snapshot(mode_out / "settings.json", json.dumps(settings, indent=2) + "\n")
     response_path = mode_out / "responses.jsonl"
     seen = completed_responses(response_path, jobs, settings, questions)
+    if replay:
+        with response_path.open("a", encoding="utf-8") as stream:
+            for key, row in replay.items():
+                limit = generation_limit(settings, row["benchmark"])
+                if row["finish_reason"] != "length" or row["response_tokens"] == limit:
+                    saved = dict(row, reused_from_8k=True)
+                    if key not in seen:
+                        stream.write(json.dumps(saved, ensure_ascii=False)+"\n")
+                        seen[key] = saved
+                    elif seen[key] != saved:
+                        raise ValueError(f"Reused response changed for {key}")
+                elif key in seen:
+                    n = row["response_tokens"]
+                    if (seen[key].get("replayed_tokens") != n or
+                            any(seen[key][field][:n] != row[field] for field in ("token_ids","exit_depths"))):
+                        raise ValueError(f"Replayed prefix changed for {key}")
     pending = [key for key in jobs if key not in seen]
     print(f"{mode}: {len(seen)}/{len(jobs)} saved, {len(pending)} pending", flush=True)
     if not pending:
@@ -555,7 +609,7 @@ def infer_mode(args, mode, mode_out, questions, jobs, settings, checkpoint, toke
 
             evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, checkpoint,
                             tokenizer, settings["eager"], grow_to=args.grow_to,
-                            claim_idle=claim_idle if args.grow_to else None)
+                            claim_idle=claim_idle if args.grow_to else None, replay=replay)
         else:
             with launch_vllm(args.vllm_bin, checkpoint, mode_out, settings, gpus) as (url, engine):
                 asyncio.run(evaluate_api(jobs, questions, pending, response_path, url, engine, settings, len(gpus)))
@@ -579,10 +633,14 @@ def arguments():
     limits.add_argument("--max-new-tokens", type=int, default=8192)
     limits.add_argument("--benchmark-limits", action="store_true",
                         help="Use 8192 new tokens for MATH-500 and HumanEval and 16384 for all other benchmarks.")
+    parser.add_argument("--extend-from", type=Path,
+                        help="Restore the decode histories in a previous 8K dynamic mode directory.")
     parser.add_argument("--ragged-threshold", type=float, default=0.1)
     parser.add_argument("--rlt-dtype", choices=("float32", "bfloat16"), default="float32")
     parser.add_argument("--eager", action="store_true", help="Disable CUDA Graphs for both backends.")
     args = parser.parse_args()
+    if args.extend_from and (not args.benchmark_limits or args.modes != ["ragged"] or args.phase not in ("all", "infer")):
+        parser.error("--extend-from requires dynamic inference with --benchmark-limits")
     if args.grow_to is not None and (args.grow_to < 1 or not args.gpus or args.modes != ["ragged"]):
         parser.error("--grow-to requires a positive limit, explicit --gpus and only dynamic mode")
     if args.phase in {"all", "infer"} and args.checkpoint is None:
