@@ -133,6 +133,7 @@ def timing(name, folder, generated):
         devices = {}
         for path in sorted(folder.glob('gpu*.engine.log')):
             index = path.name.split('.')[0][3:]
+            capacity = None
             for line in path.read_text(errors='replace').splitlines():
                 try:
                     event = json.loads(line)
@@ -144,8 +145,11 @@ def timing(name, folder, generated):
                     require(event['weight_dtype'] == event['kv_dtype'] == 'float32'
                             and event['kv_layout'] == 'last_exited'
                             and event['kv_storage_depths'] == 4, path)
-                    devices[index] = event['kv_tokens']
+                    capacity = event['kv_tokens']
                 if event.get('event') in ('rlt_batch_finished','dyn_srv_done'):
+                    # A GPU may have started but had too little KV to take any requests.
+                    require(capacity is not None and event['requests'] > 0, path, 'missing startup')
+                    devices[index] = capacity
                     elapsed += event['seconds']
                     total[index] += event['requests']
         complete = sum(total.values())
@@ -314,7 +318,7 @@ def markdown(result):
         text.append('')
     text += ['#### 新预算下合并推理的实测吞吐', '',
              '官方 vLLM BF16 从驱动等待服务就绪计至最后一条落盘，取各卡平均吞吐。原始固定轮次复用 HumanEval。vLLM-RLT FP32 按各卡完成批次的秒数求和，另列引擎报告的物理 KV token 槽数。复用整条的回答不计入本次计时。重放计入执行时间及 token 数，最终每条回答的质量和算量各计一次。若中断造成计时不完整则留空。两种后端的计时口径与硬件不同，不能据此计算加速比。', '',
-             '| 执行组 | 后端 | 硬件或单卡容量 | 复用 / 重放 | 计时回答数 | 计时秒数 | 新 token / 秒 / GPU | 物理 KV 槽 / 卡 |',
+             '| 执行组 | 后端 | 硬件或单卡容量 | 复用 / 重放 | 计时回答数 | 计时秒数 | 含重放的 token / 秒 / GPU | 物理 KV 槽 / 卡 |',
              '|---|---|---|---:|---:|---:|---:|---:|']
     for name,runtime in result['timing'].items():
         backend = 'vLLM-RLT FP32' if dynamic(name) else 'vLLM BF16'
