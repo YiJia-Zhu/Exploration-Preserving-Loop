@@ -5,17 +5,21 @@ from threading import Event
 from types import SimpleNamespace
 from unittest.mock import patch
 
+import pytest
+
 from scripts import evaluate_benchmark_suite as suite
 
 
-def test_late_worker_resume(tmp_path):
+@pytest.mark.parametrize("busy", [False, True])
+def test_late_worker_resume(tmp_path, busy):
     joined = Event()
+    released = []
 
     class Actor:
-        runtime = {"kv_layout": "last_exited"}
-
         def __init__(self, device):
             self.device = device
+            self.runtime = dict(kv_layout="last_exited", kv_block_size=64, kv_storage_depths=4,
+                                kv_tokens=7104 if device=="busy" else 78848)
 
         def __enter__(self):
             return self
@@ -24,6 +28,7 @@ def test_late_worker_resume(tmp_path):
             return False
 
         def iter_responses(self, requests):
+            assert self.device != "busy"
             for index, request in enumerate(requests):
                 if self.device == "a" and index == 1:
                     assert joined.wait(4)
@@ -32,20 +37,27 @@ def test_late_worker_resume(tmp_path):
                 yield index, dict(token_ids=[request["seed"]], exit_depths=[4],
                                   executed_token_loops=4, finish_reason="stop"), .01
 
-    questions = {"q": dict(benchmark="test", encoded=[1])}
+    questions = {"q": dict(benchmark="test", encoded=[1]*2963)}
     jobs = {("q", i): 42+i for i in range(40)}
     pending = [key for key in jobs if key[1] % 5]
-    settings = dict(max_model_len=4096, dtype="float32", max_new_tokens=5,
+    settings = dict(max_model_len=19347, dtype="float32", max_new_tokens=16384,
                     exit_threshold=.1, temperature=1., top_p=.7)
     out = tmp_path/"responses.jsonl"
     tok = SimpleNamespace(decode=lambda tokens, **kwargs: str(tokens[0]))
     clock = iter([0, 0, 0, 0, *range(35, 10000, 35)])
+    def claim_idle(count):
+        assert count == 1
+        if busy and not released:
+            return [dict(index="2", uuid="busy")]
+        return [dict(index="1", uuid="b")]
+
     with patch.object(suite, "time", SimpleNamespace(monotonic=lambda: next(clock))), \
             patch("ep_loop.fastpath.rlt_actor.RltActor.from_release",
                   side_effect=lambda path, gpu, *args, **kwargs: Actor(gpu)):
         suite.evaluate_ragged(jobs, questions, pending, out, [dict(index="0", uuid="a")],
                               settings, Path("."), tok, False, grow_to=2,
-                              claim_idle=lambda count: [dict(index="1", uuid="b")])
+                              claim_idle=claim_idle, release_idle=released.append)
+    assert released == (["2"] if busy else [])
     rows = list(map(json.loads, out.read_text().splitlines()))
     assert len(rows) == len(pending)
     assert {r["gpu"] for r in rows} == {"0", "1"}
@@ -54,8 +66,6 @@ def test_late_worker_resume(tmp_path):
 
 
 def test_benchmark_limits_on_resume(tmp_path):
-    import pytest
-
     settings = dict(max_new_tokens=16384, max_new_tokens_by_benchmark=suite.BENCHMARK_LIMITS)
     assert {k for k, v in suite.BENCHMARK_LIMITS.items() if v == 8192} == {"HumanEval", "MATH-500"}
     assert sum(v == 16384 for v in suite.BENCHMARK_LIMITS.values()) == 7

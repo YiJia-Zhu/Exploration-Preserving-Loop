@@ -252,7 +252,7 @@ async def evaluate_api(jobs, questions, pending, response_path, url, server, set
 
 
 def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, checkpoint, tokenizer, eager,
-                    *, grow_to=None, claim_idle=None, replay=None):
+                    *, grow_to=None, claim_idle=None, release_idle=None, replay=None):
     from ep_loop.fastpath.rlt_actor import RltActor
 
     updates = queue.Queue()
@@ -261,9 +261,12 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
     batches = queue.Queue()
     for offset in range(0, len(pending), wave):
         batches.put(pending[offset:offset + wave])
+    longest = max((len(questions[q]["encoded"]) + generation_limit(settings, questions[q]["benchmark"])
+                   for q, _ in pending), default=0)
     started = time.monotonic()
 
     def worker(gpu):
+        ready = False
         try:
             log = response_path.parent / f"gpu{gpu['index']}.engine.log"
             with RltActor.from_release(checkpoint, gpu["uuid"], log, loops=4,
@@ -272,6 +275,12 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
                     prefill_chunk_size=128, kv_block_size=64, eager=eager) as actor:
                 if actor.runtime["kv_layout"] != "last_exited":
                     raise RuntimeError("vLLM-RLT did not report LAST_EXITED")
+                block = actor.runtime["kv_block_size"]
+                needed = ((longest + block - 1) // block) * block * actor.runtime["kv_storage_depths"]
+                slots = actor.runtime["kv_tokens"]
+                if slots < needed:
+                    raise RuntimeError(f"Longest request needs {needed} KV slots, only {slots} available")
+                ready = True
                 updates.put(("ready", gpu["index"]))
                 while not stop.is_set():
                     try:
@@ -303,8 +312,13 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
                             exit_depths=depths, executed_token_loops=response["executed_token_loops"],
                             request_elapsed_seconds=elapsed, gpu=gpu["index"])))
         except Exception as error:
-            stop.set()
-            updates.put(("error", error))
+            # A shared device can fill up between the idle check and engine startup.
+            # Until ready, this worker has taken no jobs from the common queue.
+            if grow_to and not ready:
+                updates.put(("unavailable", (gpu["index"], str(error))))
+            else:
+                stop.set()
+                updates.put(("error", error))
         finally:
             updates.put(("done", gpu["index"]))
 
@@ -317,10 +331,10 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
         next_check = time.monotonic() + 30
         try:
             while active:
-                if claim_idle and len(workers) < limit and not batches.empty() and not stop.is_set():
+                if claim_idle and active < limit and not batches.empty() and not stop.is_set():
                     if time.monotonic() >= next_check:
                         next_check = time.monotonic() + 30
-                        for gpu in claim_idle(min(batches.qsize(), limit-len(workers))):
+                        for gpu in claim_idle(min(batches.qsize(), limit-active)):
                             workers.append(pool.submit(worker, gpu))
                             active += 1
                 try:
@@ -329,6 +343,11 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
                     continue
                 if event == "done":
                     active -= 1
+                elif event == "unavailable":
+                    index, reason = value
+                    print(f"Skipping GPU {index} before taking work: {reason}", flush=True)
+                    if release_idle:
+                        release_idle(index)
                 elif event == "error":
                     errors.append(value)
                     print(f"Ragged worker failed: {value}", flush=True)
@@ -542,14 +561,14 @@ def launch_vllm(vllm_bin, checkpoint, mode_out, settings, gpus):
                     engine.wait()
 
 
-def claim_extra_gpus(indices, locks, count, folder):
+def claim_extra_gpus(held, locks, count, folder):
     """Add idle, visible devices to a live queue. Hold their locks through inference."""
     visible = set(select_gpus(None))
     for gpu in gpu_status(timeout=10):
         index = gpu["index"]
         if count <= 0:
             return
-        if index not in visible or index in indices or gpu["processes"] or gpu["memory_used_MiB"] > 64:
+        if index not in visible or index in held or gpu["processes"] or gpu["memory_used_MiB"] > 64:
             continue
         lock = Path(f"/tmp/ep-loop-gpu{index}.lock").open("a")
         try:
@@ -558,8 +577,7 @@ def claim_extra_gpus(indices, locks, count, folder):
         except (BlockingIOError, RuntimeError):
             lock.close()
             continue
-        locks.enter_context(lock)
-        indices.append(index)
+        held[index] = locks.enter_context(lock)
         count -= 1
         with (folder / "attempts.jsonl").open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(dict(joined_unix=time.time(), gpus=[device])) + "\n")
@@ -596,20 +614,26 @@ def infer_mode(args, mode, mode_out, questions, jobs, settings, checkpoint, toke
     if args.grow_to is not None and len(indices) > args.grow_to:
         raise ValueError("Initial GPU count exceeds --grow-to")
     with ExitStack() as locks:
+        held = {}
         for index in sorted(indices, key=int):
             lock = locks.enter_context(Path(f"/tmp/ep-loop-gpu{index}.lock").open("a"))
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            held[index] = lock
         gpus = require_idle_gpus(indices)
         with (mode_out / "attempts.jsonl").open("a", encoding="utf-8") as stream:
             record = dict(started_unix=time.time(), gpus=gpus, checkpoint=str(checkpoint), pending=len(pending))
             stream.write(json.dumps(record) + "\n")
         if mode == "ragged":
             def claim_idle(count):
-                return claim_extra_gpus(indices, locks, count, mode_out)
+                return claim_extra_gpus(held, locks, count, mode_out)
+
+            def release_idle(index):
+                held.pop(index).close()
 
             evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, checkpoint,
                             tokenizer, settings["eager"], grow_to=args.grow_to,
-                            claim_idle=claim_idle if args.grow_to else None, replay=replay)
+                            claim_idle=claim_idle if args.grow_to else None,
+                            release_idle=release_idle, replay=replay)
         else:
             with launch_vllm(args.vllm_bin, checkpoint, mode_out, settings, gpus) as (url, engine):
                 asyncio.run(evaluate_api(jobs, questions, pending, response_path, url, engine, settings, len(gpus)))
