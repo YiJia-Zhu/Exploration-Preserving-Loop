@@ -127,12 +127,24 @@ def stats(rows):
                 cost=sum(r['executed_token_loops'] for r in rows)/n, finishes=dict(reasons))
 
 
-def paired_ci(deltas, seed=42):
+def paired_ci(deltas, seed=42, *, scale=100):
     """Question-level paired percentile interval, retaining all draws of each question."""
     a = np.asarray(deltas, dtype=float)
     rng = np.random.default_rng(seed)
     boot = np.concatenate([a[rng.integers(len(a), size=(500, len(a)))].mean(axis=1) for _ in range(20)])
-    return [float(100*x) for x in (a.mean(), *np.quantile(boot, [.025, .975]))]
+    return [float(scale*x) for x in (a.mean(), *np.quantile(boot, [.025, .975]))]
+
+
+def paired_controls(baseline, original):
+    require(list(baseline)==list(original), 'unaligned control runs')
+    outcomes = Counter((baseline[k]['correct'],original[k]['correct']) for k in baseline)
+    changes = [original[k]['correct']-baseline[k]['correct'] for k in baseline]
+    costs = [original[k]['executed_token_loops']-baseline[k]['executed_token_loops'] for k in baseline]
+    repeat = [(original[k]['finish_reason']=='repetition')-(baseline[k]['finish_reason']=='repetition')
+              for k in baseline]
+    return dict(improved=outcomes[False,True],lost=outcomes[True,False],
+                correct_both=outcomes[True,True],wrong_both=outcomes[False,False],
+                gain_pp=paired_ci(changes),cost_change=paired_ci(costs,scale=1),repetition_pp=paired_ci(repeat))
 
 
 def audit_frozen_gate():
@@ -253,10 +265,13 @@ def measurements():
 def audit():
     result = dict(training=training_audit(), math={}, differences={})
     print(result['training'], flush=True)
-    outcomes = {}
+    outcomes, controls = {}, {}
     for name, mode, folder in measurements():
         label = name+'_'+mode
         rows = math_rows(folder,mode)
+        if name in ('low48','detach48','original48'):
+            controls[name] = {key:{field:r[field] for field in ('correct','executed_token_loops','finish_reason')}
+                              for key,r in rows.items()}
         summary = stats(list(rows.values()))
         print(label, summary, flush=True)
         result['math'][label] = dict(path=str(folder.relative_to(ROOT)), **summary)
@@ -269,6 +284,12 @@ def audit():
             if x is not None and y is not None:
                 result['differences'][f'{after}-{before}_{mode}'] = paired_ci(y-x)
     PAPER.mkdir(exist_ok=True)
+    if controls.keys() == {'low48','detach48','original48'}:
+        paired = {'original48-'+key:paired_controls(controls[key],controls['original48'])
+                  for key in ('low48','detach48')}
+        for label, comparison in paired.items():
+            require(comparison['gain_pp']==result['differences'][label+'_tau_0.10'],label)
+        (PAPER/'paired48.json').write_text(json.dumps(paired,indent=2)+'\n')
     (PAPER/'audit.json').write_text(json.dumps(result, indent=2)+'\n')
 
 
