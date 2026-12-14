@@ -51,3 +51,26 @@ def test_late_worker_resume(tmp_path):
     assert {r["gpu"] for r in rows} == {"0", "1"}
     assert {(r["id"],r["sample"]): r["sampling_seed"] for r in rows} == {k: jobs[k] for k in pending}
     assert all(r["token_ids"] == [r["sampling_seed"]] for r in rows)
+
+
+def test_benchmark_limits_on_resume(tmp_path):
+    import pytest
+
+    settings = dict(max_new_tokens=16384, max_new_tokens_by_benchmark=suite.BENCHMARK_LIMITS)
+    assert {k for k, v in suite.BENCHMARK_LIMITS.items() if v == 8192} == {"HumanEval", "MATH-500"}
+    assert sum(v == 16384 for v in suite.BENCHMARK_LIMITS.values()) == 7
+    assert suite.generation_limit(dict(max_new_tokens=8192), "AMC23") == 8192
+    jobs = {("q", 0): 123}
+    path = tmp_path / "responses.jsonl"
+    for name in ("AIME2025", "AMC23", "HumanEval", "MATH-500"):
+        questions = {"q": dict(benchmark=name)}
+        limit = suite.BENCHMARK_LIMITS[name]
+        for length in (limit, limit+1):
+            row = dict(id="q", sample=0, benchmark=name, token_ids=[1]*length,
+                       response_tokens=length, sampling_seed=123)
+            path.write_text(json.dumps(row)+"\n")
+            if length == limit:
+                assert suite.completed_responses(path, jobs, settings, questions)[("q", 0)] == row
+            else:
+                with pytest.raises(ValueError, match="Invalid generation length"):
+                    suite.completed_responses(path, jobs, settings, questions)
