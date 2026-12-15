@@ -166,7 +166,7 @@ At 0.40, update 128 achieves 87.0\% with 8,327 token-loops per answer, compared 
 \paragraph{Fixed-depth controls.}
 On MATH-500 the student scores 74.4\% at fixed depth two and 85.8\% at fixed depth four. The changes from the original model are $-3.0$ points at two loops and $-0.6$ points at four loops. Both paired intervals include zero (Table~\ref{tab:ci}). We observe the large gain at $\tau=0.10$ only with dynamic execution.
 
-At two loops the student also scores lower on BeyondAIME ($-7.0$ points) and OlympiadBench ($-3.1$ points). The paired intervals are $[-12.0,-3.0]$ and $[-6.1,-0.1]$. The intervals include zero on the other six held-out tasks.
+At two loops the student also scores lower on BeyondAIME ($-7.0$ points) and OlympiadBench ($-3.1$ points). The paired intervals are $[-12.0,-3.0]$ and $[-6.1,-0.1]$. The intervals include zero on the other six held-out tasks. At fixed depth four, the paired intervals include zero on all nine benchmarks. The largest observed decline at this depth occurs on BeyondAIME (30\% to 22\%).
 
 \begin{figure*}[t]
   \centering
