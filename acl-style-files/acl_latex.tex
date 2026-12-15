@@ -78,8 +78,8 @@ Thus Static 2 uses $P=a_t=2$, while Native Ouro KV uses $P=a_t=4$ regardless of 
 \label{sec:method}
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig_framework.pdf}
-  \caption{One training update. A student generates at four thresholds. Replay uses the recorded exits to select historical KV and readout depth. The example shows three decode positions exiting after one, two and four loops. The teacher reads a complete four-loop history of the same text.}
+  \includegraphics[width=\textwidth]{figures/fig_framework_kv.pdf}
+  \caption{Top, four decode positions with readout depths 2, 3, 2 and 4. Native Ouro computes 16 KV states. Ragged KV computes 11 distinct states and vLLM-RLT copies the exit states into the remaining five slots. Bottom, the student samples at four thresholds and replays the recorded exits. The frozen teacher scores each prefix at full depth. The teacher reads a complete four-loop history of the same text.}
   \label{fig:framework}
 \end{figure*}
 
