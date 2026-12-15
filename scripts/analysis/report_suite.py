@@ -21,7 +21,8 @@ NAMES = {'dense4':'Ouro Dense 4-Loop', 'static2':'Ouro Static 2-Loop',
 BENCHMARKS = ('MATH-500', *DEFAULT_BENCHMARKS)
 COMPARE = [('static2','dense4'), ('b10','static2'), ('b40','dense4'),
            ('r10','b10'), ('r40','b40'), ('rstatic2','static2'), ('rdense4','dense4'),
-           ('r10','static2'), ('r40','dense4'), ('r10','rstatic2'), ('r40','rdense4')]
+           ('r10','static2'), ('r40','dense4'), ('r10','rstatic2'), ('r40','rdense4'),
+           ('r10','b40')]
 
 
 def dynamic(name):
@@ -111,8 +112,14 @@ def keyed(path):
 
 def benchmark_stats(rows):
     pairs = defaultdict(list)
+    costs = defaultdict(list)
+    answers = {}
     for r in rows:
+        key = (r['id'], r['sample'])
+        require(key not in answers, 'duplicate sample', key)
+        answers[key] = (r['correct'], r['finish_reason'])
         pairs[r['id']].append(r['correct'])
+        costs[r['id']].append(r['executed_token_loops'])
     p1 = {key: mean(x) for key,x in pairs.items()}
     p4 = {key: int(any(x)) for key,x in pairs.items()} if len(rows) == 4*len(pairs) else {}
     n = sum(r['response_tokens'] for r in rows)
@@ -121,7 +128,31 @@ def benchmark_stats(rows):
                   depth=sum(r['decode_loops'] for r in rows)/(n-len(rows)),length=n/len(rows),
                   cost=mean(r['executed_token_loops'] for r in rows),
                   finishes=dict(Counter(r['finish_reason'] for r in rows)))
-    return result, {'p_at_1':p1, 'p_at_4':p4}
+    return result, {'p_at_1':p1, 'p_at_4':p4, 'answers':answers,
+                    'cost':{key:mean(x) for key,x in costs.items()}}
+
+
+def low_threshold_comparison(outcomes):
+    """Pair responses for termination counts, and whole questions for cost intervals."""
+    if not {'b10','r10'} <= outcomes.keys():
+        return {}
+    results = {}
+    for bench in BENCHMARKS:
+        base = outcomes['b10'][bench]['answers']
+        student = outcomes['r10'][bench]['answers']
+        require(base.keys() == student.keys(), bench, 'mismatched responses')
+        net = Counter()
+        for key,(correct,reason) in base.items():
+            net[reason] += student[key][0] - correct
+        entry = dict(net_by_original_finish=dict(net))
+        for name in ('b10','b40','static2'):
+            if name in outcomes:
+                left, right = (outcomes[k][bench]['cost'] for k in ('r10',name))
+                require(left.keys() == right.keys(), bench, name, 'mismatched costs')
+                keys = left if bench == 'MATH-500' else sorted(left)
+                entry['cost_vs_'+name] = paired_ci([left[k]-right[k] for k in keys],scale=1)
+        results[bench] = entry
+    return results
 
 
 def timing(name, folder, generated):
@@ -260,7 +291,7 @@ def main_group(name, step, folder):
         bench = r['benchmark']
         row = verify_row(folder, legacy if bench == 'HumanEval' and bench not in samples else settings, key, r)
         require(score['benchmark'] == bench and type(score['correct']) is bool,folder,key,'score')
-        by_bench[bench].append(dict(row,correct=score['correct']))
+        by_bench[bench].append(dict(row,sample=key[1],correct=score['correct']))
     del generated
     mode = ('tau_0.'+name[1:]) if dynamic(name) else mode_name(name)
     if name.startswith('r'):
@@ -329,6 +360,21 @@ def markdown(result):
             hardware = f"{runtime['replicas']} × {hardware}"
         text.append(f"| {NAMES[name]} | {backend} | {hardware} | {runtime['reused']} / {runtime['replayed']} | {runtime['timed']:,} | "
                     f"{runtime['seconds']:,.1f} | {rate} | {', '.join(map(str,slots))} |")
+    if result['low_threshold']:
+        text += ['', '#### 低阈值的逐条迁移和算量对照', '',
+                 '前三个数字列是 RAD-OPD 0.10 相对原始 Ouro 0.10 净增的正确回答条数，按原始回答的终止原因分组。四采样题按四条计数。后三列用 RAD-OPD 0.10 减去各原始模型对照的平均 token-loop / 回答，按题重采样 10,000 次，方括号为 95% 区间。', '',
+                 '| 基准 | 正常结束 | 长度截断 | 复读停止 | 相对 Ouro 0.10 | 相对 Ouro 0.40 | 相对 Ouro Static 2 |',
+                 '|---|---:|---:|---:|---:|---:|---:|']
+        for bench,entry in result['low_threshold'].items():
+            net = entry['net_by_original_finish']
+            cells = [bench, *(f'{net.get(k,0):+d}' for k in ('stop','length','repetition'))]
+            for key in ('cost_vs_b10','cost_vs_b40','cost_vs_static2'):
+                if key in entry:
+                    avg,lo,hi = entry[key]
+                    cells.append(f'{avg:+,.0f} [{lo:+,.0f}, {hi:+,.0f}]')
+                else:
+                    cells.append('—')
+            text.append('| '+' | '.join(cells)+' |')
     text += ['', '#### 按题配对的增益及 95% 区间', '',
              '差值按表头方向相减，单位为百分点。每套独立抽题，保留同题所有回答，种子 42，10,000 次重采样。', '']
     for pair, entries in result['intervals'].items():
@@ -373,6 +419,7 @@ def main():
     if args.require_all:
         require(set(data['groups']) == set(NAMES), 'incomplete group list', data['groups'].keys())
     data['intervals'] = intervals(outcomes)
+    data['low_threshold'] = low_threshold_comparison(outcomes)
     output = PAPER/'main_suite_summary.json'
     if output.exists():
         prior = read(output)
