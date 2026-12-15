@@ -17,6 +17,7 @@
 ## 复核入口
 
 - [paper_data.py](../scripts/analysis/paper_data.py)核对训练记录、MATH-500 各组和逐题差值。
+- [depth_pairs.py](../scripts/analysis/depth_pairs.py)读取已核验的 MATH-500 输出，按题配对重采样，重算每次样本的 token 加权平均轮数、P@1 和算量差区间。
 - [report_suite.py](../scripts/analysis/report_suite.py)读取原始回答、评分和权重指纹，按题自助重采样。锁定步数后传入 `--step`，写文档使用 `--write`，完整验收使用 `--require-all`。
 - [probe_kv.py](../scripts/analysis/probe_kv.py)传入 `--step 0` 或最终更新步，固定 CPU FP32 和同一批生成前缀。
 - [plot_motivation.py](../scripts/analysis/plot_motivation.py)、[plot_framework.py](../scripts/analysis/plot_framework.py)与[plot_training_dynamics.py](../scripts/analysis/plot_training_dynamics.py)按实测记录出图。[plot_pareto.py](../scripts/analysis/plot_pareto.py)与[plot_mechanism.py](../scripts/analysis/plot_mechanism.py)显式指定 `--step`。

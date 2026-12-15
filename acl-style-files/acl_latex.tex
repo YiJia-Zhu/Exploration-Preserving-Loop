@@ -154,12 +154,14 @@ Pass@1 is the mean of per-question correct fractions. Pass@4 is the fraction of 
 The original model at $\tau=0.10$ trails Static 2 on all nine benchmarks. Each paired 95\% interval lies below zero. The largest gap occurs on AMC23, where the two settings score 16.9\% and 63.1\%, respectively. Giving the original dynamic model more time recovers few answers. Of the 809 responses extended beyond 8,192 tokens, 422 end in repetition, 279 reach the new limit and 108 terminate normally. Sixteen previously incorrect responses become correct, and all three originally correct responses in this subset remain correct.
 
 \paragraph{Similar mean depth.}
-At update 96 and $\tau=0.10$, RAD-OPD reaches 73.8\% at 2.291 loops. The original model at $\tau=0.20$ reaches 40.4\% at 2.308 loops. The difference is 33.4 percentage points. This comparison uses different thresholds and matches depth only on average. At the same update count, LoopOPD reaches 76.6\% at two loops and 6,508 token-loops per answer, compared with 7,983 for the dynamic student.
+At update 96 and $\tau=0.10$, RAD-OPD reaches 73.8\% at 2.291 loops. The original model at $\tau=0.20$ reaches 40.4\% at 2.308 loops. The paired accuracy difference is $+33.4$ points $[29.0,37.8]$. The depth difference is $-0.016$ loops $[-0.041,0.007]$, recomputing the ratio of total decode loops to decode positions in each bootstrap sample. This comparison uses different thresholds and matches depth only on average. At the same update count, LoopOPD reaches 76.6\% at two loops and 6,508 token-loops per answer, compared with 7,983 for the dynamic student.
 
 \paragraph{The effect of length.}
 Figure~\ref{fig:pareto} shows why ranking the systems by depth alone can be misleading. At update 128, changing the model while keeping $\tau=0.10$ increases depth from 1.994 to 2.357. Mean output length falls from 4,715 to 3,065 tokens, bringing cost down from 9,863 to 7,685 token-loops per answer. The original model at 0.40 still scores higher (84.2\% versus 79.6\%) at slightly lower cost (7,578).
 
-At 0.40, update 128 achieves 87.0\% with 8,327 token-loops per answer, compared with 86.4\% and 11,424 for the original dense model. Compared with the original model at the same threshold, cost increases by 9.9\%. The accuracy change of $+2.8$ points has a 95\% interval of $[-0.2,5.8]$.
+Against the original Static 2 model, update 128 at 0.10 gains 46 answers and loses 35. The net difference is $+2.2$ points $[-1.4,5.6]$. It uses 17.8\% more loops per decode position and 18.9\% more token-loops per answer.
+
+At 0.40, update 128 achieves 87.0\% with 8,327 token-loops per answer, compared with 86.4\% and 11,424 for the original dense model. Mean depth drops from four loops to 2.936. The accuracy difference of $+0.6$ points $[-2.0,3.4]$ leaves some uncertainty about a possible accuracy loss. Compared with the original model at the same threshold, cost increases by 9.9\%. The accuracy change of $+2.8$ points has a 95\% interval of $[-0.2,5.8]$.
 
 \paragraph{Fixed-depth controls.}
 On MATH-500 the student scores 74.4\% at fixed depth two and 85.8\% at fixed depth four. The changes from the original model are $-3.0$ points at two loops and $-0.6$ points at four loops. Both paired intervals include zero (Table~\ref{tab:ci}). We observe the large gain at $\tau=0.10$ only with dynamic execution.
