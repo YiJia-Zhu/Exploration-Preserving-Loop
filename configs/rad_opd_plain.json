@@ -1,0 +1,20 @@
+{
+  "extends": "rad_opd.json",
+  "run_name": "ouro_plain_48",
+  "model": {
+    "path": "models/Ouro-1.4B",
+    "revision": "574fa66cb8bf5abdc979642d01cf2b79b16bfab1",
+    "enable_thinking": false,
+    "repair_template_newlines": false
+  },
+  "data": {
+    "prompt_format": "plain",
+    "train_path": "ep_loop_runs/nonthinking_20261216/data/train.jsonl",
+    "expected_examples": 192,
+    "max_prompt_tokens": 2048
+  },
+  "optimization": {"updates": 48},
+  "rollout": {"max_new_tokens": 2048, "stop_at_question": true},
+  "evaluation": {"ragged_thresholds": [0.20, 0.30]},
+  "paper": {"status": "Non-Thinking student and frozen teacher, plain text prompts, four training thresholds"}
+}
