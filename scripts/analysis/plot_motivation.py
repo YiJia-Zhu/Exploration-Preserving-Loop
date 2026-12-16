@@ -92,6 +92,10 @@ def render_bbh(bbh):
 
 
 def render():
+    # Once the extended sweep exists, never overwrite the paper with the earlier subset.
+    from plot_frontier import WORK, render as render_sweep
+    if (WORK / 'summary.json').is_file():
+        return render_sweep(OUT_DIR)
     groups = read(PAPER/'audit.json')['math']
     bbh = []
     for path in ('ragged_bbh_rlt_1p4b/summary_core_rejudge.json',

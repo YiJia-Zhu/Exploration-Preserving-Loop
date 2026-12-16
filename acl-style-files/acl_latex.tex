@@ -44,7 +44,7 @@ A looped language model applies a shared stack of layers repeatedly at each toke
     \caption{BBH}
     \label{fig:motivation_bbh}
   \end{subfigure}
-  \caption{Untrained Ouro. (a) MATH-500 with the Thinking model: Fixed-2 and Ragged KV at $\tau=0.10$ use nearly the same mean decode depth. (b) BBH with the non-Thinking model: Native Ouro KV executes four loops at every position, whereas Ragged KV averages 1.60--2.27 decode loops across the same five thresholds.}
+  \caption{Untrained Ouro. (a) On MATH-500, Fixed-2 and Ragged KV at $\tau=0.10$ use nearly the same mean decode depth with the Thinking model. (b) On BBH, the non-Thinking model executes four loops with Native Ouro KV. Across the same ten thresholds, Ragged KV averages 1.45--4.00 decode loops.}
   \label{fig:motivation}
 \end{figure}
 
