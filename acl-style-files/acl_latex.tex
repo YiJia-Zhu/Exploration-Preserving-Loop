@@ -21,7 +21,7 @@
 \maketitle
 
 \begin{abstract}
-Early exit in looped language models changes the history available to future tokens. When a token stops early, deeper loops at later positions may have to reuse its last computed keys and values (KV). On MATH-500, Ouro with this reuse policy scores 42.0\% at 1.99 decode loops, compared with 77.4\% at a fixed two loops. We study Ragged-Aware Dynamic On-Policy Distillation (RAD-OPD). A student samples responses at four thresholds, replays the sampled exits and matches a frozen full-depth teacher. With the original gate parameters frozen, the student reaches 73.8\% at 2.29 loops, compared with 40.4\% for untrained early exit at 2.31 loops. On 24 fixed prefixes, KV substitution perturbs the student's predictions less in all four position bins. We select one checkpoint using MATH-500. At the low threshold, accuracy improves by 11.0--47.5 percentage points on eight held-out benchmarks. Mean depth also increases on each. The original model at a higher threshold outperforms the low-threshold student on all eight.
+Early exit changes the context available to a looped language model. When a token stops early, deeper loops at later positions may reuse its last computed keys and values (KV). We study Ragged-Aware Dynamic On-Policy Distillation (RAD-OPD). An Ouro student samples at four exit thresholds, replays its decisions and matches a frozen full-depth teacher. The exit gate parameters stay fixed. On MATH-500, a student after 96 updates scores 73.8\% at 2.29 decode loops, compared with 40.4\% for original Ouro at 2.31 loops. We select update 128 on MATH-500. On 24 fixed prefixes, KV substitution perturbs this student's predictions less in all four position bins. At the low threshold, this student improves accuracy by 11.0--47.5 percentage points on eight held-out tasks, using more loops on each. Raising the original model's threshold reverses the ranking. At the higher threshold, the student saves 21.4--28.3\% of token-loops relative to full-depth Ouro, with accuracy changes ranging from $-14.0$ to $+4.2$ points.
 \end{abstract}
 
 \section{Introduction}
@@ -126,7 +126,7 @@ We evaluate two sets of weights in four execution modes each (Table~\ref{tab:mai
 We use MATH-500 \citep{hendrycks2021math,lightman2024verify} to compare updates 96, 128, 160 and 192. Selection prioritizes low-threshold accuracy and mean depth, with checks on the higher threshold, total token-loops and available dense results. Small gains paired with increased depth favor the earlier checkpoint. We selected update 128 before evaluating the student on the other eight tasks. It had the highest observed accuracy and the lowest token-loops per answer at both thresholds among the four checkpoints. Selection makes results on this benchmark descriptive. We reserve the other eight benchmarks for evaluating the chosen model and keep both thresholds fixed.
 
 \paragraph{Tasks and sampling.}
-For each AIME year from 2024 through 2026 (30 problems each) and AMC23 (40 problems), we sample four answers per question. We sample one answer on MATH-500 (500), BeyondAIME (100) \citep{bytedance2025beyondaime}, GPQA-Diamond (198) \citep{rein2024gpqa}, the English text-only mathematics subset of OlympiadBench (674) \citep{he2024olympiadbench}, and HumanEval (164) \citep{chen2021humaneval}. This gives 1,766 questions and 2,156 responses per setting. The separate BBH analysis uses the non-Thinking \texttt{Ouro-1.4B}, five items per task across 27 tasks, and four draws per item \citep{suzgun2023bbh}.
+For each AIME year from 2024 through 2026 (30 problems each) and AMC23 (40 problems), we sample four answers per question. We sample one answer on MATH-500 (500), BeyondAIME (100) \citep{bytedance2025beyondaime}, GPQA-Diamond (198) \citep{rein2024gpqa}, the English text-only mathematics subset of OlympiadBench (674) \citep{he2024olympiadbench}, and HumanEval (164) \citep{chen2021humaneval}. This gives 1,766 questions and 2,156 responses per setting, totaling 17,248 responses. The separate BBH analysis uses the non-Thinking \texttt{Ouro-1.4B}, five items per task across 27 tasks, and four draws per item \citep{suzgun2023bbh}.
 
 All eight settings use the same prompts, temperature 1.0, top-$p$ 0.7 and the repetition stopping rule used for rollouts. MATH-500 and HumanEval allow 8,192 new tokens. We raised the limit to 16,384 for the other seven benchmarks after observing frequent truncation at 8,192 (Appendix~\ref{sec:scoring}). A hash of the base seed 42, problem fingerprint and sample index fixes each sampling seed across models and devices. Different execution engines and numerical precision can still affect sampling. Fixed-depth inference uses BF16 in vLLM 0.26 \citep{kwon2023vllm}, and Ragged KV uses FP32 in vLLM-RLT 0.2.0. We compute costs from recorded depths or reconstruct them from prompt and output lengths for fixed-depth responses.
 
@@ -138,7 +138,7 @@ Pass@1 is the mean of per-question correct fractions. Pass@4 is the fraction of 
 \small
 \setlength{\tabcolsep}{4.2pt}
 \fitwidth{\MainResults}
-\caption{Pass@1 (\%) on the nine Thinking-model benchmarks. MATH-500 is used for checkpoint selection. A24--A26 denote the three AIME years, AMC denotes AMC23, Beyond denotes BeyondAIME, GPQA denotes Diamond, Olymp.\ denotes OlympiadBench and HE denotes HumanEval. All four RAD-OPD rows use update 128. Decimal suffixes indicate Ragged KV thresholds. Empty cells have no accepted measurement.}
+\caption{Pass@1 (\%) on the nine Thinking-model benchmarks. MATH-500 is used for checkpoint selection. A24--A26 denote the three AIME years, AMC denotes AMC23, Beyond denotes BeyondAIME, GPQA denotes Diamond, Olymp.\ denotes OlympiadBench and HE denotes HumanEval. All four RAD-OPD rows use update 128. Decimal suffixes indicate Ragged KV thresholds.}
 \label{tab:main_results}
 \end{table*}
 
@@ -158,7 +158,12 @@ At $\tau=0.10$, update 128 improves Pass@1 on all eight held-out tasks. Gains ra
 
 Changing the original model's threshold to 0.40 reverses the ranking. It scores 3.0--15.8 points above the low-threshold student across the eight held-out tasks. Only HumanEval has an accuracy interval that includes zero. The cost difference also depends on the task. On HumanEval the student uses 796 fewer token-loops per answer, with a paired interval of $[78,1497]$ for the saving. On the other seven tasks the cost intervals include zero.
 
-\paragraph{Similar mean depth.}
+\paragraph{Higher threshold on held-out tasks.}
+At $\tau=0.40$, training raises Pass@1 on four tasks and lowers it on four. The paired intervals exclude zero only for AIME 2025 ($+9.2$ points $[0.8,17.5]$) and OlympiadBench ($+3.9$ $[1.0,6.7]$). The student executes 0.33--0.48 more loops and uses 9.5--15.2\% more token-loops per answer than original Ouro at 0.40.
+
+Relative to original Dense 4, the same student saves 21.4--28.3\% of token-loops on these eight tasks. It scores higher on AIME 2025 and OlympiadBench and lower on the other six. Seven paired intervals include zero. On BeyondAIME, accuracy falls from 30\% to 16\%, a change of $-14.0$ points $[-23.0,-5.0]$.
+
+\paragraph{Similar mean depth on MATH-500.}
 At update 96 and $\tau=0.10$, RAD-OPD reaches 73.8\% at 2.291 loops. The original model at $\tau=0.20$ reaches 40.4\% at 2.308 loops. The paired accuracy difference is $+33.4$ points $[29.0,37.8]$. The depth difference is $-0.016$ loops $[-0.041,0.007]$, recomputing the ratio of total decode loops to decode positions in each bootstrap sample. This comparison uses different thresholds and matches depth only on average. At the same update count, LoopOPD reaches 76.6\% at two loops and 6,508 token-loops per answer, compared with 7,983 for the dynamic student.
 
 \paragraph{The effect of length.}
@@ -210,6 +215,15 @@ Changing generated text or delaying exit cannot explain this comparison because 
 \label{tab:ablation}
 \end{table*}
 
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.2pt}
+\StepResults
+\caption{One training trajectory on MATH-500. For each threshold we show Pass@1 (\%), executed decode loops and token-loops per answer. The last two columns report fixed-depth BF16 checks. We omitted these checks at update 160 because it was not selected for the main comparison.}
+\label{tab:steps}
+\end{table*}
+
 \subsection{Training comparisons}
 \paragraph{Gradient through reused KV.}
 The 48-update comparison uses the same initial weights, first 192 training questions in order, four seeds per prompt, rollout cap, teacher, mask and optimizer. Each student samples on its own policy. We check the implementation with a fixed readout trace $(4,1,4,2,3)$ on the original FP32 model. Detaching the reused KV branch leaves all tested logits identical. Backpropagating the final token loss changes the first layer's key-projection gradient by an $\ell_2$ norm of 0.06356. On the first training update the two runs generate exactly the same 66,279 tokens with identical exits. Their mean loss is 0.10727 in both cases, while the gradient norms are 3.563 with reuse gradients and 2.261 with Detach.
@@ -224,23 +238,14 @@ At update 96 the eight-threshold variant adds 0.50, 0.60, 0.80 and 1.00. It gain
 \paragraph{Training length.}
 Both rollout caps use the first 384 questions in the same order. Increasing the cap from 4K to 8K raises generated tokens from 5.08 to 7.36 million. The accuracy differences at 0.10 and 0.40 are $-0.4$ and $-1.2$ points, with intervals $[-3.8,3.0]$ and $[-3.8,1.4]$. We use the four-threshold, 8K rollout trajectory for checkpoint selection.
 
-\begin{table*}[t]
-\centering
-\small
-\setlength{\tabcolsep}{4.2pt}
-\StepResults
-\caption{One training trajectory on MATH-500. For each threshold we show Pass@1 (\%), executed decode loops and token-loops per answer. The last two columns are separate fixed-depth BF16 accuracy checks on the same weights.}
-\label{tab:steps}
-\end{table*}
-
 \paragraph{Training duration.}
 Table~\ref{tab:steps} compares checkpoints. From update 96 to 128, accuracy at 0.10 rises by 5.8 points, with a paired interval of $[2.4,9.4]$. At update 160, the low-threshold result drops to 77.8\% at 2.392 loops and the high-threshold result to 85.6\% at 2.964 loops. By update 192, mean depth has increased further at both thresholds, but both observed accuracies are below those at update 128. The differences from update 128 are $-1.2$ points at 0.10 and $-0.8$ points at 0.40, with intervals $[-4.4,2.0]$ and $[-3.2,1.8]$.
 
 \section{Conclusion}
-On MATH-500, on-policy distillation with replay improves low-depth dynamic decoding even with the original gate parameters frozen. At similar mean decode depths the trained and original systems can differ substantially in accuracy. The fixed-prefix probe shows reduced sensitivity to KV substitution, while the 48-update ablation leaves the independent benefit of gradients through reused KV uncertain. At a fixed threshold the trained model can also run deeper. Whether it uses fewer total token-loops depends on the resulting answer length and on the baseline chosen.
+RAD-OPD improves low-threshold early exit on all eight held-out tasks. A fixed-prefix probe shows reduced sensitivity to KV substitution. The independent benefit of gradients through reused KV remains uncertain. The stronger original threshold outperforms the low-threshold student across tasks. With both models at 0.40, training increases cost on all eight tasks and improves observed accuracy on four. Compared with full-depth Ouro, the student at 0.40 saves token-loops on every task, with a substantial accuracy loss on BeyondAIME.
 
 \section*{Limitations}
-MATH-500 informs model selection, and the bootstrap intervals condition on one training trajectory and one set of generation seeds. They do not account for selection or multiple comparisons. The cache probe covers a small subset of original prefixes, and later bins omit short answers. Matching average depth leaves token-level depth assignments unconstrained. Fixed and dynamic systems use different engines and precision. The experiments do not establish a wall-clock speedup or a reduction in allocated KV memory.
+MATH-500 informs model selection, and the bootstrap intervals condition on one training trajectory and one set of generation seeds. They do not account for selection or multiple comparisons. The cache probe covers a small subset of original prefixes, and later bins omit short answers. Matching average depth leaves token-level depth assignments unconstrained. Intervals spanning zero cannot establish equivalent accuracy. Automated grading can miss equivalent answers (Appendix~\ref{sec:scoring}). Fixed and dynamic systems use different engines and precision. The experiments do not establish a wall-clock speedup or a reduction in allocated KV memory.
 
 \bibliography{custom}
 \clearpage
@@ -260,7 +265,7 @@ We check whether any of the 1,766 full benchmark problem texts occurs in the 603
 For MATH-500 and OlympiadBench we compare the last boxed answer to the reference with Math-Verify. The AIME years, AMC23 and BeyondAIME use the integer verifier. GPQA-Diamond uses the final boxed option. HumanEval runs the extracted function against the provided tests in an isolated process. The separate BBH comparison takes the last answer phrase before the first new question marker and charges the entire generated sequence to the cost.
 
 \paragraph{Scoring sensitivity.}
-We retain automated grades throughout. On OlympiadBench, the grader can reject equivalent functions when their arguments have different names. For example, it marks $f(x)=x$ incorrect against $f(z)=z$. Counting the two verified cases for original Ouro at 0.40 and one at fixed depth four changes the paired difference from $-3.12$ points $[-6.08,-0.15]$ to $-2.97$ $[-5.93,0.00]$.
+We retain automated grades throughout. On OlympiadBench, the grader can reject equivalent functions when their arguments have different names. For example, it marks $f(x)=x$ incorrect against $f(z)=z$. Counting the two verified cases for original Ouro at 0.40 and one at fixed depth four changes the paired difference from $-3.12$ points $[-6.08,-0.15]$ to $-2.97$ $[-5.93,0.00]$. Accounting for one such answer from the student at 0.40 and the two from original Ouro at 0.40 changes their difference from $+3.86$ points $[1.04,6.68]$ to $+3.71$ $[0.89,6.53]$.
 
 \paragraph{Generation limits.}
 At the initial 8,192-token cap, the original Dense 4 model reached the cap in 218 of 360 AIME responses, 36 of 160 AMC23 responses, 78 of 100 BeyondAIME responses, 101 of 198 GPQA-Diamond responses and 219 of 674 OlympiadBench responses. The corresponding counts were 53 of 500 for MATH-500 and 13 of 164 for HumanEval. The final caps apply uniformly across settings within each benchmark.
@@ -292,7 +297,7 @@ Table~\ref{tab:multi} reports the four-sample results. Tables~\ref{tab:compute} 
 \label{tab:compute}
 \end{table*}
 
-\begin{table*}[t]
+\begin{table*}[!t]
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
@@ -301,11 +306,6 @@ Table~\ref{tab:multi} reports the four-sample results. Tables~\ref{tab:compute} 
 \label{tab:ci}
 \end{table*}
 
-\section{Depth and answer length}
-Figure~\ref{fig:difficulty} stratifies MATH-500 by the provided difficulty levels. At 0.10 the first-loop fraction in the first 1,024 decode positions drops from 50.0\% to 28.4\% at update 128. In the last bin it drops from 64.2\% to 35.5\%. The number of questions still contributing to that bin falls from 186 to 90. At 0.40 neither model exits at the first loop in these traces.
-
-We also score prefixes at fixed budgets. At 0.10, the original model scores 29.2\%, 37.6\% and 42.0\% at 2K, 4K and 8K, respectively. Update 128 scores 56.2\%, 71.2\% and 79.6\%. At 0.40, the corresponding values are 60.8\%, 76.6\%, 84.2\% and 63.6\%, 76.8\%, 87.0\%. Each series reuses the same sampled responses.
-
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_difficulty.pdf}
@@ -313,18 +313,24 @@ We also score prefixes at fixed budgets. At 0.10, the original model scores 29.2
 \label{fig:difficulty}
 \end{figure*}
 
-\section{Training dynamics}
-Figure~\ref{fig:dynamics} follows the original 192-update training trajectory. The mean training loss over updates 1--16 is 0.0727 and falls to 0.0163 over updates 177--192. Across the same windows the mean of per-update decode depths increases from 2.241 to 2.735. Length-limit stops fall from 86 to 39 out of 256 sampled responses and repetition stops from 22 to one. The questions also change across windows.
-
-An earlier set of fixed two-loop checks on MATH-500 scores 75.6\%, 76.2\%, 76.2\%, 76.2\% and 75.8\% at updates 16, 32, 48, 64 and 80, respectively. We keep these measurements separate from the dynamic evaluations.
-
-\begin{figure*}[t]
+\begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_training_dynamics.pdf}
 \caption{Top, individual training updates and trailing seven-update means. Markers on the depth plot show evaluation depths at the two thresholds. Bottom, measured MATH-500 checkpoint results for both thresholds.}
 \label{fig:dynamics}
 \end{figure*}
 
+\section{Depth and answer length}
+Figure~\ref{fig:difficulty} stratifies MATH-500 by the provided difficulty levels. At 0.10 the first-loop fraction in the first 1,024 decode positions drops from 50.0\% to 28.4\% at update 128. In the last bin it drops from 64.2\% to 35.5\%. The number of questions still contributing to that bin falls from 186 to 90. At 0.40 neither model exits at the first loop in these traces.
+
+We also score prefixes at fixed budgets. At 0.10, the original model scores 29.2\%, 37.6\% and 42.0\% at 2K, 4K and 8K, respectively. Update 128 scores 56.2\%, 71.2\% and 79.6\%. At 0.40, the corresponding values are 60.8\%, 76.6\%, 84.2\% and 63.6\%, 76.8\%, 87.0\%. Each series reuses the same sampled responses.
+
+\section{Training dynamics}
+Figure~\ref{fig:dynamics} follows the original 192-update training trajectory. The mean training loss over updates 1--16 is 0.0727 and falls to 0.0163 over updates 177--192. Across the same windows the mean of per-update decode depths increases from 2.241 to 2.735. Length-limit stops fall from 86 to 39 out of 256 sampled responses and repetition stops from 22 to one. The questions also change across windows.
+
+An earlier set of fixed two-loop checks on MATH-500 scores 75.6\%, 76.2\%, 76.2\%, 76.2\% and 75.8\% at updates 16, 32, 48, 64 and 80, respectively. We keep these measurements separate from the dynamic evaluations.
+
+\clearpage
 \section{Exploratory Huginn comparison}
 We tested whether native adaptive depth changes answer quality for a second looped model before attempting any distillation. We used the released Huginn-0125 weights \citep{geiping2025huginn} and the first 32 MATH-500 problems sorted by problem hash. For each problem, both policies used the same prompt and seed, BF16 inference, temperature 1.0, top-$p$ 0.7 and a cap of 2,048 new tokens. Adaptive inference used the native KL criterion with threshold $0.0005$, the \texttt{latest-m4} cache policy and a maximum of 32 loops.
 
