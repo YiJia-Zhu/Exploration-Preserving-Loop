@@ -20,7 +20,19 @@ LABEL = {m: f"τ = {int(m[1:])/100:.2f}" for m in ORDER if m.startswith("r")}
 LABEL.update(f2="固定两轮", f4="固定四轮")
 
 
-def render(dest, preview):
+def render(dest, preview, step=48):
+    if step == 128:
+        data = json.loads((ROOT / 'ep_loop_runs/plain128_20261216/eval/comparison.json').read_text())
+        modes = ("f4", "f2", "r10", "r40")
+        assert set(data) == {f"{suite}/{mode}" for suite in ("math", "bbh") for mode in modes}
+        pairs = []
+        for suite in ("math", "bbh"):
+            for mode in modes:
+                row = data[f"{suite}/{mode}"]
+                assert row["student"]["label"] == "s128" and row["student"]["mode"] == mode
+                assert row["student"]["suite"] == suite
+                pairs.append(dict(suite=suite, student=mode, delta=row["vs_base"]))
+        return draw_pairs(dest, pairs, "RAD-OPD Step 128 减原始权重。准确率向右更好，解码轮数和总算量向左更省。两侧均在同一张 H100 上评测。")
     report = json.loads(SOURCE.read_text())
     pairs = [p for p in report["pairs"] if p["student"] == p["base"]]
     pairs.sort(key=lambda p: (("bbh", "math", "bbh270").index(p["suite"]), ORDER.index(p["student"])))
@@ -28,6 +40,10 @@ def render(dest, preview):
         assert len(pairs) == 13 and len(report["groups"]) == 29
         assert {p["student"] for p in pairs if p["suite"] == "math"} == set(ORDER)
     assert pairs and report["bootstrap_replicates"] == 10000
+    draw_pairs(dest, pairs, "RAD-OPD Step 48 减原始权重。准确率向右更好，解码轮数和总算量向左更省。MATH-500 的 0.10 和 0.40 为补测。")
+
+
+def draw_pairs(dest, pairs, subtitle):
     plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 10,
                          "text.color": ps.INK, "axes.unicode_minus": False})
     n = len(pairs)
@@ -35,7 +51,7 @@ def render(dest, preview):
     fig = plt.figure(figsize=(12.5, height), facecolor="white")
     fig.text(.032, 1 - .37/height, "非 Thinking Ouro-1.4B  /  同一推理设置下的配对变化",
              fontsize=16, weight="bold")
-    fig.text(.032, 1 - .70/height, "RAD-OPD Step 48 减原始权重。准确率向右更好，解码轮数和总算量向左更省。MATH-500 的 0.10 和 0.40 为补测。",
+    fig.text(.032, 1 - .70/height, subtitle,
              fontsize=10.2, color=ps.SUBINK)
     bottom, top = .98/height, 1 - 1.34/height
     table = fig.add_axes([.03, bottom, .95, top-bottom])
@@ -89,8 +105,11 @@ def render(dest, preview):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
+    parser.add_argument("--step", type=int, choices=(48, 128), default=48)
     parser.add_argument("--preview", type=Path, help="write an intermediate plot to a separate path")
     args = parser.parse_args()
-    if args.preview and args.preview.resolve() == DEST:
+    dest128 = DEST.with_name("ouro_plain128_pairs.png")
+    if args.preview and args.preview.resolve() in (DEST, dest128):
         parser.error("Use a separate output for previews")
-    render(args.preview or DEST, args.preview is not None)
+    dest = DEST if args.step == 48 else dest128
+    render(args.preview or dest, args.preview is not None, args.step)
