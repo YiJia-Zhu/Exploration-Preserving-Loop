@@ -11,6 +11,9 @@ def test_question_resampling_is_stratified():
     assert np.all(w[0] == 1)
     assert np.all(w.reshape(len(w), 27, 5).sum(axis=2) == 5)
     assert np.array_equal(w, draws(tasks, "bbh"))
+    independent = draws(np.repeat(np.arange(27), 10), "bbh270")
+    assert independent.shape == (10001, 270)
+    assert np.all(independent.reshape(len(independent), 27, 10).sum(axis=2) == 10)
 
 
 def test_depth_is_recomputed_on_paired_resamples():

@@ -11,7 +11,7 @@ sys.path.insert(0,str(ROOT))
 from ep_loop.evaluation_data import evaluation_verifier
 from ep_loop.reproducibility import sample_seed
 from ep_loop.repetition import REPETITION_DETECTION, has_repeating_suffix
-from scripts.evaluate_plain import digest
+from scripts.evaluate_plain import digest, SIZES
 from scripts.reproduce_ragged_bbh import score_answer
 
 
@@ -19,7 +19,10 @@ def audit(work, label, suite, mode, tokenizer):
     folder=work/'eval'/label/suite/mode
     settings=json.loads((folder/'settings.json').read_text())
     data=work/'data'/(suite+'.jsonl')
-    cap,ns,n={'bbh':(1024,4,135),'math':(8192,1,500),'dev':(2048,1,32)}[suite]
+    cap,ns,n=SIZES[suite]
+    if suite=='bbh270':
+        assert label in ('base','s48') and mode=='r20'
+        assert digest(data)==json.loads((work/'data/bbh270_manifest.json').read_text())['sha256']
     fixed=mode.startswith('f')
     loops=int(mode[-1]) if fixed else 4
     tau=1. if fixed else int(mode[1:])/100
@@ -52,7 +55,7 @@ def audit(work, label, suite, mode, tokenizer):
     assert len(rows)==len(keyed)==ns*n
     inputs=list(map(json.loads,data.open()))
     assert len(inputs)==n and len(set(x['id'] for x in inputs))==n
-    if suite!='bbh':
+    if suite not in ('bbh','bbh270'):
         _,verify=evaluation_verifier('math500' if suite=='math' else 'integer')
     results=[]
     byq=defaultdict(list)
@@ -78,7 +81,7 @@ def audit(work, label, suite, mode, tokenizer):
             assert bool(sep)==(r['finish_reason']=='boundary')
             if sep:
                 assert '\nQ:' not in tokenizer.decode(t[:-1],skip_special_tokens=True)
-            if suite=='bbh':
+            if suite in ('bbh','bbh270'):
                 parsed,hit=score_answer(text,q['target'])
             else:
                 ans=verify(text,q['target'])

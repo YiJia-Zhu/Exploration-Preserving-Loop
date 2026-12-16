@@ -14,9 +14,10 @@ MODES = {
     "bbh": ("f2", "f4", "r10", "r20", "r30", "r40"),
     "math": ("f2", "f4", "r20", "r30"),
     "dev": ("r20",),
+    "bbh270": ("r20",),
 }
 LABELS = {"base": "原始", "s16": "Step 16", "s32": "Step 32", "s48": "Step 48"}
-SUITES = {"bbh": "BBH", "math": "MATH-500", "dev": "GSM8K 开发集"}
+SUITES = {"bbh": "BBH", "math": "MATH-500", "dev": "GSM8K 开发集", "bbh270": "BBH 独立复核"}
 SEED, REPS = 42, 10_000
 
 
@@ -32,7 +33,7 @@ def read_group(path):
         content = (path / (name + ".jsonl")).read_bytes()
         assert hashlib.sha256(content).hexdigest() == summary[field]
     suite = summary["suite"]
-    ns = 4 if suite == "bbh" else 1
+    ns = 4 if suite in ("bbh", "bbh270") else 1
     rows = sorted(map(json.loads, content.splitlines()), key=lambda r: (r["id"], r["sample"]))
     assert len(rows) == summary["answers"] == ns * summary["questions"]
     keys = [(r["task"], r["id"], r["sample"], r["seed"]) for r in rows]
@@ -56,9 +57,10 @@ def draws(tasks, suite):
     rng = np.random.default_rng(SEED)
     strata = defaultdict(list)
     for i, task in enumerate(tasks):
-        strata[task if suite == "bbh" else "all"].append(i)
-    if suite == "bbh":
-        assert len(strata) == 27 and {len(v) for v in strata.values()} == {5}
+        strata[task if suite in ("bbh", "bbh270") else "all"].append(i)
+    if suite in ("bbh", "bbh270"):
+        per_task = 5 if suite == "bbh" else 10
+        assert len(strata) == 27 and {len(v) for v in strata.values()} == {per_task}
     else:
         assert suite == "math" and len(tasks) == 500
     weights = np.empty((REPS + 1, len(tasks)), dtype=float)
@@ -116,7 +118,7 @@ def compare(groups, suite):
             if other in base:
                 pairs.append(dict(suite=suite, student=mode, base=other,
                                   delta=difference(student, base[other], suite)))
-        if set(base) == set(MODES[suite]):
+        if suite != "bbh270" and set(base) == set(MODES[suite]):
             for metric in ("depth", "cost"):
                 other = strongest(base, student, metric)
                 budgets.append(dict(suite=suite, metric=metric, student=mode, base=other,
@@ -144,7 +146,7 @@ def table(groups, pairs, budgets, audits):
                      f"{s['p1']:.2%} | {p4} | {s['depth']:.3f} | {s['length']:,.1f} | {s['cost']:,.1f} | "
                      f"{s['finishes'].get('length', 0)/n:.2%} | {s['finishes'].get('repetition', 0)/n:.2%} | "
                      f"{s['missing']}（{s['missing']/n:.2%}） |")
-    lines += ["", "开发集只检查中间权重是否退化，不参与正式比较。每条回答的算量包括 prefill 和实际解码。"
+    lines += ["", "开发集和 BBH 独立复核均不计入正式评测。每条回答的算量包括 prefill 和实际解码。"
               "解码轮数按所有回答的解码 token 加权，排除 prefill 读出的首 token。", "",
               "### 训练导出核验", "", "各行是从训练开始到该步的累计值。冻结门逐参数核对，均与原始权重相同。", "",
               "| 步数 | 回答数 | 生成 token | 有效 token | 新题边界 | 复读停止 | 平均损失 |",
@@ -196,7 +198,7 @@ def replace_section(path, name, value):
         tmp.replace(path)
 
 
-def report(write=False, require_all=False):
+def report(write=False, require_all=False, require_check=False):
     groups, pairs, budgets, audits = {}, [], [], []
     for step in (1, 16, 32, 48):
         path = WORK / f"audit_step{step}.json"
@@ -218,14 +220,21 @@ def report(write=False, require_all=False):
             p, b = compare(groups, suite)
             pairs.extend(p)
             budgets.extend(b)
-    formal = [v[0] for k, v in groups.items() if k[1] != "dev"]
+    formal = [v[0] for k, v in groups.items() if k[1] in ("bbh", "math")]
     total = sum(s["answers"] for s in formal)
-    dev = len(groups) - len(formal)
+    dev = sum(k[1] == "dev" for k in groups)
+    check = sum(k[1] == "bbh270" for k in groups)
+    main_pairs = [p for p in pairs if p["suite"] != "bbh270"]
     if require_all:
-        assert (len(audits), len(formal), total, dev, len(pairs), len(budgets)) == (4, 20, 10480, 3, 12, 20)
+        assert (len(audits), len(formal), total, dev, len(main_pairs), len(budgets)) == (4, 20, 10480, 3, 12, 20)
+    if require_check:
+        assert check == 2 and len(pairs) == len(main_pairs) + 1
+        original = groups["base", "bbh", "r20"][1]
+        independent = groups["base", "bbh270", "r20"][1]
+        assert len(independent) == 1080 and not {r[1] for r in original} & {r[1] for r in independent}
     progress = (f"已核验训练导出至 Step {audits[-1]['step']}/48。正式评测已验收 {len(formal)}/20 组，"
                 f"共 {total:,}/10,480 条。独立开发集 0.20 对照已验收 {dev}/3 组。"
-                "详见[逐组结果](docs/实验数据.md#非-thinking-逐组验收)。")
+                f"BBH 独立复核已验收 {check}/2 组。详见[逐组结果](docs/实验数据.md#非-thinking-逐组验收)。")
     if write:
         data = dict(groups=[v[0] for v in groups.values()], training=audits, pairs=pairs,
                     budgets=budgets, seed=SEED, bootstrap_replicates=REPS)
@@ -241,4 +250,5 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--require-all", action="store_true")
+    parser.add_argument("--require-check", action="store_true")
     report(**vars(parser.parse_args()))
