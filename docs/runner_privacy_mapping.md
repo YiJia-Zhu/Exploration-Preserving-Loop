@@ -4,7 +4,7 @@
 
 ## 1. 设计原则
 
-1. **最小运行集**：`runner` 仓库只导出 11 个可执行入口及其可达的 42 个核心模块、4 份 `requirements-*.txt` 与 `LICENSE.txt`（加 `.gitignore` 共 59 个文件）。所有 `docs/`、`tests/`、`configs/`、`data/`、`papers/`、`audit/`、分析脚本和未被引用的研究模块均不推送。
+1. **最小运行集**：`runner` 仓库只导出 12 个可执行入口及其可达的 42 个核心模块、4 份 `requirements-*.txt` 与 `LICENSE.txt`（加 `.gitignore` 共 60 个文件）。所有 `docs/`、`tests/`、`configs/`、`data/`、`papers/`、`audit/`、分析脚本和未被引用的研究模块均不推送。
 2. **代码与产物全链路脱敏**：
    - 包名、模块文件名、脚本文件名全部替换为中性名称；
    - 研究相关函数名、类名、常量、RPC 方法、环境变量、锁文件名、CLI 方法代号全部重命名；
@@ -74,6 +74,7 @@ bash push_both.sh --push
 | `scripts/train_ragged_aware.py` | `scripts/run_train_m3.py` |
 | `scripts/train_rltt.py` | `scripts/run_train_m4.py` |
 | `scripts/evaluate_stage_distillation.py` | `scripts/run_eval.py` |
+| `scripts/evaluate_plain.py` | `scripts/run_plain.py` |
 | `scripts/evaluate_fastpath.py` | `scripts/run_eval_fast.py` |
 | `scripts/evaluate_benchmark_suite.py` | `scripts/run_bench.py` |
 | `scripts/screen_rad_opd_candidates.py` | `scripts/run_filter_m1.py` |

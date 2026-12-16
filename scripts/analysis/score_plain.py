@@ -10,7 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from ep_loop.evaluation_data import evaluation_verifier
 from ep_loop.reproducibility import sample_seed
-from ep_loop.repetition import REPETITION_DETECTION
+from ep_loop.repetition import REPETITION_DETECTION, has_repeating_suffix
 from scripts.evaluate_plain import digest
 from scripts.reproduce_ragged_bbh import score_answer
 
@@ -28,9 +28,25 @@ def audit(work, label, suite, mode, tokenizer):
     assert settings['repetition']==REPETITION_DETECTION and settings['stop']==['\nQ:']
     assert settings['loops']==loops and settings['threshold']==tau and digest(data)==settings['data_sha256']
     model=ROOT/'models/Ouro-1.4B' if label=='base' else work/'train/checkpoints'/f'update_{int(label[1:]):06d}'/'huggingface'
-    assert any(k.endswith('.safetensors') for k in settings['model_hashes'])
+    weights={p.name for p in model.glob('*.safetensors')}
+    assert weights and set(settings['model_hashes'])==weights|{'config.json','tokenizer_config.json','tokenizer.json'}
     for name,h in settings['model_hashes'].items():
         assert Path(name).name==name and digest(model/name)==h, name
+    runtime=list(map(json.loads,(folder/'runtime.jsonl').open()))
+    assert runtime
+    for run in runtime:
+        info=run['runtime']
+        assert info['weight_dtype']=='bfloat16' and info['executed_loops']==loops
+        assert info['repetition_detection']==REPETITION_DETECTION
+        if fixed:
+            assert info['policy']=='fixed' and info['vllm_version'].startswith('0.26.')
+        else:
+            assert info['kv_layout']=='last_exited' and info['kv_dtype']=='bfloat16'
+    assert json.loads((model/'config.json').read_text())['eos_token_id']==tokenizer.eos_token_id==0
+    if label!='base':
+        from transformers import AutoTokenizer
+        actual=AutoTokenizer.from_pretrained(model,local_files_only=True)
+        assert actual.eos_token_id==tokenizer.eos_token_id and actual.get_vocab()==tokenizer.get_vocab()
     rows=list(map(json.loads,(folder/'answers.jsonl').open()))
     keyed={(r['id'],r['sample']):r for r in rows}
     assert len(rows)==len(keyed)==ns*n
@@ -42,6 +58,8 @@ def audit(work, label, suite, mode, tokenizer):
     byq=defaultdict(list)
     for q in inputs:
         ids=tokenizer.encode(q['prompt'],add_special_tokens=False)
+        if label!='base':
+            assert actual.encode(q['prompt'],add_special_tokens=False)==ids
         assert hashlib.sha256(q['prompt'].encode()).hexdigest()==q['prompt_sha256']
         for i in range(ns):
             r=keyed[q['id'],i]
@@ -52,6 +70,11 @@ def audit(work, label, suite, mode, tokenizer):
             assert r['prompt_tokens']==len(ids) and r['executed_token_loops']==loops*len(ids)+sum(d[1:])
             assert tokenizer.decode(t,skip_special_tokens=True,clean_up_tokenization_spaces=False)==r['text']
             text,sep,_=r['text'].partition('\nQ:')
+            finish=r['finish_reason']
+            assert finish in ('boundary','stop','length','repetition')
+            assert finish!='length' or len(t)==cap
+            assert finish!='stop' or t[-1]==tokenizer.eos_token_id
+            assert finish!='repetition' or has_repeating_suffix(t)
             assert bool(sep)==(r['finish_reason']=='boundary')
             if sep:
                 assert '\nQ:' not in tokenizer.decode(t[:-1],skip_special_tokens=True)
@@ -68,10 +91,13 @@ def audit(work, label, suite, mode, tokenizer):
                  p1=mean(mean(v) for v in byq.values()),p4=mean(any(v) for v in byq.values()) if ns==4 else None,
                  depth=sum(r['decode'] for r in results)/sum(r['length']-1 for r in results),
                  cost=mean(r['cost'] for r in results),length=mean(r['length'] for r in results),
-                 missing=sum(r['parsed'] is None for r in results),finishes=dict(Counter(r['finish'] for r in results)),
+                 missing=sum(r['parsed'] in (None,'') for r in results),finishes=dict(Counter(r['finish'] for r in results)),
                  sha256=digest(folder/'answers.jsonl'))
     (folder/'scores.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in results))
-    (folder/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    summary['scores_sha256']=digest(folder/'scores.jsonl')
+    staging=folder/'summary.tmp'
+    staging.write_text(json.dumps(summary,indent=2)+'\n')
+    staging.replace(folder/'summary.json')
     print(summary,flush=True)
 
 
