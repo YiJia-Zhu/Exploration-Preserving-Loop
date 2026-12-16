@@ -1,4 +1,4 @@
-"""Audit teacher responses, then select the first 192 eligible training questions."""
+"""Audit teacher responses, then freeze the requested prefix of eligible questions."""
 from collections import Counter
 import argparse
 import hashlib
@@ -53,27 +53,38 @@ def audit(path, tok):
     return passed,report
 
 
-def main(work):
+def main(work, config=ROOT/'configs/rad_opd_plain.json', prefix=None):
+    cfg=validate_training_config(load_config(config))
+    count=cfg['data']['expected_examples']
+    assert count==cfg['optimization']['updates']*cfg['rollout']['prompts_per_batch']
+    assert (ROOT/cfg['data']['train_path']).resolve()==(work/'data/train.jsonl').resolve()
     tok=AutoTokenizer.from_pretrained(ROOT/'models/Ouro-1.4B',local_files_only=True)
     reports=[]
     eligible=[]
-    for path in sorted((work/'screen').glob('*.jsonl')):
+    for path in sorted((work/'screen').glob('*.jsonl'),key=lambda p:(p.stem.split('_')[0],int(p.stem.split('_')[1]))):
         rows,info=audit(path,tok)
         reports.append(info)
         if path.stem.startswith('gsm_'):
             eligible.extend(rows)
     assert sum(r['passed'] for r in reports if r['file'].startswith('dapo_'))<16
     path=work/'data/train.jsonl'
-    selected=eligible[:192]
-    assert len(set(x['id'] for x in selected))==len(set(x['prompt_sha256'] for x in selected))==192
+    selected=eligible[:count]
+    assert len(set(x['id'] for x in selected))==len(set(x['prompt_sha256'] for x in selected))==count
+    from scripts.prepare_nonthinking import normal
+    excluded={normal(q['problem']) for name in ('dev','bbh','bbh270','math')
+              if (work/'data'/(name+'.jsonl')).is_file()
+              for q in map(json.loads,(work/'data'/(name+'.jsonl')).open())}
+    problems={normal(x['problem']) for x in selected}
+    assert len(problems)==count and not problems.intersection(excluded)
     content=''.join(json.dumps(dict(id=x['id'],messages=[dict(role='user',content=x['prompt'])],
                                     answer=x['target']),ensure_ascii=False)+'\n' for x in selected)
+    if prefix is not None:
+        assert content.encode().startswith(prefix.read_bytes()) and prefix.stat().st_size
     if path.exists() and path.read_text()!=content:
         raise ValueError('Existing training set changed')
     path.write_text(content)
-    cfg=validate_training_config(load_config(ROOT/'configs/rad_opd_plain.json'))
     records,report=prepare_training_records(cfg,tok,ROOT)
-    assert len(records)==192
+    assert len(records)==count
     for x,r in zip(selected,records,strict=True):
         assert x['id']==r['id'] and tok.encode(x['prompt'],add_special_tokens=False)==r['input_ids']
     result=dict(screen=reports,data_report=report,sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
@@ -84,4 +95,7 @@ def main(work):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('work',type=Path)
-    main(p.parse_args().work)
+    p.add_argument('--config',type=Path,default=ROOT/'configs/rad_opd_plain.json')
+    p.add_argument('--prefix',type=Path)
+    args=p.parse_args()
+    main(args.work,args.config,args.prefix)

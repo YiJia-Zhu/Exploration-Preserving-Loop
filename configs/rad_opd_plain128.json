@@ -1,0 +1,10 @@
+{
+  "extends": "rad_opd_plain.json",
+  "run_name": "ouro_plain_128",
+  "data": {
+    "train_path": "ep_loop_runs/plain128_20261216/data/train.jsonl",
+    "expected_examples": 512
+  },
+  "optimization": {"updates": 128},
+  "evaluation": {"ragged_thresholds": [0.10, 0.40]}
+}

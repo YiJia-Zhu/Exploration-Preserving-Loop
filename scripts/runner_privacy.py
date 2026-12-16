@@ -29,7 +29,7 @@ MAIN_PACKAGE = 'ep_loop'
 PUBLIC_PACKAGE = 'rtcore'
 
 # Exact minimal runtime file allowlist (42 reachable package modules + license +
-# 12 entry scripts + 4 requirement files). Research/analysis/test/doc files are
+# 13 entry scripts + 4 requirement files). Research/analysis/test/doc files are
 # never exported.
 MODULE_MAP = {
     'ep_loop/__init__.py': 'rtcore/__init__.py',
@@ -86,6 +86,7 @@ SCRIPT_MAP = {
     'scripts/evaluate_fastpath.py': 'scripts/run_eval_fast.py',
     'scripts/evaluate_benchmark_suite.py': 'scripts/run_bench.py',
     'scripts/evaluate_plain.py': 'scripts/run_plain.py',
+    'scripts/evaluate_frontier.py': 'scripts/run_curve.py',
     'scripts/screen_rad_opd_candidates.py': 'scripts/run_filter_m1.py',
     'scripts/screen_loopopd_data.py': 'scripts/run_filter_m2.py',
     'scripts/install_vllm026.sh': 'scripts/setup_serve_env.sh',
