@@ -1,14 +1,27 @@
 """Generate the manuscript's quantitative tables from validated observations only."""
 import argparse
 
-from paper_data import PAPER, ROOT, TRAJECTORY, read, require
+from paper_data import LOOP_EVAL, PAPER, ROOT, TRAJECTORY, read, require
 from report_suite import BENCHMARKS, NAMES, dynamic, mode_name
 
 ABBR = ['MATH','A24','A25','A26','AMC','Beyond','GPQA','Olymp.','HE']
-GROUPS = [name.replace('Ragged KV', 'Ragged').replace('-Loop', '') for name in NAMES.values()]
+DATASET_LABELS = {
+    'MATH-500': r'MATH-500$^*$',
+    'AIME2024': r'AIME24$^\dagger$',
+    'AIME2025': r'AIME25$^\dagger$',
+    'AIME2026': r'AIME26$^\dagger$',
+    'AMC23': r'AMC23$^\dagger$',
+    'BeyondAIME': 'BeyondAIME',
+    'GPQA-Diamond': 'GPQA-D',
+    'OlympiadBench': 'Olympiad',
+    'HumanEval': 'HumanEval',
+}
+GROUPS = [name.replace('Dense 4-Loop', 'Fixed-4')
+              .replace('Static 2-Loop', 'Fixed-2')
+              .replace('Ragged KV', 'Ragged') for name in NAMES.values()]
 SHORT = [name.replace('RAD-OPD','RAD').replace('Ragged 0.','.') for name in GROUPS]
 PAIRS = {'r10-b10':'Ragged .10', 'r40-b40':'Ragged .40',
-         'rstatic2-static2':'Static 2', 'rdense4-dense4':'Dense 4'}
+         'rstatic2-static2':'Fixed-2', 'rdense4-dense4':'Fixed-4'}
 
 
 def row(cells):
@@ -21,6 +34,82 @@ def table(command,header,rows,fmt=None):
     return '\n'.join([r'\newcommand{'+chr(92)+command+r'}{%',r'\begin{tabular}{'+pattern+'}',
                      r'\toprule',row(header),r'\midrule',*map(row,rows),r'\bottomrule',
                      r'\end{tabular}}',''])
+
+
+def loopopd_matched(audit):
+    math_r = audit['math']['loop96_static2']
+    require(math_r['count'] == 500, 'incomplete LoopOPD MATH')
+    suite_dir = LOOP_EVAL / 'benchmark_suite/static2'
+    settings = read(suite_dir / 'settings.json')
+    require(settings['max_new_tokens'] == 8192 and settings['max_loops'] == 2, 'LoopOPD HumanEval settings')
+    he_r = read(suite_dir / 'summary.json')['HumanEval']
+    require(he_r['questions'] == 164 and he_r['responses'] == 164, 'incomplete LoopOPD HumanEval')
+    return {
+        'MATH-500': {'p_at_1': math_r['correct'] / 500, 'length': math_r['length']},
+        'HumanEval': {'p_at_1': he_r['p_at_1'], 'length': he_r['response_tokens'] / he_r['responses']},
+    }
+
+
+def main_results_table(by_group, loop_f2):
+    modes = [('dense4', 'rdense4', False), ('static2', 'rstatic2', False),
+             ('b10', 'r10', True), ('b40', 'r40', True)]
+    def fmt_acc(val, best):
+        s = f'{val:.1f}'
+        return rf'\textbf{{{s}}}' if round(val, 1) >= round(best, 1) else s
+    def hcell(text, bar=False):
+        align = 'c|' if bar else 'c'
+        return rf'\multicolumn{{1}}{{{align}}}{{\begin{{tabular}}{{@{{}}c@{{}}}}{text}\end{{tabular}}}}'
+    lines = [
+        r'\newcommand{\MainResults}{%',
+        r'\begin{tabular}{c|l|rr|rr|rrr|rrr}',
+        r'\toprule',
+        (r'\multirow{2}{*}{\textbf{Dataset}} & \multicolumn{1}{c|}{\multirow{2}{*}{\textbf{Model}}} & '
+         r'\multicolumn{2}{c|}{\textbf{Fixed-4}} & '
+         r'\multicolumn{2}{c|}{\textbf{Fixed-2}} & '
+         r'\multicolumn{3}{c|}{\textbf{Ragged ($\tau=0.10$)}} & '
+         r'\multicolumn{3}{c}{\textbf{Ragged ($\tau=0.40$)}} \\'),
+        r'\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}',
+        ' & & ' + ' & '.join([
+            hcell(r'Acc\\(\%)'), hcell(r'Avg\\Tok', True),
+            hcell(r'Acc\\(\%)'), hcell(r'Avg\\Tok', True),
+            hcell(r'Acc\\(\%)'), hcell(r'Avg\\Loop'), hcell(r'Avg\\Tok', True),
+            hcell(r'Acc\\(\%)'), hcell(r'Avg\\Loop'), hcell(r'Avg\\Tok'),
+        ]) + r' \\',
+        r'\midrule',
+    ]
+    def block_rows(label, getter, loop_entry=None, include_loop=True):
+        nrows = 3 if include_loop else 2
+        orig_cells = [rf'\multirow{{{nrows}}}{{*}}{{\textbf{{{label}}}}}', 'Original']
+        loop_cells = ['', 'LoopOPD']
+        rad_cells = ['', 'RAD-OPD']
+        for base_k, rad_k, show_loop in modes:
+            b, r = getter(base_k), getter(rad_k)
+            ba, ra = 100 * b['p_at_1'], 100 * r['p_at_1']
+            la = 100 * loop_entry['p_at_1'] if (base_k == 'static2' and loop_entry) else None
+            best = max(x for x in (ba, ra, la) if x is not None)
+            orig_cells.append(fmt_acc(ba, best))
+            rad_cells.append(fmt_acc(ra, best))
+            if show_loop:
+                orig_cells.append(f"{b['depth']:.2f}")
+                rad_cells.append(f"{r['depth']:.2f}")
+            orig_cells.append(f"{b['length']:,.0f}")
+            rad_cells.append(f"{r['length']:,.0f}")
+            if include_loop:
+                if la is not None:
+                    loop_cells.extend([fmt_acc(la, best), f"{loop_entry['length']:,.0f}"])
+                else:
+                    loop_cells.extend(['--'] * (3 if show_loop else 2))
+        return [row(orig_cells), row(loop_cells), row(rad_cells)] if include_loop else [row(orig_cells), row(rad_cells)]
+    for bench in BENCHMARKS:
+        lines.extend(block_rows(DATASET_LABELS[bench], lambda k, b=bench: by_group[k][b],
+                                loop_entry=loop_f2.get(bench), include_loop=True))
+        lines.append(r'\midrule')
+    def macro_avg(k):
+        items = [by_group[k][b] for b in BENCHMARKS]
+        return {f: sum(x[f] for x in items) / len(items) for f in ('p_at_1', 'depth', 'length')}
+    lines.extend(block_rows('Average', macro_avg, include_loop=False))
+    lines.extend([r'\bottomrule', r'\end{tabular}}', ''])
+    return '\n'.join(lines)
 
 
 def overview(data,audit):
@@ -45,8 +134,7 @@ def overview(data,audit):
                 for bench in benches for fmt in fields]
     p1 = lambda r:f"{100*r['p_at_1']:.1f}"
     p4 = lambda r:f"{100*r['p_at_4']:.1f}"
-    output = table('MainResults',['Model and execution',*ABBR],
-                   [[title,*cells(k,[p1],BENCHMARKS)] for k,title in zip(NAMES,GROUPS,strict=True)])
+    output = main_results_table(by_group, loopopd_matched(audit))
     output += table('MultiSample',['Model',*ABBR[1:5]],
                     [[title,*cells(k,[p4],BENCHMARKS[1:5])] for k,title in zip(NAMES,SHORT,strict=True)])
     for label,metric in [('Depths',lambda r:f"{r['depth']:.3f}"),
@@ -86,28 +174,50 @@ def checkpoints(math):
             r = math.get(f'step{step}_{mode}')
             cells.append(f"{r['correct']/5:.1f}" if r else '')
         rows.append(cells)
-    return table('StepResults',['Step','.10 P@1','Loops','Cost','.40 P@1','Loops','Cost','Static 2','Dense 4'],rows)
+    return table('StepResults',['Step','.10 P@1','Loops','Cost','.40 P@1','Loops','Cost','Fixed-2','Fixed-4'],rows)
 
 
 def ablations(math):
-    rows = []
-    def add(title,key,tau):
-        entry = [title,tau]
-        r = math.get(key+'_tau_'+tau)
-        if r:
+    blocks = [
+        (r'Update 48 Ablations (Eval $\tau=0.10$)', '0.10', [
+            (r'\quad Four-Threshold, No-Detach (default)', 'original48'),
+            (r'\quad Four-Threshold, w/ Detach', 'detach48'),
+            (r'\quad Single-Threshold ($\tau=0.05$)', 'low48'),
+        ]),
+        (r'Update 96 Ablations (Eval $\tau=0.10$)', '0.10', [
+            (r'\quad Four-Threshold, 8K Cap (default)', 'step96'),
+            (r'\quad Eight-Threshold, 8K Cap', 'eight'),
+            (r'\quad Four-Threshold, 4K Cap', '4k'),
+        ]),
+        (r'Update 96 Ablations (Eval $\tau=0.40$)', '0.40', [
+            (r'\quad Four-Threshold, 8K Cap (default)', 'step96'),
+            (r'\quad Eight-Threshold, 8K Cap', 'eight'),
+            (r'\quad Four-Threshold, 4K Cap', '4k'),
+        ]),
+    ]
+    lines = [
+        r'\newcommand{\Ablations}{%',
+        r'\begin{tabular}{lrrrrrr}',
+        r'\toprule',
+        r'\textbf{Configuration} & \textbf{P@1 (\%)} & \textbf{Loops} & \textbf{Avg Tok} & \textbf{Cost} & \textbf{Limit (\%)} & \textbf{Repeat (\%)} \\',
+        r'\midrule',
+    ]
+    for bi, (title, tau, items) in enumerate(blocks):
+        if bi > 0:
+            lines.append(r'\midrule')
+        lines.append(rf'\multicolumn{{7}}{{l}}{{\textit{{{title}}}}} \\')
+        vals = [math[k + '_tau_' + tau]['correct'] / 5 for _, k in items]
+        best = max(vals)
+        for (label, key), p1 in zip(items, vals, strict=True):
+            r = math[key + '_tau_' + tau]
             f = r['finishes']
-            entry += [f"{r['correct']/5:.1f}",f"{r['depth']:.3f}",f"{r['length']:,.0f}",
-                      f"{r['cost']:,.0f}", f"{f.get('length',0)/5:.1f}",f"{f.get('repetition',0)/5:.1f}"]
-        else:
-            entry += ['']*6
-        rows.append(entry)
-    for name,key in [('48, four, No-Detach','original48'),('48, four, Detach','detach48'),
-                     ('48, fixed 0.05','low48')]:
-        add(name,key,'0.10')
-    for tau in ('0.10','0.40'):
-        for name,key in [('96, four, 8K','step96'),('96, eight, 8K','eight'),('96, four, 4K','4k')]:
-            add(name,key,tau)
-    return table('Ablations',['Training',r'$\tau$','P@1','Loops','Length','Cost','Limit','Repeat'],rows)
+            p1_s = rf'\textbf{{{p1:.1f}}}' if round(p1, 1) >= round(best, 1) else f'{p1:.1f}'
+            lines.append(row([
+                label, p1_s, f"{r['depth']:.3f}", f"{r['length']:,.0f}",
+                f"{r['cost']:,.0f}", f"{f.get('length', 0) / 5:.1f}", f"{f.get('repetition', 0) / 5:.1f}",
+            ]))
+    lines.extend([r'\bottomrule', r'\end{tabular}}', ''])
+    return '\n'.join(lines)
 
 
 def main():

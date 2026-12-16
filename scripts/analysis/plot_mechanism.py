@@ -15,7 +15,14 @@ from paper_data import (ORIG, PAPER, REF10, TRAJECTORY, math_rows, paired_ci, qu
 from plot_motivation import save
 import paper_style as ps
 
-COLORS = [ps.GREEN,ps.SAND,ps.BLUE,ps.PLUM]
+# Paul Tol High-Contrast / Bright Blue-Amber palette matched to fig_framework_kv.png
+BAR_YELLOW = '#DDAA33'       # Paul Tol High-Contrast deep golden-yellow
+BAR_YELLOW_EDGE = '#946B10'
+BAR_BLUE = '#4477AA'         # Paul Tol Bright steel-blue
+BAR_BLUE_EDGE = '#244A70'
+COLORS = [BAR_YELLOW, '#BDD6E8', '#6B9BC2', '#26537A']
+ORIG_LINE = ps.YELLOW_LINE
+RAD_LINE = ps.BLUE_DARK
 FINISH = ('stop','length','repetition')
 TRANSITIONS = [(False, True),(True, False),(True, True),(False, False)]
 
@@ -111,11 +118,12 @@ def transitions_plot(data,step):
 
 
 def detail_plot(data,step):
-    fig, axs = plt.subplots(2,3,figsize=(10.6,5.45),layout='constrained')
+    ps.apply_style(base_size=10.0, title_size=11.0, label_size=10.2)
+    fig, axs = plt.subplots(2,3,figsize=(10.6,5.25),layout='constrained')
     for i,(tau,row) in enumerate(data.items()):
         left,center,right = axs[i]
         for ax in axs[i]:
-            ps.style_axes(ax,grid_axis='y')
+            ps.style_box_axes(ax,grid_axis='y')
             ax.yaxis.set_major_formatter(PercentFormatter(decimals=0))
         for j, name in enumerate(['base','student']):
             model = row[name]
@@ -124,33 +132,63 @@ def detail_plot(data,step):
             bottom = np.zeros(5)
             for k,c in enumerate(COLORS):
                 heights = np.array([r['shares'][k] for r in levels])*100
-                left.bar(x,heights,width=.31,bottom=bottom,color=c)
+                left.bar(x,heights,width=.31,bottom=bottom,color=c,edgecolor='white',linewidth=0.4)
                 bottom += heights
-            color = ps.RED if not j else ps.BLUE
+            color = ORIG_LINE if not j else RAD_LINE
             marker = 'o' if not j else '^'
-            center.scatter(np.arange(1,6),[100*r['p1'] for r in levels],color=color,marker=marker,
-                           label='Ouro' if not j else f'Step {step}',s=32)
+            ls = '--' if not j else '-'
+            center.plot(np.arange(1,6),[100*r['p1'] for r in levels],color=color,marker=marker,
+                        linestyle=ls,linewidth=1.5,markersize=5.2,
+                        label='Original' if not j else 'RAD-OPD',zorder=3+j)
             positions = model['positions']
-            right.scatter(np.arange(1,9),[100*r['first'] for r in positions],marker=marker,
-                          color=color,facecolors='none' if not j else color,s=36,zorder=3-j)
+            right.plot(np.arange(1,9),[100*r['first'] for r in positions],marker=marker,
+                       color=color,linestyle=ls,linewidth=1.5,markersize=5.2,zorder=3+j)
             for k,r in enumerate(positions):
                 right.text(k+1,-10-10*j,str(r['n']),ha='center',fontsize=7.6,color=color)
         left.set_ylabel(rf'$\tau={tau}$')
         for ax in (left,center):
             ax.set_xticks(np.arange(1,6),[f"{r['level']}\n({r['n']})" for r in levels])
-            ax.set_ylim(0,105)
+            ax.set_ylim(0,106)
         right.set(ylim=(-25,80),yticks=[0,20,40,60,80],xticks=range(1,9))
         right.set_xlim(.5,8.5)
     axs[0,0].set_title('Exit shares by level')
     axs[0,1].set_title('Pass@1 by level')
-    axs[0,2].set_title('First-loop share by position')
+    axs[0,2].set_title('Loop-1 exit share by position')
     axs[1,0].set_xlabel('Level (questions)')
     axs[1,1].set_xlabel('Level (questions)')
     axs[1,2].set_xlabel('1,024-token bin (questions above)')
     from matplotlib.patches import Patch
     fig.legend(handles=[Patch(color=c,label=f'Loop {i+1}') for i,c in enumerate(COLORS)]
-               +axs[0,1].get_legend_handles_labels()[0],ncol=6,frameon=False,loc='outside upper center')
+               +axs[0,1].get_legend_handles_labels()[0],ncol=6,frameon=True,
+               edgecolor=ps.BORDER,loc='outside upper center',fontsize=9.2)
     save(fig,'fig_difficulty')
+
+
+def loop1_panel(data):
+    ps.apply_style(base_size=12.5, title_size=13.0, label_size=12.8)
+    fig, ax = plt.subplots(figsize=(3.05, 2.55), layout='constrained')
+    ps.style_box_axes(ax, grid_axis='y')
+    row = data['0.10']
+    x = np.arange(1, 9)
+    y_orig = np.array([100 * r['first'] for r in row['base']['positions']])
+    y_rad = np.array([100 * r['first'] for r in row['student']['positions']])
+    ax.fill_between(x, y_rad, y_orig, color=ps.BG_BLUE, alpha=0.85, zorder=1)
+    ax.plot(x, y_orig, color=ORIG_LINE, linestyle='--', linewidth=1.65, marker='o',
+            markersize=5.0, label='Original', zorder=3)
+    ax.plot(x, y_rad, color=ps.BLUE, linestyle='-', linewidth=1.75, marker='^',
+            markersize=5.4, label='RAD-OPD', zorder=4)
+    ax.annotate('', (5.0, y_orig[4] - 1.5), (5.0, y_rad[4] + 1.5),
+                arrowprops=dict(arrowstyle='<->', color=ps.SLATE, lw=1.05))
+    ax.text(5.18, 0.5 * (y_orig[4] + y_rad[4]), f'−{y_orig[4]-y_rad[4]:.0f} pp',
+            va='center', ha='left', color=ps.SLATE, fontsize=9.6)
+    ax.set(xlabel='Token bin (×1k)', ylabel='Loop-1 share (%)',
+           xlim=(0.6, 8.4), ylim=(15, 76))
+    ax.set_xticks(x)
+    ax.set_yticks([20, 40, 60])
+    ax.legend(loc='lower right', frameon=True, framealpha=0.95,
+              edgecolor=ps.BORDER, fontsize=9.4, handlelength=1.55,
+              borderpad=0.3, labelspacing=0.25)
+    save(fig, 'fig_analysis_loop1')
 
 
 def probe_plot(step):
@@ -184,32 +222,52 @@ def probe_plot(step):
                            original=orig['mean_kl'],student=trained['mean_kl'],change=delta.mean(),
                            ci95=np.quantile(samples,[.025,.975]).tolist(),lower_count=int((delta<0).sum())))
     (PAPER/'probe'/f'paired_step{step}.json').write_text(json.dumps(result,indent=2)+'\n')
-    fig,ax = plt.subplots(figsize=(5.6,2.6),layout='constrained')
-    ps.style_axes(ax,grid_axis='y')
-    for i,path in enumerate(paths):
-        groups = read(path/'summary.json')
-        ax.bar(np.arange(4)+(i-.5)*.35,[r['mean_kl'] for r in groups],width=.33,color=[ps.RED,ps.GREEN][i],
-               label='Ouro' if not i else f'Step {step}')
-    ax.set_xticks(np.arange(4),[f"{g['start']}–{g['end']}\n(n={g['questions']})" for g in groups])
-    ax.set(xlabel='Decode positions',ylabel='Mean KL (nats)')
-    ax.legend(ncol=2,frameon=False,loc='lower center',bbox_to_anchor=(.5,1.0))
-    save(fig,'fig_probe')
+
+    ps.apply_style(base_size=12.5, title_size=13.0, label_size=12.8)
+    fig, ax = plt.subplots(figsize=(3.05, 2.55), layout='constrained')
+    ps.style_box_axes(ax, grid_axis='y')
+    orig_vals = [r['mean_kl'] for r in summary[0]]
+    rad_vals = [r['mean_kl'] for r in summary[1]]
+    x = np.arange(4)
+    w = 0.36
+    b1 = ax.bar(x - w / 2, orig_vals, width=w, color=BAR_YELLOW, edgecolor=BAR_YELLOW_EDGE,
+                linewidth=0.75, label='Original', zorder=3)
+    b2 = ax.bar(x + w / 2, rad_vals, width=w, color=BAR_BLUE, edgecolor=BAR_BLUE_EDGE,
+                linewidth=0.75, label='RAD-OPD', zorder=3)
+    for bars, col in [(b1, BAR_YELLOW_EDGE), (b2, BAR_BLUE_EDGE)]:
+        for bar in bars:
+            h = bar.get_height()
+            ax.text(bar.get_x() + bar.get_width() / 2, h + 0.006, f'{h:.2f}',
+                    ha='center', va='bottom', fontsize=8.4, color=col)
+    ax.set_xticks(x, ['0–0.5k', '0.5–1k', '1–1.5k', '1.5–2k'], fontsize=10.2)
+    ax.set(xlabel='Decode position', ylabel='Mean KL (nats)', ylim=(0, 0.325))
+    ax.set_yticks([0.00, 0.10, 0.20, 0.30])
+    ax.legend(loc='upper right', ncol=2, frameon=True, framealpha=0.95,
+              edgecolor=ps.BORDER, fontsize=8.8, handlelength=1.1,
+              columnspacing=0.65, handletextpad=0.35, borderpad=0.28)
+    save(fig, 'fig_analysis_probe')
 
 
-def render(step):
+def render(step, from_cache=False):
     ps.apply_style()
-    data = {}
-    for tau,folder in [('0.10',REF10),('0.40',ORIG/'ragged')]:
-        mode = 'tau_'+tau
-        base, trained = math_rows(folder,mode), math_rows(TRAJECTORY[step]/mode,mode)
-        data[tau] = dict(base=breakdown(base),student=breakdown(trained),paired=compare(base,trained))
-    (PAPER/f'paired_step{step}.json').write_text(json.dumps(data,indent=2)+'\n')
-    transitions_plot(data,step)
+    cache = PAPER/f'paired_step{step}.json'
+    if from_cache and cache.exists():
+        data = read(cache)
+    else:
+        data = {}
+        for tau,folder in [('0.10',REF10),('0.40',ORIG/'ragged')]:
+            mode = 'tau_'+tau
+            base, trained = math_rows(folder,mode), math_rows(TRAJECTORY[step]/mode,mode)
+            data[tau] = dict(base=breakdown(base),student=breakdown(trained),paired=compare(base,trained))
+        cache.write_text(json.dumps(data,indent=2)+'\n')
     detail_plot(data,step)
+    loop1_panel(data)
     probe_plot(step)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--step',required=True,type=int,choices=TRAJECTORY)
-    render(parser.parse_args().step)
+    parser.add_argument('--from-cache',action='store_true')
+    args = parser.parse_args()
+    render(args.step, from_cache=args.from_cache)

@@ -18,6 +18,8 @@ build/
 dist/
 .ipynb_checkpoints/
 
+
+acl-style-files/humanize-ml-paper
 acl-style-files/img2pptx
 # Shared model links, local datasets, and downloaded third-party repositories.
 /models/*

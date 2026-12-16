@@ -1,40 +1,56 @@
-"""Unified editorial plotting style for all RAD-OPD paper figures.
-
-Directly matches the muted, journal-grade visual language of
-scripts/analysis/depth_performance.py and scripts/analysis/rollout_entropy.py.
-"""
+"""Unified plotting style matched to fig_framework_kv.pdf and ACL/EMNLP ref_paper layouts."""
 
 import matplotlib.pyplot as plt
 
-# Core editorial palette (exact hexes from depth_performance.py / rollout_entropy.py / training_metrics.py)
-BLUE = "#225B87"       # Steel blue (Base / Native / Teacher)
-RED = "#A03932"        # Muted terracotta crimson (Zero-train collapse / Loss / Backward grad)
-GREEN = "#18745C"      # Deep forest emerald (RAD-OPD Ours)
-SAGE = "#4E7869"       # Soft sage green (Secondary green / EOS / auxiliary)
-SAND = "#EDAC74"       # Warm apricot sand (Shaded gap / subtle warm fill)
-OCHRE = "#B87A3D"      # Muted ochre/bronze (Static 2 / Detach / RA)
-SLATE = "#596974"      # Neutral slate (Fixed baselines / secondary series)
-GRAY = "#8B9BA4"       # Light cool gray (Muted baselines / truncation)
-PLUM = "#6A4C7A"       # Muted plum (Offline KD / LoopOPD accent)
+# Framework-matched Blue & Yellow palette (Blue = good / RAD-OPD / full depth; Yellow = original / baseline)
+BLUE_DARK = "#245075"    # Deep steel-navy (strong RAD-OPD / Loop 4 / crisp bar edges)
+BLUE = "#457EAC"         # Crisp steel blue (primary good / RAD-OPD / Fixed / Native Full 4-Loop KV)
+BLUE_MID = "#669BC2"     # Medium sky-steel (secondary blue series / Loop 3)
+BLUE_LIGHT = "#C3DDF0"   # Soft ice-blue fill (Loop 2 / matches framework executed cells)
+NAVY = BLUE_DARK
 
-# Typography & structural chrome
-INK = "#172833"        # Primary text / labels
-SUBINK = "#425763"     # Subtitles / secondary annotations
-TICK = "#334550"       # Axis tick labels
-SPINE = "#26343D"      # Axis spines
-TICK_MARK = "#647580"  # Tick marks
-GRID = "#E8EDF0"       # Subtle gridlines
-BORDER = "#C6D0D6"     # Subtle box border
+YELLOW = "#F2CA52"       # Clean warm academic yellow (Original bar fill / Loop 1 shallow exit)
+YELLOW_LINE = "#D99B16"  # Rich golden-yellow (high-contrast line & marker for Original / comparison)
+YELLOW_DARK = "#A37008"  # Deep gold-ochre (crisp edge & text annotations for yellow bars)
+YELLOW_LIGHT = "#FDF4D7" # Pale cream-yellow highlight wash
 
-# Subtle paper washes for schematic diagrams
-BG_NEUTRAL = "#F8FAFB"
-BG_GREEN = "#EEF5F2"
-BG_BLUE = "#EFF4F8"
-BG_SAND = "#FBF3EB"
-BG_RED = "#F9F0EF"
+# Semantic aliases kept for compatibility across scripts
+TEAL = BLUE_MID
+TEAL_LIGHT = BLUE_LIGHT
+RED = YELLOW_LINE
+RED_LIGHT = YELLOW_LIGHT
+AMBER = YELLOW_LINE
+AMBER_BAR = YELLOW
+AMBER_DARK = YELLOW_DARK
+AMBER_LIGHT = YELLOW_LIGHT
+
+# Neutral chrome aliases
+GREEN = BLUE
+SAGE = BLUE_MID
+SAND = YELLOW
+OCHRE = YELLOW_LINE
+SLATE = "#627482"
+GRAY = "#95A4AF"
+PLUM = "#7A5B7A"
+
+# Typography & structural chrome (crisp boxed style matching ref_paper figures)
+INK = "#16242E"
+SUBINK = "#435562"
+TICK = "#2D3E4A"
+SPINE = "#2A3842"
+TICK_MARK = "#4A5A66"
+GRID = "#E6ECEF"
+BORDER = "#B8C5CE"
+
+# Subtle paper washes
+BG_NEUTRAL = "#F6F9FB"
+BG_GREEN = "#EBF5F6"
+BG_BLUE = "#EEF4F8"
+BG_SAND = "#FBF3E4"
+BG_RED = "#FAF0F1"
 
 
-def apply_style(base_size=10.0, title_size=11.8, label_size=10.5):
+def apply_style(base_size=10.5, title_size=11.5, label_size=11.0):
     plt.rcParams.update({
         "font.family": "STIXGeneral",
         "mathtext.fontset": "stix",
@@ -49,17 +65,24 @@ def apply_style(base_size=10.0, title_size=11.8, label_size=10.5):
         "ytick.color": TICK,
         "xtick.labelsize": base_size - 0.8,
         "ytick.labelsize": base_size - 0.8,
+        "legend.frameon": True,
+        "legend.framealpha": 0.94,
+        "legend.edgecolor": BORDER,
+        "legend.facecolor": "white",
     })
 
 
-def style_axes(ax, *, grid_axis="both"):
+def style_box_axes(ax, *, grid_axis="y"):
+    """Full-box axes matching ref_paper (EMNLP/ACL 2026) figure formatting."""
     if grid_axis:
-        ax.grid(axis=grid_axis, color=GRID, linewidth=0.75)
+        ax.grid(axis=grid_axis, color=GRID, linestyle="--", linewidth=0.65)
     ax.set_axisbelow(True)
-    ax.spines["top"].set_visible(False)
-    ax.spines["right"].set_visible(False)
-    ax.spines["left"].set_color(SPINE)
-    ax.spines["bottom"].set_color(SPINE)
-    ax.spines["left"].set_linewidth(0.9)
-    ax.spines["bottom"].set_linewidth(0.9)
-    ax.tick_params(direction="out", length=3, color=TICK_MARK, pad=4)
+    for side in ("top", "right", "left", "bottom"):
+        ax.spines[side].set_visible(True)
+        ax.spines[side].set_color(SPINE)
+        ax.spines[side].set_linewidth(0.85)
+    ax.tick_params(direction="out", length=2.8, width=0.8, color=SPINE, pad=2.5)
+
+
+def style_axes(ax, *, grid_axis="both"):
+    style_box_axes(ax, grid_axis=grid_axis)
