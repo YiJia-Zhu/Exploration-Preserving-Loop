@@ -25,7 +25,8 @@ def render(dest, preview):
     pairs = [p for p in report["pairs"] if p["student"] == p["base"]]
     pairs.sort(key=lambda p: (("bbh", "math", "bbh270").index(p["suite"]), ORDER.index(p["student"])))
     if not preview:
-        assert len(pairs) == 11 and len(report["groups"]) == 25
+        assert len(pairs) == 13 and len(report["groups"]) == 29
+        assert {p["student"] for p in pairs if p["suite"] == "math"} == set(ORDER)
     assert pairs and report["bootstrap_replicates"] == 10000
     plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 10,
                          "text.color": ps.INK, "axes.unicode_minus": False})
@@ -34,7 +35,7 @@ def render(dest, preview):
     fig = plt.figure(figsize=(12.5, height), facecolor="white")
     fig.text(.032, 1 - .37/height, "非 Thinking Ouro-1.4B  /  同一推理设置下的配对变化",
              fontsize=16, weight="bold")
-    fig.text(.032, 1 - .70/height, "RAD-OPD Step 48 减原始权重。准确率向右更好，解码轮数和总算量向左更省。",
+    fig.text(.032, 1 - .70/height, "RAD-OPD Step 48 减原始权重。准确率向右更好，解码轮数和总算量向左更省。MATH-500 的 0.10 和 0.40 为补测。",
              fontsize=10.2, color=ps.SUBINK)
     bottom, top = .98/height, 1 - 1.34/height
     table = fig.add_axes([.03, bottom, .95, top-bottom])

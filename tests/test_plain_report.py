@@ -2,6 +2,7 @@
 import numpy as np
 
 from scripts.analysis.report_plain import difference, draws, measurements, strongest
+from scripts.analysis import report_plain as report
 
 
 def test_question_resampling_is_stratified():
@@ -40,3 +41,27 @@ def test_strongest_measured_point_under_each_budget():
     assert strongest(base, student, "cost") == "c"
     assert strongest(base, point(1.79, 9999, 100), "depth") is None
     assert strongest({"a": base["a"]}, student, "depth") == "a"
+
+
+def test_math_budgets_wait_for_both_additional_thresholds(monkeypatch):
+    monkeypatch.setattr(report, "draws", lambda tasks, suite: np.ones((2, 1)))
+    groups = {}
+
+    def add(label, mode, accuracy, depth, cost):
+        summary = dict(p1=accuracy / 100, p4=None, depth=depth, cost=cost)
+        features = np.array([[accuracy, 0, depth, 1, cost]])
+        groups[label, "math", mode] = summary, [("math", "id", 0, 42)], ["math"], features
+
+    for mode in ("r20", "r30", "f2", "f4"):
+        add("base", mode, 40, 2, 2500)
+    add("s48", "r10", 25, 1.6, 2000)
+    add("s48", "r40", 53, 2.6, 3000)
+    assert report.compare(groups, "math") == ([], [])
+    add("base", "r10", 22, 1.5, 1900)
+    pairs, budgets = report.compare(groups, "math")
+    assert len(pairs) == 1 and not budgets
+    add("base", "r40", 49, 2.5, 2900)
+    pairs, budgets = report.compare(groups, "math")
+    assert {p["student"]: p["delta"]["p1"][0] for p in pairs} == {"r10": 3, "r40": 4}
+    assert len(budgets) == 4
+    assert all(b["base"] == b["student"] for b in budgets)

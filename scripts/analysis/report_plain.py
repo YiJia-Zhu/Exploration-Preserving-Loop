@@ -10,9 +10,11 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT / "ep_loop_runs/nonthinking_20261216"
+FULL_MODES = ("f2", "f4", "r10", "r20", "r30", "r40")
+ADDED_MATH = ("r10", "r40")
 MODES = {
-    "bbh": ("f2", "f4", "r10", "r20", "r30", "r40"),
-    "math": ("f2", "f4", "r20", "r30"),
+    "bbh": FULL_MODES,
+    "math": FULL_MODES,
     "dev": ("r20",),
     "bbh270": ("r20",),
 }
@@ -146,7 +148,7 @@ def table(groups, pairs, budgets, audits):
                      f"{s['p1']:.2%} | {p4} | {s['depth']:.3f} | {s['length']:,.1f} | {s['cost']:,.1f} | "
                      f"{s['finishes'].get('length', 0)/n:.2%} | {s['finishes'].get('repetition', 0)/n:.2%} | "
                      f"{s['missing']}（{s['missing']/n:.2%}） |")
-    lines += ["", "开发集和 BBH 独立复核均不计入正式评测。每条回答的算量包括 prefill 和实际解码。"
+    lines += ["", "MATH-500 的 0.10 与 0.40 是首轮结束后追加的探索性对照。开发集、BBH 独立复核和同卡复测单独计数。每条回答的算量包括 prefill 和实际解码。"
               "解码轮数按所有回答的解码 token 加权，排除 prefill 读出的首 token。", "",
               "### 训练导出核验", "", "各行是从训练开始到该步的累计值。冻结门逐参数核对，均与原始权重相同。", "",
               "| 步数 | 回答数 | 生成 token | 有效 token | 新题边界 | 复读停止 | 平均损失 |",
@@ -169,7 +171,7 @@ def table(groups, pairs, budgets, audits):
     if budgets:
         lines += ["", "### 同预算下的实测最优对照", "",
                   "每个基准的原始组全部验收后，分别取不超过学生实际解码轮数或每条回答算量的最高 P@1。"
-                  "仅比较实测点。差值按学生减原始计算，正值表示学生领先。此项属于探索性比较，区间固定选中的对照，未校正选点。", "",
+                  "仅比较实测点，MATH-500 含补测的 0.10 和 0.40。差值按学生减原始计算，准确率差为正表示学生领先。此项属于探索性比较，区间固定选中的对照，未校正选点。", "",
                   "| 基准 | Step 48 | 限制 | 原始最优 | ΔP@1（百分点） | Δ预算用量 |",
                   "|---|---|---|---|---:|---:|"]
         for pair in budgets:
@@ -221,22 +223,25 @@ def report(write=False, require_all=False, require_check=False):
             pairs.extend(p)
             budgets.extend(b)
     formal = [v[0] for k, v in groups.items() if k[1] in ("bbh", "math")]
+    added = [s for s in formal if s["suite"] == "math" and s["mode"] in ADDED_MATH]
     total = sum(s["answers"] for s in formal)
     dev = sum(k[1] == "dev" for k in groups)
     check = sum(k[1] == "bbh270" for k in groups)
     main_pairs = [p for p in pairs if p["suite"] != "bbh270"]
     if require_all:
-        assert (len(audits), len(formal), total, dev, len(main_pairs), len(budgets)) == (4, 20, 10480, 3, 12, 20)
+        assert (len(audits), len(formal), total, dev, len(main_pairs), len(budgets)) == (4, 24, 12480, 3, 14, 24)
+        assert len(added) == 4 and all(s["answers"] == 500 for s in added)
     if require_check:
         assert check == 2 and len(pairs) == len(main_pairs) + 1
         original = groups["base", "bbh", "r20"][1]
         independent = groups["base", "bbh270", "r20"][1]
         assert len(independent) == 1080 and not {r[1] for r in original} & {r[1] for r in independent}
-    progress = (f"已核验训练导出至 Step {audits[-1]['step']}/48。正式评测已验收 {len(formal)}/20 组，"
-                f"共 {total:,}/10,480 条。独立开发集 0.20 对照已验收 {dev}/3 组。"
+    progress = (f"已核验训练导出至 Step {audits[-1]['step']}/48。首轮已验收 {len(formal) - len(added)}/20 组，"
+                f"MATH-500 补测已验收 {len(added)}/4 组，共 {total:,}/12,480 条。独立开发集 0.20 对照已验收 {dev}/3 组。"
                 f"BBH 独立复核已验收 {check}/2 组。详见[逐组结果](docs/实验数据.md#非-thinking-逐组验收)。")
     if write:
         data = dict(groups=[v[0] for v in groups.values()], training=audits, pairs=pairs,
+                    added_math_groups=[f"{s['label']}/math/{s['mode']}" for s in added],
                     budgets=budgets, seed=SEED, bootstrap_replicates=REPS)
         temp = WORK / "summary.tmp"
         temp.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")

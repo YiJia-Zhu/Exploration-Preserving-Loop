@@ -87,7 +87,7 @@ def same_device():
 
 def main():
     report = json.loads((WORK / "summary.json").read_text())
-    assert len(report["groups"]) == 25
+    assert len(report["groups"]) == 29 and len(report["added_math_groups"]) == 4
     results = {}
     for suite, modes in MODES.items():
         if suite == "dev":
@@ -115,6 +115,9 @@ def main():
             pairs += [("s48/r30", "base/f4"), ("base/r30", "base/f4"), ("s48/r30", "s48/f4")]
         if "r10" in modes:
             pairs += [("s48/r10", "base/r20"), ("s48/r40", "base/f4")]
+        if suite == "math":
+            pairs += [("s48/r20", "base/r10"), ("base/r20", "base/r10"),
+                      ("s48/r40", "s48/f4"), ("base/r40", "base/f4"), ("s48/r30", "base/r40")]
         for left, right in pairs:
             estimate = difference(measures[left], measures[right], suite)
             diagnostics = paired(data[right], data[left])
