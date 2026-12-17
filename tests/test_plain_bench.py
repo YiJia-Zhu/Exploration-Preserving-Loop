@@ -81,3 +81,14 @@ def test_suite_pairing_rejects_different_seed():
     student[0]['seed']+=1
     with pytest.raises(AssertionError):
         compare_group(groups,'AIME2024')
+
+
+def test_identity_sensitivity_keeps_official_verdict(monkeypatch):
+    from scripts.analysis import report_plain_bench as report
+    original = [dict(id='a', parsed='f(x)=x', target='$f(n)=n$', correct=False),
+                dict(id='b', parsed='f(x)=1', target='$f(n)=n$', correct=False)]
+    monkeypatch.setattr(report, 'compare_group', lambda data,name: data)
+    alt = report.identity_sensitivity({'base/r40': (original,['H100'])})
+    assert alt['changes'] == {'base/r40': ['a']}
+    assert [x['correct'] for x in alt['groups']['base/r40'][0]] == [True, False]
+    assert not any(x['correct'] for x in original)

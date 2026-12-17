@@ -97,6 +97,20 @@ def identity_function(text):
     return m[1] if m and m[1] != m[2] else None
 
 
+def identity_sensitivity(group):
+    """Recompute the affected comparisons without changing the official scores."""
+    rescored, edits = {}, {}
+    for key, (records, hosts) in group.items():
+        cases = [r['id'] for r in records if not r['correct'] and identity_function(r['target'])
+                 and identity_function(r['parsed']) == identity_function(r['target'])]
+        if cases:
+            edits[key] = cases
+        rescored[key] = ([dict(r, correct=True) if r['id'] in cases else r for r in records], hosts)
+    if not edits:
+        return {}
+    return dict(changes=edits, groups=compare_group(rescored, 'OlympiadBench'))
+
+
 def audit_scores(chunk, summary, questions, prompts, ns):
     # Scores follow the frozen input order even when the backend finishes out of order.
     expected = [(p, i) for p in prompts for i in range(ns)]
@@ -200,7 +214,7 @@ def compile_results(work=WORK, complete=True):
     questions = dict(zip(plan['ids'], source, strict=True))
     assert len(source) == len(set(plan['ids'].values())) == 1266
     assert all(q['id'] == plan['ids'][k] for k,q in questions.items())
-    review = {}
+    review, sensitivity = {}, {}
     assert read(LONG/'train/summary.json')['completed_updates'] == 128
     assert sorted(int(p.name[7:]) for p in (LONG/'train/checkpoints').glob('update_*')) == list(STEPS[1:])
     math = {}
@@ -219,6 +233,8 @@ def compile_results(work=WORK, complete=True):
                 if value:
                     group[label+'/'+mode] = value
         suites[name] = compare_group(group,name) if group else {}
+        if name == 'OlympiadBench' and len(group) == 8:
+            sensitivity = identity_sensitivity(group)
     n_sweep = sum(g['answers'] for g in sweep.values())
     n_bench = sum(g['answers'] for groups in suites.values() for g in groups.values())
     if complete:
@@ -228,7 +244,7 @@ def compile_results(work=WORK, complete=True):
         assert sum(v['count'] for v in state.values()) == 13248
         assert n_bench+n_sweep-8000 == 29248
     return dict(sweep=sweep,suites=suites,math_answers=n_sweep,benchmark_answers=n_bench,
-                score_review=review,
+                score_review=review, identity_sensitivity=sensitivity,
                 paired_replicates=REPS,seed=SEED)
 
 
