@@ -38,3 +38,16 @@ def test_loss_omits_question_marker():
     batch = [({'id':'test'},0,x),({'id':'test'},1,y)]
     kept, lengths, repetitions = select_training_prefixes(batch,True)
     assert kept==batch[:1] and lengths==[1] and not repetitions
+
+
+def test_frozen_benchmark_block():
+    import pytest
+    from scripts.evaluate_plain import block_shape
+    row = dict(id='a', prompt='text', prompt_sha256='abc')
+    assert block_shape('long4', [row], 'sha', 'sha') == (16384, 4, 1)
+    assert block_shape('long1', [row], 'sha', 'sha') == (16384, 1, 1)
+    assert block_shape('code', [row], 'sha', 'sha') == (8192, 1, 1)
+    assert block_shape('math', [row], None, 'sha') == (8192, 1, 500)
+    for inputs, expected in (([], 'sha'), ([row], None), ([row], 'wrong'), ([dict(row, answer='x')], 'sha')):
+        with pytest.raises(ValueError):
+            block_shape('long1', inputs, expected, 'sha')
