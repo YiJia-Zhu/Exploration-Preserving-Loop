@@ -75,6 +75,7 @@ bash push_both.sh --push
 | `scripts/train_rltt.py` | `scripts/run_train_m4.py` |
 | `scripts/evaluate_stage_distillation.py` | `scripts/run_eval.py` |
 | `scripts/evaluate_plain.py` | `scripts/run_plain.py` |
+| `scripts/evaluate_paired_blocks.py` | `scripts/run_blocks.py` |
 | `scripts/evaluate_fastpath.py` | `scripts/run_eval_fast.py` |
 | `scripts/evaluate_benchmark_suite.py` | `scripts/run_bench.py` |
 | `scripts/screen_rad_opd_candidates.py` | `scripts/run_filter_m1.py` |
@@ -110,6 +111,7 @@ bash push_both.sh --push
 | `ep_loop/fastpath/ra_training.py` | `rtcore/engine/train_m3.py` |
 | `ep_loop/fastpath/rltt_training.py` | `rtcore/engine/train_m4.py` |
 | `ep_loop/fastpath/rlt_actor.py` | `rtcore/engine/dyn_rpc.py` |
+| `ep_loop/fastpath/entropy_exit.py` | `rtcore/engine/score_gate.py` |
 | `ep_loop/fastpath/rlt_rollout.py` | `rtcore/engine/dyn_gen.py` |
 | `ep_loop/fastpath/rlt_server.py` | `rtcore/engine/dyn_srv.py` |
 | `ep_loop/fastpath/actor.py` | `rtcore/engine/worker_rpc.py` |

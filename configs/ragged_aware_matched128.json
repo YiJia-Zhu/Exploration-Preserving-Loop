@@ -1,0 +1,30 @@
+{
+  "extends": "ragged_aware.json",
+  "run_name": "ra_matched128_20261217",
+  "data": {
+    "train_path": "ep_loop_runs/baselines/loopopd_static2_short8k_step48_20261211/data/short_train_8k.jsonl",
+    "expected_examples": 603,
+    "prompt_sampling": "sequential"
+  },
+  "optimization": {
+    "updates": 128,
+    "gradient_clip_norm": 10
+  },
+  "rollout": {
+    "max_new_tokens": 8192
+  },
+  "evaluation": {
+    "samples_per_problem": 1,
+    "ragged_thresholds": [0.10, 0.40]
+  },
+  "ragged_aware": {
+    "reference_logs": [
+      "ep_loop_runs/rad_opd_dapo_teacher_filter_20261129/teacher_responses.jsonl",
+      "ep_loop_runs/rad_opd_screening_128/teacher_responses.jsonl",
+      "ep_loop_runs/rad_opd_screening_256/teacher_responses.jsonl",
+      "ep_loop_runs/rad_opd_screening_512/teacher_responses.jsonl",
+      "ep_loop_runs/rad_opd_screening_686/teacher_responses.jsonl",
+      "ep_loop_runs/rad_opd_screening_788/teacher_responses.jsonl"
+    ]
+  }
+}

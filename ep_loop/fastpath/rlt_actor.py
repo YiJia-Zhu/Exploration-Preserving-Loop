@@ -39,7 +39,8 @@ class RltActor(VllmActor):
     def __init__(self, model, gpu, log_path, *, loops, max_model_len, eager=False,
                  max_num_seqs=None, max_num_batched_tokens=None, prefill_chunk_size=None,
                  attention_backend='triton', async_scheduling=False, prefix_caching=False,
-                 python_bin=None, kv_block_size=None, dtype=None, kv_cache_memory_bytes=None):
+                 python_bin=None, kv_block_size=None, dtype=None, kv_cache_memory_bytes=None,
+                 entropy_limit=None):
         checkout = Path(__file__).resolve().parents[2] / 'external/vllm-rlt'
         if python_bin is None and not (checkout / 'vllm_rlt').is_dir():
             raise FileNotFoundError(f'Clone InferMatrixLab/vllm-rlt into {checkout}')
@@ -53,6 +54,7 @@ class RltActor(VllmActor):
             ('--prefill-chunk-size', prefill_chunk_size),
             ('--kv-block-size', kv_block_size),
             ('--kv-cache-memory-bytes', kv_cache_memory_bytes),
+            ('--entropy-limit', entropy_limit),
             ('--dtype', dtype),
         ):
             if value is not None:
