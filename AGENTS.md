@@ -28,6 +28,8 @@ Ragged KV 的实际执行轮数取早退轮次。vLLM-RLT 把退出轮的 KV 值
 3. 教师在同一段学生输出上用满四轮打分，直接使用第四轮分布，外推权重 `w=0`。学生沿实际退出轨迹重放，深轮读取早退 token 的退出轮 KV，复用路径保留梯度。
 4. 在学生实际退出轮对齐教师，以全词表 Reverse KL `KL(学生 || 教师)` 更新学生。损失先按回答内的有效 token 平均，再按有效回答等权平均。正式训练 96 步，每 16 步导出模型，每步更新可恢复的 `latest`。[默认配置](configs/rad_opd.json)
 
+同一实验延长训练时，默认从该轨迹的 `checkpoints/latest` 恢复模型、优化器、学习率调度和随机状态，从下一步继续。顺序采样追加题目时，核对已用题目的内容、提示、顺序和训练配置，确认下一批起点为已完成步数乘每步题数。若整池哈希变化导致恢复被拒，先解决追加数据的兼容校验并验证恢复点，保留哈希检查。不要自行从头重训。
+
 ## 入口与结果口径
 
 - BBH 数据准备和评测用 `scripts/prepare_ragged_bbh.py`、`scripts/reproduce_ragged_bbh.py`。本机 BBH 两个引擎都用显存比例 `0.90`，各取默认 `max_num_seqs`，脚本每批最多 8 条，关闭投机解码。vLLM-RLT 和训练依赖在 `.venv`，官方 vLLM 在 `ep_loop_envs/vllm026`。[环境说明](docs/core_environment.md) · [吞吐记录](docs/runtime_timing.md)
