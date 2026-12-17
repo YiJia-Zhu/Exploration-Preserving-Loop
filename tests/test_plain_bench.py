@@ -50,6 +50,23 @@ def test_bootstrap_units_are_whole_questions():
         matrix(data,4)
 
 
+def test_review_uses_frozen_reference_without_changing_grades():
+    from ep_loop.reproducibility import sample_seed
+    from scripts.analysis.report_plain_bench import audit_scores, identity_function
+    assert identity_function('$f(n)=n$') == identity_function('f(m) = m') == 'f'
+    assert not any(identity_function(x) for x in ('f(n)=n-1', 'f(m)=n', 'f(n)=an', None))
+    q = dict(id='real', benchmark='OlympiadBench', answer='$f(n)=n$')
+    p = dict(id='q0000', prompt_sha256='a'*64)
+    r = dict(id=q['id'], sample=0, prompt_sha256=p['prompt_sha256'], parsed='f(m) = m',
+             correct=False, seed=sample_seed(42, p['prompt_sha256'], 0))
+    summary = dict(suite=q['benchmark'], warnings=[dict(id=q['id'], sample=0, warnings=['compare'])])
+    case, = audit_scores([r], summary, {p['id']:q}, [p], 1)
+    assert case['identity_missed'] and case['warnings'] == ['compare']
+    assert not r['correct'] and r['target'] == q['answer']
+    with pytest.raises(AssertionError):
+        audit_scores([dict(r,id='different')], summary, {p['id']:q}, [p], 1)
+
+
 def test_suite_pairing_rejects_different_seed():
     from scripts.analysis.report_plain_bench import compare_group
     data = [dict(id=k, task='AIME2024', target=str(k), sample=i, seed=k*4+i,

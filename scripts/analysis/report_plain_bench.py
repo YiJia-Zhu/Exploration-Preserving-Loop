@@ -1,8 +1,9 @@
 """Regenerate the long-run MATH sweep and nine-benchmark report from verified samples."""
 import argparse
-from collections import defaultdict
+from collections import Counter
 import json
 from pathlib import Path
+import re
 import sys
 
 import numpy as np
@@ -14,6 +15,7 @@ from scripts.analysis.report_plain import measurements, difference, method, REPS
 from scripts.analysis.score_plain_bench import read, rows, save, summarize
 from scripts.evaluate_benchmark_suite import DEFAULT_BENCHMARKS, FOUR_SAMPLES, DATASETS, file_digest
 from scripts.analysis.prepare_plain_bench import WEIGHTS
+from ep_loop.reproducibility import sample_seed
 
 WORK = ROOT / 'ep_loop_runs/plainbench_20261217'
 LONG = ROOT / 'ep_loop_runs/plain128_20261216'
@@ -88,7 +90,36 @@ def read_first_gpu(path):
         return json.loads(stream.readline())['gpu']['uuid']
 
 
-def suite_group(work, plan, state, name, label, mode):
+def identity_function(text):
+    """Recognize only literal single-variable identities for a separate sensitivity check."""
+    s = re.sub(r'\s+', '', str(text)).strip('$')
+    m = re.fullmatch(r'([a-z])\(([a-z])\)=\2', s)
+    return m[1] if m and m[1] != m[2] else None
+
+
+def audit_scores(chunk, summary, questions, prompts, ns):
+    # Scores follow the frozen input order even when the backend finishes out of order.
+    expected = [(p, i) for p in prompts for i in range(ns)]
+    alerts = {(a['id'], a['sample']): a['warnings'] for a in summary['warnings']}
+    cases = []
+    for r, (p, i) in zip(chunk, expected, strict=True):
+        q = questions[p['id']]
+        assert q['benchmark'] == summary['suite']
+        assert (r['id'], r['sample']) == (q['id'], i)
+        assert r['prompt_sha256'] == p['prompt_sha256']
+        assert r['seed'] == sample_seed(42, p['prompt_sha256'], i)
+        r.update(task=q['benchmark'], target=q['answer'])
+        warning = alerts.pop((r['id'], i), [])
+        identity = identity_function(q['answer']) if r['task'] == 'OlympiadBench' else None
+        match = bool(identity and not r['correct'] and identity_function(r['parsed']) == identity)
+        if warning or match:
+            cases.append(dict(id=r['id'], sample=i, parsed=r['parsed'], target=r['target'],
+                              correct=r['correct'], identity_missed=match, warnings=warning))
+    assert not alerts
+    return cases
+
+
+def suite_group(work, plan, state, questions, review, name, label, mode):
     result, hosts = [], []
     for key, job in plan['jobs'].items():
         b = plan['blocks'][job['block']]
@@ -102,8 +133,9 @@ def suite_group(work, plan, state, name, label, mode):
         chunk = rows(folder/'scores.jsonl')
         assert len(chunk) == job['answers']
         assert all(summary[k] == v for k,v in summarize(chunk,b['samples']).items())
-        for r in chunk:
-            r.update(task=name,target=r['id'])
+        prompts = work/'input'/(job['block']+'.jsonl')
+        assert file_digest(prompts) == b['sha256']
+        review[key] = audit_scores(chunk, summary, questions, rows(prompts), b['samples'])
         result.extend(chunk)
         hosts.append(state[key]['host'])
     return result, sorted(set(hosts))
@@ -143,6 +175,8 @@ def compare_group(data, name):
             if s[metric] is not None:
                 assert np.isclose(vals[0],s[metric]*(100 if metric.startswith('p') else 1))
         summaries[key] = dict(**s, hosts=hosts)
+        if name == 'HumanEval':
+            summaries[key]['test_results'] = dict(Counter(r['result'] for r in records))
     for key,s in summaries.items():
         if key.startswith('base/'):
             continue
@@ -162,6 +196,11 @@ def compile_results(work=WORK, complete=True):
     plan, state = read(work/'plan.json'), read(work/'state.json')
     assert set(plan['jobs']) == set(state) and len(state) == 80
     assert plan['questions_sha256'] == file_digest(work/'suite/questions.jsonl')
+    source = rows(work/'suite/questions.jsonl')
+    questions = dict(zip(plan['ids'], source, strict=True))
+    assert len(source) == len(set(plan['ids'].values())) == 1266
+    assert all(q['id'] == plan['ids'][k] for k,q in questions.items())
+    review = {}
     assert read(LONG/'train/summary.json')['completed_updates'] == 128
     assert sorted(int(p.name[7:]) for p in (LONG/'train/checkpoints').glob('update_*')) == list(STEPS[1:])
     math = {}
@@ -176,18 +215,20 @@ def compile_results(work=WORK, complete=True):
         group = {}
         for label in WEIGHTS:
             for mode in MODES:
-                value = suite_group(work,plan,state,name,label,mode)
+                value = suite_group(work,plan,state,questions,review,name,label,mode)
                 if value:
                     group[label+'/'+mode] = value
         suites[name] = compare_group(group,name) if group else {}
     n_sweep = sum(g['answers'] for g in sweep.values())
     n_bench = sum(g['answers'] for groups in suites.values() for g in groups.values())
     if complete:
+        assert set(review) == set(state)
         assert len(sweep) == 40 and all(len(g)==8 for g in suites.values())
         assert n_sweep == 20000 and n_bench == 17248
         assert sum(v['count'] for v in state.values()) == 13248
         assert n_bench+n_sweep-8000 == 29248
     return dict(sweep=sweep,suites=suites,math_answers=n_sweep,benchmark_answers=n_bench,
+                score_review=review,
                 paired_replicates=REPS,seed=SEED)
 
 
