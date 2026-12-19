@@ -22,9 +22,9 @@ from scripts.evaluate_benchmark_suite import file_digest, select_gpus
 def validate(block):
     assert set(block) == {'hashes', 'mode', 'threshold', 'context', 'cap', 'slots', 'jobs'}
     mode, tau, cap = block['mode'], block['threshold'], block['cap']
-    assert mode in ('f2', 'f4', 'r', 'h') and cap in (8192, 16384)
-    assert block['slots'] in (3, 4, 6, 8)
-    if mode in ('f2', 'f4'):
+    assert mode in ('f2', 'f3', 'f4', 'r', 'h') and cap in (8192, 16384)
+    assert block['slots'] in (3, 4, 6, 8) or (mode == 'f3' and block['slots'] == 12)
+    if mode.startswith('f'):
         assert tau is None
     else:
         assert math.isfinite(tau) and tau >= 0 and (mode == 'h' or tau <= 1)

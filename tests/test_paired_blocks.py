@@ -47,6 +47,12 @@ def test_block_identity_and_resumption(tmp_path):
         with pytest.raises(AssertionError):
             validate(dict(b,**changed))
     j = request(q,b)
+    fixed = dict(b, mode='f3', threshold=None, slots=12, context=19347, cap=16384)
+    validate(fixed)
+    assert request(q, fixed) == dict(j, min_loops=3, exit_threshold=1., max_new_tokens=16384)
+    for change in (dict(mode='f5'), dict(threshold=.1), dict(slots=0)):
+        with pytest.raises(AssertionError):
+            validate(dict(fixed, **change))
     h = request(q,dict(b,mode='h',threshold=2.3))
     assert h == dict(j,exit_threshold=.5) and j['exit_threshold'] == .6
     line = json.dumps(dict(id=1,sample=0,seed=j['seed'])).encode()+b'\n'
