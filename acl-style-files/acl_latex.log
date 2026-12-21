@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.4.28)  16 DEC 2026 21:25
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2026.4.28)  19 DEC 2026 12:44
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -258,7 +258,7 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 2
 Package hyperref Info: Option `colorlinks' set `true' on input line 305.
 )
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/times.sty
-Package: times 2020/03/25 PSNFSS-v9.3 (SPQR) 
+Package: times 2020/03/25 PSNFSS-v9.3 (SPQR)
 )
 (/usr/share/texlive/texmf-dist/tex/latex/base/latexsym.sty
 Package: latexsym 1998/08/17 v2.2e Standard LaTeX package (lasy symbols)
@@ -441,74 +441,83 @@ Package: subcaption 2020/10/07 v1.3j Sub-captions (AR)
 \c@subfigure=\count306
 \c@subtable=\count307
 )
+(/usr/share/texlive/texmf-dist/tex/latex/enumitem/enumitem.sty
+Package: enumitem 2019/06/20 v3.9 Customized lists
+\labelindent=\skip59
+\enit@outerparindent=\dimen189
+\enit@toks=\toks29
+\enit@inbox=\box54
+\enit@count@id=\count308
+\enitdp@description=\count309
+)
 (/usr/share/texlive/texmf-dist/tex/latex/algorithms/algorithm.sty
 Package: algorithm 2009/08/24 v0.1 Document Style `algorithm' - floating enviro
 nment
 
 (/usr/share/texlive/texmf-dist/tex/latex/float/float.sty
 Package: float 2001/11/08 v1.3d Float enhancements (AL)
-\c@float@type=\count308
-\float@exts=\toks29
-\float@box=\box54
-\@float@everytoks=\toks30
-\@floatcapt=\box55
+\c@float@type=\count310
+\float@exts=\toks30
+\float@box=\box55
+\@float@everytoks=\toks31
+\@floatcapt=\box56
 )
 (/usr/share/texlive/texmf-dist/tex/latex/base/ifthen.sty
 Package: ifthen 2020/11/24 v1.1c Standard LaTeX ifthen package (DPC)
 )
-\@float@every@algorithm=\toks31
-\c@algorithm=\count309
+\@float@every@algorithm=\toks32
+\c@algorithm=\count311
 )
 (/usr/share/texlive/texmf-dist/tex/latex/algorithms/algorithmic.sty
 Package: algorithmic 2009/08/24 v0.1 Document Style `algorithmic'
-\c@ALC@unique=\count310
-\c@ALC@line=\count311
-\c@ALC@rem=\count312
-\c@ALC@depth=\count313
-\ALC@tlm=\skip59
-\algorithmicindent=\skip60
+\c@ALC@unique=\count312
+\c@ALC@line=\count313
+\c@ALC@rem=\count314
+\c@ALC@depth=\count315
+\ALC@tlm=\skip60
+\algorithmicindent=\skip61
 )
 (./observations.tex)
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def
 File: l3backend-pdftex.def 2022-01-12 L3 backend support: PDF output (pdfTeX)
-\l__color_backend_stack_int=\count314
-\l__pdf_internal_box=\box56
+\l__color_backend_stack_int=\count316
+\l__pdf_internal_box=\box57
 )
 (./acl_latex.aux)
 \openout1 = `acl_latex.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 22.
-LaTeX Font Info:    ... okay on input line 22.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 36.
+LaTeX Font Info:    ... okay on input line 36.
 
 (/usr/share/texlive/texmf-dist/tex/context/base/mkii/supp-pdf.mkii
 [Loading MPS to PDF converter (version 2006.09.02).]
-\scratchcounter=\count315
-\scratchdimen=\dimen189
-\scratchbox=\box57
-\nofMPsegments=\count316
-\nofMParguments=\count317
-\everyMPshowfont=\toks32
-\MPscratchCnt=\count318
-\MPscratchDim=\dimen190
-\MPnumerator=\count319
-\makeMPintoPDFobject=\count320
-\everyMPtoPDFconversion=\toks33
+\scratchcounter=\count317
+\scratchdimen=\dimen190
+\scratchbox=\box58
+\nofMPsegments=\count318
+\nofMParguments=\count319
+\everyMPshowfont=\toks33
+\MPscratchCnt=\count320
+\MPscratchDim=\dimen191
+\MPnumerator=\count321
+\makeMPintoPDFobject=\count322
+\everyMPtoPDFconversion=\toks34
 ) (/usr/share/texlive/texmf-dist/tex/latex/epstopdf-pkg/epstopdf-base.sty
 Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
 Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
@@ -525,7 +534,7 @@ e
 * paper: a4paper
 * layout: <same size as paper>
 * layoutoffset:(h,v)=(0.0pt,0.0pt)
-* modes: heightrounded 
+* modes: heightrounded
 * h-part:(L,W,R)=(71.13188pt, 455.24411pt, 71.13188pt)
 * v-part:(T,H,B)=(71.13188pt, 702.78308pt, 71.13188pt)
 * \paperwidth=597.50787pt
@@ -556,7 +565,7 @@ Package caption Info: Begin \AtBeginDocument code.
 Package caption Info: float package is loaded.
 Package caption Info: hyperref package is loaded.
 Package caption Info: End \AtBeginDocument code.
-Package hyperref Info: Link coloring ON on input line 22.
+Package hyperref Info: Link coloring ON on input line 36.
 (/usr/share/texlive/texmf-dist/tex/latex/hyperref/nameref.sty
 Package: nameref 2021-04-02 v2.47 Cross-referencing by name of section
 
@@ -566,28 +575,28 @@ Package: refcount 2019/12/15 v3.6 Data extraction from label references (HO)
 (/usr/share/texlive/texmf-dist/tex/generic/gettitlestring/gettitlestring.sty
 Package: gettitlestring 2019/12/15 v1.6 Cleanup title references (HO)
 )
-\c@section@level=\count321
+\c@section@level=\count323
 )
-LaTeX Info: Redefining \ref on input line 22.
-LaTeX Info: Redefining \pageref on input line 22.
-LaTeX Info: Redefining \nameref on input line 22.
+LaTeX Info: Redefining \ref on input line 36.
+LaTeX Info: Redefining \pageref on input line 36.
+LaTeX Info: Redefining \nameref on input line 36.
 
 (./acl_latex.out) (./acl_latex.out)
 \@outlinefile=\write3
 \openout3 = `acl_latex.out'.
 
-LaTeX Info: Redefining \microtypecontext on input line 22.
-Package microtype Info: Applying patch `item' on input line 22.
-Package microtype Info: Applying patch `toc' on input line 22.
-Package microtype Info: Applying patch `eqnum' on input line 22.
-Package microtype Info: Applying patch `footnote' on input line 22.
+LaTeX Info: Redefining \microtypecontext on input line 36.
+Package microtype Info: Applying patch `item' on input line 36.
+Package microtype Info: Applying patch `toc' on input line 36.
+Package microtype Info: Applying patch `eqnum' on input line 36.
+Package microtype Info: Applying patch `footnote' on input line 36.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 22.
+LaTeX Info: Redefining \showhyphens on input line 36.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
@@ -600,16 +609,16 @@ Package: upquote 2012/04/19 v1.3 upright-quote and grave-accent glyphs in verba
 tim
 )
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-cmr.cfg
-File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman 
+File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman
 (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+lasy on input line 23
+LaTeX Font Info:    Trying to load font information for U+lasy on input line 37
 .
 
 (/usr/share/texlive/texmf-dist/tex/latex/base/ulasy.fd
 File: ulasy.fd 1998/08/17 v2.2e LaTeX symbol font definitions
 )
-LaTeX Font Info:    Trying to load font information for U+msa on input line 23.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 37.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd
@@ -618,7 +627,7 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 23.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 37.
 
 
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd
@@ -627,80 +636,159 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 (/usr/share/texlive/texmf-dist/tex/latex/microtype/mt-msb.cfg
 File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 )
-<figures/fig_motivation_math.pdf, id=84, 220.18213pt x 184.04712pt>
+<figures/fig_motivation_math.pdf, id=96, 231.26399pt x 196.5744pt>
 File: figures/fig_motivation_math.pdf Graphic file (type pdf)
 <use figures/fig_motivation_math.pdf>
-Package pdftex.def Info: figures/fig_motivation_math.pdf  used on input line 36
+Package pdftex.def Info: figures/fig_motivation_math.pdf  used on input line 66
 .
-(pdftex.def)             Requested size: 106.2569pt x 88.81902pt.
-<figures/fig_motivation_bbh.pdf, id=85, 220.18213pt x 184.04712pt>
+(pdftex.def)             Requested size: 106.2569pt x 90.32033pt.
+<figures/fig_motivation_bbh.pdf, id=97, 231.26399pt x 196.5744pt>
 File: figures/fig_motivation_bbh.pdf Graphic file (type pdf)
 <use figures/fig_motivation_bbh.pdf>
-Package pdftex.def Info: figures/fig_motivation_bbh.pdf  used on input line 43.
+Package pdftex.def Info: figures/fig_motivation_bbh.pdf  used on input line 73.
 
-(pdftex.def)             Requested size: 106.2569pt x 88.81902pt.
+(pdftex.def)             Requested size: 106.2569pt x 90.32033pt.
+LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 78
+.
 
-Underfull \vbox (badness 1953) has occurred while \output is active []
+(/usr/share/texlive/texmf-dist/tex/latex/inconsolata/t1zi4.fd
+File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
+)
+LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
+(Font)              scaled to size 10.0pt on input line 78.
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `zi4' (encoding: T1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
+Underfull \hbox (badness 10000) in paragraph at lines 78--78
+[]\T1/ptm/m/n/10 (+20) Figure 1: |Ac-cu-racy col-lapse of un-trained
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 78--78
+\T1/ptm/m/n/10 (+20) Ouro un-der Ragged KV. (a) On MATH-500
+ []
+
+
+Underfull \vbox (badness 6204) has occurred while \output is active []
 
  [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map}
 
 
 
  <./figures/fig_motivation_math.pdf> <./figures/fig_motivation_bbh.pdf>]
+LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 9
+6.
 
-pdfTeX warning: pdflatex (file ./figures/fig_framework_kv.pdf): PDF inclusion: 
-found PDF version <1.7>, but at most version <1.5> allowed
-<figures/fig_framework_kv.pdf, id=151, 1263.56062pt x 601.58755pt>
-File: figures/fig_framework_kv.pdf Graphic file (type pdf)
-<use figures/fig_framework_kv.pdf>
-Package pdftex.def Info: figures/fig_framework_kv.pdf  used on input line 95.
-(pdftex.def)             Requested size: 455.24411pt x 216.74576pt.
-LaTeX Font Info:    Trying to load font information for T1+zi4 on input line 10
-1.
-(/usr/share/texlive/texmf-dist/tex/latex/inconsolata/t1zi4.fd
-File: t1zi4.fd 2018/01/14 T1/zi4 (Inconsolata)
+(/usr/share/texlive/texmf-dist/tex/latex/psnfss/ts1ptm.fd
+File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 )
+Underfull \vbox (badness 6477) has occurred while \output is active []
+
 LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 10.95pt on input line 101.
-Package microtype Info: Loading generic protrusion settings for font family
-(microtype)             `zi4' (encoding: T1).
-(microtype)             For optimal results, create family-specific settings.
-(microtype)             See the microtype manual for details.
- [2]
-Underfull \hbox (badness 1308) in paragraph at lines 125--126
-\T1/ptm/m/n/10.95 (+20) Be-yondAIME (100) ([][]ByteDance Seed[][], [][]2025[][]
-),
+(Font)              scaled to size 10.95pt on input line 108.
+
+Underfull \hbox (badness 10000) in paragraph at lines 108--113
+[]\T1/ptm/m/n/10.95 (+20) We eval-u-ate RAD-OPD on
  []
 
-[3 <./figures/fig_framework_kv.pdf>]
-Underfull \hbox (badness 1062) in paragraph at lines 154--155
-[]\T1/ptm/m/n/10.95 (+20) Relative to orig-i-nal Fixed-4, the same stu-
+
+Underfull \hbox (badness 10000) in paragraph at lines 108--113
+\T1/zi4/m/n/10.95 Ouro-1.4B-Thinking \T1/ptm/m/n/10.95 (+20) across MATH-500
+ []
+
+
+Underfull \hbox (badness 2617) in paragraph at lines 108--113
+\T1/ptm/m/n/10.95 (+20) im-proves low-threshold early exit across all
+ []
+
+
+Underfull \hbox (badness 1215) in paragraph at lines 108--113
+\T1/ptm/m/n/10.95 (+20) length, and higher-threshold base-lines gov-ern
+ []
+
+
+Underfull \hbox (badness 2903) in paragraph at lines 108--113
+\T1/ptm/m/n/10.95 (+20) the accuracy-cost trade-off (\T1/ptm/m/it/10.95 (+20) c
+f. \T1/ptm/m/n/10.95 (+20) Sec-tion [][]5.2[][]).
+ []
+
+
+Underfull \hbox (badness 1874) in paragraph at lines 108--113
+\T1/ptm/m/n/10.95 (+20) exit-depth strat-i-fi-ca-tion show that RAD-OPD
+ []
+
+
+Underfull \hbox (badness 1221) in paragraph at lines 108--113
+\T1/ptm/m/n/10.95 (+20) de-spite frozen gate weights (\T1/ptm/m/it/10.95 (+20)
+cf. \T1/ptm/m/n/10.95 (+20) Sec-tion [][]5.3[][]).
+ []
+
+
+Underfull \hbox (badness 1565) in paragraph at lines 108--113
+\T1/ptm/m/n/10.95 (+20) Third, con-trolled ab-la-tions iso-late reused-KV
+ []
+
+<figures/fig_framework_kv.pdf, id=172, 1263.56062pt x 601.58755pt>
+File: figures/fig_framework_kv.pdf Graphic file (type pdf)
+<use figures/fig_framework_kv.pdf>
+Package pdftex.def Info: figures/fig_framework_kv.pdf  used on input line 119.
+(pdftex.def)             Requested size: 386.96027pt x 184.23206pt.
+[2] [3 <./figures/fig_framework_kv.pdf>]
+Underfull \hbox (badness 6428) in paragraph at lines 183--186
+\T1/ptm/m/n/10.95 (+20) This sec-tion presents RAD-OPD, a cache-
  []
 
 [4]
-Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \hbox (badness 10000) in paragraph at lines 238--242
+\T1/ptm/b/n/10.95 (+20) Models and se-lec-tion. \T1/ptm/m/n/10.95 (+20) We test
 
- [5]
-<figures/fig_analysis_probe.pdf, id=320, 220.18213pt x 184.04712pt>
-File: figures/fig_analysis_probe.pdf Graphic file (type pdf)
-<use figures/fig_analysis_probe.pdf>
-Package pdftex.def Info: figures/fig_analysis_probe.pdf  used on input line 176
-.
-(pdftex.def)             Requested size: 106.2569pt x 88.81902pt.
-<figures/fig_analysis_loop1.pdf, id=321, 220.18213pt x 184.04712pt>
-File: figures/fig_analysis_loop1.pdf Graphic file (type pdf)
-<use figures/fig_analysis_loop1.pdf>
-Package pdftex.def Info: figures/fig_analysis_loop1.pdf  used on input line 183
-.
-(pdftex.def)             Requested size: 106.2569pt x 88.81902pt.
-
-Underfull \hbox (badness 5008) in paragraph at lines 192--193
- []\T1/ptm/b/n/10.95 (+20) Fixed-prefix cache probe.[] \T1/ptm/m/n/10.95 (+20) 
-To iso-late KV-
  []
 
 
-Underfull \hbox (badness 7326) in paragraph at lines 194--195
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [5]
+Underfull \hbox (badness 10000) in paragraph at lines 261--266
+[]\T1/ptm/b/n/10.95 (+20) RAD-OPD sub-stan-tially im-proves low-
+ []
+
+
+Underfull \hbox (badness 2495) in paragraph at lines 261--266
+\T1/ptm/m/n/10.95 (+20) zero (Ta-ble [][]4[][]), while ex-e-cut-ing 0.24--0.51
+ []
+
+
+Underfull \hbox (badness 1082) in paragraph at lines 293--296
+[]\T1/ptm/b/n/10.95 (+20) Additional com-par-isons. \T1/ptm/m/n/10.95 (+20) On
+MATH-500,
+ []
+
+<figures/fig_analysis_probe.pdf, id=412, 220.18213pt x 184.04712pt>
+File: figures/fig_analysis_probe.pdf Graphic file (type pdf)
+<use figures/fig_analysis_probe.pdf>
+Package pdftex.def Info: figures/fig_analysis_probe.pdf  used on input line 305
+.
+(pdftex.def)             Requested size: 106.2569pt x 88.81902pt.
+<figures/fig_analysis_loop1.pdf, id=413, 220.18213pt x 184.04712pt>
+File: figures/fig_analysis_loop1.pdf Graphic file (type pdf)
+<use figures/fig_analysis_loop1.pdf>
+Package pdftex.def Info: figures/fig_analysis_loop1.pdf  used on input line 312
+.
+(pdftex.def)             Requested size: 106.2569pt x 88.81902pt.
+
+Underfull \hbox (badness 1097) in paragraph at lines 322--327
+\T1/ptm/m/n/10.95 (+20) a-rate KV-substitution sen-si-tiv-ity from text di-
+ []
+
+
+Underfull \hbox (badness 1762) in paragraph at lines 322--327
+\T1/ptm/m/n/10.95 (+20) is 0.223, 0.239, 0.248, and 0.182 nats, de-
+ []
+
+
+Underfull \hbox (badness 7326) in paragraph at lines 322--327
 \T1/ptm/m/n/10.95 (+20) in-ter-vals $\OT1/cmr/m/n/10.95 [\OMS/cmsy/m/n/10.95 ^^
 @\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 235\OML/cmm/m/it/1
 0.95 ; \OMS/cmsy/m/n/10.95 ^^@\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr
@@ -710,70 +798,115 @@ m/it/10.95 ; \OMS/cmsy/m/n/10.95 ^^@\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\O
 T1/cmr/m/n/10.95 138]$\T1/ptm/m/n/10.95 (+20) ,
  []
 
-[6 <./figures/fig_analysis_probe.pdf> <./figures/fig_analysis_loop1.pdf>]
-<figures/fig_steps_acc.pdf, id=356, 241.86311pt x 169.59311pt>
+
+Underfull \hbox (badness 1661) in paragraph at lines 322--327
+\OT1/cmr/m/n/10.95 [\OMS/cmsy/m/n/10.95 ^^@\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10
+.95 :\OT1/cmr/m/n/10.95 290\OML/cmm/m/it/10.95 ; \OMS/cmsy/m/n/10.95 ^^@\OT1/cm
+r/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 129]$\T1/ptm/m/n/10.95 (+2
+0) , and $\OT1/cmr/m/n/10.95 [\OMS/cmsy/m/n/10.95 ^^@\OT1/cmr/m/n/10.95 0\OML/c
+mm/m/it/10.95 :\OT1/cmr/m/n/10.95 187\OML/cmm/m/it/10.95 ; \OMS/cmsy/m/n/10.95
+^^@\OT1/cmr/m/n/10.95 0\OML/cmm/m/it/10.95 :\OT1/cmr/m/n/10.95 084]$ \T1/ptm/m/
+n/10.95 (+20) nats).
+ []
+
+[6]
+<figures/fig_steps_acc.pdf, id=424, 241.86311pt x 169.59311pt>
 File: figures/fig_steps_acc.pdf Graphic file (type pdf)
 <use figures/fig_steps_acc.pdf>
-Package pdftex.def Info: figures/fig_steps_acc.pdf  used on input line 227.
-(pdftex.def)             Requested size: 147.95294pt x 103.74405pt.
-<figures/fig_steps_depth.pdf, id=357, 241.86311pt x 169.59311pt>
+Package pdftex.def Info: figures/fig_steps_acc.pdf  used on input line 332.
+(pdftex.def)             Requested size: 122.91785pt x 86.18855pt.
+<figures/fig_steps_depth.pdf, id=425, 241.86311pt x 169.59311pt>
 File: figures/fig_steps_depth.pdf Graphic file (type pdf)
 <use figures/fig_steps_depth.pdf>
-Package pdftex.def Info: figures/fig_steps_depth.pdf  used on input line 234.
-(pdftex.def)             Requested size: 147.95294pt x 103.74405pt.
-<figures/fig_steps_cost.pdf, id=358, 241.86311pt x 169.59311pt>
+Package pdftex.def Info: figures/fig_steps_depth.pdf  used on input line 339.
+(pdftex.def)             Requested size: 122.91785pt x 86.18855pt.
+<figures/fig_steps_cost.pdf, id=426, 241.86311pt x 169.59311pt>
 File: figures/fig_steps_cost.pdf Graphic file (type pdf)
 <use figures/fig_steps_cost.pdf>
-Package pdftex.def Info: figures/fig_steps_cost.pdf  used on input line 241.
-(pdftex.def)             Requested size: 147.95294pt x 103.74405pt.
-
-[7] (./acl_latex.bbl
-LaTeX Font Info:    Font shape `T1/zi4/m/n' will be
-(Font)              scaled to size 10.0pt on input line 32.
-
+Package pdftex.def Info: figures/fig_steps_cost.pdf  used on input line 346.
+(pdftex.def)             Requested size: 122.91785pt x 86.18855pt.
+ [7 <./figures/fig_analysis_probe.pdf> <./figures/fig_analysis_loop1.pdf>]
+(./acl_latex.bbl [8 <./figures/fig_steps_acc.pdf> <./figures/fig_steps_depth.pd
+f> <./figures/fig_steps_cost.pdf>]
 Underfull \hbox (badness 1117) in paragraph at lines 29--33
 \T1/ptm/m/n/10 (+20) pe-ti-tion sat-u-ra-tion.  [][]$\T1/zi4/m/n/10 https : / /
  huggingface . co /
  []
 
-[8 <./figures/fig_steps_acc.pdf> <./figures/fig_steps_depth.pdf> <./figures/fig
-_steps_cost.pdf>]) [9
+[9]) [10
 
 ]
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 266.
- [10
+put line 408.
 
-]
-<figures/fig_difficulty.pdf, id=517, 765.82063pt x 377.57036pt>
+Underfull \hbox (badness 1325) in paragraph at lines 429--436
+\T1/ptm/m/n/10.95 (+20) three con-tigu-ous train-ing seg-ments con-tribute
+ []
+
+<figures/fig_difficulty.pdf, id=663, 765.82063pt x 377.57036pt>
 File: figures/fig_difficulty.pdf Graphic file (type pdf)
 <use figures/fig_difficulty.pdf>
-Package pdftex.def Info: figures/fig_difficulty.pdf  used on input line 337.
+Package pdftex.def Info: figures/fig_difficulty.pdf  used on input line 461.
 (pdftex.def)             Requested size: 455.24411pt x 224.44685pt.
-<figures/fig_training_dynamics.pdf, id=518, 765.80869pt x 357.49512pt>
+<figures/fig_training_dynamics.pdf, id=664, 765.80869pt x 357.49512pt>
 File: figures/fig_training_dynamics.pdf Graphic file (type pdf)
 <use figures/fig_training_dynamics.pdf>
-Package pdftex.def Info: figures/fig_training_dynamics.pdf  used on input line 
-344.
+Package pdftex.def Info: figures/fig_training_dynamics.pdf  used on input line
+468.
 (pdftex.def)             Requested size: 455.24411pt x 212.52403pt.
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
  [11
 
-] [12] [13 <./figures/fig_difficulty.pdf> <./figures/fig_training_dynamics.pdf>
-] [14
+]
+[12 <./figures/fig_difficulty.pdf> <./figures/fig_training_dynamics.pdf>]
+(./supplement.tex [13
+
+] [14] [15
+
+]
+<figures/fig_budget.pdf, id=763, 614.295pt x 220.42351pt>
+File: figures/fig_budget.pdf Graphic file (type pdf)
+<use figures/fig_budget.pdf>
+Package pdftex.def Info: figures/fig_budget.pdf  used on input line 64.
+(pdftex.def)             Requested size: 423.37369pt x 151.91748pt.
+
+Underfull \vbox (badness 4254) has occurred while \output is active []
+
+ [16
+
+ <./figures/fig_budget.pdf>]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [17
+
+]
+Underfull \hbox (badness 1043) in paragraph at lines 148--148
+[]\T1/ptm/m/n/10 (+20) Table 18: |[]Non-Thinking Pass@4 (%) for AIME,
+ []
+
+
+Underfull \vbox (badness 1983) has occurred while \output is active []
+
+) [18
+
+]
+[19
 
 
 ] (./acl_latex.aux)
 Package rerunfilecheck Info: File `acl_latex.out' has not changed.
-(rerunfilecheck)             Checksum: 5D4FD4BA778841B5F8BDC6641C8A1B79;2611.
- ) 
+(rerunfilecheck)             Checksum: 69D0340ACA2B63AA731D5C337439CA06;4169.
+ )
 Here is how much of TeX's memory you used:
- 16243 strings out of 478287
- 259330 string characters out of 5849289
- 639075 words of memory out of 5000000
- 33719 multiletter control sequences out of 15000+600000
- 525541 words of font info for 316 fonts, out of 8000000 for 9000
+ 16807 strings out of 478287
+ 268566 string characters out of 5849289
+ 667492 words of memory out of 5000000
+ 34200 multiletter control sequences out of 15000+600000
+ 534144 words of font info for 352 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,15n,78p,1129b,671s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 75i,17n,78p,1006b,650s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}{/usr/share/texliv
 e/texmf-dist/fonts/enc/dvips/inconsolata/i4-t1-0.enc}</usr/share/texlive/texmf-
 dist/fonts/type1/public/inconsolata/Inconsolata-zi4r.pfb></usr/share/texlive/te
@@ -787,16 +920,15 @@ cmr7.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb
 ></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr9.pfb></usr/s
 hare/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/t
 exlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy6.pfb></usr/share/texlive/
-texmf-dist/fonts/type1/public/amsfonts/cm/cmsy7.pfb></usr/share/texlive/texmf-d
-ist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-dist/fon
-ts/type1/public/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type
-1/urw/helvetic/uhvb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/
-utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></us
-r/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on acl_latex.pdf (14 pages, 591775 bytes).
+texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/share/texlive/texmf-d
+ist/fonts/type1/public/amsfonts/cm/cmsy9.pfb></usr/share/texlive/texmf-dist/fon
+ts/type1/urw/helvetic/uhvb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw
+/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.p
+fb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
+Output written on acl_latex.pdf (19 pages, 646713 bytes).
 PDF statistics:
- 698 PDF objects out of 1000 (max. 8388607)
- 530 compressed objects within 6 object streams
- 103 named destinations out of 1000 (max. 500000)
- 46275 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 927 PDF objects out of 1000 (max. 8388607)
+ 742 compressed objects within 8 object streams
+ 122 named destinations out of 1000 (max. 500000)
+ 56560 words of extra memory for PDF output out of 61914 (max. 10000000)
 

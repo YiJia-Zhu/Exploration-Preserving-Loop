@@ -18,7 +18,9 @@
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \citation{dehghani2019universal,geiping2025huginn,zhu2025ouro}
-\citation{mishra2026ragged}
+\citation{zhu2025ouro}
+\citation{geiping2025huginn,mishra2026ragged}
+\citation{zhu2025ouro,wang2026loopopd}
 \@LN@col{1}
 \@LN{0}{0}
 \@LN{1}{0}
@@ -45,7 +47,6 @@
 \@LN{22}{0}
 \@LN{23}{0}
 \@LN{24}{0}
-\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
 \@LN{25}{0}
 \@LN{26}{0}
 \@LN{27}{0}
@@ -55,6 +56,8 @@
 \@LN{31}{0}
 \@LN{32}{0}
 \@LN{33}{0}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
 \@LN{34}{0}
 \@LN{35}{0}
 \@LN{36}{0}
@@ -63,15 +66,15 @@
 \@LN{39}{0}
 \@LN{40}{0}
 \@LN{41}{0}
+\@LN{42}{0}
 \@LN@col{2}
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{fig:motivation_math}{{1a}{1}{MATH-500\relax }{figure.caption.1}{}}
 \newlabel{sub@fig:motivation_math}{{a}{1}{MATH-500\relax }{figure.caption.1}{}}
 \newlabel{fig:motivation_bbh}{{1b}{1}{BBH\relax }{figure.caption.1}{}}
 \newlabel{sub@fig:motivation_bbh}{{b}{1}{BBH\relax }{figure.caption.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Untrained Ouro. (a) MATH-500 with the Thinking model: Fixed-2 and Ragged KV at $\tau =0.10$ use nearly the same mean decode depth. (b) BBH with the non-Thinking model: Native Ouro KV executes four loops at every position, whereas Ragged KV averages 1.60--2.27 decode loops across the same five thresholds.\relax }}{1}{figure.caption.1}\protected@file@percent }
-\newlabel{fig:motivation}{{1}{1}{Untrained Ouro. (a) MATH-500 with the Thinking model: Fixed-2 and Ragged KV at $\tau =0.10$ use nearly the same mean decode depth. (b) BBH with the non-Thinking model: Native Ouro KV executes four loops at every position, whereas Ragged KV averages 1.60--2.27 decode loops across the same five thresholds.\relax }{figure.caption.1}{}}
-\@LN{42}{0}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Accuracy collapse of untrained Ouro under Ragged KV. (a) On MATH-500 (\texttt  {Ouro-1.4B-Thinking}), Ragged KV at $\tau =0.10$ averages 1.99 loops yet trails Fixed-2 by 35.4 points. (b) On BBH (\texttt  {Ouro-1.4B}), Native Ouro KV executes all four loops at each threshold, whereas Ragged KV averages 1.45--4.00 loops across ten thresholds and degrades sharply at low $\tau $.\relax }}{1}{figure.caption.1}\protected@file@percent }
+\newlabel{fig:motivation}{{1}{1}{Accuracy collapse of untrained Ouro under Ragged KV. (a) On MATH-500 (\texttt {Ouro-1.4B-Thinking}), Ragged KV at $\tau =0.10$ averages 1.99 loops yet trails Fixed-2 by 35.4 points. (b) On BBH (\texttt {Ouro-1.4B}), Native Ouro KV executes all four loops at each threshold, whereas Ragged KV averages 1.45--4.00 loops across ten thresholds and degrades sharply at low $\tau $.\relax }{figure.caption.1}{}}
 \@LN{43}{0}
 \@LN{44}{0}
 \@LN{45}{0}
@@ -96,21 +99,26 @@
 \@LN{64}{0}
 \@LN{65}{0}
 \@LN{66}{0}
-\citation{banino2021pondernet,geiping2025huginn,bae2025mor,zhu2025ouro}
+\citation{dehghani2019universal,banino2021pondernet,geiping2025huginn,bae2025mor,zhu2025ouro}
 \citation{schuster2022calm}
+\citation{geiping2025huginn}
+\citation{schwethelm2026cdb}
+\citation{yang2026flashloop}
+\citation{zhao2026swiftloop}
+\citation{cho2026loopserve}
 \citation{mishra2026ragged}
-\citation{ross2011dagger}
-\citation{agarwal2024gkd}
-\citation{gu2024minillm}
-\citation{wang2026loopopd}
-\citation{yu2025dapo}
+\citation{wu2026halting}
+\citation{song2026adaponder}
+\citation{wei2026dmo}
+\citation{seo2026fluent}
+\citation{bae2025mor}
+\citation{monea2026shared,licakova2026kvreplay,conchello2026melt}
+\citation{you2026tah2}
 \@LN@col{1}
 \@LN{67}{1}
 \@LN{68}{1}
 \@LN{69}{1}
 \@LN{70}{1}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Adaptive depth.}{2}{section*.2}\protected@file@percent }
 \@LN{71}{1}
 \@LN{72}{1}
 \@LN{73}{1}
@@ -121,7 +129,6 @@
 \@LN{78}{1}
 \@LN{79}{1}
 \@LN{80}{1}
-\@writefile{toc}{\contentsline {paragraph}{Distillation on student prefixes.}{2}{section*.3}\protected@file@percent }
 \@LN{81}{1}
 \@LN{82}{1}
 \@LN{83}{1}
@@ -136,21 +143,17 @@
 \@LN{92}{1}
 \@LN{93}{1}
 \@LN{94}{1}
-\@writefile{toc}{\contentsline {section}{\numberline {3}Execution and measurement}{2}{section.3}\protected@file@percent }
-\newlabel{sec:prelim}{{3}{2}{Execution and measurement}{section.3}{}}
 \@LN{95}{1}
 \@LN{96}{1}
 \@LN{97}{1}
 \@LN{98}{1}
 \@LN{99}{1}
-\newlabel{eq:exit_rule}{{1}{2}{Execution and measurement}{equation.3.1}{}}
 \@LN{100}{1}
 \@LN{101}{1}
 \@LN{102}{1}
 \@LN{103}{1}
 \@LN{104}{1}
 \@LN{105}{1}
-\@writefile{toc}{\contentsline {paragraph}{Cache policies.}{2}{section*.4}\protected@file@percent }
 \@LN{106}{1}
 \@LN{107}{1}
 \@LN{108}{1}
@@ -158,20 +161,17 @@
 \@LN{110}{1}
 \@LN{111}{1}
 \@LN{112}{1}
-\@LN@col{2}
 \@LN{113}{1}
-\newlabel{eq:ragged_kv}{{2}{2}{Cache policies}{equation.3.2}{}}
 \@LN{114}{1}
 \@LN{115}{1}
 \@LN{116}{1}
 \@LN{117}{1}
+\@LN@col{2}
 \@LN{118}{1}
 \@LN{119}{1}
-\@writefile{toc}{\contentsline {paragraph}{Cost.}{2}{section*.5}\protected@file@percent }
 \@LN{120}{1}
 \@LN{121}{1}
 \@LN{122}{1}
-\newlabel{eq:cost}{{3}{2}{Cost}{equation.3.3}{}}
 \@LN{123}{1}
 \@LN{124}{1}
 \@LN{125}{1}
@@ -182,10 +182,7 @@
 \@LN{130}{1}
 \@LN{131}{1}
 \@LN{132}{1}
-\@writefile{toc}{\contentsline {section}{\numberline {4}RAD-OPD}{2}{section.4}\protected@file@percent }
-\newlabel{sec:method}{{4}{2}{RAD-OPD}{section.4}{}}
 \@LN{133}{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Training prompts and rollouts}{2}{subsection.4.1}\protected@file@percent }
 \@LN{134}{1}
 \@LN{135}{1}
 \@LN{136}{1}
@@ -193,6 +190,8 @@
 \@LN{138}{1}
 \@LN{139}{1}
 \@LN{140}{1}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{2}{section.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{2}{Related Work}{section.2}{}}
 \@LN{141}{1}
 \@LN{142}{1}
 \@LN{143}{1}
@@ -205,35 +204,32 @@
 \@LN{150}{1}
 \@LN{151}{1}
 \@LN{152}{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Replay and teacher alignment}{2}{subsection.4.2}\protected@file@percent }
 \@LN{153}{1}
 \@LN{154}{1}
 \@LN{155}{1}
-\citation{hendrycks2021math,lightman2024verify}
-\citation{bytedance2025beyondaime}
-\citation{rein2024gpqa}
-\citation{he2024olympiadbench}
-\citation{chen2021humaneval}
-\citation{suzgun2023bbh}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Top, four decode positions with readout depths 2, 3, 2 and 4. Native Ouro computes 16 KV states. Ragged KV computes 11 distinct states and vLLM-RLT copies the exit states into the remaining five slots. Bottom, the student samples at four thresholds and replays the recorded exits. The frozen teacher scores each prefix at full depth. The teacher reads a complete four-loop history of the same text.\relax }}{3}{figure.caption.6}\protected@file@percent }
-\newlabel{fig:framework}{{2}{3}{Top, four decode positions with readout depths 2, 3, 2 and 4. Native Ouro computes 16 KV states. Ragged KV computes 11 distinct states and vLLM-RLT copies the exit states into the remaining five slots. Bottom, the student samples at four thresholds and replays the recorded exits. The frozen teacher scores each prefix at full depth. The teacher reads a complete four-loop history of the same text.\relax }{figure.caption.6}{}}
+\@LN{156}{1}
+\@LN{157}{1}
+\@LN{158}{1}
+\@LN{159}{1}
+\@LN{160}{1}
+\@LN{161}{1}
+\@LN{162}{1}
+\@LN{163}{1}
+\@LN{164}{1}
+\@LN{165}{1}
+\@LN{166}{1}
+\@LN{167}{1}
+\citation{ross2011dagger}
+\citation{agarwal2024gkd}
+\citation{gu2024minillm}
+\citation{oneill2026lla}
+\citation{wang2026loopopd}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Overview of RAD-OPD. Top: across four decode positions with depths $(2,3,2,4)$, Native Ouro computes 16 KV states, whereas Ragged KV computes 11 states and copies exit states into the five deeper slots. Bottom: the student samples rollouts at four thresholds, replays exits with differentiable Ragged KV reuse, and aligns predictions with a frozen four-loop teacher reading complete per-loop KV.\relax }}{3}{figure.caption.2}\protected@file@percent }
+\newlabel{fig:framework}{{2}{3}{Overview of RAD-OPD. Top: across four decode positions with depths $(2,3,2,4)$, Native Ouro computes 16 KV states, whereas Ragged KV computes 11 states and copies exit states into the five deeper slots. Bottom: the student samples rollouts at four thresholds, replays exits with differentiable Ragged KV reuse, and aligns predictions with a frozen four-loop teacher reading complete per-loop KV.\relax }{figure.caption.2}{}}
 \@LN@col{1}
-\@LN{156}{2}
-\@LN{157}{2}
-\@LN{158}{2}
-\@LN{159}{2}
-\@LN{160}{2}
-\@LN{161}{2}
-\@LN{162}{2}
-\@LN{163}{2}
-\@LN{164}{2}
-\@LN{165}{2}
-\@LN{166}{2}
-\@LN{167}{2}
 \@LN{168}{2}
 \@LN{169}{2}
 \@LN{170}{2}
-\newlabel{eq:loss}{{5}{3}{Replay and teacher alignment}{equation.4.5}{}}
 \@LN{171}{2}
 \@LN{172}{2}
 \@LN{173}{2}
@@ -241,20 +237,16 @@
 \@LN{175}{2}
 \@LN{176}{2}
 \@LN{177}{2}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Experiments}{3}{section.5}\protected@file@percent }
 \@LN{178}{2}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Protocol}{3}{subsection.5.1}\protected@file@percent }
 \@LN{179}{2}
 \@LN{180}{2}
 \@LN{181}{2}
-\@LN@col{2}
 \@LN{182}{2}
 \@LN{183}{2}
 \@LN{184}{2}
 \@LN{185}{2}
 \@LN{186}{2}
 \@LN{187}{2}
-\@writefile{toc}{\contentsline {paragraph}{Selection.}{3}{section*.7}\protected@file@percent }
 \@LN{188}{2}
 \@LN{189}{2}
 \@LN{190}{2}
@@ -269,8 +261,8 @@
 \@LN{199}{2}
 \@LN{200}{2}
 \@LN{201}{2}
+\@LN@col{2}
 \@LN{202}{2}
-\@writefile{toc}{\contentsline {paragraph}{Tasks and sampling.}{3}{section*.8}\protected@file@percent }
 \@LN{203}{2}
 \@LN{204}{2}
 \@LN{205}{2}
@@ -279,34 +271,39 @@
 \@LN{208}{2}
 \@LN{209}{2}
 \@LN{210}{2}
-\citation{kwon2023vllm}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Preliminaries}{3}{section.3}\protected@file@percent }
+\newlabel{sec:prelim}{{3}{3}{Preliminaries}{section.3}{}}
+\@LN{211}{2}
+\@LN{212}{2}
+\@LN{213}{2}
+\@LN{214}{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Adaptive Halting and Cache Policies}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:prelim-cache}{{3.1}{3}{Adaptive Halting and Cache Policies}{subsection.3.1}{}}
+\@LN{215}{2}
+\@LN{216}{2}
+\@LN{217}{2}
+\@LN{218}{2}
+\@LN{219}{2}
+\@LN{220}{2}
+\@LN{221}{2}
+\newlabel{eq:exit_rule}{{1}{3}{Adaptive Halting and Cache Policies}{equation.3.1}{}}
+\@LN{222}{2}
+\@LN{223}{2}
+\@LN{224}{2}
+\@LN{225}{2}
+\@LN{226}{2}
+\@LN{227}{2}
+\@LN{228}{2}
+\@LN{229}{2}
+\@LN{230}{2}
+\citation{yu2025dapo}
 \@LN@col{1}
-\@LN{211}{3}
-\@LN{212}{3}
-\@LN{213}{3}
-\@LN{214}{3}
-\@LN{215}{3}
-\@LN{216}{3}
-\@LN{217}{3}
-\@LN{218}{3}
-\@LN{219}{3}
-\@LN{220}{3}
-\@LN{221}{3}
-\@LN{222}{3}
-\@LN{223}{3}
-\@LN{224}{3}
-\@LN{225}{3}
-\@LN{226}{3}
-\@LN{227}{3}
-\@LN{228}{3}
-\@LN{229}{3}
-\@LN{230}{3}
 \@LN{231}{3}
-\@writefile{toc}{\contentsline {paragraph}{Metrics.}{4}{section*.9}\protected@file@percent }
 \@LN{232}{3}
 \@LN{233}{3}
 \@LN{234}{3}
 \@LN{235}{3}
+\newlabel{eq:ragged_kv}{{2}{4}{Adaptive Halting and Cache Policies}{equation.3.2}{}}
 \@LN{236}{3}
 \@LN{237}{3}
 \@LN{238}{3}
@@ -314,13 +311,15 @@
 \@LN{240}{3}
 \@LN{241}{3}
 \@LN{242}{3}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Accuracy and computation}{4}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Original early exit across tasks.}{4}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Compute Accounting}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:prelim-cost}{{3.2}{4}{Compute Accounting}{subsection.3.2}{}}
 \@LN{243}{3}
 \@LN{244}{3}
 \@LN{245}{3}
 \@LN{246}{3}
+\newlabel{eq:cost}{{3}{4}{Compute Accounting}{equation.3.3}{}}
 \@LN{247}{3}
+\newlabel{eq:mean_depth}{{4}{4}{Compute Accounting}{equation.3.4}{}}
 \@LN{248}{3}
 \@LN{249}{3}
 \@LN{250}{3}
@@ -332,29 +331,31 @@
 \@LN{256}{3}
 \@LN{257}{3}
 \@LN{258}{3}
-\@writefile{toc}{\contentsline {paragraph}{Low-threshold recovery.}{4}{section*.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Methodology}{4}{section.4}\protected@file@percent }
+\newlabel{sec:method}{{4}{4}{Methodology}{section.4}{}}
 \@LN{259}{3}
 \@LN{260}{3}
-\@LN@col{2}
 \@LN{261}{3}
 \@LN{262}{3}
 \@LN{263}{3}
 \@LN{264}{3}
 \@LN{265}{3}
 \@LN{266}{3}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Multi-Threshold On-Policy Rollouts}{4}{subsection.4.1}\protected@file@percent }
+\newlabel{sec:method-rollout}{{4.1}{4}{Multi-Threshold On-Policy Rollouts}{subsection.4.1}{}}
 \@LN{267}{3}
 \@LN{268}{3}
 \@LN{269}{3}
 \@LN{270}{3}
 \@LN{271}{3}
 \@LN{272}{3}
+\@LN@col{2}
 \@LN{273}{3}
 \@LN{274}{3}
 \@LN{275}{3}
 \@LN{276}{3}
 \@LN{277}{3}
 \@LN{278}{3}
-\@writefile{toc}{\contentsline {paragraph}{Higher threshold on held-out tasks.}{4}{section*.13}\protected@file@percent }
 \@LN{279}{3}
 \@LN{280}{3}
 \@LN{281}{3}
@@ -366,11 +367,12 @@
 \@LN{287}{3}
 \@LN{288}{3}
 \@LN{289}{3}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Ragged-Aware Replay and Teacher Alignment}{4}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:method-replay}{{4.2}{4}{Ragged-Aware Replay and Teacher Alignment}{subsection.4.2}{}}
 \@LN{290}{3}
 \@LN{291}{3}
 \@LN{292}{3}
 \@LN{293}{3}
-\@writefile{toc}{\contentsline {paragraph}{Similar mean depth on MATH-500.}{4}{section*.14}\protected@file@percent }
 \@LN{294}{3}
 \@LN{295}{3}
 \@LN{296}{3}
@@ -384,35 +386,45 @@
 \@LN{304}{3}
 \@LN{305}{3}
 \@LN{306}{3}
-\@writefile{toc}{\contentsline {paragraph}{The effect of length.}{4}{section*.15}\protected@file@percent }
 \@LN{307}{3}
 \@LN{308}{3}
 \@LN{309}{3}
 \@LN{310}{3}
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Main results across nine Thinking-model benchmarks comparing original Ouro, LoopOPD (update 96, Fixed-2 baseline), and RAD-OPD (update 128) under Fixed-4, Fixed-2, and Ragged KV ($\tau \in \{0.10,0.40\}$). Acc (\%) reports Pass@1; benchmarks marked with $^\dagger $ use four draws per question (equivalent to Avg@4; Pass@4 appears in Table\nobreakspace  {}\ref  {tab:multi}), and others use one draw. MATH-500$^*$ is used for checkpoint selection. Avg Loop reports mean executed decode loops (4.00 for Fixed-4 and 2.00 for Fixed-2), and Avg Tok reports mean generated tokens per answer. For LoopOPD we report matched-budget (8,192-token) Fixed-2 results on MATH-500 and HumanEval and use ``--'' where the 16,384-token budget or execution mode was not evaluated. Within each dataset and execution mode, the highest reported accuracy is bolded. Average is the unweighted mean across all nine benchmarks.\relax }}{5}{table.caption.10}\protected@file@percent }
-\newlabel{tab:main_results}{{1}{5}{Main results across nine Thinking-model benchmarks comparing original Ouro, LoopOPD (update 96, Fixed-2 baseline), and RAD-OPD (update 128) under Fixed-4, Fixed-2, and Ragged KV ($\tau \in \{0.10,0.40\}$). Acc (\%) reports Pass@1; benchmarks marked with $^\dagger $ use four draws per question (equivalent to Avg@4; Pass@4 appears in Table~\ref {tab:multi}), and others use one draw. MATH-500$^*$ is used for checkpoint selection. Avg Loop reports mean executed decode loops (4.00 for Fixed-4 and 2.00 for Fixed-2), and Avg Tok reports mean generated tokens per answer. For LoopOPD we report matched-budget (8,192-token) Fixed-2 results on MATH-500 and HumanEval and use ``--'' where the 16,384-token budget or execution mode was not evaluated. Within each dataset and execution mode, the highest reported accuracy is bolded. Average is the unweighted mean across all nine benchmarks.\relax }{table.caption.10}{}}
+\@LN{311}{3}
+\@LN{312}{3}
+\@LN{313}{3}
+\newlabel{eq:loss}{{5}{4}{Ragged-Aware Replay and Teacher Alignment}{equation.4.5}{}}
+\@LN{314}{3}
+\@LN{315}{3}
+\@LN{316}{3}
+\@LN{317}{3}
+\@LN{318}{3}
+\@LN{319}{3}
+\@LN{320}{3}
+\citation{hendrycks2021math,lightman2024verify}
+\citation{wang2026loopopd}
+\citation{bytedance2025beyondaime}
+\citation{rein2024gpqa}
+\citation{he2024olympiadbench}
+\citation{chen2021humaneval}
+\citation{suzgun2023bbh}
+\citation{kwon2023vllm}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Thinking results for original Ouro, LoopOPD (96 updates) and RAD-OPD (128). Acc is Pass@1 in percent. Daggers mark four draws per question and the star marks the selection set. Avg Loop measures executed decode depth and Avg Tok counts generated tokens. Bold marks the best accuracy in each mode. Averages weight tasks equally. Dashes indicate unmeasured settings. Table\nobreakspace  {}\ref  {tab:plain} reports the non-Thinking model.\relax }}{5}{table.caption.3}\protected@file@percent }
+\newlabel{tab:main_results}{{1}{5}{Thinking results for original Ouro, LoopOPD (96 updates) and RAD-OPD (128). Acc is Pass@1 in percent. Daggers mark four draws per question and the star marks the selection set. Avg Loop measures executed decode depth and Avg Tok counts generated tokens. Bold marks the best accuracy in each mode. Averages weight tasks equally. Dashes indicate unmeasured settings. Table~\ref {tab:plain} reports the non-Thinking model.\relax }{table.caption.3}{}}
 \@LN@col{1}
-\@LN{311}{4}
-\@LN{312}{4}
-\@LN{313}{4}
-\@LN{314}{4}
-\@LN{315}{4}
-\@LN{316}{4}
-\@LN{317}{4}
-\@LN{318}{4}
-\@LN{319}{4}
-\@LN{320}{4}
 \@LN{321}{4}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experiments}{5}{section.5}\protected@file@percent }
+\newlabel{sec:experiments}{{5}{5}{Experiments}{section.5}{}}
 \@LN{322}{4}
 \@LN{323}{4}
 \@LN{324}{4}
 \@LN{325}{4}
-\@LN@col{2}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Experiment Setup}{5}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:exp-setup}{{5.1}{5}{Experiment Setup}{subsection.5.1}{}}
 \@LN{326}{4}
 \@LN{327}{4}
 \@LN{328}{4}
 \@LN{329}{4}
-\@writefile{toc}{\contentsline {paragraph}{Fixed-depth controls.}{5}{section*.16}\protected@file@percent }
 \@LN{330}{4}
 \@LN{331}{4}
 \@LN{332}{4}
@@ -423,38 +435,33 @@
 \@LN{337}{4}
 \@LN{338}{4}
 \@LN{339}{4}
+\@LN@col{2}
 \@LN{340}{4}
+\@LN{341}{4}
+\@LN{342}{4}
+\@LN{343}{4}
+\@LN{344}{4}
+\@LN{345}{4}
+\@LN{346}{4}
+\@LN{347}{4}
+\@LN{348}{4}
+\@LN{349}{4}
+\@LN{350}{4}
+\@LN{351}{4}
+\@LN{352}{4}
+\@LN{353}{4}
+\@LN{354}{4}
+\@LN{355}{4}
+\@LN{356}{4}
+\@LN{357}{4}
+\@LN{358}{4}
+\@LN{359}{4}
 \@LN@col{1}
-\newlabel{fig:analysis_probe}{{3a}{6}{KV perturbation\relax }{figure.caption.17}{}}
-\newlabel{sub@fig:analysis_probe}{{a}{6}{KV perturbation\relax }{figure.caption.17}{}}
-\newlabel{fig:analysis_loop1}{{3b}{6}{Loop-1 exits ($\tau =0.10$)\relax }{figure.caption.17}{}}
-\newlabel{sub@fig:analysis_loop1}{{b}{6}{Loop-1 exits ($\tau =0.10$)\relax }{figure.caption.17}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Why RAD-OPD restores Ragged KV. (a) Fixed-prefix cache probe on 24 original MATH-500 traces (1,371 positions): holding tokens and exit depths fixed, $D_{\mathrm  {KL}}(p_{\mathrm  {ragged}}\Vert p_{\mathrm  {full}})$ drops roughly $4\times $ across all position bins. (b) On full MATH-500 at $\tau =0.10$, even with frozen gate weights, RAD-OPD suppresses premature Loop-1 exits across all 1,024-token bins.\relax }}{6}{figure.caption.17}\protected@file@percent }
-\newlabel{fig:analysis}{{3}{6}{Why RAD-OPD restores Ragged KV. (a) Fixed-prefix cache probe on 24 original MATH-500 traces (1,371 positions): holding tokens and exit depths fixed, $D_{\mathrm {KL}}(p_{\mathrm {ragged}}\Vert p_{\mathrm {full}})$ drops roughly $4\times $ across all position bins. (b) On full MATH-500 at $\tau =0.10$, even with frozen gate weights, RAD-OPD suppresses premature Loop-1 exits across all 1,024-token bins.\relax }{figure.caption.17}{}}
-\@LN{341}{5}
-\@LN{342}{5}
-\@LN{343}{5}
-\@LN{344}{5}
-\@LN{345}{5}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Mechanism Analysis}{6}{subsection.5.3}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Fixed-prefix cache probe.}{6}{section*.18}\protected@file@percent }
-\@LN{346}{5}
-\@LN{347}{5}
-\@LN{348}{5}
-\@LN{349}{5}
-\@LN{350}{5}
-\@LN{351}{5}
-\@LN{352}{5}
-\@LN{353}{5}
-\@LN{354}{5}
-\@LN{355}{5}
-\@LN{356}{5}
-\@LN{357}{5}
-\@LN{358}{5}
-\@LN{359}{5}
 \@LN{360}{5}
 \@LN{361}{5}
 \@LN{362}{5}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}(RQ1) Accuracy and Compute Trade-offs}{6}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:exp-main}{{5.2}{6}{(RQ1) Accuracy and Compute Trade-offs}{subsection.5.2}{}}
 \@LN{363}{5}
 \@LN{364}{5}
 \@LN{365}{5}
@@ -463,12 +470,10 @@
 \@LN{368}{5}
 \@LN{369}{5}
 \@LN{370}{5}
-\@writefile{toc}{\contentsline {paragraph}{Suppression of shallow exit collapse.}{6}{section*.19}\protected@file@percent }
 \@LN{371}{5}
 \@LN{372}{5}
 \@LN{373}{5}
 \@LN{374}{5}
-\@LN@col{2}
 \@LN{375}{5}
 \@LN{376}{5}
 \@LN{377}{5}
@@ -488,8 +493,6 @@
 \@LN{391}{5}
 \@LN{392}{5}
 \@LN{393}{5}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Ablation Study}{6}{subsection.5.4}\protected@file@percent }
-\@writefile{toc}{\contentsline {paragraph}{Gradient through reused KV.}{6}{section*.21}\protected@file@percent }
 \@LN{394}{5}
 \@LN{395}{5}
 \@LN{396}{5}
@@ -507,6 +510,7 @@
 \@LN{408}{5}
 \@LN{409}{5}
 \@LN{410}{5}
+\@LN@col{2}
 \@LN{411}{5}
 \@LN{412}{5}
 \@LN{413}{5}
@@ -516,62 +520,65 @@
 \@LN{417}{5}
 \@LN{418}{5}
 \@LN{419}{5}
-\@writefile{toc}{\contentsline {paragraph}{Training threshold coverage.}{6}{section*.22}\protected@file@percent }
 \@LN{420}{5}
 \@LN{421}{5}
 \@LN{422}{5}
 \@LN{423}{5}
 \@LN{424}{5}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Ablation study on MATH-500 (8,192 new-token cap). Rows are grouped by update budget and evaluation threshold $\tau $ for matched comparisons. P@1, length-limit stops (Limit) and repetition stops (Repeat) are percentages; Avg Tok is mean generated tokens and Cost is mean token-loops per answer. Best P@1 per block is bolded.\relax }}{7}{table.caption.20}\protected@file@percent }
-\newlabel{tab:ablation}{{2}{7}{Ablation study on MATH-500 (8,192 new-token cap). Rows are grouped by update budget and evaluation threshold $\tau $ for matched comparisons. P@1, length-limit stops (Limit) and repetition stops (Repeat) are percentages; Avg Tok is mean generated tokens and Cost is mean token-loops per answer. Best P@1 per block is bolded.\relax }{table.caption.20}{}}
+\@LN{425}{5}
+\@LN{426}{5}
+\@LN{427}{5}
+\@LN{428}{5}
+\@LN{429}{5}
+\@LN{430}{5}
+\@LN{431}{5}
+\@LN{432}{5}
+\@LN{433}{5}
+\@LN{434}{5}
+\@LN{435}{5}
+\@LN{436}{5}
+\@LN{437}{5}
+\@LN{438}{5}
+\@LN{439}{5}
+\@LN{440}{5}
+\@LN{441}{5}
+\@LN{442}{5}
+\@LN{443}{5}
+\@LN{444}{5}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}(RQ2) Mechanism Analysis}{6}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:exp-mech}{{5.3}{6}{(RQ2) Mechanism Analysis}{subsection.5.3}{}}
+\@LN{445}{5}
+\@LN{446}{5}
+\@LN{447}{5}
+\@LN{448}{5}
+\@LN{449}{5}
+\@LN{450}{5}
+\@LN{451}{5}
+\@LN{452}{5}
+\@LN{453}{5}
+\@LN{454}{5}
+\@LN{455}{5}
+\@LN{456}{5}
+\@LN{457}{5}
+\@LN{458}{5}
+\@LN{459}{5}
+\@LN{460}{5}
+\@LN{461}{5}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces MATH-500 ablations (8K cap), grouped by update budget and threshold $\tau $. P@1, length-limit stops (Limit), and repetition stops (Repeat) are percentages; Avg Tok is mean generated tokens and Cost is mean token-loops per answer. Best P@1 per block is bolded.\relax }}{7}{table.caption.4}\protected@file@percent }
+\newlabel{tab:ablation}{{2}{7}{MATH-500 ablations (8K cap), grouped by update budget and threshold $\tau $. P@1, length-limit stops (Limit), and repetition stops (Repeat) are percentages; Avg Tok is mean generated tokens and Cost is mean token-loops per answer. Best P@1 per block is bolded.\relax }{table.caption.4}{}}
 \@LN@col{1}
-\@LN{425}{6}
-\@LN{426}{6}
-\@LN{427}{6}
-\@LN{428}{6}
-\@LN{429}{6}
-\@LN{430}{6}
-\@LN{431}{6}
-\@LN{432}{6}
-\@LN{433}{6}
-\@LN{434}{6}
-\@LN{435}{6}
-\@LN{436}{6}
-\@LN{437}{6}
-\@LN{438}{6}
-\@LN{439}{6}
-\@LN{440}{6}
-\@LN{441}{6}
-\@LN{442}{6}
-\@LN{443}{6}
-\@LN{444}{6}
-\@writefile{toc}{\contentsline {paragraph}{Training rollout length.}{7}{section*.23}\protected@file@percent }
-\@LN{445}{6}
-\@LN{446}{6}
-\@LN{447}{6}
-\@LN{448}{6}
-\@LN{449}{6}
-\@LN{450}{6}
-\@LN{451}{6}
-\@LN{452}{6}
-\@LN{453}{6}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Training Trajectory}{7}{subsection.5.5}\protected@file@percent }
-\@LN{454}{6}
-\@LN{455}{6}
-\@LN{456}{6}
-\@LN{457}{6}
-\@LN{458}{6}
-\@LN@col{2}
-\@LN{459}{6}
-\@LN{460}{6}
-\@LN{461}{6}
+\newlabel{fig:analysis_probe}{{3a}{7}{KV perturbation\relax }{figure.caption.5}{}}
+\newlabel{sub@fig:analysis_probe}{{a}{7}{KV perturbation\relax }{figure.caption.5}{}}
+\newlabel{fig:analysis_loop1}{{3b}{7}{Loop-1 exits ($\tau =0.10$)\relax }{figure.caption.5}{}}
+\newlabel{sub@fig:analysis_loop1}{{b}{7}{Loop-1 exits ($\tau =0.10$)\relax }{figure.caption.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Mechanisms behind RAD-OPD's recovery. (a) Fixed-prefix KV perturbation test on 24 original MATH-500 traces (1,371 positions): $D_{\mathrm  {KL}}(p_{\mathrm  {ragged}}\Vert p_{\mathrm  {full}})$ decreases $\approx 4\times $ across all bins. (b) On MATH-500 ($\tau =0.10$), RAD-OPD suppresses Loop-1 exits across all 1,024-token bins with frozen gate weights.\relax }}{7}{figure.caption.5}\protected@file@percent }
+\newlabel{fig:analysis}{{3}{7}{Mechanisms behind RAD-OPD's recovery. (a) Fixed-prefix KV perturbation test on 24 original MATH-500 traces (1,371 positions): $D_{\mathrm {KL}}(p_{\mathrm {ragged}}\Vert p_{\mathrm {full}})$ decreases $\approx 4\times $ across all bins. (b) On MATH-500 ($\tau =0.10$), RAD-OPD suppresses Loop-1 exits across all 1,024-token bins with frozen gate weights.\relax }{figure.caption.5}{}}
 \@LN{462}{6}
 \@LN{463}{6}
 \@LN{464}{6}
 \@LN{465}{6}
 \@LN{466}{6}
 \@LN{467}{6}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{7}{section.6}\protected@file@percent }
 \@LN{468}{6}
 \@LN{469}{6}
 \@LN{470}{6}
@@ -590,68 +597,58 @@
 \@LN{483}{6}
 \@LN{484}{6}
 \@LN{485}{6}
+\@LN@col{2}
 \@LN{486}{6}
 \@LN{487}{6}
 \@LN{488}{6}
 \@LN{489}{6}
 \@LN{490}{6}
 \@LN{491}{6}
+\@LN{492}{6}
+\@LN{493}{6}
+\@LN{494}{6}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}(RQ3) Ablation Study and Training Trajectory}{7}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:exp-ablation}{{5.4}{7}{(RQ3) Ablation Study and Training Trajectory}{subsection.5.4}{}}
+\@LN{495}{6}
+\@LN{496}{6}
+\@LN{497}{6}
+\@LN{498}{6}
+\@LN{499}{6}
+\@LN{500}{6}
+\@LN{501}{6}
+\@LN{502}{6}
+\@LN{503}{6}
+\@LN{504}{6}
+\@LN{505}{6}
+\@LN{506}{6}
+\@LN{507}{6}
+\@LN{508}{6}
+\@LN{509}{6}
+\@LN{510}{6}
+\@LN{511}{6}
+\@LN{512}{6}
+\@LN{513}{6}
+\@LN{514}{6}
+\@LN{515}{6}
+\@LN{516}{6}
+\@LN{517}{6}
+\@LN{518}{6}
+\@LN{519}{6}
+\@LN{520}{6}
+\@LN{521}{6}
+\@LN{522}{6}
 \bibdata{custom}
 \bibcite{agarwal2024gkd}{{1}{2024}{{Agarwal et~al.}}{{Agarwal, Vieillard, Zhou, Stanczyk, Ramos, Geist, and Bachem}}}
 \bibcite{bae2025mor}{{2}{2025}{{Bae et~al.}}{{Bae, Kim, Bayat, Kim, Ha, Schuster, Fisch, Harutyunyan, Ji, Courville, and Yun}}}
-\bibcite{banino2021pondernet}{{3}{2021}{{Banino et~al.}}{{Banino, Balaguer, and Blundell}}}
-\bibcite{bytedance2025beyondaime}{{4}{2025}{{ByteDance Seed}}{{}}}
-\bibcite{chen2021humaneval}{{5}{2021}{{Chen et~al.}}{{Chen, Tworek, Jun, Yuan, Pinto et~al.}}}
-\bibcite{dehghani2019universal}{{6}{2019}{{Dehghani et~al.}}{{Dehghani, Gouws, Vinyals, Uszkoreit, and Kaiser}}}
-\bibcite{geiping2025huginn}{{7}{2025}{{Geiping et~al.}}{{Geiping, McLeish, Jain, Kirchenbauer, Singh, Bartoldson, Kailkhura, Bhatele, and Goldstein}}}
-\bibcite{gu2024minillm}{{8}{2024}{{Gu et~al.}}{{Gu, Dong, Wei, and Huang}}}
-\bibcite{he2024olympiadbench}{{9}{2024}{{He et~al.}}{{He, Luo, Bai, Hu, Thai, Shen, Hu, Han, Huang, Zhang, Liu, Qi, Liu, and Sun}}}
-\bibcite{hendrycks2021math}{{10}{2021}{{Hendrycks et~al.}}{{Hendrycks, Burns, Kadavath, Arora, Basart, Tang, Song, and Steinhardt}}}
-\bibcite{kwon2023vllm}{{11}{2023}{{Kwon et~al.}}{{Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang, and Stoica}}}
-\bibcite{lightman2024verify}{{12}{2024}{{Lightman et~al.}}{{Lightman, Kosaraju, Burda, Edwards, Baker, Lee, Leike, Schulman, Sutskever, and Cobbe}}}
-\bibcite{mishra2026ragged}{{13}{2026}{{Mishra et~al.}}{{Mishra, Padr{\'e}s~Masdemont, Conchello~Vendrell, Ros-Giralt, Behboodi, and Massoli}}}
-\bibcite{rein2024gpqa}{{14}{2024}{{Rein et~al.}}{{Rein, Hou, Stickland, Petty, Pang, Dirani, Michael, and Bowman}}}
-\bibcite{ross2011dagger}{{15}{2011}{{Ross et~al.}}{{Ross, Gordon, and Bagnell}}}
-\newlabel{fig:steps_acc}{{4a}{8}{MATH-500 Pass@1\relax }{figure.caption.24}{}}
-\newlabel{sub@fig:steps_acc}{{a}{8}{MATH-500 Pass@1\relax }{figure.caption.24}{}}
-\newlabel{fig:steps_depth}{{4b}{8}{Mean executed decode loops\relax }{figure.caption.24}{}}
-\newlabel{sub@fig:steps_depth}{{b}{8}{Mean executed decode loops\relax }{figure.caption.24}{}}
-\newlabel{fig:steps_cost}{{4c}{8}{Token-loops per answer\relax }{figure.caption.24}{}}
-\newlabel{sub@fig:steps_cost}{{c}{8}{Token-loops per answer\relax }{figure.caption.24}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces MATH-500 evaluation trajectory across training updates (0 denotes original Ouro; shaded column marks the selected update 128). Fixed-depth BF16 checks in (a) were omitted at update 160 because it was not selected for the main comparison. Update 128 achieves peak accuracy and minimum dynamic token-loop cost at both thresholds.\relax }}{8}{figure.caption.24}\protected@file@percent }
-\newlabel{fig:steps}{{4}{8}{MATH-500 evaluation trajectory across training updates (0 denotes original Ouro; shaded column marks the selected update 128). Fixed-depth BF16 checks in (a) were omitted at update 160 because it was not selected for the main comparison. Update 128 achieves peak accuracy and minimum dynamic token-loop cost at both thresholds.\relax }{figure.caption.24}{}}
+\newlabel{fig:steps_acc}{{4a}{8}{MATH-500 Pass@1\relax }{figure.caption.6}{}}
+\newlabel{sub@fig:steps_acc}{{a}{8}{MATH-500 Pass@1\relax }{figure.caption.6}{}}
+\newlabel{fig:steps_depth}{{4b}{8}{Mean executed decode loops\relax }{figure.caption.6}{}}
+\newlabel{sub@fig:steps_depth}{{b}{8}{Mean executed decode loops\relax }{figure.caption.6}{}}
+\newlabel{fig:steps_cost}{{4c}{8}{Token-loops per answer\relax }{figure.caption.6}{}}
+\newlabel{sub@fig:steps_cost}{{c}{8}{Token-loops per answer\relax }{figure.caption.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces MATH-500 trajectory across updates (0: original Ouro; shaded: selected update 128; Fixed-depth checks omitted at update 160). Update 128 attains peak accuracy and minimum dynamic token-loop cost at both thresholds.\relax }}{8}{figure.caption.6}\protected@file@percent }
+\newlabel{fig:steps}{{4}{8}{MATH-500 trajectory across updates (0: original Ouro; shaded: selected update 128; Fixed-depth checks omitted at update 160). Update 128 attains peak accuracy and minimum dynamic token-loop cost at both thresholds.\relax }{figure.caption.6}{}}
 \@LN@col{1}
-\@LN{492}{7}
-\@LN{493}{7}
-\@LN{494}{7}
-\@LN{495}{7}
-\@LN{496}{7}
-\@LN{497}{7}
-\@LN{498}{7}
-\@LN{499}{7}
-\@LN{500}{7}
-\@LN{501}{7}
-\@LN{502}{7}
-\@LN{503}{7}
-\@LN{504}{7}
-\@LN{505}{7}
-\@LN{506}{7}
-\@LN{507}{7}
-\@LN{508}{7}
-\@LN{509}{7}
-\@LN{510}{7}
-\@LN{511}{7}
-\@LN{512}{7}
-\@LN{513}{7}
-\@LN{514}{7}
-\@LN{515}{7}
-\@LN{516}{7}
-\@LN{517}{7}
-\@LN{518}{7}
-\@LN{519}{7}
-\@LN{520}{7}
-\@LN{521}{7}
-\@LN{522}{7}
 \@LN{523}{7}
 \@LN{524}{7}
 \@LN{525}{7}
@@ -659,7 +656,6 @@
 \@LN{527}{7}
 \@LN{528}{7}
 \@LN{529}{7}
-\@LN@col{2}
 \@LN{530}{7}
 \@LN{531}{7}
 \@LN{532}{7}
@@ -683,6 +679,8 @@
 \@LN{550}{7}
 \@LN{551}{7}
 \@LN{552}{7}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusion}{8}{section.6}\protected@file@percent }
+\newlabel{sec:conclusion}{{6}{8}{Conclusion}{section.6}{}}
 \@LN{553}{7}
 \@LN{554}{7}
 \@LN{555}{7}
@@ -693,6 +691,7 @@
 \@LN{560}{7}
 \@LN{561}{7}
 \@LN{562}{7}
+\@LN@col{2}
 \@LN{563}{7}
 \@LN{564}{7}
 \@LN{565}{7}
@@ -701,220 +700,608 @@
 \@LN{568}{7}
 \@LN{569}{7}
 \@LN{570}{7}
-\bibcite{schuster2022calm}{{16}{2022}{{Schuster et~al.}}{{Schuster, Fisch, Gupta, Dehghani, Bahri, Tran, Tay, and Metzler}}}
-\bibcite{sheng2025verl}{{17}{2025}{{Sheng et~al.}}{{Sheng, Zhang, Ye, Wu, Zhang, Zhang, Peng, Lin, and Wu}}}
-\bibcite{suzgun2023bbh}{{18}{2023}{{Suzgun et~al.}}{{Suzgun, Scales, Sch{\"a}rli, Gehrmann, Tay, Chung, Chowdhery, Le, Chi, Zhou, and Wei}}}
-\bibcite{wang2026loopopd}{{19}{2026}{{Wang et~al.}}{{Wang, Qian, Li, Yao, and Wang}}}
-\bibcite{yu2025dapo}{{20}{2025}{{Yu et~al.}}{{Yu, Zhang, Zhu, Yuan, Zuo et~al.}}}
-\bibcite{zhu2025ouro}{{21}{2025}{{Zhu et~al.}}{{Zhu, Wang, Hua, Zhang, Li et~al.}}}
+\@LN{571}{7}
+\@LN{572}{7}
+\@LN{573}{7}
+\@LN{574}{7}
+\@LN{575}{7}
+\@LN{576}{7}
+\@LN{577}{7}
+\@LN{578}{7}
+\@LN{579}{7}
+\@LN{580}{7}
+\@LN{581}{7}
+\@LN{582}{7}
+\@LN{583}{7}
+\@LN{584}{7}
+\@LN{585}{7}
+\@LN{586}{7}
+\@LN{587}{7}
+\@LN{588}{7}
+\@LN{589}{7}
+\@LN{590}{7}
+\@LN{591}{7}
+\@LN{592}{7}
+\@LN{593}{7}
+\@LN{594}{7}
+\@LN{595}{7}
+\@LN{596}{7}
+\@LN{597}{7}
+\@LN{598}{7}
+\@LN{599}{7}
+\@LN{600}{7}
+\@LN{601}{7}
+\bibcite{banino2021pondernet}{{3}{2021}{{Banino et~al.}}{{Banino, Balaguer, and Blundell}}}
+\bibcite{bytedance2025beyondaime}{{4}{2025}{{ByteDance Seed}}{{}}}
+\bibcite{chen2021humaneval}{{5}{2021}{{Chen et~al.}}{{Chen, Tworek, Jun, Yuan, Pinto et~al.}}}
+\bibcite{cho2026loopserve}{{6}{2026}{{Cho et~al.}}{{Cho, Kim, Moon, Choi, and Kwon}}}
+\bibcite{cobbe2021verifiers}{{7}{2021}{{Cobbe et~al.}}{{Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser, Plappert, Tworek, Hilton, Nakano, Hesse, and Schulman}}}
+\bibcite{conchello2026melt}{{8}{2026}{{Conchello~Vendrell et~al.}}{{Conchello~Vendrell, Padr{\'e}s~Masdemont, Grillo, Ros-Giralt, Behboodi, and Massoli}}}
+\bibcite{dehghani2019universal}{{9}{2019}{{Dehghani et~al.}}{{Dehghani, Gouws, Vinyals, Uszkoreit, and Kaiser}}}
+\bibcite{geiping2025huginn}{{10}{2025}{{Geiping et~al.}}{{Geiping, McLeish, Jain, Kirchenbauer, Singh, Bartoldson, Kailkhura, Bhatele, and Goldstein}}}
+\bibcite{gu2024minillm}{{11}{2024}{{Gu et~al.}}{{Gu, Dong, Wei, and Huang}}}
+\bibcite{he2024olympiadbench}{{12}{2024}{{He et~al.}}{{He, Luo, Bai, Hu, Thai, Shen, Hu, Han, Huang, Zhang, Liu, Qi, Liu, and Sun}}}
+\bibcite{hendrycks2021math}{{13}{2021}{{Hendrycks et~al.}}{{Hendrycks, Burns, Kadavath, Arora, Basart, Tang, Song, and Steinhardt}}}
+\bibcite{kwon2023vllm}{{14}{2023}{{Kwon et~al.}}{{Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang, and Stoica}}}
+\bibcite{licakova2026kvreplay}{{15}{2026}{{Licakova et~al.}}{{Licakova, Schmidinger, Hauzenberger, B{\"o}ck, and Hochreiter}}}
+\bibcite{lightman2024verify}{{16}{2024}{{Lightman et~al.}}{{Lightman, Kosaraju, Burda, Edwards, Baker, Lee, Leike, Schulman, Sutskever, and Cobbe}}}
+\bibcite{mishra2026ragged}{{17}{2026}{{Mishra et~al.}}{{Mishra, Padr{\'e}s~Masdemont, Conchello~Vendrell, Ros-Giralt, Behboodi, and Massoli}}}
+\bibcite{monea2026shared}{{18}{2026}{{Monea et~al.}}{{Monea, Ramji, El-Kurdi, Lastras, Artzi, Godey, and Fernandez~Astudillo}}}
+\bibcite{oneill2026lla}{{19}{2026}{{O'Neill and Reid}}{{}}}
+\bibcite{popescu2026adaptive}{{20}{2026}{{Popescu et~al.}}{{Popescu, S{\'a}ez~de Oc{\'a}riz~Borde, and Li{\`o}}}}
+\bibcite{rein2024gpqa}{{21}{2024}{{Rein et~al.}}{{Rein, Hou, Stickland, Petty, Pang, Dirani, Michael, and Bowman}}}
+\bibcite{ross2011dagger}{{22}{2011}{{Ross et~al.}}{{Ross, Gordon, and Bagnell}}}
+\bibcite{schuster2022calm}{{23}{2022}{{Schuster et~al.}}{{Schuster, Fisch, Gupta, Dehghani, Bahri, Tran, Tay, and Metzler}}}
+\bibcite{schwethelm2026cdb}{{24}{2026}{{Schwethelm et~al.}}{{Schwethelm, Rueckert, and Kaissis}}}
+\bibcite{seo2026fluent}{{25}{2026}{{Seo et~al.}}{{Seo, Kim, and Kim}}}
 \@LN@col{1}
-\@LN{571}{8}
-\@LN{572}{8}
-\@LN{573}{8}
-\@LN{574}{8}
-\@LN{575}{8}
-\@LN{576}{8}
-\@LN{577}{8}
-\@LN{578}{8}
-\@LN{579}{8}
-\@LN{580}{8}
-\@LN{581}{8}
-\@LN{582}{8}
-\@LN{583}{8}
-\@LN{584}{8}
-\@LN{585}{8}
-\@LN{586}{8}
-\@LN{587}{8}
-\@LN{588}{8}
-\@LN{589}{8}
-\@LN{590}{8}
-\@LN{591}{8}
-\@LN{592}{8}
-\@LN{593}{8}
-\@LN{594}{8}
-\@LN{595}{8}
-\@LN{596}{8}
-\@LN{597}{8}
-\@LN{598}{8}
-\@LN{599}{8}
-\@LN{600}{8}
-\@LN{601}{8}
 \@LN{602}{8}
 \@LN{603}{8}
+\@LN{604}{8}
+\@LN{605}{8}
+\@LN{606}{8}
+\@LN{607}{8}
+\@LN{608}{8}
+\@LN{609}{8}
+\@LN{610}{8}
+\@LN{611}{8}
+\@LN{612}{8}
+\@LN{613}{8}
+\@LN{614}{8}
+\@LN{615}{8}
+\@LN{616}{8}
+\@LN{617}{8}
+\@LN{618}{8}
+\@LN{619}{8}
+\@LN{620}{8}
+\@LN{621}{8}
+\@LN{622}{8}
+\@LN{623}{8}
+\@LN{624}{8}
+\@LN{625}{8}
+\@LN{626}{8}
+\@LN{627}{8}
+\@LN{628}{8}
+\@LN{629}{8}
+\@LN{630}{8}
+\@LN{631}{8}
+\@LN{632}{8}
+\@LN{633}{8}
+\@LN{634}{8}
+\@LN{635}{8}
+\@LN{636}{8}
+\@LN{637}{8}
+\@LN{638}{8}
+\@LN{639}{8}
+\@LN{640}{8}
+\@LN{641}{8}
+\@LN{642}{8}
+\@LN{643}{8}
+\@LN{644}{8}
+\@LN{645}{8}
+\@LN{646}{8}
+\@LN{647}{8}
+\@LN{648}{8}
+\@LN{649}{8}
+\@LN{650}{8}
+\@LN{651}{8}
+\@LN{652}{8}
+\@LN{653}{8}
+\@LN{654}{8}
+\@LN{655}{8}
+\@LN{656}{8}
+\@LN@col{2}
+\@LN{657}{8}
+\@LN{658}{8}
+\@LN{659}{8}
+\@LN{660}{8}
+\@LN{661}{8}
+\@LN{662}{8}
+\@LN{663}{8}
+\@LN{664}{8}
+\@LN{665}{8}
+\@LN{666}{8}
+\@LN{667}{8}
+\@LN{668}{8}
+\@LN{669}{8}
+\@LN{670}{8}
+\@LN{671}{8}
+\@LN{672}{8}
+\@LN{673}{8}
+\@LN{674}{8}
+\@LN{675}{8}
+\@LN{676}{8}
+\@LN{677}{8}
+\@LN{678}{8}
+\@LN{679}{8}
+\@LN{680}{8}
+\@LN{681}{8}
+\@LN{682}{8}
+\@LN{683}{8}
+\@LN{684}{8}
+\@LN{685}{8}
+\@LN{686}{8}
+\@LN{687}{8}
+\@LN{688}{8}
+\@LN{689}{8}
+\@LN{690}{8}
+\@LN{691}{8}
+\@LN{692}{8}
+\@LN{693}{8}
+\@LN{694}{8}
+\@LN{695}{8}
+\@LN{696}{8}
+\@LN{697}{8}
+\@LN{698}{8}
+\@LN{699}{8}
+\@LN{700}{8}
+\@LN{701}{8}
+\@LN{702}{8}
+\@LN{703}{8}
+\@LN{704}{8}
+\@LN{705}{8}
+\@LN{706}{8}
+\@LN{707}{8}
+\@LN{708}{8}
+\@LN{709}{8}
+\@LN{710}{8}
+\@LN{711}{8}
+\@LN{712}{8}
+\bibcite{sheng2025verl}{{26}{2025}{{Sheng et~al.}}{{Sheng, Zhang, Ye, Wu, Zhang, Zhang, Peng, Lin, and Wu}}}
+\bibcite{song2026adaponder}{{27}{2026}{{Song et~al.}}{{Song, Li, Wang, Zeng, Song, Wang, Xu, He, and Lin}}}
+\bibcite{suzgun2023bbh}{{28}{2023}{{Suzgun et~al.}}{{Suzgun, Scales, Sch{\"a}rli, Gehrmann, Tay, Chung, Chowdhery, Le, Chi, Zhou, and Wei}}}
+\bibcite{wang2026loopopd}{{29}{2026}{{Wang et~al.}}{{Wang, Qian, Li, Yao, and Wang}}}
+\bibcite{wei2026dmo}{{30}{2026}{{Wei et~al.}}{{Wei, Huang, Sheng, Wu, Wu, and Wang}}}
+\bibcite{wu2026halting}{{31}{2026}{{Wu et~al.}}{{Wu, Heo, and Tan}}}
+\bibcite{yang2026flashloop}{{32}{2026}{{Yang and Liu}}{{}}}
+\bibcite{you2026tah2}{{33}{2026}{{You et~al.}}{{You, Fu, Feng, Lv, Ning, Ding, and Wang}}}
+\bibcite{yu2025dapo}{{34}{2025}{{Yu et~al.}}{{Yu, Zhang, Zhu, Yuan, Zuo et~al.}}}
+\bibcite{zhao2026swiftloop}{{35}{2026}{{Zhao et~al.}}{{Zhao, Wan, and Chen}}}
+\bibcite{zhu2025ouro}{{36}{2025}{{Zhu et~al.}}{{Zhu, Wang, Hua, Zhang, Li et~al.}}}
+\@LN@col{1}
+\@LN{713}{9}
+\@LN{714}{9}
+\@LN{715}{9}
+\@LN{716}{9}
+\@LN{717}{9}
+\@LN{718}{9}
+\@LN{719}{9}
+\@LN{720}{9}
+\@LN{721}{9}
+\@LN{722}{9}
+\@LN{723}{9}
+\@LN{724}{9}
+\@LN{725}{9}
+\@LN{726}{9}
+\@LN{727}{9}
+\@LN{728}{9}
+\@LN{729}{9}
+\@LN{730}{9}
+\@LN{731}{9}
+\@LN{732}{9}
+\@LN{733}{9}
+\@LN{734}{9}
+\@LN{735}{9}
+\@LN{736}{9}
+\@LN{737}{9}
+\@LN{738}{9}
+\@LN{739}{9}
+\@LN{740}{9}
+\@LN{741}{9}
+\@LN{742}{9}
+\@LN{743}{9}
+\@LN{744}{9}
+\@LN{745}{9}
+\@LN{746}{9}
+\@LN{747}{9}
+\@LN{748}{9}
+\@LN{749}{9}
+\@LN{750}{9}
+\@LN{751}{9}
+\@LN{752}{9}
+\@LN{753}{9}
+\@LN{754}{9}
+\@LN{755}{9}
+\@LN{756}{9}
+\@LN{757}{9}
+\@LN{758}{9}
+\@LN{759}{9}
+\@LN{760}{9}
+\@LN{761}{9}
+\@LN{762}{9}
+\@LN{763}{9}
+\@LN{764}{9}
+\@LN{765}{9}
 \@LN@col{2}
 \citation{sheng2025verl}
 \@LN@col{1}
-\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces RAD-OPD training\relax }}{10}{algorithm.1}\protected@file@percent }
-\newlabel{alg:training}{{1}{10}{RAD-OPD training\relax }{algorithm.1}{}}
-\@LN{604}{9}
-\@writefile{toc}{\contentsline {section}{\numberline {A}Training and data checks}{10}{appendix.A}\protected@file@percent }
-\newlabel{sec:training_checks}{{A}{10}{Training and data checks}{appendix.A}{}}
-\@LN{605}{9}
-\@LN{606}{9}
-\@LN{607}{9}
-\@LN{608}{9}
-\@LN{609}{9}
-\@LN{610}{9}
-\@LN{611}{9}
-\@LN{612}{9}
-\@LN{613}{9}
-\@LN{614}{9}
-\@LN{615}{9}
-\@LN{616}{9}
-\@LN{617}{9}
-\@LN{618}{9}
-\@LN{619}{9}
-\@LN{620}{9}
-\@LN{621}{9}
-\@LN{622}{9}
-\@LN{623}{9}
-\@LN{624}{9}
-\@LN{625}{9}
-\@LN{626}{9}
-\@LN{627}{9}
-\@LN{628}{9}
-\@LN{629}{9}
-\@LN{630}{9}
-\@LN{631}{9}
-\@LN{632}{9}
-\@LN{633}{9}
-\@LN{634}{9}
-\@LN{635}{9}
-\@writefile{toc}{\contentsline {section}{\numberline {B}Scoring and sampling}{10}{appendix.B}\protected@file@percent }
-\newlabel{sec:scoring}{{B}{10}{Scoring and sampling}{appendix.B}{}}
-\@LN{636}{9}
-\@LN{637}{9}
-\@LN{638}{9}
-\@LN{639}{9}
-\@LN{640}{9}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Training with RAD-OPD\relax }}{11}{algorithm.1}\protected@file@percent }
+\newlabel{alg:training}{{1}{11}{Training with RAD-OPD\relax }{algorithm.1}{}}
+\@LN{766}{10}
+\@writefile{toc}{\contentsline {section}{\numberline {A}Training and Data Checks}{11}{appendix.A}\protected@file@percent }
+\newlabel{sec:training_checks}{{A}{11}{Training and Data Checks}{appendix.A}{}}
+\@LN{767}{10}
+\@LN{768}{10}
+\@LN{769}{10}
+\@LN{770}{10}
+\@LN{771}{10}
+\@LN{772}{10}
+\@LN{773}{10}
+\@LN{774}{10}
+\@LN{775}{10}
+\@LN{776}{10}
+\@LN{777}{10}
+\@LN{778}{10}
+\@LN{779}{10}
+\@LN{780}{10}
+\@LN{781}{10}
+\@LN{782}{10}
+\@LN{783}{10}
+\@LN{784}{10}
+\@LN{785}{10}
+\@LN{786}{10}
+\@LN{787}{10}
+\@LN{788}{10}
+\@LN{789}{10}
+\@LN{790}{10}
+\@LN{791}{10}
+\@LN{792}{10}
+\@LN{793}{10}
+\@LN{794}{10}
+\@LN{795}{10}
+\@LN{796}{10}
+\@LN{797}{10}
+\@LN{798}{10}
+\@LN{799}{10}
+\@writefile{toc}{\contentsline {section}{\numberline {B}Scoring and Sampling}{11}{appendix.B}\protected@file@percent }
+\newlabel{sec:scoring}{{B}{11}{Scoring and Sampling}{appendix.B}{}}
+\@LN{800}{10}
+\@LN{801}{10}
+\@LN{802}{10}
 \@LN@col{2}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Pass@4 (\%) with four draws per question. RAD denotes RAD-OPD at update 128. Decimal suffixes give the Ragged KV threshold.\relax }}{10}{table.caption.29}\protected@file@percent }
-\newlabel{tab:multi}{{3}{10}{Pass@4 (\%) with four draws per question. RAD denotes RAD-OPD at update 128. Decimal suffixes give the Ragged KV threshold.\relax }{table.caption.29}{}}
-\@LN{641}{9}
-\@LN{642}{9}
-\@LN{643}{9}
-\@LN{644}{9}
-\@LN{645}{9}
-\@writefile{toc}{\contentsline {paragraph}{Scoring sensitivity.}{10}{section*.27}\protected@file@percent }
-\@LN{646}{9}
-\@LN{647}{9}
-\@LN{648}{9}
-\@LN{649}{9}
-\@LN{650}{9}
-\@LN{651}{9}
-\@LN{652}{9}
-\@LN{653}{9}
-\@LN{654}{9}
-\@LN{655}{9}
-\@LN{656}{9}
-\@LN{657}{9}
-\@writefile{toc}{\contentsline {paragraph}{Generation limits.}{10}{section*.28}\protected@file@percent }
-\@LN{658}{9}
-\@LN{659}{9}
-\@LN{660}{9}
-\@LN{661}{9}
-\@LN{662}{9}
-\@LN{663}{9}
-\@LN{664}{9}
-\@LN{665}{9}
-\@LN{666}{9}
-\@LN{667}{9}
-\@LN{668}{9}
-\@LN{669}{9}
-\@LN{670}{9}
-\@LN{671}{9}
-\@LN{672}{9}
-\@LN{673}{9}
-\@LN{674}{9}
-\@LN{675}{9}
-\@LN{676}{9}
-\@LN{677}{9}
-\@LN{678}{9}
+\@LN{803}{10}
+\@LN{804}{10}
+\@LN{805}{10}
+\@LN{806}{10}
+\@LN{807}{10}
+\@LN{808}{10}
+\@LN{809}{10}
+\@LN{810}{10}
+\@LN{811}{10}
+\@LN{812}{10}
+\@LN{813}{10}
+\@LN{814}{10}
+\@LN{815}{10}
+\@LN{816}{10}
+\@LN{817}{10}
+\@LN{818}{10}
+\@LN{819}{10}
+\@LN{820}{10}
+\@LN{821}{10}
+\@LN{822}{10}
+\@LN{823}{10}
+\@LN{824}{10}
+\@LN{825}{10}
+\@LN{826}{10}
+\@LN{827}{10}
+\@LN{828}{10}
+\@LN{829}{10}
+\@LN{830}{10}
+\@LN{831}{10}
+\@LN{832}{10}
+\@LN{833}{10}
+\@LN{834}{10}
+\@LN{835}{10}
+\@LN{836}{10}
+\@LN{837}{10}
+\@LN{838}{10}
+\@LN{839}{10}
+\@LN{840}{10}
+\@LN{841}{10}
+\@LN{842}{10}
+\@LN{843}{10}
+\@LN{844}{10}
+\@LN{845}{10}
+\@LN{846}{10}
+\@LN{847}{10}
+\@LN{848}{10}
+\@LN{849}{10}
+\@LN{850}{10}
+\@LN{851}{10}
+\@LN{852}{10}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces MATH-500 exit-depth stratification by problem difficulty level and generation position. Each paired bar shows original Ouro on the left and RAD-OPD (update 128) on the right. Counts below difficulty levels indicate problem totals; colored counts below position bins indicate questions still generating tokens in each bin.\relax }}{12}{figure.caption.9}\protected@file@percent }
+\newlabel{fig:difficulty}{{5}{12}{MATH-500 exit-depth stratification by problem difficulty level and generation position. Each paired bar shows original Ouro on the left and RAD-OPD (update 128) on the right. Counts below difficulty levels indicate problem totals; colored counts below position bins indicate questions still generating tokens in each bin.\relax }{figure.caption.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Training dynamics over 192 updates. Top: per-update metrics and trailing seven-update means; markers on the depth panel indicate MATH-500 evaluation depths at $\tau \in \{0.10,0.40\}$. Bottom: checkpoint Pass@1 trajectories on MATH-500.\relax }}{12}{figure.caption.10}\protected@file@percent }
+\newlabel{fig:dynamics}{{6}{12}{Training dynamics over 192 updates. Top: per-update metrics and trailing seven-update means; markers on the depth panel indicate MATH-500 evaluation depths at $\tau \in \{0.10,0.40\}$. Bottom: checkpoint Pass@1 trajectories on MATH-500.\relax }{figure.caption.10}{}}
 \@LN@col{1}
-\@LN{679}{10}
-\@LN{680}{10}
-\@LN{681}{10}
-\@LN{682}{10}
-\@LN{683}{10}
-\@writefile{toc}{\contentsline {section}{\numberline {C}Depth and answer length}{11}{appendix.C}\protected@file@percent }
-\newlabel{sec:depth_length}{{C}{11}{Depth and answer length}{appendix.C}{}}
-\@LN{684}{10}
-\@LN{685}{10}
-\@LN{686}{10}
-\@LN{687}{10}
-\@LN{688}{10}
-\@LN{689}{10}
-\@LN{690}{10}
-\@LN{691}{10}
-\@LN{692}{10}
-\@LN{693}{10}
-\@LN{694}{10}
-\@LN{695}{10}
-\@LN{696}{10}
-\@LN{697}{10}
-\@LN{698}{10}
-\@LN{699}{10}
-\@writefile{toc}{\contentsline {section}{\numberline {D}Training dynamics}{11}{appendix.D}\protected@file@percent }
-\newlabel{sec:dynamics}{{D}{11}{Training dynamics}{appendix.D}{}}
-\@LN{700}{10}
-\@LN{701}{10}
-\@LN{702}{10}
-\@LN{703}{10}
-\@LN{704}{10}
-\@LN{705}{10}
-\@LN{706}{10}
-\@LN{707}{10}
-\@LN{708}{10}
-\@LN{709}{10}
-\@LN{710}{10}
-\@LN{711}{10}
-\@LN{712}{10}
+\@LN{853}{11}
+\@writefile{toc}{\contentsline {section}{\numberline {C}Depth and Answer Length}{12}{appendix.C}\protected@file@percent }
+\newlabel{sec:depth_length}{{C}{12}{Depth and Answer Length}{appendix.C}{}}
+\@LN{854}{11}
+\@LN{855}{11}
+\@LN{856}{11}
+\@LN{857}{11}
+\@LN{858}{11}
+\@LN{859}{11}
+\@LN{860}{11}
+\@LN{861}{11}
+\@LN{862}{11}
 \@LN@col{2}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Depth, length and cost for Table\nobreakspace  {}\ref  {tab:main_results}. Decode depth is weighted by the number of decode positions. Answer lengths include the first generated token.\relax }}{12}{table.caption.30}\protected@file@percent }
-\newlabel{tab:compute}{{4}{12}{Depth, length and cost for Table~\ref {tab:main_results}. Decode depth is weighted by the number of decode positions. Answer lengths include the first generated token.\relax }{table.caption.30}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Paired Pass@1 differences in percentage points with 95\% bootstrap intervals. Each column subtracts the original Ouro score from the RAD-OPD score in the same execution mode.\relax }}{12}{table.caption.31}\protected@file@percent }
-\newlabel{tab:ci}{{5}{12}{Paired Pass@1 differences in percentage points with 95\% bootstrap intervals. Each column subtracts the original Ouro score from the RAD-OPD score in the same execution mode.\relax }{table.caption.31}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces MATH-500 difficulty and generation position. Each pair of stacked bars shows the original model on the left and the student on the right. Counts under levels give the number of questions. Colored counts under position bins give the number of questions still generating tokens for each model.\relax }}{13}{figure.caption.32}\protected@file@percent }
-\newlabel{fig:difficulty}{{5}{13}{MATH-500 difficulty and generation position. Each pair of stacked bars shows the original model on the left and the student on the right. Counts under levels give the number of questions. Colored counts under position bins give the number of questions still generating tokens for each model.\relax }{figure.caption.32}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Top, individual training updates and trailing seven-update means. Markers on the depth plot show evaluation depths at the two thresholds. Bottom, measured MATH-500 checkpoint results for both thresholds.\relax }}{13}{figure.caption.33}\protected@file@percent }
-\newlabel{fig:dynamics}{{6}{13}{Top, individual training updates and trailing seven-update means. Markers on the depth plot show evaluation depths at the two thresholds. Bottom, measured MATH-500 checkpoint results for both thresholds.\relax }{figure.caption.33}{}}
+\@LN{863}{11}
+\@LN{864}{11}
+\@LN{865}{11}
+\@LN{866}{11}
+\@LN{867}{11}
+\@LN{868}{11}
+\@LN{869}{11}
+\@LN{870}{11}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Historical Thinking evaluation with a uniform 8,192-token cap. Entries are Pass@1 (\%). F2 and F4 denote fixed depths. MATH-500 and HumanEval retain this cap in Table\nobreakspace  {}\ref  {tab:main_results}. The remaining seven tasks use longer budgets there. These samples overlap with the final evaluation.\relax }}{13}{table.3}\protected@file@percent }
+\newlabel{tab:uniform}{{3}{13}{Historical Thinking evaluation with a uniform 8,192-token cap. Entries are Pass@1 (\%). F2 and F4 denote fixed depths. MATH-500 and HumanEval retain this cap in Table~\ref {tab:main_results}. The remaining seven tasks use longer budgets there. These samples overlap with the final evaluation.\relax }{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Paired Pass@1 differences (percentage points) with 95\% bootstrap confidence intervals. Each column subtracts the original Ouro score from the RAD-OPD score in the same execution mode.\relax }}{13}{table.4}\protected@file@percent }
+\newlabel{tab:ci}{{4}{13}{Paired Pass@1 differences (percentage points) with 95\% bootstrap confidence intervals. Each column subtracts the original Ouro score from the RAD-OPD score in the same execution mode.\relax }{table.4}{}}
+\@LN@col{1}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Pass@4 (\%) over four draws. RAD denotes update 128 and decimal suffixes give the threshold.\relax }}{13}{table.5}\protected@file@percent }
+\newlabel{tab:multi}{{5}{13}{Pass@4 (\%) over four draws. RAD denotes update 128 and decimal suffixes give the threshold.\relax }{table.5}{}}
+\@LN{871}{12}
+\@writefile{toc}{\contentsline {section}{\numberline {D}Training and Execution Diagnostics}{13}{appendix.D}\protected@file@percent }
+\newlabel{sec:dynamics}{{D}{13}{Training and Execution Diagnostics}{appendix.D}{}}
+\@LN{872}{12}
+\@LN{873}{12}
+\@LN{874}{12}
+\@LN{875}{12}
+\@LN{876}{12}
+\@LN{877}{12}
+\@LN{878}{12}
+\@LN{879}{12}
+\@LN{880}{12}
+\@LN{881}{12}
+\@LN{882}{12}
+\@LN{883}{12}
+\@LN{884}{12}
+\@LN{885}{12}
+\@LN{886}{12}
+\@LN@col{2}
+\@LN{887}{12}
+\@LN{888}{12}
+\@LN{889}{12}
+\@LN{890}{12}
+\@LN{891}{12}
+\@LN{892}{12}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces BBH with Native Ouro KV (N) and Ragged KV (R). Scores give Pass@1 and Pass@4 in percent. Native executes four loops irrespective of its readout. Ragged executes up to the reported exit loop.\relax }}{13}{table.6}\protected@file@percent }
+\newlabel{tab:bbh-native}{{6}{13}{BBH with Native Ouro KV (N) and Ragged KV (R). Scores give Pass@1 and Pass@4 in percent. Native executes four loops irrespective of its readout. Ragged executes up to the reported exit loop.\relax }{table.6}{}}
+\@LN{893}{12}
+\@LN{894}{12}
+\@LN{895}{12}
+\@LN{896}{12}
+\@LN{897}{12}
+\@LN{898}{12}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Mean executed decode depth, generated tokens, and total token-loops per answer for Table\nobreakspace  {}\ref  {tab:main_results}. Decode depth is weighted by decode positions; response lengths include the first generated token.\relax }}{14}{table.7}\protected@file@percent }
+\newlabel{tab:compute}{{7}{14}{Mean executed decode depth, generated tokens, and total token-loops per answer for Table~\ref {tab:main_results}. Decode depth is weighted by decode positions; response lengths include the first generated token.\relax }{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces Cross-policy Pass@1 differences in percentage points with 95\% paired intervals. The first setting in each column is RAD-OPD at update 128. The second is original Ouro at a fixed depth (F2 or F4) or a higher threshold (.40).\relax }}{14}{table.8}\protected@file@percent }
+\newlabel{tab:policyci}{{8}{14}{Cross-policy Pass@1 differences in percentage points with 95\% paired intervals. The first setting in each column is RAD-OPD at update 128. The second is original Ouro at a fixed depth (F2 or F4) or a higher threshold (.40).\relax }{table.8}{}}
+\citation{wang2026loopopd}
+\@writefile{toc}{\contentsline {section}{\numberline {E}Fixed-Depth and Training Controls}{15}{appendix.E}\protected@file@percent }
+\newlabel{sec:controls}{{E}{15}{Fixed-Depth and Training Controls}{appendix.E}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces Thinking checkpoint selection on MATH-500. Decimal headings give Ragged KV thresholds. P@1 and the fixed-depth columns give percentages. Cost includes prefill and decoding in token-loops per answer. Update 160 was evaluated only with dynamic depth.\relax }}{15}{table.9}\protected@file@percent }
+\newlabel{tab:checkpoints}{{9}{15}{Thinking checkpoint selection on MATH-500. Decimal headings give Ragged KV thresholds. P@1 and the fixed-depth columns give percentages. Cost includes prefill and decoding in token-loops per answer. Update 160 was evaluated only with dynamic depth.\relax }{table.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces Teacher extrapolation at update 48 on MATH-500. Columns headed by $w$ give Pass@1 (\%). The last column gives paired differences in percentage points for $w=0.25$ relative to $w=0$. Only the latter was evaluated at $\tau =0.05$.\relax }}{15}{table.10}\protected@file@percent }
+\newlabel{tab:steering}{{10}{15}{Teacher extrapolation at update 48 on MATH-500. Columns headed by $w$ give Pass@1 (\%). The last column gives paired differences in percentage points for $w=0.25$ relative to $w=0$. Only the latter was evaluated at $\tau =0.05$.\relax }{table.10}{}}
+\@LN@col{1}
+\@LN{899}{14}
+\@LN{900}{14}
+\@LN{901}{14}
+\@LN{902}{14}
+\@LN{903}{14}
+\@LN{904}{14}
+\@LN{905}{14}
+\@LN{906}{14}
+\@LN{907}{14}
+\@LN{908}{14}
+\@LN{909}{14}
+\@LN{910}{14}
+\@LN{911}{14}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces LoopOPD minus original Ouro in Table\nobreakspace  {}\ref  {tab:main_results}, in points with 95\% intervals. The mean resamples questions within each benchmark and weights benchmarks equally.\relax }}{15}{table.11}\protected@file@percent }
+\newlabel{tab:loopci}{{11}{15}{LoopOPD minus original Ouro in Table~\ref {tab:main_results}, in points with 95\% intervals. The mean resamples questions within each benchmark and weights benchmarks equally.\relax }{table.11}{}}
+\@LN{912}{14}
+\@LN{913}{14}
+\@LN{914}{14}
+\@LN{915}{14}
+\@LN{916}{14}
+\@LN@col{2}
+\@LN{917}{14}
+\@LN{918}{14}
+\@LN{919}{14}
+\@LN{920}{14}
+\@LN{921}{14}
+\@LN{922}{14}
+\@LN{923}{14}
+\@LN{924}{14}
+\@LN{925}{14}
+\@LN{926}{14}
+\@LN{927}{14}
+\@LN{928}{14}
+\@LN{929}{14}
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces Fixed-depth MATH-500 Pass@1 (\%) and token-loops. At update 96 the variants change rollout length or threshold count and sampling volume. At 192, FP32 minus BF16 gives $-2.8$ points $[-6.6,0.8]$ and $-0.2$ $[-2.6,2.2]$. Hardware and model loading also varied.\relax }}{15}{table.12}\protected@file@percent }
+\newlabel{tab:fixedchecks}{{12}{15}{Fixed-depth MATH-500 Pass@1 (\%) and token-loops. At update 96 the variants change rollout length or threshold count and sampling volume. At 192, FP32 minus BF16 gives $-2.8$ points $[-6.6,0.8]$ and $-0.2$ $[-2.6,2.2]$. Hardware and model loading also varied.\relax }{table.12}{}}
+\@LN{930}{14}
+\citation{mishra2026ragged}
+\citation{popescu2026adaptive}
+\@writefile{toc}{\contentsline {section}{\numberline {F}Compute Budgets and Alternative Exit Policies}{16}{appendix.F}\protected@file@percent }
+\newlabel{sec:budget}{{F}{16}{Compute Budgets and Alternative Exit Policies}{appendix.F}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces MATH-500 on the Thinking model. Each staircase gives the highest observed Pass@1 within the indicated budget for one set of weights. Circles mark Ragged KV thresholds and squares mark fixed depths. We label selected operating points. No intermediate policies are assumed.\relax }}{16}{figure.7}\protected@file@percent }
+\newlabel{fig:budget}{{7}{16}{MATH-500 on the Thinking model. Each staircase gives the highest observed Pass@1 within the indicated budget for one set of weights. Circles mark Ragged KV thresholds and squares mark fixed depths. We label selected operating points. No intermediate policies are assumed.\relax }{figure.7}{}}
+\@LN@col{1}
+\@writefile{lot}{\contentsline {table}{\numberline {13}{\ignorespaces MATH-500 measurements for Figure\nobreakspace  {}\ref  {fig:budget} and alternative policies. Rule gives fixed depth (F), gate threshold $\tau $ or entropy cutoff $\gamma $. We report Pass@1 (\%), decode loops, generated tokens and token-loops per answer. RAD and RA both use 128 updates. Entropy uses original Ouro.\relax }}{16}{table.13}\protected@file@percent }
+\newlabel{tab:budget}{{13}{16}{MATH-500 measurements for Figure~\ref {fig:budget} and alternative policies. Rule gives fixed depth (F), gate threshold $\tau $ or entropy cutoff $\gamma $. We report Pass@1 (\%), decode loops, generated tokens and token-loops per answer. RAD and RA both use 128 updates. Entropy uses original Ouro.\relax }{table.13}{}}
+\@LN{931}{15}
+\@LN{932}{15}
+\@LN{933}{15}
+\@LN{934}{15}
+\@LN{935}{15}
+\@LN{936}{15}
+\@LN{937}{15}
+\@LN{938}{15}
+\@LN@col{2}
+\@LN{939}{15}
+\@LN{940}{15}
+\@LN{941}{15}
+\@LN{942}{15}
+\@LN{943}{15}
+\@LN{944}{15}
+\@LN{945}{15}
+\@LN{946}{15}
+\@LN{947}{15}
+\@LN{948}{15}
+\@LN{949}{15}
+\@LN{950}{15}
+\@LN{951}{15}
+\@LN{952}{15}
+\@LN{953}{15}
+\@LN{954}{15}
+\@LN{955}{15}
+\@LN{956}{15}
+\@LN{957}{15}
+\@LN{958}{15}
+\@LN{959}{15}
+\@LN{960}{15}
+\@LN{961}{15}
+\@LN{962}{15}
+\@LN{963}{15}
+\@LN{964}{15}
+\@LN{965}{15}
+\@LN{966}{15}
+\@LN{967}{15}
+\@LN{968}{15}
+\@LN{969}{15}
+\citation{cobbe2021verifiers}
+\@writefile{toc}{\contentsline {section}{\numberline {G}Non-Thinking Ouro}{17}{appendix.G}\protected@file@percent }
+\newlabel{sec:plain}{{G}{17}{Non-Thinking Ouro}{appendix.G}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {14}{\ignorespaces Non-Thinking \texttt  {Ouro-1.4B} and its RAD-OPD student at the prespecified update 128. The nine benchmarks, sample counts, output limits and metrics follow Table\nobreakspace  {}\ref  {tab:main_results}. Daggers mark four draws per question. Bold marks the higher Pass@1 in each pair, including ties. BBH is reported separately.\relax }}{17}{table.14}\protected@file@percent }
+\newlabel{tab:plain}{{14}{17}{Non-Thinking \texttt {Ouro-1.4B} and its RAD-OPD student at the prespecified update 128. The nine benchmarks, sample counts, output limits and metrics follow Table~\ref {tab:main_results}. Daggers mark four draws per question. Bold marks the higher Pass@1 in each pair, including ties. BBH is reported separately.\relax }{table.14}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {15}{\ignorespaces Mean token-loops per answer for the non-Thinking evaluation, including prefill. RAD denotes RAD-OPD at update 128. BBH uses five sampled items per task (27 tasks, seed 1234) and four draws per item.\relax }}{17}{table.15}\protected@file@percent }
+\newlabel{tab:plaincosts}{{15}{17}{Mean token-loops per answer for the non-Thinking evaluation, including prefill. RAD denotes RAD-OPD at update 128. BBH uses five sampled items per task (27 tasks, seed 1234) and four draws per item.\relax }{table.15}{}}
+\@LN@col{1}
+\@LN{970}{16}
+\@LN{971}{16}
+\@LN{972}{16}
+\@LN{973}{16}
+\@LN{974}{16}
+\@LN{975}{16}
+\@LN{976}{16}
+\@LN{977}{16}
+\@LN{978}{16}
+\@LN{979}{16}
+\@LN{980}{16}
+\@LN{981}{16}
+\@LN{982}{16}
+\@LN{983}{16}
+\@LN{984}{16}
+\@LN{985}{16}
+\@LN@col{2}
+\@LN{986}{16}
+\@LN{987}{16}
+\@LN{988}{16}
+\@LN{989}{16}
+\@LN{990}{16}
+\@LN{991}{16}
+\@LN{992}{16}
+\@LN{993}{16}
+\@LN{994}{16}
+\@LN{995}{16}
+\@LN{996}{16}
+\@LN{997}{16}
+\@LN{998}{16}
+\@LN{999}{16}
+\@writefile{toc}{\contentsline {section}{\numberline {H}Non-Thinking Trajectories and BBH}{18}{appendix.H}\protected@file@percent }
+\newlabel{sec:plainsteps}{{H}{18}{Non-Thinking Trajectories and BBH}{appendix.H}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {16}{\ignorespaces MATH-500 along the 128-update run. Step 0 denotes initial weights. F4, F2, .10 and .40 give Pass@1 (\%) under the indicated policies. Each cost measures token-loops per answer. Loops counts executed decode depth. Each row uses the same 500 questions and generation seeds.\relax }}{18}{table.16}\protected@file@percent }
+\newlabel{tab:plainsteps}{{16}{18}{MATH-500 along the 128-update run. Step 0 denotes initial weights. F4, F2, .10 and .40 give Pass@1 (\%) under the indicated policies. Each cost measures token-loops per answer. Loops counts executed decode depth. Each row uses the same 500 questions and generation seeds.\relax }{table.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {17}{\ignorespaces Independent 48-update run. Ouro and RAD 48 report Pass@1 (\%). We pair question identifiers, sample indices and seeds. The last column reports the student gain in percentage points. BBH-270 uses ten new questions per task. For MATH-500 at 0.30 we use the same-device baseline.\relax }}{18}{table.17}\protected@file@percent }
+\newlabel{tab:plainshort}{{17}{18}{Independent 48-update run. Ouro and RAD 48 report Pass@1 (\%). We pair question identifiers, sample indices and seeds. The last column reports the student gain in percentage points. BBH-270 uses ten new questions per task. For MATH-500 at 0.30 we use the same-device baseline.\relax }{table.17}{}}
+\@LN@col{1}
+\@writefile{lot}{\contentsline {table}{\numberline {18}{\ignorespaces Non-Thinking Pass@4 (\%) for AIME, AMC23 and BBH at update 128 and initialization. The last two columns give BBH Pass@1 (\%) and mean decode depth.\relax }}{18}{table.18}\protected@file@percent }
+\newlabel{tab:plainmulti}{{18}{18}{Non-Thinking Pass@4 (\%) for AIME, AMC23 and BBH at update 128 and initialization. The last two columns give BBH Pass@1 (\%) and mean decode depth.\relax }{table.18}{}}
+\@LN{1000}{17}
+\@LN{1001}{17}
+\@LN{1002}{17}
+\@LN{1003}{17}
+\@LN{1004}{17}
+\@LN{1005}{17}
+\@LN{1006}{17}
+\@LN{1007}{17}
+\@LN{1008}{17}
+\@LN{1009}{17}
+\@LN{1010}{17}
+\@LN{1011}{17}
+\@LN@col{2}
+\@LN{1012}{17}
+\@LN{1013}{17}
+\@LN{1014}{17}
+\@LN{1015}{17}
+\@LN{1016}{17}
+\@LN{1017}{17}
+\@LN{1018}{17}
+\@LN{1019}{17}
+\@LN{1020}{17}
 \citation{geiping2025huginn}
 \@LN@col{1}
-\@LN{713}{13}
-\@writefile{toc}{\contentsline {section}{\numberline {E}Exploratory Huginn comparison}{14}{appendix.E}\protected@file@percent }
-\@LN{714}{13}
-\@LN{715}{13}
-\@LN{716}{13}
-\@LN{717}{13}
-\@LN{718}{13}
-\@LN{719}{13}
-\@LN{720}{13}
-\@LN{721}{13}
-\@LN{722}{13}
-\@LN{723}{13}
-\@LN{724}{13}
-\@LN{725}{13}
-\@LN{726}{13}
-\@LN{727}{13}
-\@LN{728}{13}
-\@LN{729}{13}
-\@LN{730}{13}
-\@LN{731}{13}
-\@LN{732}{13}
-\@LN{733}{13}
-\@LN{734}{13}
-\@LN{735}{13}
-\@LN{736}{13}
-\@LN{737}{13}
-\@LN{738}{13}
-\@LN{739}{13}
-\@LN{740}{13}
-\@LN{741}{13}
-\@LN{742}{13}
-\@LN{743}{13}
-\@LN{744}{13}
-\@LN{745}{13}
-\@LN{746}{13}
-\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Huginn on 32 paired questions. Boxed counts answers with an extractable final box. Unextractable answers count as incorrect. Loops exclude the first generated token. Length includes it.\relax }}{14}{table.caption.34}\protected@file@percent }
-\newlabel{tab:huginn}{{6}{14}{Huginn on 32 paired questions. Boxed counts answers with an extractable final box. Unextractable answers count as incorrect. Loops exclude the first generated token. Length includes it.\relax }{table.caption.34}{}}
-\gdef \@abspage@last{14}
+\@writefile{lot}{\contentsline {table}{\numberline {19}{\ignorespaces Exploratory comparison of \texttt  {Huginn-0125} on 32 paired MATH-500 problems. Boxed counts answers with an extractable final box (unextractable answers count as incorrect); Loops excludes the first generated token, whereas Length includes it.\relax }}{19}{table.19}\protected@file@percent }
+\newlabel{tab:huginn}{{19}{19}{Exploratory comparison of \texttt {Huginn-0125} on 32 paired MATH-500 problems. Boxed counts answers with an extractable final box (unextractable answers count as incorrect); Loops excludes the first generated token, whereas Length includes it.\relax }{table.19}{}}
+\@LN{1021}{18}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Exploratory Huginn Comparison}{19}{appendix.I}\protected@file@percent }
+\newlabel{sec:huginn}{{I}{19}{Exploratory Huginn Comparison}{appendix.I}{}}
+\@LN{1022}{18}
+\@LN{1023}{18}
+\@LN{1024}{18}
+\@LN{1025}{18}
+\@LN{1026}{18}
+\@LN{1027}{18}
+\@LN{1028}{18}
+\@LN{1029}{18}
+\@LN{1030}{18}
+\@LN{1031}{18}
+\@LN{1032}{18}
+\@LN{1033}{18}
+\@LN{1034}{18}
+\@LN{1035}{18}
+\@LN{1036}{18}
+\@LN{1037}{18}
+\@LN{1038}{18}
+\@LN{1039}{18}
+\@LN{1040}{18}
+\@LN{1041}{18}
+\@LN{1042}{18}
+\@LN{1043}{18}
+\@LN{1044}{18}
+\@LN{1045}{18}
+\@LN{1046}{18}
+\@LN{1047}{18}
+\@LN{1048}{18}
+\@LN{1049}{18}
+\@LN{1050}{18}
+\@LN{1051}{18}
+\@LN{1052}{18}
+\@LN{1053}{18}
+\@LN{1054}{18}
+\@LN@col{2}
+\gdef \@abspage@last{19}

@@ -1,0 +1,183 @@
+% Keep each set of full-width tables next to the corresponding two-column discussion.
+\twocolumn[{
+\begin{minipage}{\textwidth}
+\section{Fixed-Depth and Training Controls}
+\label{sec:controls}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\fitwidth{\StepResults}
+\captionof{table}{Thinking checkpoint selection on MATH-500. Decimal headings give Ragged KV thresholds. P@1 and the fixed-depth columns give percentages. Cost includes prefill and decoding in token-loops per answer. Update 160 was evaluated only with dynamic depth.}
+\label{tab:checkpoints}
+\medskip
+\fitwidth{\Steering}
+\captionof{table}{Teacher extrapolation at update 48 on MATH-500. Columns headed by $w$ give Pass@1 (\%). The last column gives paired differences in percentage points for $w=0.25$ relative to $w=0$. Only the latter was evaluated at $\tau=0.05$.}
+\label{tab:steering}
+\end{minipage}
+}]
+
+\textbf{Fixed-depth distillation.}
+Our implementation of LoopOPD \citep{wang2026loopopd} uses the first 384 prompts from the Thinking pool.
+A two-loop student generates four answers per prompt for a frozen four-loop teacher to score. We use 16 responses per update, top-$p$ 0.7 and an 8,192-token cap. Of 1,536 responses, 448 hit the cap.
+The published recipe uses a larger training batch and longer generations. Our AIME evaluation uses four samples per question, compared with 16 in that work.
+For Fixed-4 inference we change only the loop count and verify all 269 parameter tensors against the two-loop export.
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\linewidth}{!}{\LoopIntervals}
+\captionof{table}{LoopOPD minus original Ouro in Table~\ref{tab:main_results}, in points with 95\% intervals. The mean resamples questions within each benchmark and weights benchmarks equally.}
+\label{tab:loopci}
+\end{minipage}
+\end{center}
+
+Moving from two to four loops increases mean accuracy by 12.36 points for LoopOPD and 16.71 for Ouro. Jointly resampling all four conditions gives a gap of 4.35 points $[1.48,7.22]$.
+Across the three AIME years, Fixed-4 solves 142 of 360 draws for LoopOPD and 151 for Ouro ($-2.50$ points $[-6.67,1.67]$).
+Crediting verified argument renamings on OlympiadBench changes the nine-task differences to $+1.69$ and $-2.63$ points.
+
+\textbf{Teacher targets.}
+We train two students for 48 updates at a single rollout threshold of 0.05, using the same first 192 prompts, 8K cap, seeds and suffix mask. Only the teacher logits change, from $z_4$ to $z_4+w(z_4-z_1)$, where $z_d$ denotes the teacher's logits at loop $d$.
+The two dynamic differences are positive and the two fixed-depth differences negative. All four intervals include zero (Table~\ref{tab:steering}).
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\linewidth}{!}{\FixedChecks}
+\captionof{table}{Fixed-depth MATH-500 Pass@1 (\%) and token-loops. At update 96 the variants change rollout length or threshold count and sampling volume. At 192, FP32 minus BF16 gives $-2.8$ points $[-6.6,0.8]$ and $-0.2$ $[-2.6,2.2]$. Hardware and model loading also varied.}
+\label{tab:fixedchecks}
+\end{minipage}
+\end{center}
+
+\twocolumn[{
+\begin{minipage}{\textwidth}
+\section{Compute Budgets and Alternative Exit Policies}
+\label{sec:budget}
+\centering
+\includegraphics[width=.93\linewidth]{figures/fig_budget.pdf}
+\captionof{figure}{MATH-500 on the Thinking model. Each staircase gives the highest observed Pass@1 within the indicated budget for one set of weights. Circles mark Ragged KV thresholds and squares mark fixed depths. We label selected operating points. No intermediate policies are assumed.}
+\label{fig:budget}
+\end{minipage}
+}]
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\linewidth}{!}{\BudgetSweep}
+\captionof{table}{MATH-500 measurements for Figure~\ref{fig:budget} and alternative policies. Rule gives fixed depth (F), gate threshold $\tau$ or entropy cutoff $\gamma$. We report Pass@1 (\%), decode loops, generated tokens and token-loops per answer. RAD and RA both use 128 updates. Entropy uses original Ouro.}
+\label{tab:budget}
+\end{minipage}
+\end{center}
+
+\textbf{Budget comparisons.}
+We use unrounded estimates. On the depth axis, RAD-OPD at 0.10 and 0.40 both lie on the joint frontier in Figure~\ref{fig:budget}. They gain $+2.2$ points $[-1.4,5.6]$ and $+1.4$ $[-1.4,4.2]$ over the strongest affordable Ouro settings (Fixed-2 and 0.50).
+On the token-loop axis, Ouro at 0.40 dominates both lower student thresholds. The student at 0.40 gains $+2.8$ points $[-0.2,5.8]$ over Ouro at 0.40 and scores $-0.6$ points $[-3.0,1.8]$ relative to Ouro at 0.60.
+
+\textbf{Ragged-Aware training (RA).}
+We adapt the pretraining objective of \citet{mishra2026ragged} to post-training on the same initial Thinking weights. Both runs use the same 512 ordered prompts, 128 updates, 16 responses per update, learning-rate schedule and 8K cap.
+RA uses stored four-loop teacher responses. Odd updates use exit-weighted cross-entropy with a depth prior and update the gate. Even updates sample Ragged KV trajectories for cross-entropy.
+RA and RAD-OPD use 9.19M and 9.59M valid tokens, respectively. The answers and objectives therefore differ.
+At both shared thresholds RAD-OPD uses more loops. Relative to RA at 0.40, RAD-OPD at 0.10 spends 138 more token-loops $[-242,503]$ and scores $-2.0$ points $[-5.4,1.2]$.
+
+\textbf{Entropy Exit.}
+We adapt the entropy readout of \citet{popescu2026adaptive} to online stopping with the same four-loop prefill and Ragged KV reuse as the gate.
+At each decode position we take the first loop $d$ with $-\sum_v p_d(v)\log p_d(v)\leq\gamma$, defaulting to loop four. We use full-vocabulary FP32 probabilities.
+We calibrate $\gamma$ on depth alone on these same 500 inputs. Both settings are within 0.025 loops of the corresponding student.
+Repetition stops occur in 220 and 309 answers, respectively. Token-loops omit the extra vocabulary projections. This comparison changes both weights and stopping rule.
+
+\twocolumn[{
+\begin{minipage}{\textwidth}
+\section{Non-Thinking Ouro}
+\label{sec:plain}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.94}
+\fitwidth{\PlainResults}
+\captionof{table}{Non-Thinking \texttt{Ouro-1.4B} and its RAD-OPD student at the prespecified update 128. The evaluation follows Table~\ref{tab:main_results}. Cost (K) is Avg Tok $\times$ Avg Loop in thousands of token-loops per answer (Eq.~\ref{eq:cost}). Daggers mark four draws per question. Bold marks the higher Pass@1 in each pair, including ties. BBH is reported separately.}
+\label{tab:plain}
+\medskip
+\small
+\fitwidth{\PlainCosts}
+\captionof{table}{Mean token-loops per answer for the non-Thinking evaluation, including prefill. RAD denotes RAD-OPD at update 128. BBH uses five sampled items per task (27 tasks, seed 1234) and four draws per item.}
+\label{tab:plaincosts}
+\end{minipage}
+}]
+
+\textbf{Training and evaluation.}
+We initialize the teacher and student from the non-Thinking release. We take the first 512 GSM8K training problems \citep{cobbe2021verifiers} with at least two correct, normally terminated teacher answers in four draws. We keep the four thresholds and cap rollouts at 2,048 tokens. The 2,048 rollouts yield 184,514 generated and 177,577 valid tokens. The exit gate remains frozen.
+Math prompts use three plain-text examples, GPQA requests a boxed letter and HumanEval requests a complete Python function.
+Both inference engines use BF16 and stop at the next question marker. BBH uses a 1,024-token cap. Figure~\ref{fig:motivation_bbh} counts the entire BBH generation, including tokens after the next question marker.
+The two model variants differ in data, prompts and rollout budget.
+
+\textbf{Mixed transfer.}
+At $\tau=0.10$, HumanEval improves from 47 to 64 passing solutions out of 164 ($+10.37$ points $[3.05,17.68]$). Cost changes by $+417$ token-loops $[-221,1047]$.
+On GPQA, valid option extractions fall from 158 to 147 and correct answers from 44 to 36 out of 198.
+Across 360 AIME samples per setting, even Fixed-4 gives only seven correct draws before training and nine after training.
+On OlympiadBench at 0.40, the $+2.82$ point gain $[0.30,5.34]$ falls to $+2.52$ $[0.00,5.04]$ if we credit two equivalent functions with renamed arguments for original Ouro. We retain automated scores.
+
+\twocolumn[{
+\begin{minipage}{\textwidth}
+\section{Non-Thinking Trajectories and BBH}
+\label{sec:plainsteps}
+\centering
+\small
+\setlength{\tabcolsep}{4.1pt}
+\renewcommand{\arraystretch}{0.93}
+\fitwidth{\PlainSteps}
+\captionof{table}{MATH-500 along the 128-update run. Step 0 denotes initial weights. F4, F2, .10 and .40 give Pass@1 (\%) under the indicated policies. Each cost measures token-loops per answer. Loops counts executed decode depth. Each row uses the same 500 questions and generation seeds.}
+\label{tab:plainsteps}
+\medskip
+\fitwidth{\PlainShort}
+\captionof{table}{Independent 48-update run. Ouro and RAD 48 report Pass@1 (\%). We pair question identifiers, sample indices and seeds. The last column reports the student gain in percentage points. BBH-270 uses ten new questions per task. For MATH-500 at 0.30 we use the same-device baseline.}
+\label{tab:plainshort}
+\end{minipage}
+}]
+
+\begin{center}
+\begin{minipage}{\columnwidth}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\linewidth}{!}{\PlainMulti}
+\captionof{table}{Non-Thinking Pass@4 (\%) for AIME, AMC23 and BBH at update 128 and initialization. The last two columns give BBH Pass@1 (\%) and mean decode depth.}
+\label{tab:plainmulti}
+\end{minipage}
+\end{center}
+
+\textbf{BBH.}
+At $\tau=0.10$, accuracy increases by 4.07 points $[0.19,7.96]$ at update 128. We bootstrap questions within each of the 27 tasks, retaining all four samples per question.
+In the short run, the gain at $\tau=0.20$ is 2.96 points on 135 questions and 1.57 points on a disjoint set of 270. Both intervals include zero.
+
+\textbf{Two trajectories.}
+Both runs start at the released weights and share the first 192 training prompts. Of 768 paired rollouts, 677 have identical generated tokens and 597 have identical exit traces.
+Tables~\ref{tab:plainsteps} and~\ref{tab:plainshort} report these two trajectories separately.
+The original MATH-500 score at 0.30 was 42.0\% on a different device and 41.6\% when repeated on the student's device.
+
+\textbf{Checkpoint variation.}
+In the longer run, Fixed-4 peaks at 51.8\% at update 64. At the prespecified update 128 it gains 5.0 points $[1.4,8.6]$ over original Ouro. The differences at 0.10 and 0.40 are $+2.2$ $[-1.6,6.0]$ and $+1.6$ $[-1.8,5.0]$.
+
+\twocolumn[{
+\begin{minipage}{\textwidth}
+\section{Wider Rollout Thresholds on MATH-500}
+\label{sec:threshold-range}
+\centering
+\includegraphics[width=\linewidth]{figures/fig_threshold_range.pdf}
+\captionof{figure}{MATH-500 on Ouro-1.4B-Thinking with wider RAD-OPD rollout thresholds. Lines connect updates 96 and 128. All four policies use the same weights at each update and one paired draw per question. Cost is in thousands of token-loops per answer, excluding prefill (Eq.~\ref{eq:cost}).}
+\label{fig:threshold-range}
+\end{minipage}
+}]
+
+In Figure~\ref{fig:threshold-range}, we replace the training thresholds 0.20 and 0.30 with $10^{-5}$ and 0.70, retaining 0.10 and 0.40. We keep the prompt order, four seeds per prompt and 8,192-token cap.
+At update 128, $\tau=0.10$ yields 2.36 loops and 79.6\% accuracy in the main run (Table~\ref{tab:checkpoints}) versus 1.60 loops and 62.6\% with the wider range.
+
+\textbf{Gains concentrate at $\tau=0.10$.}
+From update 96 to 128, Pass@1 rises by 6.2 points (65 gains and 34 losses, paired 95\% interval $[2.2,10.0]$). Answers shorten by 214 tokens on average despite a small increase in depth. Estimated cost falls by 3.7\%, though the interval includes zero ($[-8.2,1.1]\%$). Pass@1 changes by at most 0.8 points for each other policy.
+
+\textbf{Answer length offsets depth savings.}
+At update 128, $\tau=0.10$ uses 0.40 fewer loops per token than Fixed-2 but generates 840 more tokens per answer. Its estimated cost is 0.8\% higher ($[-4.6,6.9]\%$) and accuracy is 13.6 points lower. At $\tau=0.40$, the student gains 6.8 points over Fixed-2 at 8.6\% higher cost. At $\tau=10^{-5}$, half the answers reach the length limit and accuracy falls to 27.4\%.

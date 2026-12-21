@@ -108,6 +108,8 @@ def draw_bbh(ax, bbh):
     ax.annotate('', (.2, hi-1), (.2, lo+1), arrowprops=dict(arrowstyle='<->', color=ps.SLATE, lw=1))
     ax.text(.18, (lo+hi)/2, f'{hi-lo:.1f}\npp', ha='right', va='center',
             color=ps.SLATE, fontsize=9.7, linespacing=.95)
+    ax.text(.62, 75.4, 'Native: executes all 4 loops', ha='center', va='center',
+            color=ps.BLUE, fontsize=9.3, style='italic')
     ax.set_xlim(.015, .94)
     ax.set_xticks([.05, .2, .3, .4, .5, .7, .9], ['.05', '.20', '.30', '.40', '.50', '.70', '.90'], fontsize=10)
     legend(ax)
