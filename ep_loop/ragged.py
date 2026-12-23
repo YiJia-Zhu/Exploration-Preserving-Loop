@@ -12,6 +12,11 @@ from .reproducibility import sample_seed
 
 def sample_training_threshold(settings, seed, problem_hash, update, *, sample=None):
     """Resolve a configured per-response or per-question training threshold."""
+    warmup = settings.get("warmup_per_rollout")
+    if warmup is not None and update < settings.get("warmup_steps", 0):
+        if sample is None:
+            raise ValueError("A response index is required for warmup_per_rollout")
+        return warmup[sample]
     per_rollout = settings.get("per_rollout")
     if per_rollout is not None:
         if sample is None:
@@ -187,8 +192,15 @@ def rollout_trace(backend, ids, loops, threshold, cache=None):
                      exits=torch.full_like(ids, len(states)), executed_token_loops=length * len(states))
 
 
-def replay_trace(backend, inputs, loops, first, rollout_depths, *, detach_reused=False, full_kv=False):
-    """Replay fixed readouts, optionally retaining all depths for the paired KV probe."""
+def replay_trace(backend, inputs, loops, first, rollout_depths, *, detach_reused=False,
+                 full_kv=False, return_all_states=False):
+    """Replay fixed readouts, optionally retaining detached states at every depth.
+
+    ``states`` keeps its historical selected-readout contract.  When
+    ``return_all_states`` is true, ``LoopTrace.all_states`` contains one
+    response-position tensor per loop.  The extra tensors are detached so the
+    co-adapted exit head cannot retain a second backbone autograd graph.
+    """
     backbone = _backbone(backend, inputs, loops)
     depths = torch.cat((inputs.new_full((first,), loops), rollout_depths)).reshape(1, -1)
     if depths.shape != inputs.shape:
@@ -203,6 +215,7 @@ def replay_trace(backend, inputs, loops, first, rollout_depths, *, detach_reused
         rotary = backbone.rotary_emb(hidden, positions[None])
         previous = ()
         selected = None
+        all_states = []
         for depth in range(loops):
             live = (depths >= depth + 1)[:, None, :, None]
             keep_cache = depth + 1 < loops
@@ -214,6 +227,9 @@ def replay_trace(backend, inputs, loops, first, rollout_depths, *, detach_reused
                 hidden = _run_round(backbone, hidden, positions, rotary, depth, cache)
                 previous = cache.effective if keep_cache else ()
             state = hidden[0, first:]
+            if return_all_states:
+                all_states.append(state.detach())
             selected = state if selected is None else torch.where(
                 (rollout_depths == depth + 1)[:, None], state, selected)
-    return LoopTrace((selected,), (), executed_token_loops=inputs.numel() * loops)
+    return LoopTrace((selected,), (), executed_token_loops=inputs.numel() * loops,
+                     all_states=tuple(all_states) if return_all_states else None)

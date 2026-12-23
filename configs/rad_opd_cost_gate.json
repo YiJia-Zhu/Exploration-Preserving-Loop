@@ -1,0 +1,50 @@
+{
+  "extends": "rad_opd.json",
+  "run_name": "rad_opd_cost_gate",
+  "data": {
+    "train_path": "data/rad_opd/short_train_8k.jsonl",
+    "expected_examples": 823,
+    "prompt_sampling": "sequential"
+  },
+  "algorithm": {
+    "gate_co_adapt": true,
+    "gate_lr": 0.001,
+    "gate_cost_beta": 0.03,
+    "gate_temperature": 0.05,
+    "gate_divergence": "js",
+    "gate_kv_weight": 0.0,
+    "gate_max_truncated_tokens": 2048,
+    "gate_warmup_steps": 4,
+    "rad_tau": {
+      "warmup_steps": 4,
+      "warmup_per_rollout": [0.40, 0.60, 0.80, 1.00],
+      "per_rollout": [0.20, 0.50, 0.80, 1.00]
+    }
+  },
+  "optimization": {
+    "updates": 128,
+    "global_batch_size": 16,
+    "gradient_clip_norm": 10.0,
+    "mixed_precision": "none",
+    "student_mixed_precision": "none"
+  },
+  "rollout": {
+    "prompts_per_batch": 4,
+    "responses_per_prompt": 4,
+    "sample_seeds": [42, 43, 44, 45],
+    "max_new_tokens": 8192,
+    "temperature": 1.0,
+    "top_p": 0.7,
+    "mask_repetitive_suffix": true
+  },
+  "evaluation": {
+    "student_policy": "ragged",
+    "max_new_tokens": 8192,
+    "ragged_thresholds": [0.20, 0.50, 0.80],
+    "budget_slices": [2048, 4096, 8192]
+  },
+  "paper": {
+    "status": "Cost-Aware RAD-OPD validation run with bounded JS gate co-adaptation",
+    "new_method_thresholds": "Four warmup thresholds for updates 1-4, then 0.20/0.50/0.80/1.00"
+  }
+}

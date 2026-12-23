@@ -33,6 +33,7 @@ from ep_loop.ouro import OuroBackend, load_ouro
 from ep_loop.ragged import replay_trace, sample_training_threshold
 from ep_loop.reproducibility import rank_seed, seed_everything
 from ep_loop.repetition import REPETITION_FINISH_REASON, first_repetition_start
+from ep_loop.ragged_aware import exit_probabilities
 
 from .checkpoints import checkpoint_due
 from .rlt_rollout import generate_rlt_rollouts
@@ -57,9 +58,10 @@ def select_training_prefixes(generated, mask_repetitive_suffix):
 
 
 @torch.no_grad()
-def build_batch(samples, teacher, loops, ragged, *, response_lengths=None, teacher_steering_weight=0.0):
+def build_batch(samples, teacher, loops, ragged, *, response_lengths=None, teacher_steering_weight=0.0,
+                gate_max_truncated_tokens=2048):
     """Store one set of predictor positions and dense teacher states per response."""
-    predictors, targets, depths = [], [], []
+    predictors, targets, depths, gate_enabled = [], [], [], []
     if response_lengths is None:
         response_lengths = [len(response.token_ids) for _, _, response in samples]
     for (record, _, response), length in zip(samples, response_lengths, strict=True):
@@ -79,6 +81,11 @@ def build_batch(samples, teacher, loops, ragged, *, response_lengths=None, teach
         targets.append(target.cpu())
         if ragged:
             depths.append(torch.tensor(response.exit_depths[:length]))
+            # Long length-capped traces are excluded from gate calibration to
+            # avoid teaching the exit head the repetitive suffix distribution.
+            gate_enabled.append(not (
+                response.finish_reason == 'length' and length > gate_max_truncated_tokens
+            ))
 
     lengths = torch.tensor([len(states) for states in targets])
     batch = TensorDict({
@@ -88,6 +95,7 @@ def build_batch(samples, teacher, loops, ragged, *, response_lengths=None, teach
     }, batch_size=[len(samples)])
     if ragged:
         batch['exit_depths'] = torch.nested.as_nested_tensor(depths, layout=torch.jagged)
+        batch['gate_enabled'] = torch.tensor(gate_enabled, dtype=torch.bool)
     tu.assign_non_tensor(batch, use_dynamic_bsz=False, micro_batch_size_per_gpu=1,
                          opd_response_count=len(samples))
     return batch
@@ -143,14 +151,78 @@ def student_topk_reverse_kl(student, teacher_readout, student_states, teacher_st
     return loss
 
 
-def opd_forward(model, input_ids, teacher_states, exit_depths, readout, *, loops, precision, detach_reused):
+def _bounded_js(log_p, log_q):
+    """Symmetric Jensen-Shannon divergence for already-normalized log probs."""
+    log_two = math.log(2.0)
+    log_m = torch.logaddexp(log_p, log_q) - log_two
+    return 0.5 * ((log_p.exp() * (log_p - log_m)).sum(-1)
+                  + (log_q.exp() * (log_q - log_m)).sum(-1))
+
+
+def _gate_loss(student, all_states, teacher_states, *, beta, temperature, chunk_size,
+               gate_enabled=True, max_tokens=2048):
+    """Fit the native stick-breaking gate to a bounded cost oracle.
+
+    The cost oracle is evaluated without backbone gradients.  Gate inputs are
+    detached as required by the plan, so this loss updates only the exit head.
+    """
+    if not gate_enabled or len(all_states) != 4 or all_states[0].shape[0] <= 1:
+        zero = sum((parameter.sum() for parameter in student.model.model.early_exit_gate.parameters()),
+                   torch.zeros((), device=teacher_states.device)) * 0.0
+        return zero, dict(gate_loss=0.0, gate_expected_depth=None,
+                          gate_p1=None, gate_p2=None, gate_p3=None, gate_p4=None,
+                          gate_positions=0)
+    # Skip the first response position, which is the prompt-final prediction,
+    # and cap calibration length for unusually long answers.
+    stop = min(all_states[0].shape[0], max_tokens + 1)
+    states = [value[1:stop].detach() for value in all_states]
+    target = teacher_states[1:stop].detach()
+    with torch.no_grad():
+        chunk_size = max(1, int(chunk_size))
+        costs = [[] for _ in states]
+        for start in range(0, target.shape[0], chunk_size):
+            end = min(target.shape[0], start + chunk_size)
+            target_log_probs = student.head(target[start:end]).log_softmax(-1)
+            for index, state in enumerate(states):
+                logits = student.head(state[start:end])
+                costs[index].append(_bounded_js(logits.log_softmax(-1), target_log_probs))
+        cost = torch.stack([torch.cat(parts) for parts in costs], dim=-1)
+        depths = torch.arange(1, 5, device=cost.device, dtype=cost.dtype)
+        oracle = (-(cost + beta * depths) / temperature).softmax(-1)
+    gate_logits = [student.model.model.early_exit_gate(state) for state in states]
+    probabilities = exit_probabilities(gate_logits)
+    # ``exit_probabilities`` returns [depth, positions] for one response.
+    probabilities = probabilities.transpose(0, 1).clamp_min(torch.finfo(torch.float32).tiny)
+    gate_loss = -(oracle * probabilities.log()).sum(-1).mean()
+    expected = (probabilities * depths).sum(-1).mean()
+    means = probabilities.mean(0)
+    return gate_loss, dict(gate_loss=float(gate_loss.detach()),
+                           gate_expected_depth=float(expected.detach()),
+                           gate_p1=float(means[0].detach()), gate_p2=float(means[1].detach()),
+                           gate_p3=float(means[2].detach()), gate_p4=float(means[3].detach()),
+                           gate_positions=int(states[0].shape[0]))
+
+
+def opd_forward(model, input_ids, teacher_states, exit_depths, readout, *, loops, precision,
+                detach_reused, gate_co_adapt=False, gate_cost_beta=0.0,
+                gate_temperature=0.05, gate_enabled=True, gate_max_tokens=2048,
+                gate_readout_chunk_size=128):
     student = OuroBackend(model, precision)
     first = input_ids.shape[1] - len(teacher_states)
     if exit_depths is None:
         trace = student.response_trace(input_ids, loops, first)
     else:
-        trace = replay_trace(student, input_ids, loops, first, exit_depths, detach_reused=detach_reused)
-    return readout(student, trace.states[-1], teacher_states)
+        trace = replay_trace(student, input_ids, loops, first, exit_depths,
+                             detach_reused=detach_reused,
+                             return_all_states=gate_co_adapt)
+    response_loss = readout(student, trace.states[-1], teacher_states)
+    if not gate_co_adapt:
+        return response_loss
+    gate_loss, metrics = _gate_loss(
+        student, trace.all_states, teacher_states, beta=gate_cost_beta,
+        temperature=gate_temperature, chunk_size=gate_readout_chunk_size, gate_enabled=gate_enabled,
+        max_tokens=gate_max_tokens)
+    return response_loss, gate_loss, metrics
 
 
 class OuroOPDEngine(FSDPEngine):
@@ -164,15 +236,38 @@ class OuroOPDEngine(FSDPEngine):
         model = super()._build_module()
         algorithm = self.opd_config['algorithm']
         opt = self.opd_config['optimization']
-        if algorithm['student_policy'] == 'ragged':
+        implementation = self.opd_config['implementation']
+        if algorithm['student_policy'] == 'ragged' and not algorithm.get('gate_co_adapt', False):
             model.model.early_exit_gate.requires_grad_(False)
             model.config.ep_loop_student_policy = 'ragged'
         model.forward = MethodType(partial(
             opd_forward, loops=student_budget(self.opd_config),
             precision=opt.get('student_mixed_precision', opt['mixed_precision']),
             detach_reused=algorithm.get('rad_detach_reused_kv', False),
+            gate_co_adapt=algorithm.get('gate_co_adapt', False),
+            gate_cost_beta=algorithm.get('gate_cost_beta', 0.0),
+            gate_temperature=algorithm.get('gate_temperature', 0.05),
+            gate_max_tokens=algorithm.get('gate_max_truncated_tokens', 2048),
+            gate_readout_chunk_size=implementation['readout_chunk_size'],
         ), model)
         return model
+
+    def _build_optimizer(self, module):
+        """Use a separate learning-rate parameter group for co-adapted gates."""
+        if not self.opd_config['algorithm'].get('gate_co_adapt', False):
+            return super()._build_optimizer(module)
+        from verl.workers.config.optimizer import build_optimizer
+        gate_params, backbone_params = [], []
+        for name, parameter in module.named_parameters():
+            (gate_params if 'early_exit_gate' in name else backbone_params).append(parameter)
+        if not gate_params:
+            raise ValueError('gate_co_adapt requested but early_exit_gate parameters were not found')
+        optimizer = build_optimizer(backbone_params, self.optimizer_config)
+        gate_group = dict(params=gate_params, lr=float(self.opd_config['algorithm']['gate_lr']),
+                          initial_lr=float(self.opd_config['algorithm']['gate_lr']),
+                          weight_decay=self.optimizer_config.weight_decay)
+        optimizer.add_param_group(gate_group)
+        return optimizer
 
     def forward_step(self, micro_batch, loss_function, forward_only):
         if len(micro_batch) != 1:
@@ -183,13 +278,24 @@ class OuroOPDEngine(FSDPEngine):
         long_ragged_replay = depths is not None and input_ids.is_cuda and input_ids.size(1) > 16_384
         # Long replay keeps several rounds of KV for backward. Offload saved
         # tensors without changing the precision or cutting the reused KV gradient.
+        gate_enabled = bool(batch.get('gate_enabled', torch.tensor([True]))[0])
         with torch.autograd.graph.save_on_cpu(pin_memory=True) if long_ragged_replay else nullcontext():
-            response_loss = self.module(input_ids, batch['teacher_states'].values(), depths, loss_function)
+            result = self.module(
+                input_ids, batch['teacher_states'].values(), depths, loss_function,
+                gate_enabled=gate_enabled,
+            ) if self.opd_config['algorithm'].get('gate_co_adapt', False) else self.module(
+                input_ids, batch['teacher_states'].values(), depths, loss_function)
+        gate_metrics = {}
+        if self.opd_config['algorithm'].get('gate_co_adapt', False):
+            response_loss, gate_loss, gate_metrics = result
+            response_loss = response_loss.mean() + gate_loss
+        else:
+            response_loss = result
         # Each retained response contributes equally after averaging its tokens.
         loss = response_loss.mean() / tu.get(micro_batch, 'opd_response_count')
         if not torch.isfinite(loss):
             raise FloatingPointError('Nonfinite OPD loss')
-        return loss, {'loss': loss.detach().item(), 'metrics': {}}
+        return loss, {'loss': loss.detach().item(), 'metrics': gate_metrics}
 
 
 def save_update(engine, output, config, update, data_identity, data_rng, generator, export_model):
@@ -413,8 +519,11 @@ def train_updates(config, output, device, observer, resume, stop_after_updates, 
                     continue
                 with observer.stage('teacher_forward_batch', echo=True, update=step, teacher_loops=teacher_loops):
                     teacher.model.to(device)
-                    batch = build_batch(samples, teacher, teacher_loops, ragged, response_lengths=loss_lengths,
-                                        teacher_steering_weight=teacher_steering_weight)
+                    batch = build_batch(
+                        samples, teacher, teacher_loops, ragged, response_lengths=loss_lengths,
+                        teacher_steering_weight=teacher_steering_weight,
+                        gate_max_truncated_tokens=algorithm.get('gate_max_truncated_tokens', 2048),
+                    )
                     teacher.model.to('cpu')
                     teacher_head.to(device)
                 with observer.stage('verl_train_batch', echo=True, update=step, responses=len(samples)):
@@ -437,6 +546,7 @@ def train_updates(config, output, device, observer, resume, stop_after_updates, 
                             raise FloatingPointError('Nonfinite OPD gradients after FP16 loss scale retries')
                     teacher_head.to('cpu')
                     loss = sum(result['loss'])
+                    gate_metrics = dict(result.get('metrics', {}))
                     del result, batch
                 row = dict(update=step, mean_response_loss=loss, gradient_norm=gradient_norm,
                            responses=len(samples),
@@ -462,6 +572,26 @@ def train_updates(config, output, device, observer, resume, stop_after_updates, 
                     depth_sum = sum(sum(response.exit_depths[1:]) for _, _, response in samples)
                     decode_tokens = row['response_tokens'] - len(samples)
                     row['mean_rollout_decode_depth'] = depth_sum / decode_tokens if decode_tokens else None
+                    thresholds = {}
+                    for record, sample, response in generated:
+                        threshold = sample_training_threshold(
+                            algorithm['rad_tau'], config['seed'], record['problem_sha256'], update,
+                            sample=sample)
+                        depths = response.exit_depths[1:]
+                        item = thresholds.setdefault(str(threshold), dict(tokens=0, depth_sum=0,
+                                                                             truncated=0))
+                        item['tokens'] += len(depths)
+                        item['depth_sum'] += sum(depths)
+                        item['truncated'] += int(response.finish_reason == 'length')
+                    row['rollout_thresholds'] = {
+                        threshold: dict(mean_depth=(value['depth_sum'] / value['tokens']
+                                                   if value['tokens'] else None),
+                                        tokens=value['tokens'],
+                                        truncated_responses=value['truncated'])
+                        for threshold, value in thresholds.items()
+                    }
+                    if algorithm.get('gate_co_adapt', False):
+                        row.update(gate_metrics)
                 engine.lr_scheduler_step()
                 model_due, resume_due = checkpoint_due(implementation, step, final_update)
                 if model_due or resume_due:
