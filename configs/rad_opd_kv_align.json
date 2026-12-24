@@ -1,0 +1,56 @@
+{
+  "extends": "rad_opd.json",
+  "run_name": "rad_opd_kv_align",
+  "data": {
+    "train_path": "data/rad_opd/short_train_8k.jsonl",
+    "expected_examples": 823,
+    "prompt_sampling": "sequential"
+  },
+  "algorithm": {
+    "kv_align_weight": 0.25,
+    "kv_align_k_weight": 0.5,
+    "kv_align_scope": "all_decode",
+    "kv_align_max_positions": 2048,
+    "gate_co_adapt": true,
+    "gate_lr": 0.0002,
+    "gate_clip_grad": 1.0,
+    "gate_cost_beta": 0.005,
+    "gate_beta_warmup_steps": 16,
+    "gate_temperature": 0.01,
+    "gate_divergence": "js",
+    "gate_kv_weight": 0.0,
+    "gate_min_threshold": 0.80,
+    "gate_max_truncated_tokens": 2048,
+    "rad_tau": {
+      "warmup_steps": 8,
+      "warmup_per_rollout": [0.40, 0.60, 0.80, 1.00],
+      "per_rollout": [0.20, 0.50, 0.80, 1.00]
+    }
+  },
+  "optimization": {
+    "updates": 128,
+    "global_batch_size": 16,
+    "gradient_clip_norm": 10.0,
+    "mixed_precision": "none",
+    "student_mixed_precision": "none"
+  },
+  "rollout": {
+    "prompts_per_batch": 4,
+    "responses_per_prompt": 4,
+    "sample_seeds": [42, 43, 44, 45],
+    "max_new_tokens": 8192,
+    "temperature": 1.0,
+    "top_p": 0.7,
+    "mask_repetitive_suffix": true
+  },
+  "evaluation": {
+    "student_policy": "ragged",
+    "max_new_tokens": 8192,
+    "ragged_thresholds": [0.20, 0.50, 0.80],
+    "budget_slices": [2048, 4096, 8192]
+  },
+  "paper": {
+    "status": "Route-1 RAD-OPD with explicit 24-layer Loop-1-to-Loop-4 KV alignment and probe-calibrated decoupled gate",
+    "new_method_thresholds": "Warmup 0.40/0.60/0.80/1.00 for updates 1-8, then 0.20/0.50/0.80/1.00 with gate trained on >=0.80"
+  }
+}
