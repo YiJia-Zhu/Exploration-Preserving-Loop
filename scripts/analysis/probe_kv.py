@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 import json
+from pathlib import Path
 from statistics import mean
 import time
 
@@ -57,13 +58,14 @@ def summarize(rows):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--step', type=int, required=True, choices=[0,96,128,160,192])
+    parser.add_argument('--checkpoint', type=Path)
     parser.add_argument('--threads', type=int, default=20)
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--refresh-layer', type=int, choices=range(24))
     parser.add_argument('--output-name', help='Output directory name under paper/probe')
     args = parser.parse_args()
     torch.set_num_threads(args.threads)
-    checkpoint = model_for_step(args.step)
+    checkpoint = args.checkpoint.resolve() if args.checkpoint else model_for_step(args.step)
     rows = sorted(math_rows(REF10, 'tau_0.10').values(), key=lambda r: r['problem_sha256'])[:24]
     label = args.output_name or f'step{args.step}'
     out = PAPER/'probe'/label

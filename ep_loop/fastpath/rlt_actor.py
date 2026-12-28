@@ -10,6 +10,38 @@ from .actor import VllmActor
 RELEASE = Path(__file__).resolve().parents[2] / 'audit/vllm_rlt_v020_release_20261120_144351'
 RLT_COMMIT = 'c08b9d79834bb8b4ff283b15bae2c14c559f6b52'
 
+# Fallback scheduler used when a checkpoint does not expose a recognized Ouro
+# size. Model-specific defaults are selected by ``default_rlt_scheduler_options``
+# and ``RltActor`` below. Callers can still pass explicit values when
+# reproducing an older run or testing a scheduler variant.
+RLT_DEFAULT_MAX_NUM_SEQS = 4
+RLT_DEFAULT_MAX_NUM_BATCHED_TOKENS = 512
+RLT_DEFAULT_PREFILL_CHUNK_SIZE = 128
+
+
+def rlt_scheduler_defaults_for_model(model):
+    """Return the verified scheduler profile for an Ouro checkpoint."""
+    layers = None
+    try:
+        config_path = Path(model) / 'config.json'
+        with config_path.open(encoding='utf-8') as stream:
+            layers = json.load(stream).get('num_hidden_layers')
+    except (FileNotFoundError, OSError, TypeError, ValueError, json.JSONDecodeError):
+        pass
+    if layers == 24:
+        return dict(max_num_seqs=8, max_num_batched_tokens=1024)
+    return dict(max_num_seqs=RLT_DEFAULT_MAX_NUM_SEQS,
+                max_num_batched_tokens=RLT_DEFAULT_MAX_NUM_BATCHED_TOKENS)
+
+
+def default_rlt_scheduler_options(model=None):
+    defaults = (rlt_scheduler_defaults_for_model(model) if model is not None else
+                dict(max_num_seqs=RLT_DEFAULT_MAX_NUM_SEQS,
+                     max_num_batched_tokens=RLT_DEFAULT_MAX_NUM_BATCHED_TOKENS))
+    return dict(**defaults,
+                prefill_chunk_size=RLT_DEFAULT_PREFILL_CHUNK_SIZE,
+                enable_preemption=True)
+
 
 def verified_release():
     python_bin = RELEASE / 'benchmark-venv/bin/python'
@@ -40,7 +72,16 @@ class RltActor(VllmActor):
                  max_num_seqs=None, max_num_batched_tokens=None, prefill_chunk_size=None,
                  attention_backend='triton', async_scheduling=False, prefix_caching=False,
                  python_bin=None, kv_block_size=None, dtype=None, kv_cache_memory_bytes=None,
-                 entropy_limit=None, refresh_layer0_kv=False):
+                 entropy_limit=None, refresh_layer0_kv=False, enable_preemption=None):
+        scheduler_defaults = rlt_scheduler_defaults_for_model(model)
+        if max_num_seqs is None:
+            max_num_seqs = scheduler_defaults['max_num_seqs']
+        if max_num_batched_tokens is None:
+            max_num_batched_tokens = scheduler_defaults['max_num_batched_tokens']
+        if prefill_chunk_size is None:
+            prefill_chunk_size = RLT_DEFAULT_PREFILL_CHUNK_SIZE
+        if enable_preemption is None:
+            enable_preemption = True
         checkout = Path(__file__).resolve().parents[2] / 'external/vllm-rlt'
         if python_bin is None and not (checkout / 'vllm_rlt').is_dir():
             raise FileNotFoundError(f'Clone InferMatrixLab/vllm-rlt into {checkout}')
@@ -67,8 +108,16 @@ class RltActor(VllmActor):
             command.append('--enable-prefix-caching')
         if refresh_layer0_kv:
             command.append('--refresh-layer0-kv')
+        if enable_preemption:
+            command.append('--enable-preemption')
         self._start(command, gpu, log_path, python_paths=(checkout,) if python_bin is None else ())
         precision = {} if dtype is None else {'weight_dtype': dtype, 'kv_dtype': dtype}
+        if enable_preemption:
+            expected = dict(incremental_allocation=True, enable_preemption=True,
+                            max_num_seqs=max_num_seqs, max_num_batched_tokens=max_num_batched_tokens)
+            if any(v is not None and self.runtime.get(k) != v for k, v in expected.items()):
+                self.close()
+                raise RuntimeError('vLLM-RLT did not activate the requested dynamic scheduler')
         if dtype == 'float32':
             precision['float32_matmul_precision'] = 'highest'
         if any(self.runtime.get(key) != value for key, value in precision.items()):
