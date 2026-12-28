@@ -214,8 +214,38 @@ def _compute_loop1_kv_alignment(previous, first, kv_positions, teacher_k4, teach
                       kv_loss=float(loss.detach()), kv_positions=int(abs_pos.numel()))
 
 
+def _rotate_half(value):
+    first, second = value.chunk(2, dim=-1)
+    return torch.cat((-second, first), dim=-1)
+
+
+def _refresh_layer0_kv(backbone, hidden, rotary):
+    """Project post-Loop-1 hidden states through Layer 0's K/V projections + RoPE.
+
+    Loop 1 runs Layer 0 on raw token embeddings while Loops 2..4 run Layer 0 on
+    normalized recurrent states (nearly orthogonal). Refreshing Layer 0's K/V
+    for deep planes using the already-computed post-Loop-1 state ``hidden``
+    eliminates that subspace discontinuity with zero new parameters.
+    """
+    return _refresh_layer_kv(backbone, hidden, rotary, 0)
+
+
+def _refresh_layer_kv(backbone, hidden, rotary, layer_idx):
+    """Project the post-Loop-1 hidden state into one layer's K/V space."""
+    layer = backbone.layers[layer_idx]
+    attn = layer.self_attn
+    normed = layer.input_layernorm(hidden)
+    hidden_shape = (*normed.shape[:-1], -1, attn.head_dim)
+    keys = attn.k_proj(normed).view(hidden_shape).transpose(1, 2)
+    values = attn.v_proj(normed).view(hidden_shape).transpose(1, 2)
+    cos, sin = rotary
+    keys = keys * cos.unsqueeze(1) + _rotate_half(keys) * sin.unsqueeze(1)
+    return keys, values
+
+
 def replay_trace(backend, inputs, loops, first, rollout_depths, *, detach_reused=False,
-                 full_kv=False, return_all_states=False,
+                 full_kv=False, return_all_states=False, refresh_layer0_kv=False,
+                 refresh_layer=None,
                  kv_align_positions=None, teacher_k4=None, teacher_v4=None, kv_align_k_weight=0.5):
     """Replay fixed readouts, optionally retaining detached states at every depth
     and computing explicit Loop-1 to Loop-4 KV alignment across all backbone layers.
@@ -257,6 +287,14 @@ def replay_trace(backend, inputs, loops, first, rollout_depths, *, detach_reused
                 cache = ReplayRoundKV(previous, live, detach_reused)
                 hidden = _run_round(backbone, hidden, positions, rotary, depth, cache)
                 previous = cache.effective if keep_cache else ()
+            if depth == 0 and keep_cache and len(previous) >= 2:
+                target_layer = 0 if refresh_layer0_kv else refresh_layer
+                if target_layer is not None:
+                    if not isinstance(target_layer, int) or not 0 <= target_layer < len(backbone.layers):
+                        raise ValueError("refresh_layer must identify a valid backbone layer")
+                    k_ref, v_ref = _refresh_layer_kv(backbone, hidden, rotary, target_layer)
+                    start = 2 * target_layer
+                    previous = [*previous[:start], k_ref, v_ref, *previous[start + 2:]]
             if depth == 0 and want_kv_align:
                 kv_align_loss, kv_align_metrics = _compute_loop1_kv_alignment(
                     previous, first, kv_align_positions, teacher_k4, teacher_v4, kv_align_k_weight
