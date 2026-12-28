@@ -74,7 +74,12 @@ def save_snapshot(path, content):
 
 
 def prepare_questions(data, out, benchmarks):
-    import pyarrow.parquet as pq
+    # Keep JSONL-only suites usable on the lightweight remote evaluation
+    # environment, where pyarrow is intentionally not installed.
+    try:
+        import pyarrow.parquet as pq
+    except ModuleNotFoundError:
+        pq = None
 
     questions, files = [], []
     counts = Counter()
@@ -84,7 +89,12 @@ def prepare_questions(data, out, benchmarks):
         if not paths:
             raise FileNotFoundError(f"{benchmark} expects {data / pattern}")
         for source in paths:
-            rows = pq.read_table(source).to_pylist() if source.suffix == ".parquet" else read_jsonl(source)
+            if source.suffix == ".parquet":
+                if pq is None:
+                    raise ModuleNotFoundError("pyarrow is required for parquet benchmarks")
+                rows = pq.read_table(source).to_pylist()
+            else:
+                rows = read_jsonl(source)
             relative = source.relative_to(data).as_posix()
             files.append(dict(benchmark=benchmark, path=relative, examples=len(rows),
                               sha256=file_digest(source)))
@@ -268,11 +278,13 @@ def evaluate_ragged(jobs, questions, pending, response_path, gpus, settings, che
     def worker(gpu):
         ready = False
         try:
+            from ep_loop.fastpath.rlt_actor import default_rlt_scheduler_options
             log = response_path.parent / f"gpu{gpu['index']}.engine.log"
+            scheduler_options = default_rlt_scheduler_options(checkpoint)
             with RltActor.from_release(checkpoint, gpu["uuid"], log, loops=4,
                     max_model_len=settings["max_model_len"], dtype=settings["dtype"],
-                    max_num_seqs=RAGGED_SLOTS, max_num_batched_tokens=4096,
-                    prefill_chunk_size=128, kv_block_size=64, eager=eager,
+                    kv_block_size=64, eager=eager,
+                    **scheduler_options,
                     refresh_layer0_kv=bool(settings.get("refresh_layer0_kv", False))) as actor:
                 if actor.runtime["kv_layout"] != "last_exited":
                     raise RuntimeError("vLLM-RLT did not report LAST_EXITED")
