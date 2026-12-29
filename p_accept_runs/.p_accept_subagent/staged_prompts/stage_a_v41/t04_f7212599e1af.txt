@@ -1,0 +1,1779 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Knowledge distillation (KD) is a powerful
+paradigm
+for
+compressing
+large
+language
+models (LLMs), whose effectiveness depends
+on intertwined choices of divergence direction,
+optimization strategy, and data regime.
+We
+break down the design of existing KD methods
+and present a unified view that connects them,
+reformulating KD as a reweighted log-likelihood
+objective at the token level.
+We further propose
+Hybrid Policy Distillation
+(HPD), which integrates the complementary
+
+advantages of forward and reverse KL to
+balance mode coverage and mode-seeking,
+and combines off-policy data with lightweight,
+approximate on-policy sampling. We validate
+HPD on long-generation math reasoning as
+well as short-generation dialogue and code
+tasks,
+demonstrating improved optimization
+stability, computational efficiency, and final
+performance across diverse model families and
+scales. The code related to this work is available
+at
+[ANONYMIZED_URL]
+
+## Main Body
+1. Introduction
+
+Recent advancements in large language models (LLMs)
+have demonstrated remarkable performance across text generation tasks (Vaswani et al., 2017; Achiam et al., 2023),
+largely driven by the massive scale of parameters and highquality data (Kaplan et al., 2020). However, such gains
+come at the cost of substantial computational and storage
+overhead (Brown et al., 2020). Consequently, compressing
+
+LLMs by reducing the number of parameters while preserving their performance has become crucial for the practical
+deployment of these powerful models (Gemma et al., 2025).
+
+Knowledge distillation (KD) (Hinton et al., 2015) has
+emerged as a principled approach for transferring knowledge from powerful teacher models to lightweight student
+models. In black-box KD, the student is limited to the
+teacher’s generation, and distillation is typically carried out
+via supervised fine-tuning (SFT) (Guo et al., 2025). In
+contrast, white-box KD can exploit access to the teacher’s
+predictive distributions, training the student to match the
+teacher through distribution-level objectives such as Kullback–Leibler divergence (KLD) on logits (Kim & Rush,
+2016). Recent studies on LLM distillation further emphasize the importance of selecting appropriate divergence measures for effective distribution matching (Cho & Hariharan,
+2019; Mirzadeh et al., 2020; Ko et al., 2025).
+
+However, the choice of divergence alone is insufficient (Zhang et al., 2025). The behavior of divergencebased distillation for LLMs is governed by several tightly
+coupled design axes, including (i) the direction of divergence (forward vs. reverse). In practice, effective distillation requires balancing the complementary inductive biases
+of forward and reverse KL (Binici et al., 2022; Wang et al.,
+2025). Forward KL (FKLD) promotes mode coverage but
+often yields over-smoothed predictions (Gu et al., 2023),
+whereas reverse KL (RKLD) emphasizes mode-seeking and
+distribution shaping, which can become unstable when the
+student–teacher gap is large (Lu & Lab, 2025). (ii) The
+optimization strategy of the divergence (loss vs. reward),
+which leads to different optimization dynamics and gradient
+bias (Amini et al., 2025; Shah et al., 2025). (iii) The data
+regime (on-policy vs. off-policy). Off-policy distillation
+relies on an external data source that the student learns to
+imitate, but it often suffers from a train–inference behavior mismatch (Agarwal et al., 2024). In contrast, on-policy
+distillation (OPD) samples rollouts from the student policy,
+which introduces a distribution shift on the teacher side for
+student-generated outputs and incurs substantial computational overhead (Ko et al., 2024). These factors are often
+intertwined, jointly shaping the distillation behavior.
+
+Motivated by these intertwined design axes, we first formalize a reweighted log-likelihood objective to analyze SFT,
+
+FKLD, and RKLD. Under this view, FKLD and RKLD
+exploit the teacher’s full predictive distribution to provide
+dense supervision, at the cost of losing the computational
+efficiency of one-hot targets used in SFT. We then propose
+Hybrid Policy Distillation (HPD), which simultaneously accounts for both divergence directions and
+on-/off-policy data regimes by treating divergences as tokenlevel reward signals, while retaining the efficiency of onehot supervision. Specifically, HPD computes token-level
+reweighting signals using a negative K1 estimator (Schulman, 2020) applied to both offline tokens and studentsampled tokens. For offline tokens, a positive value indicates that the ground-truth token is under-estimated (i.e.,
+the student assigns it too low a probability) and triggers
+forward-KL learning, whereas negative values are used to
+suppress over-estimation. For student-sampled tokens, overestimation is also penalized with suppressed probability
+mass redistributed toward the offline expert tokens. This
+token-level hybridization combines the guidance of forwardand reverse-KL with the efficiency of one-hot supervision,
+while naturally handling both offline and lightweight onpolicy sampling. We validate HPD on long-generation math
+reasoning as well as short-generation dialogue and code
+tasks, demonstrating improved optimization stability, computational efficiency, and final performance across diverse
+model families and scales. In summary, our contributions
+are as follows:
+
+• We present a unified reweighted log-likelihood view that
+facilitates understanding existing distillation methods
+and systematically enables the development of new approaches across divergence directions, optimization strategies, and data regimes.
+
+• We propose HPD, a token-level policy distillation method
+that uses reverse-k1 discrepancy and prefilling-time student sampling to selectively reinforce underestimated expert actions and suppress overestimated student actions,
+retaining SFT-like efficiency without full-vocabulary
+matching or sequence rollouts.
+
+• Experiments on math reasoning, dialogue, and code tasks
+show that HPD improves optimization stability and efficiency, and consistently matches or outperforms standard
+SFT + OPD pipelines with less cost. Moreover, HPD provides a strong initialization for OPD, leading to further
+performance enhancement.
+
+2. Problem Formulation
+
+Auto-regressive Language Models. We model next-token
+generation as a sequential decision process.
+Let τ =
+(s1, a∗
+
+1, s2, a∗
+2, . . . , sT , a∗
+T ) denotes a trajectory from an offline dataset D, where each state st represents the groundtruth prefix: st = a∗
+
+<t = (a∗
+
+1, . . . , a∗
+t−1), and a∗
+
+t ∈V is the
+
+expert token at step t drawn from a finite vocabulary V. A
+pretrained LLM induces a policy qθ(at | st) parameterized
+by θ, which factorizes the likelihood of the expert trajectory
+as: qθ(τ) = QT
+
+t=1 qθ(a∗
+
+t | st). The model is pretrained
+via teacher forcing, by minimizing the expected negative
+log-likelihood (NLL) over D as (Ouyang et al., 2022):
+
+" T
+X
+
+#
+
+Lpretrain(θ) = −Eτ∼D
+
+log qθ(a∗
+
+t | st)
+
+.
+(1)
+
+t=1
+
+Limited Expressivity of the Student Model. The presence
+of multiple valid continuations, together with label smoothing, results in an inherently soft supervision signal (Zhu
+et al., 2024). Consequently, in highly complex output spaces,
+the teacher distribution or the offline data distribution often
+exhibits pronounced multimodality, exceeding the modes
+a capacity-limited student can represent (Gu et al., 2023).
+Accordingly, distillation dilutes probability mass across too
+many modes, ultimately harming generation quality.
+
+3. Preliminary
+
+We first review SFT as a special case of KD. While SFT provides sparse supervision on target tokens, KD leverages the
+teacher’s full predictive distribution to offer denser learning signals. However, exact divergence minimization is
+intractable in large-vocabulary settings, necessitating practical approximations such as Monte Carlo (MC) estimation.
+
+3.1. KD via SFT
+
+SFT trains a model on an offline dataset D = {(st, a∗
+
+t )}
+by minimizing the cross-entropy loss. Specifically, the supervision signal is represented as a one-hot distribution
+yt ∈{0, 1}|V|, where yt,a∗
+
+t = 1 and yt,a = 0 for all a̸ = a∗
+
+t .
+The resulting objective is
+
+θ
+−EsEa∼D [log qθ(a|s)] .
+(2)
+
+θ
+LSFT(θ) = min
+
+min
+
+While effective and stable, SFT provides supervision only
+at a single target action, yielding a sparse learning signal
+that ignores alternative plausible actions.
+
+3.2. KD via KL Divergence
+
+By introducing the teacher distribution level signal, we can
+minimize a predictive divergence D between the teacher
+distribution and the parameterized student distribution. The
+common use is FKLD and RKLD.
+
+FKLD. Forward KL measures how well the student distribution qθ(a | s) covers the modes of the teacher distribution
+p(a | s), defined as follows (Kim & Rush, 2016):
+
+
+
+
+
+log p(a|s)
+
+θ
+DKL(p∥qθ) = min
+
+θ
+EsEa∼p(·|s)
+
+min
+
+. (3)
+
+qθ(a|s)
+
+Recent studies (Agarwal et al., 2024; Ko et al., 2024), approximate the distribution matching by minimizing Equation (4), assuming that the teacher’s distribution is similar
+to its training dataset D for the sake of efficiency, which can
+be decomposed into a sum of token-wise distillation:
+
+
+
+
+
+p(a|s) log p(a|s)
+
+1
+|D|
+
+X
+
+min
+
+qθ(a|s)
+
+θ
+
+(s,a)∈D
+
+# (4)
+
+|a|
+X
+
+" X
+
+p(at|st) log p(at|st)
+
+1
+|D|
+
+X
+
+= min
+
+qθ(at|st)
+
+θ
+
+t
+
+at∈V
+
+(s,a)∈D
+
+The gradient of Equation (3) is as follows:
+
+∇θDKL (p∥qθ) = −EsEa∼p(·|s) [∇θ log qθ(a | s)]
+(5)
+
+It encourages the student to acquire new knowledge by covering all behaviors that the teacher considers likely, as it
+penalizes missing modes heavily (Song et al., 2020). However, if the student model lacks sufficient capacity to match
+the full support of the teacher distribution, it may exhibit an
+overly smooth distribution in an attempt to cover all possible
+modes (Gu et al., 2023; Wang et al., 2023).
+
+RKLD. Reverse KL encourages the student to focus on the
+high-probability modes of the teacher, potentially ignoring
+less likely outputs, calculated as follows:
+
+
+
+
+
+log qθ(a|s)
+
+θ
+DKL(qθ∥p) = min
+
+θ
+EsEa∼qθ(·|s)
+
+min
+
+. (6)
+
+p(a|s)
+
+The gradient is as follows:
+
+∇θDKL(qθ∥p) = EsEa∼qθ(·|s)
+h
+
+.
+(7)
+
+i
+
+∇θ log qθ(a | s) · (log qθ(a | s) −log p(a | s))
+
+This
+gradient
+structure
+biases
+the
+student
+toward
+the teacher’s dominant modes, underrepresenting lowprobability but valid outputs (Wang et al., 2025), and can
+further lead to unstable training when the student is poorly
+aligned with the teacher due to high-variance gradients induced by the unbounded log-ratio (Ko et al., 2024).
+
+3.3. Monte Carlo KLD Approximation
+
+Exactly computing the KLD is often intractable, as shown
+in Equation (4), since it requires summing over the full
+vocabulary, sequence length, and batch size. Instead, the
+KLD can be approximated via MC sampling. The simplest
+such estimator, denoted as K1, at a given time step t, is
+
+N
+X
+
+log qθ(a(i)
+
+t
+| st)
+
+K1 ≜1
+
+,
+a(i)
+
+t
+∼qθ(· | st),
+(8)
+
+p(a(i)
+
+N
+
+t
+| st)
+
+i=1
+
+which is an unbiased estimator of DKL(qθ∥p) but suffers
+from high variance, as the log-ratio term is negative for a
+substantial fraction of samples (Schulman, 2020).
+
+Table 1. Comparison of classical SFT and KD methods.
+
+Data source
+Reweighted term w(at | st)
+
+SFT
+Off-policy (D or DπT )
+1[at = a∗
+t ]
+FKLD
+Off-policy (D or DπT )
+p(at | st)
+On-policy (Dπθ)
+log p(at | st) −log qθ(at | st)
+
+K1 Estimator as Reward.
+Variant estimators of the KLD
+can be integrated into training either as a token-level reward penalty, as in PPO (Schulman et al., 2017), or as an
+explicit loss term, as popularized by GRPO (Shao et al.,
+2024). Recently, the OPD framework computes negative K1
+by evaluating the teacher’s log-probabilities on tokens at
+sampled from the student policy (Lu & Lab, 2025) as a reward. This approach enables efficient distillation, provides
+an unbiased gradient estimator, and improves training stability (Shah et al., 2025). See Appendix B.1 for derivation.
+
+4. Our Method: HPD
+
+4.1. Towards a Unified View of Distillation
+
+From the perspective of reweighted likelihood optimization,
+SFT and KL distillation objectives can be unified as:
+
+h
+
+i
+
+θ
+−E(st,at)∼Dπ
+
+L(θ) = min
+
+w(at | st) log qθ(at | st)
+
+,
+
+(9)
+
+where Dπ denotes the data source: for on-policy methods,
+Dπθ is sampled from the current student policy; for offpolicy methods, Dπ comes from a fixed dataset D or from
+a teacher policy DπT . The reweighted term w(at | st)
+captures a local discrepancy between the student and teacher
+policies at step t, quantifying how the probability assigned
+to action at by the student deviates from that of the teacher
+at state st. For clarity, the specific choices of w(at | st) for
+different objectives are summarized in Table 1.
+
+Effectiveness of Positive and Negative Optimization. By
+inspecting Equation (9), we observe that positive weights increase the likelihood of the corresponding actions, whereas
+negative weights suppress them. The resulting gradient on a
+sampled token at can be expressed as:
+
+(
+
+ˆwt · qv · (1 −qv) ,
+if v = at,
+
+−∂L(θ)
+
+∝
+
+(10)
+
+∂zv
+
+−ˆwt · qat · qv,
+if v̸ = at,
+
+where zv denotes the logit associated with token v and ˆwt
+abbreviates w(at | st). See Appendix D for derivation. This
+formulation shows that, although the objective directly targets a single token, the induced gradients propagate across
+the entire predictive distribution. In particular, when ˆwt < 0,
+the gradient actively suppresses the sampled token and redistributes probability mass to alternative tokens proportional
+to their current probabilities. As discussed in Section 3.3,
+the reverse K1 estimator naturally exhibits this behavior.
+
+4.2. Hybrid Policy Distillation
+
+We define expert token as the token from the teacher generation (Kim & Rush, 2016) or offline ground truth that
+approximates the teacher distribution (Hinton et al., 2015),
+while a non-expert token is sampled from the student.
+
+Hybrid Forward–Reverse KL. Given a fixed offline expert
+dataset D = {(st, a∗
+
+t )}, we adopt the negative reverse k1
+estimator:
+
+k1 = qθ(a∗
+
+log p(a∗
+
+t |st) −log qθ(a∗
+
+
+
+
+
+t |st)
+
+t |st)
+
+,
+(11)
+
+to measure the gap between the teacher and the student on
+the expert token a∗
+
+t conditioned on state st. A positive k1 >
+0 indicates that the student underestimates the likelihood
+of the expert token. To correct this, we incorporate the
+reweighted term p(a∗
+
+t |st) and define the expert token weight
+w∗
+
+t as:
+
+(
+
+p(a∗
+
+t |st) + k1,
+if k1 > 0,
+k1,
+if k1 ≤0.
+(12)
+
+w∗
+
+t ←
+
+This design can be interpreted as a hybrid of forwardand reverse-KL distillation implemented via a reweighting
+mechanism. Unlike the weighted-sum divergence approach,
+which combines the two KL directions with fixed coefficients, we introduce a masking mechanism: when k1 ≤0,
+the corresponding forward-KL weight is masked, reflecting
+that the student already overestimates the expert token and
+thus preventing conflicting gradient directions.
+
+Hybrid Policy. To improve distribution alignment under
+offline autoregressive prefixes, we let the student sample
+a different token: at ∼qθ(·|st),
+s.t. at̸ = a∗
+
+t , given the
+ground-truth offline prefix st, and compute its k1 gap estimator as shown in Equation (11) on that sampled token
+named k′
+
+1. We then mask positive values of k′
+1 by setting
+
+(
+
+0,
+if k′
+
+1 ≥0,
+k′
+
+wt ←
+
+1 < 0.
+(13)
+
+1,
+if k′
+
+which prevents reinforcing non-expert tokens while suppressing unreasonable sampling.
+
+As analyzed in Section 4.1, a negative weight redistributes
+probability mass across the vocabulary in proportion to the
+current model distribution. When k′
+
+1 < 0, to explicitly
+encourage the expert action, we apply a reinforcement
+to the expert token by assigning it a doubled forward-KL
+weight when k1 > 0, and maintain a forward-KL weight
+when k1 = 0, yielding the following expert weight:
+
+
+
+
+
+2p(a∗
+t |st) + k1,
+if k1 > 0 and k′
+
+1 < 0
+k1,
+if k1 < 0.
+p(a∗
+
+w∗
+
+t ←
+
+(14)
+
+
+
+
+t |st) + k1,
+otherwise.
+
+Finally, the two weights are integrated into reweighted likelihood optimization by binding them to their respective
+tokens:
+
+θ
+E(st,a∗
+
+LHPD = min
+
+t )∼D,at∼qθ(·|st)
+
+(15)
+
+[−w∗
+
+t log qθ (a∗
+
+t | st) −wt log qθ (at | st)] .
+
+Intuitive Explanation of HPD.
+We illustrate the training
+procedure in Algorithm 1. HPD adopts an asymmetric tokenlevel design. For each offline state st, the expert token a∗
+
+t is
+the primary optimization, explicitly aligned with the teacher,
+while suppressing unnecessary learning that could lead to
+overestimation of the expert token. A student-sampled nonexpert token at ∼qθ(· | st) is introduced only to identify
+and suppress unreasonable model behavior. When the student underestimates the expert token (k1 > 0), the expert
+token is reinforced via a forward-KL weight. This weight is
+further strengthened when the student overestimates a sampled non-expert token (k′
+
+1 < 0), ensuring that suppressed
+probability mass is redirected toward the expert action.
+
+Algorithm 1 HPD Algorithm
+
+1: input student qθ, teacher p, dataset D
+2: output updated parameters θ
+3: Sample offline trajectories T ∼D
+4: for each (st, a∗
+t ) ∈T do
+5:
+Compute log-probabilities:
+6:
+(log q∗, log p∗) ←(log qθ, log p)(a∗
+
+t |st)
+7:
+Compute expert reverse-KL gap:
+8:
+k1 ←qθ(a∗
+
+t |st) (log p∗−log q∗)
+9:
+Sample at ∼qθ(·|st)
+10:
+Compute sampled-token reverse-KL gap:
+11:
+k′
+
+1 ←qθ(at|st)
+
+
+
+
+log p(at|st) −log qθ(at|st)
+
+12:
+Compute expert weight:
+
+
+
+
+
+2p(a∗
+t |st) + k1,
+k1 > 0, k′
+
+1 < 0
+k1,
+k1 < 0
+p(a∗
+
+13:
+w∗
+
+t ←
+
+
+
+
+t |st) + k1,
+otherwise
+14:
+Compute sampled-token weight:
+15:
+wt ←I[at̸ = a∗
+
+t ] · I[k′
+
+1 < 0] · k′
+1
+16: end for
+17: Update parameters:
+18:
+θ ←θ −α∇θLHPD
+
+5. Experiments
+
+In this section, we investigate distillation on long- and shorttext generations. We evaluate long-generation distillation
+on mathematical reasoning tasks and short-generation distillation on dialogue and code tasks. Additional experimental
+results are presented in Section 8. To ensure a fair comparison, we separately consider offline and on-policy data.
+
+Baselines. From a unified perspective, all baselines consid-
+
+(a) Training-time Entropy
+(b) KLD
+(c) Performance
+(d) Test-time Entropy
+
+Figure 1. Comparison of training dynamics between SFT and HPD.
+
+Table 2. Detailed results of the off-policy data for reasoning. For AIME and AMC, the results are avg.@32. For the other benchmarks,
+
+the results are avg.@8. ∗denotes that the performance is statistically significant (t-test with p < 0.01).
+
+Qwen 2.5 (7B →1.5B and 3B)
+LLaMA 3 (8B →1B and 3B)
+
+AIME24
+AIME25
+AMC
+Math
+Obly.
+GPQA
+Avg.
+AIME24
+AIME25
+AMC
+Math
+Obly.
+GPQA
+Avg.
+
+MT
+28.13
+27.19
+71.72
+87.48
+58.50
+43.43
+52.74
+14.27
+18.02
+55.23
+77.78
+47.74
+36.23
+41.55
+
+MS
+2.19
+1.04
+21.17
+46.78
+16.52
+23.04
+18.46
+0.73
+0.10
+8.98
+24.93
+5.02
+9.41
+8.20
+SFT
+2.81
+6.04
+28.83
+55.25
+24.87
+19.02
+22.80
+0.83
+1.04
+17.34
+33.30
+12.52
+18.24
+13.88
+5.31
+5.31
+33.83
+60.28
+29.48
+23.42
+26.27
+0.42
+0.94
+21.09
+36.45
+12.94
+20.01
+15.31
+5.00
+3.85
+34.45
+58.78
+27.41
+27.40
+26.15
+0.42
+0.63
+17.81
+34.10
+12.56
+23.86
+15.07
+JSD
+5.73
+4.90
+35.31
+59.63
+27.30
+25.69
+26.43
+0.31
+0.83
+18.98
+35.95
+14.72
+22.92
+15.62
+HPD
+7.71∗
+9.89∗
+39.84∗
+63.40∗
+32.53∗
+28.09∗
+30.24
+1.25∗
+2.08∗
+21.80∗
+41.73∗
+17.24∗
+23.93
+18.01
+
+MS
+6.67
+2.50
+38.20
+64.08
+28.17
+29.86
+28.25
+7.08
+0.73
+23.35
+46.95
+15.11
+23.35
+19.43
+SFT
+10.10
+12.60
+46.33
+69.78
+36.89
+20.33
+32.67
+8.13
+10.73
+41.25
+65.23
+33.69
+17.67
+29.45
+11.56
+14.48
+47.66
+74.48
+40.48
+24.62
+35.55
+9.06
+12.71
+42.89
+67.25
+36.78
+22.35
+31.84
+9.38
+12.29
+46.25
+69.58
+37.35
+19.51
+32.39
+7.19
+6.56
+42.66
+65.63
+33.48
+26.96
+30.41
+JSD
+10.31
+14.90
+50.70
+73.88
+40.69
+29.17
+36.61
+6.67
+7.40
+41.56
+64.75
+33.65
+25.69
+29.95
+HPD
+13.75∗
+18.13∗
+54.14∗
+76.30∗
+45.33∗
+31.31∗
+39.83
+10.94∗
+12.71
+48.28∗
+69.25∗
+39.02∗
+27.15∗
+34.56
+
+ered in this work can be interpreted as approximations of a
+reweighted log-likelihood objective with different choices
+of weighting estimators. See Appendix E for explanation.
+In practice, directly optimizing the full KL objective under
+long auto-regressive generation is often prohibitively expensive in terms of both memory and computation (Zhang
+et al., 2025). For the off-policy data, we approximate several representative methods as follows: SFT with a constant
+estimator 1; SeqKD (Kim & Rush, 2016) with the teacher
+probability p as the estimator; RKLD (Gu et al., 2023) using
+the estimator q · (log q −log p); and JSD (Agarwal et al.,
+2024) using the estimator 1
+2q ·
+
+log q −log p+q
+
+2
+
+
+. See Appendix C for derivation. For the on-policy data, we follow
+prior work and study the effect of different initializations
+under the OPD framework (Gu et al., 2023; Lu & Lab, 2025;
+Agarwal et al., 2024).
+
+5.1. Off-policy Data for Reasoning
+
+5.1.1. SETUP
+
+(1) Models and Datasets. Our student models are drawn
+
+from two model families with varying parameter scales: the
+Qwen2.5 series (1.5B, 3B, and 7B) (Yang et al., 2025) and
+the LLaMA3 series (1B, 3B, and 8B) (Dubey et al., 2024).
+For each model family, we select the largest model as the
+teacher. We focus on the mathematics domain to enhance
+
+general LLM capabilities via long chain-of-thought (CoT)
+reasoning. Specifically, we employ the OpenR1-Math-8192
+dataset (Face, 2025). (2) Implementation Details. For generation efficiency, recent works (e.g., Ko et al. (2024); Agarwal et al. (2024)) often approximate the distribution under
+the assumption that the teacher distribution closely aligns
+with the empirical distribution of its training dataset. Accordingly, we first train the teacher model on the offline
+dataset and subsequently refine it using GRPO. Student
+models are fine-tuned for approximately 2k steps with a
+batch size of 256, and the final checkpoint is selected based
+on validation performance. Additional implementation details are provided in Appendix F.
+
+5.1.2. RESULTS AND ANALYSIS
+
+HPD achieves continual distillation. As shown in Figure 1a, during training, SFT causes student models to
+quickly overfit the dataset, resulting in an entropy collapse,
+whereas HPD maintains stable entropy without such collapse. Similarly, as illustrated in Figure 1b, HPD progressively reduces the gap between the student and teacher distributions, while the generation performance steadily improves
+throughout training ( Figure 1c). In contrast, under SFT,
+the KL divergence gap stagnates, and the model’s performance shows little to no improvement. HPD enables the
+
+student model to gradually align with the teacher’s distribution, continuously enhancing its performance toward that of
+the teacher, up to the inherent capacity limits of the student
+model.
+
+HPD achieves train–inference behavior alignment. We
+select 1,000 prompts from the validation set and track the
+inference-time entropy dynamics, averaging the entropy at
+each token position, as shown in Figure 1d. The results
+indicate that, with HPD, the student model closely aligns
+with the teacher model across both training and inference,
+demonstrating consistent behavior between the two stages.
+
+HPD achieves great distillation performance. As we can
+see from Table 2, distillation methods generally outperform
+SFT, showcasing their potential. The results show that HPD
+consistently outperforms all baseline distillation methods
+across both Qwen 2.5 and LLaMA 3 model families. Most
+notably, HPD empowers the 3B variants to reach reasoning capabilities comparable to larger models—it improves
+Qwen 2.5 3B by 41.0% (from 28.25 to 39.83) and LLaMA
+3 3B by 77.9% (from 19.43 to 34.56).
+
+5.2. Off-policy Data for Personalization
+
+Setup.
+(1) Model and Dataset. Unlike the long-CoT reasoning task in Section 5.1, which requires extensive offline
+generation computation, in this section, we use the Instruct
+version of the corresponding model and generate distillation
+data by prompting it with examples from the Ultrafeedback
+dataset (Cui et al., 2023). (2) Implementation Details. All
+evaluation checkpoints are selected from student models
+fine-tuned for 2k steps with a batch size of 256. (3) Evaluation. See Appendix G.
+
+Table 3. Detailed results of the off-policy data for personalization
+
+for Qwen2.5 (7B →1.5B). We report performance on AlpacaEval2
+with length control (AE-LC) and winning rate (WR), as well as
+on Arena-Hard and MT-Bench multi-turn dialogue benchmarks
+(MT-1T and MT-2T).
+
+AE-LC(%)
+AE-WR(%)
+Arena-WR(%)
+MT-1T
+MT-2T
+
+MT
+36.04
+34.95
+60.00
+9.00
+7.44
+MS
+8.67
+7.47
+9.90
+6.64
+5.00
+
+SFT
+12.74
+13.72
+18.10
+6.80
+4.81
+7.83
+9.51
+15.40
+6.24
+4.15
+11.26
+12.00
+17.80
+6.96
+5.19
+JSD
+13.48
+13.89
+20.20
+6.96
+5.21
+HPD
+13.75
+14.25
+7.23
+5.84
+
+Results and Analysis.
+As shown in Table 3, among all
+distillation methods, HPD stands out as the most effective,
+with a particularly strong advantage in preserving multiturn dialogue capabilities. It achieves the generally highest scores on MT-1T and MT-2T tasks, demonstrating its
+superior ability to retain conversational coherence and contextual understanding. HPD also leads in key alignment
+
+performance metrics like AE-LC, AE-WR, and Arena-WR,
+further validating its robustness.
+
+5.3. Off-policy Data for Coding
+
+Setup.
+(1) Model and Dataset. We use Qwen2.5-Coder-
+7B-Instruct (Hui et al., 2024) and DeepSeek-Coder-6.7B-
+Instruct (Guo et al., 2024) as teacher models, and Qwen2.5-
+Coder-1.5B and DeepSeek-Coder-1.3B as the corresponding
+student models. For distillation, we employ the Instruct version of each model and generate training data by prompting
+with examples from the WizardCoder dataset (Luo et al.,
+2024). (2) Evaluation. Evaluation is performed using the
+EvalPlus framework (Liu et al., 2023), with greedy decoding
+on both HumanEval (Chen, 2021) and MBPP (Austin et al.,
+2021). Additional implementation details are provided in
+Appendix H.
+
+Table 4. Detailed results of the off-policy data for coding. Com-
+
+parison of pass@1 scores on the HumanEval (HEval) and MBPP
+benchmarks.
+
+DS-Coder (6.7B →1.3B)
+Qwen-Coder (7B →1.5B )
+HEval
+MBPP
+AVG
+HEval
+MBPP
+AVG
+
+MT
+76.20
+74.90
+75.55
+91.50
+82.30
+86.90
+MS
+62.80
+61.10
+61.95
+71.30
+68.50
+69.90
+
+SFT
+61.00
+61.90
+61.45
+73.80
+67.70
+70.75
+KD
+65.20
+64.00
+64.60
+77.40
+67.50
+72.45
+61.60
+61.60
+61.60
+76.80
+74.90
+75.85
+JSD
+67.10
+61.10
+64.10
+77.40
+74.60
+76.00
+HPD
+69.50
+63.20
+66.35
+79.30
+75.40
+77.35
+
+Results and Analysis. As shown in Table 4, HPD achieves
+the best average performance across both model families.
+While HPD does not always attain the highest score on every
+individual benchmark for DS-Coder, it demonstrates notably
+stable improvements. In contrast, KD and JSD exhibit larger
+variance across tasks and model families, indicating lower
+robustness. These results suggest that HPD provides a more
+balanced and reliable distillation objective.
+
+5.4. On-policy Data for Reasoning
+
+5.4.1. SETUP
+
+(1) Model and Dataset. In this section, we follow the same
+
+model and dataset configuration as in Section 5.1, but switch
+to an online student rollout setting. (2) Implementation
+Details. We use a training batch size of 256, corresponding
+to 64 prompts with 4 repeated rollouts per prompt. We
+consider MiniLLM (Gu et al., 2023) and GKD (Agarwal
+et al., 2024), both of which fall under the OPD paradigm.
+The key difference is that MiniLLM emphasizes the role of
+reverse KL in improving distillation, while GKD centers on
+using on-policy student-generated sequences. Additional
+implementation details are provided in Appendix I.
+
+(a) Performance Evolving
+(b) Mean Advantage
+(c) Mean KLD
+(d) Test-time Entropy
+
+Figure 2. Training dynamics of OPD under different initializations.
+
+Table 5. Detailed results of the on-policy data for reasoning. For AIME and AMC, the results are avg.@32. For the other benchmarks,
+
+the results are avg.@8. ∗denotes that the performance is statistically significant (t-test with p < 0.01).
+
+Qwen 2.5 (7B →1.5B)
+LLaMA 3 (8B →1B)
+
+AIME24
+AIME25
+AMC
+Math
+Obly.
+GPQA
+Avg.
+AIME24
+AIME25
+AMC
+Math
+Obly.
+GPQA
+Avg.
+
+MT
+28.13
+27.19
+71.72
+87.48
+58.50
+43.43
+52.74
+14.27
+18.02
+55.23
+77.78
+47.74
+36.23
+41.55
+
+SFT
+2.81
+6.04
+28.83
+55.25
+24.87
+19.02
+22.80
+0.83
+1.04
+17.34
+33.30
+12.52
+18.24
+13.88
+,→+ OPD
+6.98
+8.33
+39.30
+63.88
+32.94
+25.95
+29.56
+0.63
+1.67
+22.89
+40.93
+15.83
+20.45
+17.06
+HPD
+7.71
+9.89
+39.84
+63.40
+32.53
+28.09∗
+30.24
+1.25∗
+2.08
+41.73
+17.24
+23.93
+18.01
+,→+ OPD
+10.63∗
+10.10∗
+43.98∗
+69.93∗
+38.59∗
+27.21
+33.41
+1.04
+2.60∗
+28.68∗
+46.50∗
+19.93∗
+23.67
+20.40
+
+5.4.2. RESULTS AND ANALYSIS
+
+HPD exhibits stable optimization dynamics and effective
+policy alignment. HPD consistently achieves higher task
+performance throughout training ( Figure 2a), which correlates with a less negative and more stable mean advantage
+estimate ( Figure 2b), indicating better alignment between
+the student and teacher policy. Meanwhile, HPD maintains
+a significantly lower KL divergence to the teacher ( Figure 2c), suggesting that HPD provides a more controlled
+and efficient correction of distribution mismatch than SFT.
+Importantly, HPD avoids excessive entropy collapse at test
+time ( Figure 2d), resulting in more consistent inference
+behavior that better matches the teacher’s distribution.
+
+Effectiveness and Robustness of HPD. HPD consistently
+outperforms SFT across different model families and benchmarks, demonstrating strong robustness and scalability.
+Even in the purely off-policy data setting, HPD alone
+achieves higher performance than the two-stage baseline
+that first applies SFT and then OPD. When combined with
+OPD, HPD further amplifies these gains, attaining the highest average scores and surpassing the corresponding baselines by a substantial margin. Notably, these improvements
+are consistent across both in-domain and out-of-domain
+evaluations (GPQA), indicating that HPD does not merely
+overfit to the teacher’s behavior but instead transfers more
+generalizable decision signals.
+
+6. Ablation Study
+
+As formulated in Equation (14), HPD consists of two key
+components: (i) allowing the student to sample its own
+preferred actions, and (ii) reinforcing the expert token when
+
+unreasonable actions are suppressed. To disentangle their
+individual contributions, we conduct ablation studies by
+removing each component in turn. Notably, HPD introduces
+no additional hyperparameters.
+
+(a) Downstream performance.
+(b) KL divergence.
+
+Figure 3. Ablation study of HPD.
+
+Effectiveness of Student Sampling. Without student sampling, the performance of the student model converges
+rapidly but quickly plateaus, failing to achieve sustained
+performance improvements. This behavior suggests that
+directly optimizing toward the teacher distribution limits
+exploration and leads to premature convergence. In contrast,
+enabling student sampling exposes the model to its own
+induced distribution, allowing it to explore diverse trajectories and continuously refine its policy, resulting in steady
+performance gains.
+
+Necessity of the Reinforce Operation. As shown in Figure 3, removing the Reinforce operation results in slower
+KL loss reduction. By explicitly increasing the probability
+of expert tokens when unreasonable actions are suppressed,
+the Reinforce operation provides a more stable optimization
+signal, thereby accelerating alignment with the teacher distribution and resulting in consistent performance improvements.
+
+Table 6. Efficiency comparison. The long-reasoning setup uses Qwen2.5-7B as the teacher and Qwen2.5-1.5B as the student, with batch
+
+size 32, sequence length 10,240, vocabulary size 152,064, and bfloat16 logits. Coding results use the 4096-token setting and greedy
+decoding.
+
+Metric
+SFT
+HPD
+AKL
+ABKD
+
+Raw model-state memory
+∼22.35 GiB
+∼35.39 GiB
+∼35.39 GiB
+∼35.39 GiB
+Extra logits/buffers
+0 GiB
+∼278 GiB
+> 1.5 TiB; > 1.8 TiB with cumulative buffers
+∼0.9–1.1 TiB
+Wall-clock relative to SFT
+1.0×
+∼2.0–2.5×
+∼3.5–5.0×
+∼2.8–3.3×
+
+Coding train time
+3h20m
+7h30m
+27h
+14h
+HumanEval / MBPP
+73.80 / 67.70
+79.30 / 75.40
+75.00 / 75.40
+74.40 / 73.50
+
+7. In-Depth Analysis
+
+7.1. Computational Efficiency
+
+A key advantage of HPD is that it uses teacher-distribution
+information without requiring full-vocabulary KL computation or top-k distribution matching. Instead, HPD makes
+token-level decisions only on the expert token and a sampled
+student token.
+
+As shown in Table 6, HPD keeps the model-state memory
+close to other white-box KD methods, but reduces the additional distribution-matching buffer from the TiB scale to
+about 278 GiB. Its wall-clock cost is also much closer to
+SFT than AKL (Wu et al., 2025) or ABKD (Wang et al.,
+2025). This efficiency comes from avoiding full-vocabulary
+or top-k distribution matching and operating only on two
+token-level actions. In end-to-end accounting, HPD requires
+one teacher forward pass and obtains the student-sampled
+action during prefilling. By contrast, rollout-based OPD obtains student actions through decoding-time rollouts, making it substantially more expensive for long responses. In
+the coding setting, HPD obtains the best HumanEval score
+and matches the best MBPP score while requiring much
+less training time than AKL and ABKD. Overall, HPD
+provides a practical efficiency–performance trade-off for
+long-reasoning distillation.
+
+7.2. Distillation from a Stronger Teacher
+
+To further validate HPD under a larger teacher–student gap,
+we distill Qwen3-30B-A3B-Thinking-2507 into Qwen3-
+0.6B. While our main experiments use an 8K target length,
+we increase the training upper bound to 20K in this strongerteacher study to further test the scaling behavior of HPD
+under our available computational budget. This length is
+substantially larger than the response lengths commonly
+used in prior KD settings, which are often 256, 512, or
+1024 tokens (Wang et al., 2025; Agarwal et al., 2024). The
+corresponding training cost is discussed in Section 7.1.
+
+As shown in Table 7, HPD consistently improves the Qwen3-
+0.6B student when distilled from the stronger Qwen3-30B-
+A3B-Thinking-2507 teacher. Under the 20K setting, HPD
+
+Table 7.
+Stronger-teacher distillation from Qwen3-30B-A3B-
+Thinking-2507 to Qwen3-0.6B on AIME. Relative gains are computed against the original Qwen3-0.6B model under the same
+generation length.
+
+Gen Length
+Bench
+Original
+HPD
+Gain
+
+20K
+AIME-24
+11.25
+12.19
++8.36%
+20K
+AIME-25
+18.44
+20.73
++12.42%
+
+38K
+AIME-24
+11.35
+15.78
++39.03%
+38K
+AIME-25
+18.85
+24.17
++28.22%
+
+improves AIME-24 from 11.25 to 12.19 and AIME-25 from
+18.44 to 20.73, corresponding to relative gains of 8.36% and
+12.42%, respectively. When the evaluation cap is extended
+to 38K tokens, the gains become larger: AIME-24 improves
+from 11.35 to 15.78 and AIME-25 improves from 18.85
+to 24.17, corresponding to relative gains of 39.03% and
+28.22%. The distilled model also produces substantially
+longer reasoning traces on average, increasing from 16,719
+to 29,112 tokens on AIME-24 and from 14,919 to 26,902
+tokens on AIME-25.
+
+8. Broader Impacts
+
+Furthermore, we present a range of diverse applications for
+HPD, demonstrating its broad versatility and highlighting
+its potential for future use.
+
+8.1. Additional Results for HPD + DPO
+
+Setup. In preference alignment frameworks (Ouyang et al.,
+2022), model training is typically conducted in two stages:
+SFT and preference optimization via methods such as RLHF
+or DPO (Rafailov et al., 2023). Therefore, the initial phase
+plays an equally critical role. We select SFT and RKLD
+for comparison. We select the Qwen2.5-3B-Base model for
+analysis. Detailed settings are provided in Appendix J.
+
+Results. As shown in Table 8, HPD lays the foundation for
+further optimization to build a strong small model. Since
+HPD aligns the student with the teacher distribution without
+inducing entropy collapse, it better facilitates subsequent
+alignment phases (Xiao, 2024). Our method achieves com-
+
+Table 8. DPO stage results on Qwen2.5-3B (AlpacaEval2 / Arena-
+
+Hard) with different initialization methods.
+
+AE-LC(%)
+AE-WR(%)
+Arena-WR(%)
+∆
+
+MT
+18.46
+14.35
+26.80
+–
+
+SFT
+10.10
+7.36
+7.20
+–
+,→+ DPO
+10.42
+9.27
+10.40
++ 1.81
+11.13
+9.35
+13.80
++ 3.21
+,→+ DPO
+15.45
+16.78
++ 9.74
+HPD
+13.78
+10.88
+15.80
++ 5.27
+,→+ DPO
+17.68
+17.65
+25.10
++ 11.92
+
+parable performance to the teacher model.
+
+8.2. Iterative Self-Distillation Evolving
+
+Setup.
+We alternately perform DPO training and selfdistillation, where the teacher is the model obtained from
+the previous DPO stage. Throughout training, we retain
+the original SFT dataset, in contrast to approaches that replace SFT data with responses generated by the DPO-trained
+model (GLM, 2025). The training pipeline is shown in Figure 4.
+
+Figure 4. Self-distillation Evolving. Stage 1: SFT + DPO/PPO
+
+initialization. Stage 2: Iterative self-distillation with teacher model
+updates, while keeping the SFT data fixed.
+
+Table 9. DPO stage results with iteratively updated teachers (Al-
+
+pacaEval2 / Arena-Hard) on Qwen2.5-3B.
+
+AE-LC(%)
+AE-WR(%)
+Arena-WR(%)
+∆
+
+SFT
+10.10
+7.36
+7.20
+–
+,→+ DPO
+10.42
+9.27
+10.40
++ 1.81
+HPD-iter1
+11.77
+9.76
+12.50
++ 3.12
+,→+ DPO
+13.67
+13.83
+16.30
++ 6.38
+HPD-iter2
+13.31
+13.30
+19.00
++ 6.98
+,→+ DPO
+14.06
+13.82
+20.60
++ 7.94
+
+Results. As shown in Table 9, HPD can transfer the teacher
+model’s performance to the base model without performance
+dropping. By using DPO on the HPD model, the alignment
+performance continues to increase, resulting in performance
+scaling up. With the iteration epoch, the performance gain is
+limited. It further demonstrates strong-to-weak distillation
+as the start model is effective.
+
+9. Related Work
+
+Off-policy Distillation KD (Hinton et al., 2015) effectively
+compresses neural networks, allowing smaller student models to match the performance of larger teacher models. One
+popular direction of KD for LLMs is to directly harness
+teachers’ generation as SFT data (Zhu et al., 2026). When
+the teacher model is accessible, it can utilize divergence loss
+to align the student’s and teacher’s distributions. Recent
+studies (Wang et al., 2025; Wen et al., 2023) have focused
+on finding the proper objectives to improve off-policy distillation. Wen et al. (2023) examined various f-divergences,
+including total variation distance and JSD, in auto-regressive
+LMs. Wu et al. (2025) also provided adaptive KL to balance
+their early-stage behaviors of FKLD and RKLD. Wang et al.
+(2025) formulates KD using an α-β divergence, enabling
+principled control over the probability mass allocation between the teacher and student distributions.
+
+On-policy Distillation OPD encourages students to concentrate on a limited set of modes in the teacher’s distribution. Both MiniLLM (Gu et al., 2023) and GKD (Agarwal
+et al., 2024) utilize RKLD or JSD to mitigate the student
+model’s tendency to overestimate low-probability regions
+of the teacher. DistillLLM-2 (Ko et al., 2025) proposes a
+contrastive distillation formulation that simultaneously increases the likelihood of teacher-generated responses while
+decreasing that of student-generated responses, leveraging
+both off-policy and on-policy data.
+
+10. Conclusion
+
+We present a unified reweighted log-likelihood perspective
+on KD for LLMs, providing a principled understanding of
+how the direction of divergence, optimization strategy, and
+data regime jointly influence distillation behavior. Building
+on this view, we introduce HPD, a token-level distillation
+method that leverages a reverse-k1 discrepancy signal together with prefilling-time student sampling to determine
+when to reinforce underestimated expert actions and when to
+suppress actions overestimated by the student. HPD retains
+the efficiency of SFT-style one-hot supervision while avoiding the overhead of full-vocabulary or top-k distribution
+matching and costly full-sequence student rollouts. Future
+work may explore applying HPD at earlier stages of model
+development, such as mid-training or even pre-training, to
+further evaluate its potential.
+

@@ -1,0 +1,452 @@
+{
+  "research_area": "Risk-Controlled LLM Early-Exit Safety",
+  "paper_core_claim": "The manuscript combines dynamic intermediate-layer early exiting with a zero-shot fallback predictor, a context-aware relative loss comparing context-conditioned outputs to zero-shot outputs, and an affine rescaling of bounded losses to extend Learn-then-Test (LTT) distribution-free risk control to signed losses in [-1, 1]. Evaluated on 8 in-context learning classification datasets and SQuAD v2.0 across multiple pretrained LLMs, the framework satisfies finite-sample marginal risk bounds under i.i.d. mixtures of helpful and harmful context while evaluating fewer layers than prior negative-loss-clipping LTT baselines.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "hybrid",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The paper introduces an inference-time risk-controlled early-exit framework backed by a finite-sample LTT rescaling proof and empirical evaluation across 9 existing tasks without model training or new benchmark construction. The theoretical result is an affine transformation lemma rather than a primary-track structural impossibility proof or foundational governing law.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior work showed that LLMs overfit to incorrect in-context demonstrations in deeper layers ('overthinking') and proposed static pruning of late attention heads (Halawi et al., 2024), while distribution-free risk control for early-exit LLMs (CALM, Schuster et al., 2022; Jazbec et al., 2024) compared early exits to full-depth context-conditioned outputs using LTT with negative losses clipped to [0, 1].",
+    "claimed_breakthrough_delta": "The paper claims the first distribution-free risk-control framework against harmful user-provided context by replacing full-depth context baselines with a zero-shot fallback predictor, measuring overthinking via a signed context-aware loss in [-1, 1], and replacing negative-loss clipping in LTT with an exact affine rescaling to [0, 1] to retain helpful-context gains and reduce evaluated layers."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Augmenting an early-exit LLM with a zero-shot fallback when no intermediate layer reaches confidence threshold lambda mitigates overthinking on harmful context while preserving accuracy gains from helpful context.",
+      "scope": "Evaluated via layer-wise calibrated accuracy and lambda sweeps on in-context learning classification benchmarks (AG News, FinancialPhrasebank, SST-2, TREC, TweetEval-Atheism, TweetEval-Feminist, TweetEval-Hate, Unnatural) with Llama-2-7B, Llama-3-8B, LayerSkip-Llama-2-7B, and LayerSkip-Llama-3-8B (plus Olmo-3-7B/32B and Qwen3-8B in main risk/efficiency plots), and on SQuAD v2.0 with T5-Large.",
+      "assumptions": [
+        "Zero-shot full-depth predictions represent a safe baseline behavior.",
+        "Overthinking from harmful context occurs primarily in later layers (beyond layer L/2), whereas helpful signals emerge earlier.",
+        "Early exiting is restricted to the second half of layers (l > L/2) and ICL label probabilities undergo contextual calibration with dummy label substitution."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 3.2",
+        "Fig. 1",
+        "Fig. 3",
+        "Sec. 6",
+        "App. A.2",
+        "App. D",
+        "Fig. 10",
+        "Fig. 12"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "For any bounded loss l in [a, b] and target risk epsilon in (a, b), applying Learn-then-Test (LTT) to the affinely rescaled loss l' = (l - a)/(b - a) in [0, 1] at level epsilon' = (epsilon - a)/(b - a) yields a threshold lambda_hat satisfying P(R(l(lambda_hat)) <= epsilon) >= 1 - delta.",
+      "scope": "Exact finite-sample marginal guarantee under the standard LTT i.i.d. calibration/test data assumption, applied to the signed context-aware loss l_c(lambda; x, y, c) = l(y_bar_lambda(x, c), y) - l(y_hat(x), y) in [-1, 1].",
+      "assumptions": [
+        "Calibration and test triples (x, y, c) are drawn i.i.d. from the same joint distribution P, including the same helpful-to-harmful context mixture.",
+        "Loss l is strictly bounded within known finite endpoints [a, b] with b > a.",
+        "LTT multiple-testing procedure maintains valid family-wise error rate control at level delta."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 2.2",
+        "Sec. 3.3",
+        "Sec. 3.4",
+        "App. B",
+        "App. C",
+        "Fig. 9"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Applying LTT with the context-aware loss l_c and domain-preserving risk transformation empirically keeps test-time marginal risk below the user-specified threshold epsilon across all tested tasks, models, risk levels, and i.i.d. context-quality mixtures (50/50, 75/25, 90/10, 95/5, and 10/90).",
+      "scope": "8 ICL classification tasks across 7 models plotted in Fig. 5 (layerskip-Llama3-8B, layerskip-llama2-7B, Meta-Llama-3-8B, Llama-2-7b-hf, Olmo-3-1125-32B, Olmo-3-1025-7B, Qwen3-8B) and SQuAD v2.0 with T5-Large in Fig. 6, averaged over 100 random 50/50 calibration-test splits.",
+      "assumptions": [
+        "Calibration and test distributions share the exact same proportion of helpful versus harmful contexts.",
+        "Risk is evaluated marginally over the combined mixture rather than conditioned solely on harmful contexts."
+      ],
+      "dependencies": [
+        "C1",
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 4.3",
+        "Fig. 5",
+        "Fig. 6",
+        "App. E",
+        "App. F.2",
+        "Fig. 11",
+        "Fig. 13-18"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "Domain-preserving risk transformation strictly reduces the number of evaluated layers compared to negative-loss-clipping LTT across all risk levels epsilon while preserving marginal risk control, reported as an average of 53% fewer layers evaluated at epsilon = 0.05 across ICL tasks and models, up to 81.8% fewer layers on SQuAD v2.0, and >50% speedup across all tasks.",
+      "scope": "8 ICL datasets across 7 models plotted in Fig. 7 and SQuAD v2.0 with 24-layer T5-Large in Fig. 8, with early exiting restricted to the second half of layers (floor at 50% of layers / layer 12).",
+      "assumptions": [
+        "Efficiency is measured via average exit layer / percentage of layers evaluated rather than end-to-end wall-clock latency.",
+        "Both scaled and clipped LTT operate under identical i.i.d. mixtures containing helpful contexts that generate negative losses."
+      ],
+      "dependencies": [
+        "C2",
+        "C3"
+      ],
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 4.4",
+        "Sec. 6",
+        "Fig. 7",
+        "Fig. 8",
+        "Fig. 17",
+        "Fig. 18"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "On open-ended multi-token QA (SQuAD v2.0), the zero-shot fallback mechanism selectively triggers 3.3x more frequently on unanswerable/misleading context than on answerable context (3.0% vs. 0.9%), and outperforms early-exit predictions on 71% of the unanswerable questions where fallback occurs.",
+      "scope": "T5-Large (CALM setup) evaluated on SQuAD v2.0 with 50/50 answerable/unanswerable calibration, where unanswerable questions are scored against up to 5 GPT-5-generated reference answers and fallback triggers only if confidence fails to exceed lambda at all layers across all generated tokens.",
+      "assumptions": [
+        "GPT-5-generated answers accurately define ground-truth correctness for SQuAD v2.0 unanswerable questions.",
+        "Per-token confidence thresholding is appropriate for short-answer QA."
+      ],
+      "dependencies": [
+        "C1",
+        "C3"
+      ],
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 4.3",
+        "Sec. 6",
+        "App. A.4"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Controlling degradation from untrusted or corrupted user-provided context in ICL and RAG/QA is an externally motivated robustness problem, not an artificial micro-puzzle, though the experimental instantiation focuses on label-permuted dummy-label ICL and relabeled SQuAD v2.0 rather than real-world adversarial attacks. Pre-paper consensus addressed ICL overthinking via static pruning of late attention heads (Halawi et al., 2024) and calibrated early-exit LLMs against full-depth context-conditioned outputs rather than zero-shot safety baselines.",
+    "paradigm_and_structural_coupling": "The method combines three modular components—confidence-thresholded early exiting with zero-shot fallback, a signed relative loss against zero-shot, and an elementary affine rescaling of [a, b] to [0, 1] inside existing LTT—rather than discovering a new theoretical law or deeply coupled closed-loop mechanism. The formal proof in App. B is a 4-line linear expectation identity, and marginal control over signed losses creates a structural tension where helpful-context gains subsidize harmful-context errors (Fig. 19).",
+    "pre_paper_insight_and_cross_synthesis": "The work bridges early-exit distribution-free risk control (CALM/LTT) with mechanistic observations of late-layer ICL overthinking (Halawi et al., 2024), showing that retaining negative relative losses avoids the conservatism of [0, 1] loss clipping. However, this efficiency gain trades off directly against worst-subgroup safety on harmful contexts, which remains uncontrolled under marginal risk.",
+    "stress_frontier_vs_sandbox": "Evaluation spans 8 ICL datasets, 7 models in Figs. 5/7 plus T5-Large on SQuAD v2.0, and multiple i.i.d. helpful/harmful ratios (10/90 to 95/5), but remains within a sanitized i.i.d. regime without calibration-to-test shift, mixed helpful+harmful prompts, or realistic long-form generation. Runtime burden from per-layer unembedding projections, contextual calibration, and 2x-layer full recomputation on zero-shot fallback is omitted from cost reporting, while prose layer-saving figures (53%, 81.8%) exceed the 50% physical floor shown in Figs. 7–8."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "LTT with negative losses clipped to zero (l_clip = max{0, l_c}, following Schuster et al., 2022 / Jazbec et al., 2024) using the same safe early-exit predictor.",
+      "matched_constraints": "Direct same-constraint rival on identical 50/50 calibration-test splits (100 runs), models, datasets, and risk levels epsilon.",
+      "metric": "Average % of layers used (ICL) and average exit layer (SQuAD v2.0) across risk levels epsilon",
+      "baseline_value": "ICL Fig. 7: ~70%-100% of layers at epsilon=0.05 (staying near 100% until epsilon~0.15-0.35 on most tasks); SQuAD v2.0 Fig. 8: ~23-24 layers (50/50 and unanswerable) and ~14 layers (answerable) at epsilon=0.05",
+      "proposed_value": "ICL Fig. 7: ~50%-100% of layers at epsilon=0.05 (dropping rapidly to 50% floor by epsilon~0.05-0.15); SQuAD v2.0 Fig. 8: ~14 layers (50/50), ~12 layers (answerable), ~18 layers (unanswerable) at epsilon=0.05",
+      "net_delta_summary": "Text claims 53% fewer layers on average at epsilon=0.05 across ICL tasks/models and up to 81.8% fewer layers on SQuAD v2.0 (Sec. 4.4); visually in Figs. 7–8, scaled risk consistently uses fewer layers than clipped risk across epsilon, bounded by the 50% layer floor (max 50% total-layer reduction from 100% to 50% or 24 to 12 layers).",
+      "pareto_axes": {
+        "quality_delta": "Marginal empirical risk closer to epsilon (less conservative, Fig. 11); absolute test accuracy not reported; worse subgroup risk on harmful-only inputs acknowledged in App. F.3",
+        "latency_log_ratio": "Text claims >50% speedup across tasks (Sec. 1), but wall-clock latency is unmeasured; plotted exit-layer ratio reaches at most 2.0x fewer layers (50% floor)",
+        "compute_delta": "Strictly fewer forward layers evaluated than clipped risk in Figs. 7–8 (excluding unmeasured unembedding, contextual calibration, and fallback second-pass costs)",
+        "memory_delta": "N/A",
+        "robustness_delta": "App. F.3 notes clipped risk is more conservative and better controls risk on unsafe prompts alone, though neither guarantees class-conditional safety",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.4",
+        "Fig. 7",
+        "Fig. 8",
+        "App. E",
+        "App. F.3",
+        "Fig. 11",
+        "Fig. 17",
+        "Fig. 18"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Static late-layer / attention-head pruning for ICL overthinking (Halawi et al., 2024).",
+      "matched_constraints": "Cited directly as the primary prior method for ICL overthinking on overlapping tasks (including Halawi et al.'s Unnatural dataset), but never empirically executed or compared.",
+      "metric": "Task accuracy and overthinking risk on mixed helpful/harmful ICL",
+      "baseline_value": "unknown",
+      "proposed_value": "unknown",
+      "net_delta_summary": "Not quantitatively compared in manuscript.",
+      "pareto_axes": {
+        "quality_delta": "N/A",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 3.2",
+        "Sec. 5",
+        "App. A.1"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Always zero-shot full-depth baseline p_L(.|x) ignoring user-provided context c.",
+      "matched_constraints": "Same model and tasks; trivially satisfies R_c = 0 <= epsilon for all epsilon >= 0, all helpful/harmful mixtures, and worst-case 100% harmful subgroups without calibration data or context prefill.",
+      "metric": "Marginal and subgroup context-aware risk R_c, and test accuracy",
+      "baseline_value": "R_c = 0.0 identically across all epsilon and subgroups; accuracy shown only in layer plots (e.g., ~0.48 in Fig. 1(b))",
+      "proposed_value": "R_c <= epsilon marginally (often positive up to epsilon on 50/50 mixtures in Figs. 5–6, negative on mostly helpful mixtures in Figs. 13–15, but up to 0.4–0.8 on harmful-only subgroup in Fig. 19); final LTT test accuracy unreported",
+      "net_delta_summary": "Proposed method can achieve negative marginal risk (outperforming zero-shot) when helpful context dominates, whereas always-zero-shot achieves strictly better safety (R_c = 0) on harmful subgroups and requires zero context-processing overhead.",
+      "pareto_axes": {
+        "quality_delta": "Exact test accuracy delta at LTT-selected lambda_hat not reported; negative risk in Figs. 5–6 and 13–15 indicates net accuracy gain over zero-shot in helpful-heavy regimes",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Zero-shot processes shorter prompts (no context c) in 1x full pass; proposed method processes full context c for 50%-100% of layers plus a second full zero-shot pass on fallback",
+        "memory_delta": "N/A",
+        "robustness_delta": "Always-zero-shot maintains 0 degradation under 100% harmful or shifted context; proposed method degrades substantially on harmful-only subgroup (Fig. 19)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 3.3",
+        "Fig. 1(b)",
+        "Fig. 5",
+        "Fig. 6",
+        "Fig. 19"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Standard CALM early-exit without zero-shot fallback (defaulting to full-depth context-conditioned prediction p_L(.|x, c) when threshold is unmet).",
+      "matched_constraints": "Same T5-Large model and SQuAD v2.0 calibration split; evaluated only on the subset of unanswerable prompts where fallback triggers (3.0% of unanswerable questions).",
+      "metric": "Win rate of zero-shot fallback vs. early-exit on unanswerable fallback subset, and overall SQuAD v2.0 risk/EM/F1",
+      "baseline_value": "Overall SQuAD v2.0 risk/EM/F1 unknown; loses to zero-shot on 71% of the 3.0% unanswerable fallback subset",
+      "proposed_value": "Fallback triggers on 3.0% of unanswerable vs. 0.9% of answerable questions (3.3x ratio); zero-shot outperforms early-exit on 71% of unanswerable fallback questions; overall EM/F1 unknown",
+      "net_delta_summary": "On the 3.0% of unanswerable questions triggering fallback, zero-shot fallback improves over early-exit on 71% of cases (~2.1% of all unanswerable questions); full-dataset accuracy/risk delta versus no-fallback CALM is not reported.",
+      "pareto_axes": {
+        "quality_delta": "71% win rate on the 3.0% unanswerable fallback slice; full-dataset QA accuracy/F1 delta unreported",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Adds a second full-depth zero-shot pass on fallback inputs (0.9%-3.0% of SQuAD v2.0 inputs)",
+        "memory_delta": "N/A",
+        "robustness_delta": "Selective 3.3x higher fallback rate on unanswerable vs. answerable context (3.0% vs. 0.9%)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.3",
+        "App. A.4"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Full-depth context-conditioned model p_L(.|x, c) without early exiting.",
+      "matched_constraints": "Shown in oracle lambda-sweep plots (Figs. 3 and 12) and layer-wise curves (Figs. 1(b) and 10), not directly tabulated against LTT-selected lambda_hat.",
+      "metric": "Calibrated accuracy on correct vs. incorrect ICL demonstrations",
+      "baseline_value": "Fig. 3 dashed lines: e.g., Financial ~0.68 (correct) / ~0.41 (incorrect); TE-Atheism ~0.64 (correct) / ~0.35 (incorrect); TE-Hate ~0.68 (correct) / ~0.50 (incorrect); AG News ~0.24 (correct) / ~0.235 (incorrect)",
+      "proposed_value": "Oracle yellow-band lambda regions in Fig. 3 lose <=5% of correct-demo gains while beating full-model incorrect-demo accuracy (e.g., Financial ~0.55 on incorrect vs ~0.41 full model); LTT-selected lambda_hat accuracy unreported",
+      "net_delta_summary": "Oracle threshold windows exist on 5 plotted datasets in Fig. 3 (very narrow on AG News and TE-Feminist) where early exiting improves over full-depth model on incorrect demos while retaining >=95% of correct-demo gains.",
+      "pareto_axes": {
+        "quality_delta": "Oracle-band gains of ~0.05-0.15 accuracy on incorrect demos with <=5% loss of correct-demo gain (Fig. 3); LTT-selected accuracy unreported",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Up to 50% fewer layers evaluated than full-depth model (bounded by L/2 cutoff)",
+        "memory_delta": "N/A",
+        "robustness_delta": "Mitigates late-layer accuracy drop on label-permuted demos when lambda lies in the highlighted interval",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 3.2",
+        "Fig. 1(b)",
+        "Fig. 3",
+        "App. D",
+        "App. F.1",
+        "Fig. 10",
+        "Fig. 12"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Calibration and deployment test streams are i.i.d. with an identical, known proportion of helpful versus harmful contexts (Sec. 2.2, App. B, App. F.2).",
+      "Marginal expected risk over signed losses in [-1, 1] is an adequate safety objective, permitting negative losses on helpful contexts to offset positive errors on harmful contexts (Sec. 3.3, App. F.3)."
+    ],
+    "origin": "exogenous_reality",
+    "relaxation_delta_vs_baseline": "If test-time harmful-context proportion increases by epsilon_shift relative to calibration (or when conditioning on the harmful-only subgroup, i.e., shifting to 100% harmful), the proposed scaled-risk LTT guarantee breaks immediately and empirical harmful-subgroup risk exceeds epsilon substantially (reaching 0.4–0.8 for epsilon in [0, 0.4] in Fig. 19), because scaled LTT selects aggressive thresholds subsidized by helpful-context negative losses. By contrast, clipped-risk LTT refuses to offset harmful errors with helpful gains (remaining more conservative on unsafe prompts, App. F.3, though still lacking subgroup guarantees), and the naive always-zero-shot baseline maintains exactly R_c = 0 under arbitrary adversarial shift.",
+    "boundary_scientific_value": "Exposes a genuine tension in distribution-free safety control: marginal risk bounds over signed relative losses cannot certify worst-case or subgroup safety under unknown user-context quality, motivating class-conditional or shift-robust risk control (noted in Sec. 6 and App. F.3)."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C4",
+      "target": "Domain-preserving affine risk transformation (Sec. 3.4)",
+      "replacement_baseline": "Negative-loss clipping l_clip = max{0, l_c} in LTT (Schuster et al., 2022)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Replacing affine scaling with clipping makes empirical risk more conservative (Fig. 11) and increases evaluated layers across all epsilon in Figs. 7–8 (text reports 53% average fewer layers at epsilon=0.05 in ICL and up to 81.8% on SQuAD v2.0, though plotted total layers are floored at 50%).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 3.4",
+        "Sec. 4.4",
+        "Fig. 7",
+        "Fig. 8",
+        "Fig. 11"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "target": "Zero-shot fallback when no layer exceeds lambda (Eq. 2)",
+      "replacement_baseline": "Standard early-exit / full-depth context-conditioned output without zero-shot fallback (CALM)",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "Tested only on SQuAD v2.0 fallback slice (3.0% of unanswerable questions), where zero-shot beats early-exit on 71% of cases; full-dataset ICL and QA accuracy/risk deltas without fallback are not reported.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 4.3",
+        "App. A.4"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Contextual calibration of intermediate-layer label probabilities",
+      "replacement_baseline": "Uncalibrated raw intermediate-layer softmax probabilities",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "Authors state contextual calibration was necessary to stabilize accuracy and confidence across layers, pointing to Fig. 22, which is truncated from the provided appendix.",
+      "status": "unobservable",
+      "source_spans": [
+        "App. A.2",
+        "App. G.1"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Max-class probability confidence score (argmax softmax)",
+      "replacement_baseline": "Top-2 probability margin and a third confidence score",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Section G.2 is truncated mid-list before reporting numerical ablation results.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 2.1",
+        "App. G.2"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "First-half layer early-exit cutoff (preventing exit in layers <= L/2), dummy-label transformation, and per-token QA fallback rule",
+      "replacement_baseline": "Unrestricted early exiting across all layers, original labels, and alternative multi-token aggregation",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Referenced in Sec. 6, App. A.2, and App. A.4 as App. G.3, G.4, and G.5, all of which are truncated from the provided text.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 6",
+        "App. A.2",
+        "App. A.4"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "Controls the extent to which user-provided harmful context can decay model performance below the safe zero-shot baseline across 9 tasks.",
+      "supported_scope": "Controls marginal expected relative loss E[l_c] <= epsilon when calibration and test sets are drawn i.i.d. from the same helpful/harmful mixture across 8 ICL tasks and relabeled SQuAD v2.0.",
+      "gap_evidence": "Marginal control over signed losses does not bound degradation on harmful inputs themselves: App. F.3 / Fig. 19 shows empirical risk on the incorrect-demonstration subgroup severely violates epsilon (0.4–0.8 for epsilon <= 0.4), and guarantees break under test-time shift toward more harmful inputs.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Simultaneously achieves substantial computational efficiency gains with helpful context (Intro: >50% speedup across all tasks; Sec. 4.4: 53% fewer layers evaluated at epsilon=0.05 in ICL and up to 81.8% fewer layers on SQuAD v2.0).",
+      "supported_scope": "Evaluates strictly fewer layers than negative-loss-clipping LTT across epsilon in Figs. 7–8 while maintaining marginal risk control.",
+      "gap_evidence": "Because early exiting is prohibited in the first half of layers (Sec. 6), plotted layers used are floored at 50% in Fig. 7 and layer 12/24 in Fig. 8, making a 53% average or 81.8% max reduction in total layers evaluated arithmetically inconsistent with the plots; furthermore, no wall-clock latency or overhead (unembedding heads, contextual calibration, 2x fallback pass) is measured to substantiate '>50% speedup'.",
+      "status": "contradicted"
+    },
+    {
+      "claim_in_abstract": "Empirical results across 9 tasks spanning in-context learning and open-ended question answering (Intro: 5 distinct models).",
+      "supported_scope": "8 single-token dummy-label classification tasks (with AG News calibrated accuracy near chance ~0.22–0.25 in Fig. 3(a)) plus short-answer SQuAD v2.0 using T5-Large with GPT-5-generated answers for unanswerable questions; Figs. 5 and 7 actually plot 7 ICL models (adding Olmo-3-1125-32B, Olmo-3-1025-7B, Qwen3-8B) beyond the 4 ICL models listed in Sec. 4.1.",
+      "gap_evidence": "Open-ended QA is restricted to a single short-answer dataset (SQuAD v2.0) on one older encoder-decoder model (T5-Large) with GPT-5-synthesized answers and unspecified base loss metric, while text model counts (5 total / 4 ICL) lag behind Figs. 5 and 7 (7 ICL + T5-Large = 8 models).",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "The affine risk-transformation proof in App. B is mathematically sound: for l in [a, b] with b > a and l' = (l - a)/(b - a), E[l] <= epsilon iff E[l'] <= (epsilon - a)/(b - a), so LTT validity on (l', epsilon') transfers exactly to (l, epsilon) for marginal risk under i.i.d. sampling. However, the paper's interpretation of marginal control over signed losses as controlling harmful-context risk is logically fragile because negative losses (-1) on helpful inputs cancel positive losses (+1) on harmful inputs, as directly confirmed by subgroup violations up to 0.4–0.8 in Fig. 19. In addition, the prose efficiency numbers (53% average fewer layers at epsilon=0.05 in ICL, 81.8% on SQuAD v2.0, >50% speedup) contradict the 50%-layer floor in Sec. 6 and Figs. 7–8 (maximum total-layer reduction is 50%, suggesting either a denominator restricted to eligible second-half layers, e.g. 9/11 = 81.8%, or stale pre-cutoff numbers).",
+    "baseline_fairness_status": "Comparison against negative-loss-clipping LTT (Figs. 7, 8, 11, 17, 18) is direct and same-constraint on marginal risk and exit-layer counts, though it omits head-to-head test accuracy tables and understates the safety advantage of clipping on harmful-only subgroups (relegated to App. F.3). The directly cited external prior for ICL overthinking (Halawi et al., 2024 static attention-head/layer pruning) is never compared quantitatively, and the naive always-zero-shot baseline (which guarantees R_c = 0 on all subgroups) and full-depth ICL model are not compared against LTT-selected predictors on test accuracy.",
+    "leakage_or_circularity_check": "No train/test or calibration/test leakage observed: ICL prompts explicitly exclude test input x from demonstrations c_ICL (Sec. 2), dummy labels mitigate pretraining memorization (App. A.2–A.3), and results average over 100 random 50/50 calibration-test splits. On SQuAD v2.0, unanswerable questions are scored against up to 5 GPT-5-generated answers (App. A.4), introducing synthetic-label subjectivity rather than leakage.",
+    "compute_and_artifact_status": "Added inference burden includes intermediate unembedding projections at every layer in (L/2, L], contextual calibration passes for ICL, LTT calibration over a 50% labeled held-out set, and a second full-depth zero-shot pass whenever fallback triggers (0.9%-3.0% on SQuAD v2.0; unreported on ICL). Efficiency is reported solely as average exit layer / % layers used without wall-clock latency, FLOPs, or fallback-pass accounting, which is optimistic relative to real-time inference tolerance. Code availability is 'public_repo' (anonymized URL placeholder in Sec. 1), though several key experimental specifications are missing from the manuscript text.",
+    "clarity_and_spec_status": "Writing flow and intuition-before-formalism are clear (Figs. 1–2 effectively convey the framework), and visual plots in page_m1.jpg and page_m2.jpg are well-structured. However, multiple critical specifications are missing or inconsistent: (i) LTT hyperparameters—confidence level delta, threshold grid Lambda, multiple-testing correction procedure, demonstration count N_c, and dataset calibration sizes N_cal—are omitted from Sec. 2–4 and App. A; (ii) the base loss function l for multi-token SQuAD v2.0 QA is unspecified; (iii) text lists 4 ICL models (5 total) while Figs. 5 and 7 plot 7 ICL models (including Olmo-3-1125-32B, Olmo-3-1025-7B, and Qwen3-8B); and (iv) the exact denominator behind the 53% and 81.8% layer-reduction numbers is undefined and conflicts with the 50% floor in Figs. 7–8.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C4",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "50%-layer exit floor (Sec. 6, Fig. 7 [50%,100%], Fig. 8 [12,24]) -> Maximum possible total-layer reduction is <=50% -> Contradicts prose claims of 53% average fewer layers at epsilon=0.05 in ICL, up to 81.8% fewer layers on SQuAD v2.0, and >50% speedup (Sec. 1, Sec. 4.4), while directional layer savings over clipped LTT in Figs. 7–8 remain intact.",
+        "detail": "Prose layer-reduction figures (53% average in ICL at epsilon=0.05, 81.8% on SQuAD v2.0) and '>50% speedup' exceed the hard 50% minimum layer floor visibly plotted in Figs. 7–8 and stated in Sec. 6, and omit wall-clock latency and fallback-pass overhead.",
+        "source_spans": [
+          "Sec. 1",
+          "Sec. 4.4",
+          "Sec. 6",
+          "Fig. 7",
+          "Fig. 8"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Signed loss l_c in [-1,1] + i.i.d. mixture calibration -> Negative losses on helpful contexts offset positive losses on harmful contexts -> Harmful-subgroup risk violates epsilon (0.4–0.8 in Fig. 19) and guarantees break under calibration-to-test shift.",
+        "detail": "Marginal risk control fails to bound harmful-context subgroup risk (violating epsilon up to 0.4–0.8 on incorrect demonstrations in Fig. 19) and relies strictly on identical calibration/test helpful-vs-harmful mixture ratios (App. F.2–F.3).",
+        "source_spans": [
+          "Sec. 3.3",
+          "Sec. 4.3",
+          "App. F.2",
+          "App. F.3",
+          "Fig. 19"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Omission of absolute LTT test accuracy tables and missing quantitative comparison to Halawi et al. (2024) static pruning -> Unclear net accuracy-safety-compute Pareto advantage over existing overthinking mitigation and always-zero-shot.",
+        "detail": "The paper does not report absolute test accuracy/F1 of the LTT-selected predictor and omits quantitative comparison against the directly cited ICL overthinking baseline (Halawi et al., 2024).",
+        "source_spans": [
+          "Sec. 3.2",
+          "Sec. 4.3",
+          "Sec. 5",
+          "Fig. 3"
+        ]
+      },
+      {
+        "claim_id": "C5",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Unanswerable SQuAD v2.0 scored with GPT-5 synthetic answers + unspecified base loss + per-token fallback triggering on only 3.0% of unanswerable prompts -> Narrow validation of open-ended generative safety.",
+        "detail": "Open-ended QA evaluation covers only short-answer SQuAD v2.0 on T5-Large with GPT-5-synthesized answers, omits the exact base loss metric l, and triggers zero-shot fallback on only 3.0% of unanswerable questions (leaving 97.0% un-intervened).",
+        "source_spans": [
+          "Sec. 4.2",
+          "Sec. 4.3",
+          "Sec. 6",
+          "App. A.4"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Text model counts in Sec. 1 (5 models) and Sec. 4.1 (4 ICL models) vs. 7 ICL models plotted in Figs. 5 and 7 (adding Olmo-3-1125-32B, Olmo-3-1025-7B, Qwen3-8B) -> Minor prose-figure inconsistency; LTT hyperparameters (delta, Lambda, FWER method, N_c, N_cal) also omitted.",
+        "detail": "Sec. 1 and Sec. 4.1 list 4 ICL models (5 total with T5-Large), whereas Figs. 5 and 7 plot 7 ICL models including Olmo-3-1125-32B, Olmo-3-1025-7B, and Qwen3-8B, and key LTT hyperparameters (delta, grid Lambda, FWER method, N_c, N_cal) are omitted.",
+        "source_spans": [
+          "Sec. 1",
+          "Sec. 4.1",
+          "Fig. 5",
+          "Fig. 7",
+          "App. A.2"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Input text truncation mid-App. G.2 -> Confidence-score ablation results (App. G.2), first-half cutoff ablation (App. G.3), memorization/dummy-label ablation (App. G.4), per-token QA fallback ablation (App. G.5), and Figs. 20–22 cannot be verified.",
+        "detail": "The provided appendix text ends mid-Section G.2, making Sections G.2 (results), G.3, G.4, G.5, and Figures 20–22 unobservable.",
+        "source_spans": [
+          "Sec. 2.1",
+          "Sec. 6",
+          "App. A.2",
+          "App. A.4",
+          "App. G.1",
+          "App. G.2"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": true
+  }
+}

@@ -20,6 +20,13 @@ vLLM-RLT 要求 NumPy `>=1.24`，verl `v0.8.0` 要求 `<2`，因此可以使用�
 - vLLM-RLT：`external/vllm-rlt`，标签 `v0.2.0`，提交 `c08b9d79834bb8b4ff283b15bae2c14c559f6b52`。
 - verl：`external/verl`，标签 `v0.8.0`，提交 `7aed6b230776f963fa09509c10d9c3a767d1102c`。该官方标签中的版本文件是 `0.8.0.dev`，所以 Python 包元数据显示 `0.8.0.dev0`。
 
+vLLM-RLT 现在按 checkpoint 自动选择默认调度配置。Ouro-1.4B 使用
+`max_num_seqs=8`、`max_num_batched_tokens=1024`，Ouro-2.6B 使用
+`max_num_seqs=4`、`max_num_batched_tokens=512`，两者的 `prefill_chunk_size` 都是
+`128`。训练入口和评测入口默认开启增量 KV 分配与抢占恢复。启用 Layer-0 KV
+Refresh 的实验仍由配置项控制。显式传入调度参数或 `enable_preemption=False` 时，
+仍可复现旧配置或运行单独的调度对照。
+
 为兼容现有 `verified_release()` 和 BBH 入口，RLT 源码实际保存在 `audit/vllm_rlt_v020_release_20261120_144351/vllm-rlt`，`external/vllm-rlt` 链接到该目录；同目录的 `benchmark-venv` 链接到同一个 `.venv`。
 
 ## 使用

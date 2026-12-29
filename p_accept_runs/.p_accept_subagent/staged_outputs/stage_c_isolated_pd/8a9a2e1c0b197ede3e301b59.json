@@ -1,0 +1,32 @@
+{
+  "charges": [
+    {
+      "charge_id": "Q1",
+      "claim_id": "C1",
+      "charge_type": "unablated_confounder",
+      "manuscript_span": "Sec. 3.2 (Fig. 3), Sec. 3.5 (Eq. 3), Sec. 5 (Table 1 & Table 2)",
+      "challenge": "Nearly half of the headline 4.36x-4.81x speedup over Static AR (r=32) in Table 1 comes from reusing Geiping et al.'s adaptive early-exit criterion (Adaptive Compute AR alone reaches 1.85x-1.93x, leaving 2.22x-2.49x incremental speedup for diffusion forcing over Adaptive Compute AR and Speculative Decoding AR), yet non-adaptive fixed-step diffusion forcing (Alg. 1) is never benchmarked to isolate wavefront parallelism and Table 2 drops both accelerated AR baselines completely while switching MATH500 to Minerva Math. Additionally, Section 5 and Tables 1-2 never clarify whether KV-cache sharing (Sec. 3.2, Fig. 3) is also enabled for the AR baselines, leaving a potential r-fold KV-memory bandwidth confounder unablated."
+    },
+    {
+      "charge_id": "Q2",
+      "claim_id": "C1",
+      "charge_type": "hype_overreach",
+      "manuscript_span": "Abstract, Sec. 3.5 (Rem. 3.2), Sec. 5.1 (Table 1, Table 2), Sec. 5.2 (Fig. 8 left)",
+      "challenge": "The manuscript's claims of 'minor trade-offs in generation quality of around 1%' (Sec. 5.1) and 'accuracy deviations within 0.5-1%' (Table 2 caption) are directly contradicted by its own coding results showing -2.44 pp on Huginn-0125 HumanEval (22.56% -> 20.12%), -2.00 pp on SWA MBPP (31.20% -> 29.20%), -1.83 pp on Math-Finetuned HumanEval (17.07% -> 15.24%), and -3.80 pp on MBPP at (r'=2, beta_t=0.5), while Static AR (r=8) in Table 1 actually outperforms Diff. Sampler (r'=4, beta_t=0) on HumanEval (21.34% vs. 20.12%) at comparable speed (61.7 vs. 64.9 t/s). Furthermore, all runtime results report only batch-size-1 decoding in unoptimized Hugging Face transformers without measuring total FLOPs or batched serving (batch_size > 1), masking the compute-bound regime past the Fig. 8 saturation point (W=64-128) where Remark 3.2's higher per-token FLOPs ((r + r/r')f vs. (r + 1)f) and adaptive stalls erode or reverse throughput gains."
+    },
+    {
+      "charge_id": "Q3",
+      "claim_id": "C4",
+      "charge_type": "hype_overreach",
+      "manuscript_span": "Abstract, Sec. 3.3, Sec. 3.5 (Fig. 4 & Rem. 3.2), Sec. 4.3 (Thm. 4.4 & Rem. 4.5)",
+      "challenge": "Section 3.3's assertion of 'equivalent total FLOP requirements' and the Abstract/Theorem 4.4 claim of equal depth d_DF(T) = d_AR(T) and strictly superior expressiveness under the same runtime budget T contradict Remark 3.2, which shows that running prelude P and coda C (costing f, equal to one recurrent block R) every r' steps increases non-attention FLOPs from (r + 1)fw to (r + r/r')fw before accounting for adaptive wavefront stalls (Fig. 4). Even in the memory-I/O-bound model of Remark 4.5, repeatedly loading the distinct P and C weights every r' inner steps rather than once per r steps adds sequential weight-transfer latency whenever r' < r, invalidating d_DF(T) = d_AR(T) at equal time budget T."
+    },
+    {
+      "charge_id": "Q4",
+      "claim_id": "C4",
+      "charge_type": "unobservable_omission",
+      "manuscript_span": "Sec. 3.3 (Alg. 1), Sec. 3.5 (Alg. 2 & Fig. 12 refs), Sec. 4.2-4.3 (Thm. 4.2 & Thm. 4.4), Sec. 5 (Sec. A.2 ref)",
+      "challenge": "Because the appendix is omitted from the provided excerpt, the formal proofs for informal Theorems 4.2 and 4.4, the complete adaptive algorithm (Appendix Algorithm 2), the qualitative convergence heatmaps (Fig. 12), and the batch_size > 1 scaling analysis (Section A.2) are unobservable and cannot be verified from the main body."
+    }
+  ]
+}

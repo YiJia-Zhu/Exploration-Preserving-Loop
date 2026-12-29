@@ -4,6 +4,13 @@
 \section{Fixed-Depth and Training Controls}
 \label{sec:controls}
 \centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{0.96}
+\fitwidth{\StaticResults}
+\captionof{table}{Full static-depth reference baselines on \texttt{Ouro-1.4B-Thinking} across nine benchmarks (update 128 for students), supplementing the \texttt{Original Fixed-4/3/2} rows retained in Table~\ref{tab:main_results}. Formatting and compute accounting follow Table~\ref{tab:main_results}.}
+\label{tab:static_ref}
+\medskip
 \small
 \setlength{\tabcolsep}{4pt}
 \fitwidth{\StepResults}
@@ -13,14 +20,26 @@
 \fitwidth{\Steering}
 \captionof{table}{Teacher extrapolation at update 48 on MATH-500. Columns headed by $w$ give Pass@1 (\%). The last column gives paired differences in percentage points for $w=0.25$ relative to $w=0$. Only the latter was evaluated at $\tau=0.05$.}
 \label{tab:steering}
+\medskip
+\fitwidth{\AblationsLegacy}
+\captionof{table}{Additional MATH-500 training sensitivity at update 96 (8K eval cap; Cost includes prefill as in Table~\ref{tab:compute}). Best P@1 per block is bolded.}
+\label{tab:ablation_legacy}
+\medskip
+\fitwidth{\FPChecks}
+\captionof{table}{Matched-precision FP32 MATH-500 controls in vLLM-RLT 0.2.0 (500 paired questions, 8K cap, generation cost per Equation~\ref{eq:cost}). Paired differences compare each student row against the matched-depth Original FP32 baseline (with RAD-OPD-L0 at $\tau=0.254$ compared against Original Fixed-2 FP32; 95\% bootstrap CIs from 10,000 resamples).}
+\label{tab:fp32checks}
 \end{minipage}
 }]
 
 \textbf{Fixed-depth distillation.}
-Our implementation of LoopOPD \citep{wang2026loopopd} uses the first 384 prompts from the Thinking pool.
-A two-loop student generates four answers per prompt for a frozen four-loop teacher to score. We use 16 responses per update, top-$p$ 0.7 and an 8,192-token cap. Of 1,536 responses, 448 hit the cap.
+Our implementation of LoopOPD \citep{wang2026loopopd} uses the first 512 prompts from the Thinking pool in the same order as RAD-OPD.
+A two-loop student generates four answers per prompt for a frozen four-loop teacher to score. We use 16 responses per update, top-$p$ 0.7 and an 8,192-token cap. Of 2,048 responses, 572 hit the cap.
 The published recipe uses a larger training batch and longer generations. Our AIME evaluation uses four samples per question, compared with 16 in that work.
 For Fixed-4 inference we change only the loop count and verify all 269 parameter tensors against the two-loop export.
+
+\textbf{Matched-precision FP32 controls.}
+To rule out BF16-versus-FP32 and vLLM-versus-vLLM-RLT confounds on MATH-500, we evaluate Original and update-128 RAD-OPD-L0 at Fixed-2 and Fixed-4 directly in FP32 vLLM-RLT 0.2.0 using the identical 500 questions, seeds, and 8,192-token cap (Table~\ref{tab:fp32checks}).
+Under matched FP32 execution, RAD-OPD-L0 at $\tau=0.254$ outperforms Original Fixed-2 by $+3.8$ points $[+0.6,+7.2]$ (46 wins vs.\ 27 losses) while reducing generation cost by 10.2\% (5.78K vs.\ 6.43K; Equation~\ref{eq:cost}), and retains fixed-depth performance at both Fixed-2 ($+1.4$ points $[-2.2,+5.0]$) and Fixed-4 ($+0.2$ points $[-2.2,+2.8]$).
 
 \begin{center}
 \begin{minipage}{\columnwidth}
@@ -28,14 +47,16 @@ For Fixed-4 inference we change only the loop count and verify all 269 parameter
 \footnotesize
 \setlength{\tabcolsep}{2pt}
 \resizebox{\linewidth}{!}{\LoopIntervals}
-\captionof{table}{LoopOPD minus original Ouro in Table~\ref{tab:main_results}, in points with 95\% intervals. The mean resamples questions within each benchmark and weights benchmarks equally.}
+\captionof{table}{Fixed-depth Pass@1, LoopOPD minus Ouro (points, 95\% intervals). We resample questions within tasks and weight tasks equally.}
 \label{tab:loopci}
 \end{minipage}
 \end{center}
 
-Moving from two to four loops increases mean accuracy by 12.36 points for LoopOPD and 16.71 for Ouro. Jointly resampling all four conditions gives a gap of 4.35 points $[1.48,7.22]$.
-Across the three AIME years, Fixed-4 solves 142 of 360 draws for LoopOPD and 151 for Ouro ($-2.50$ points $[-6.67,1.67]$).
-Crediting verified argument renamings on OlympiadBench changes the nine-task differences to $+1.69$ and $-2.63$ points.
+Moving from two to four loops increases mean accuracy by 11.89 points for LoopOPD and 16.71 for Ouro. Jointly resampling all four conditions puts the difference in gains (LoopOPD minus Ouro) at $-4.82$ points $[-7.56,-2.10]$.
+Across the three AIME years, Fixed-4 yields 131 correct answers in 360 draws for LoopOPD and 151 for Ouro ($-5.56$ points $[-9.44,-1.94]$).
+Crediting verified argument renamings on OlympiadBench changes the nine-task difference at two loops to $+1.53$ points and leaves it unchanged at four.
+
+Across 360 AIME draws, raising $\tau$ from 0.10 to 0.40 increases correct answers from 6 to 126 for LoopOPD and from 92 to 145 for RAD-OPD. LoopOPD repetition stops fall from 249 to 16.
 
 \textbf{Teacher targets.}
 We train two students for 48 updates at a single rollout threshold of 0.05, using the same first 192 prompts, 8K cap, seeds and suffix mask. Only the teacher logits change, from $z_4$ to $z_4+w(z_4-z_1)$, where $z_d$ denotes the teacher's logits at loop $d$.
@@ -69,7 +90,7 @@ The two dynamic differences are positive and the two fixed-depth differences neg
 \small
 \setlength{\tabcolsep}{2.5pt}
 \resizebox{\linewidth}{!}{\BudgetSweep}
-\captionof{table}{MATH-500 measurements for Figure~\ref{fig:budget} and alternative policies. Rule gives fixed depth (F), gate threshold $\tau$ or entropy cutoff $\gamma$. We report Pass@1 (\%), decode loops, generated tokens and token-loops per answer. RAD and RA both use 128 updates. Entropy uses original Ouro.}
+\captionof{table}{MATH-500 measurements for Figure~\ref{fig:budget} and alternative policies. Rule gives fixed depth (F) or gate threshold $\tau$. We report Pass@1 (\%), decode loops, generated tokens and token-loops per answer. RAD and RA both use 128 updates.}
 \label{tab:budget}
 \end{minipage}
 \end{center}
@@ -83,12 +104,6 @@ We adapt the pretraining objective of \citet{mishra2026ragged} to post-training 
 RA uses stored four-loop teacher responses. Odd updates use exit-weighted cross-entropy with a depth prior and update the gate. Even updates sample Ragged KV trajectories for cross-entropy.
 RA and RAD-OPD use 9.19M and 9.59M valid tokens, respectively. The answers and objectives therefore differ.
 At both shared thresholds RAD-OPD uses more loops. Relative to RA at 0.40, RAD-OPD at 0.10 spends 138 more token-loops $[-242,503]$ and scores $-2.0$ points $[-5.4,1.2]$.
-
-\textbf{Entropy Exit.}
-We adapt the entropy readout of \citet{popescu2026adaptive} to online stopping with the same four-loop prefill and Ragged KV reuse as the gate.
-At each decode position we take the first loop $d$ with $-\sum_v p_d(v)\log p_d(v)\leq\gamma$, defaulting to loop four. We use full-vocabulary FP32 probabilities.
-We calibrate $\gamma$ on depth alone on these same 500 inputs. Both settings are within 0.025 loops of the corresponding student.
-Repetition stops occur in 220 and 309 answers, respectively. Token-loops omit the extra vocabulary projections. This comparison changes both weights and stopping rule.
 
 \twocolumn[{
 \begin{minipage}{\textwidth}

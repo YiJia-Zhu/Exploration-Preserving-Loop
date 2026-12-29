@@ -1,0 +1,492 @@
+{
+  "research_area": "LLM KV Cache Eviction Policies",
+  "paper_core_claim": "KVP reframes Transformer KV cache eviction as a budget-agnostic token ranking problem and trains lightweight per-head MLP policies offline via Plackett-Luce Gumbel-Sort REINFORCE (RLOO) on a normalized future-attention eviction-cost AUC reward using only cached keys, values, and positions. Evaluated primarily on Qwen2.5-7B-Chat, KVP outperforms attention-free heuristics and matches or outperforms query-aware attention-based baselines across RULER-4k, OASST2-4k, 32x length-extrapolated RULER-128K, and zero-shot LongBench/BoolQ benchmarks.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "empirical",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript introduces an algorithmic method (offline RL for per-head KV cache ranking) evaluated on existing LLM long-context and QA benchmarks rather than releasing a new benchmark or pure theoretical framework. Training operates offline on pre-computed KV traces of a frozen 7B (and appendix 14B) model to optimize small per-head MLPs without LLM backpropagation or online inference.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior KV cache eviction methods rely on hand-crafted backward-looking heuristics: either attention-score policies (StreamingLLM sinks+recency, H2O, TOVA, SnapKV, KeyFormer) that require computing or inspecting attention weights and are incompatible with FlashAttention, or static attention-free key heuristics (K-Norm, KeyDiff, LagKV) that approximate importance from key-vector statistics without optimizing for future decoding utility; concurrent learned methods (LOCRET, JudgeQ) couple scoring or training to LLM forward passes or query embeddings.",
+    "claimed_breakthrough_delta": "A query-independent, attention-free per-head MLP ranking policy trained completely offline via policy gradients on a budget-agnostic future-attention AUC reward recovers non-local future token utility across all cache budgets simultaneously, outperforming both attention-free heuristics and attention-based baselines (TOVA, SnapKV) on in-distribution 4K tasks, 32x length-extrapolated RULER-128K, and zero-shot downstream transfer."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Under an additive per-token future-attention proxy reward, optimal KV cache eviction across all budgets reduces to a single budget-agnostic total order (Proposition 1), which KVP learns per KV head using a lightweight MLP f(k_i, v_i, pos_i; theta) trained offline via Plackett-Luce Gumbel-Sort and REINFORCE with RLOO directly on the negated normalized eviction-cost AUC (Eq. 3.4-3.8) without LLM inference during training or attention/query access at inference.",
+      "scope": "Formally stated for arbitrary sequence length n and budgets b in [n] with GQA max-aggregation over query groups; offline trace training algorithm specified in Sec. 3 and Alg. 1.",
+      "assumptions": [
+        "Future attention mass summed over future tokens is an adequate additive proxy for downstream token utility (enabling nestedness S*_b subset S*_{b+1}).",
+        "Independent per-head policies with uniform cross-head/cross-layer budgets suffice without modeling cross-head dependencies.",
+        "Pre-computed static Q, K, V traces from uncompressed rollouts provide valid supervision for compressed inference."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 3",
+        "Prop. 1",
+        "Sec. 3.1",
+        "Sec. 3.1.1",
+        "Eq. 3.1-3.8",
+        "Alg. 1",
+        "Sec. 3.2"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "On in-distribution ~4K-token evaluations with Qwen2.5-7B-Chat, KVP achieves higher downstream accuracy on RULER-4k across nearly all cache budgets than all evaluated attention-free and attention-based baselines, and achieves lower perplexity on OASST2-4k than attention-free baselines (except LagKV at the smallest budgets) while matching or outperforming query-aware TOVA and SnapKV across most cache sizes.",
+      "scope": "Qwen2.5-7B-Chat under single compress-after-prefill with uniform per-head/per-layer budgets on RULER-4k (text accuracy, ~4500 tokens, budgets ~0-4500) and OASST2-4k (perplexity, budgets ~0-3500); additional Phi-4 14B results cited in Appendix Fig. 13.",
+      "assumptions": [
+        "KVP is trained on offline traces drawn from the same benchmark family (RULER-4k or OASST2-4k).",
+        "All baselines are converted to full rankings and evaluated with uniform cache budgets across heads and layers."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4",
+        "Sec. 4.1",
+        "Fig. 2",
+        "App. Fig. 13",
+        "App. Fig. 16",
+        "App. Fig. 20"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "A KVP policy trained on ~4K-token RULER sequences extrapolates to 32x longer contexts on RULER-128K under chunked prefill-compress with physical tensor compaction, achieving higher mean accuracy across the 13 RULER subtasks than every evaluated heuristic and attention-based baseline at every tested cache budget from 10^2 to 10^4 tokens.",
+      "scope": "Qwen2.5-7B-Chat on RULER-128K (13 subtasks), evaluated via chunked prefill-compress at absolute KV cache budgets from 100 to 10,000 tokens.",
+      "assumptions": [
+        "Token positional features pos_i and MLP parameterization generalize across a 32x context length increase without retraining.",
+        "Repeated eviction in chunked prefill-compress preserves the policy's advantage over single-pass heuristics."
+      ],
+      "dependencies": [
+        "C1",
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 4",
+        "Sec. 4.1",
+        "Fig. 3"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "KVP generalizes zero-shot without retraining to unseen downstream benchmarks—BoolQ, LongBench GovReport, and LongBench Passage Retrieval (English and Chinese)—with domain-aligned specialization where OASST2-trained KVP^S leads on BoolQ and GovReport while RULER-trained KVP^R leads substantially on English and Chinese Passage Retrieval.",
+      "scope": "Qwen2.5-7B-Chat evaluated zero-shot under compress-after-prefill without the question in prefill for BoolQ (budgets 20-100) and GovReport (budgets 100-10,000), and chunked prefill-compress for LongBench Passage Retrieval EN/ZH (budgets 50-20,000); ARC-Challenge, MMLU, HellaSwag deferred to App. Sec. A.7 and JudgeQ comparison to App. Sec. A.4.",
+      "assumptions": [
+        "Token-utility structure learned on RULER-4k or OASST2-4k transfers to out-of-domain QA, summarization, and retrieval prompts.",
+        "In BoolQ and GovReport, withholding the question from prefill reflects query-agnostic context compression."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4",
+        "Sec. 4.1",
+        "Fig. 4",
+        "Fig. 5",
+        "App. Sec. A.4",
+        "App. Sec. A.7"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "Optimizing the normalized eviction-cost AUC reward via offline RL (Plackett-Luce RLOO) distills attention-based ranking into an attention-free policy matching TOVA and SnapKV on per-budget cost (-R^b), and achieves lower eviction cost across nearly the entire budget range than five supervised learning-to-rank surrogates (Pointwise Regression, Pairwise RankNet, Listwise ListNet, Soft-Sort, Weighted Soft-Sort) by avoiding both attention-sink domination and tight-budget rank-swap spikes.",
+      "scope": "Measured via negative per-budget reward -R^b on the OASST2 test set, illustrated in the main body for a single representative head (layer 10, head 0) with all-layer/head sweeps deferred to Appendix Figs. 21-22.",
+      "assumptions": [
+        "The representative head (layer 10, head 0) behavior reflects the broader RL vs. supervised LTR trade-off across heads and downstream metrics.",
+        "Sane defaults and normalizations were used for the five supervised LTR baselines."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.2",
+        "Fig. 6a",
+        "Fig. 6b",
+        "App. Sec. A.5",
+        "App. Figs. 21-22"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses an exogenous, high-impact deployment bottleneck—linear KV cache memory growth during long-context LLM inference—where backward-looking attention heuristics incur FlashAttention incompatibility and discard tokens that become critical later. Challenges the pre-paper consensus that predicting future token importance requires either inference-time attention/query access or handcrafted key-vector heuristics.",
+    "paradigm_and_structural_coupling": "Couples three clean components into a coherent offline-trainable ranking framework: an additive budget-nested future-attention AUC objective (exact rank-weighted sum in Eq. 3.5), Plackett-Luce Gumbel-Sort parallel permutation sampling, and per-head attention-free MLP scorers taking only (k, v, pos). While each primitive (Plackett-Luce/Gumbel-Sort, RLOO, future-attention distillation) exists individually, their composition directly optimizes discrete cross-budget eviction cost without online LLM rollouts or differentiable-sorting sink/tail pathologies.",
+    "pre_paper_insight_and_cross_synthesis": "Synthesizes learning-to-rank / Plackett-Luce policy gradients with Transformer KV cache management, showing that per-head static (K, V, pos) features alone predict non-local future attention well enough to match or beat query-aware SnapKV/TOVA and extrapolate 32x in sequence length. The Zipfian heavy-tail diagnosis in Sec. 4.2 (magnitude-sensitive LTR overfits attention sinks whereas magnitude-invariant Soft-Sort spikes at tight budgets) offers a crisp insight explaining why direct cost-weighted policy gradients work cleanly.",
+    "stress_frontier_vs_sandbox": "Probes demanding regimes including 32x length extrapolation to 128K tokens under repeated chunked prefill-compress (Fig. 3) and question-blind zero-shot transfer on BoolQ, GovReport, and bilingual LongBench Passage Retrieval (Figs. 4-5). However, all main-body evaluations test a single 7B model without continuous decoding-time eviction, omit end-to-end system latency measurements (Sec. 5 explicitly notes lack of an optimized end-to-end inference pipeline), and defer training cost, policy latency, second model (Phi-4 14B), and learned baseline (JudgeQ) results to an unincluded appendix."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "SnapKV and TOVA (query-aware, attention-based eviction heuristics using prefill attention scores) and KeyDiff / LagKV (strongest attention-free key-embedding heuristics).",
+      "matched_constraints": "Same model (Qwen2.5-7B-Chat), uniform per-head/per-layer absolute KV cache budget, compress-after-prefill protocol on RULER-4k; note parity asymmetry in both directions—KVP is trained offline on RULER-4k traces while baselines are training-free, whereas SnapKV/TOVA use privileged inference-time query/attention scores unavailable to KVP.",
+      "metric": "RULER-4k text-based accuracy (%)",
+      "baseline_value": "From Fig. 2 (left) visual read: at budget 1000: SnapKV ~72%, LagKV ~64%, KeyDiff ~63%, TOVA ~62%, StreamingLLM ~49%; at budget 2000: SnapKV ~85%, TOVA ~81%, KeyDiff ~78%, LagKV ~76%; at budget 3000: SnapKV ~91%, TOVA ~89%, KeyDiff ~88%.",
+      "proposed_value": "From Fig. 2 (left) visual read: KVP ~79% at budget 1000, ~88% at budget 2000, ~92% at budget 3000 (converging with baselines near ~93-94% at budget ~4000-4500).",
+      "net_delta_summary": "Visual read from Fig. 2 (left): KVP improves over best attention-based baseline (SnapKV) by ~+7 pp at budget 1000 and ~+3 pp at budget 2000, and over best attention-free heuristic (LagKV/KeyDiff) by ~+15 pp at budget 1000 and ~+10 pp at budget 2000; exact numeric tables and CIs are not reported.",
+      "pareto_axes": {
+        "quality_delta": "~+3 to +7 pp vs SnapKV and ~+10 to +15 pp vs KeyDiff/LagKV at budgets 1000-2000 (Fig. 2 left visual estimate)",
+        "latency_log_ratio": "N/A (policy-level FLOPs/wall-clock deferred to App. Sec. A.3; no end-to-end latency)",
+        "compute_delta": "Offline per-head MLP training cost not reported in main body (deferred to App. Sec. A.2/A.3); avoids inference attention-score recomputation",
+        "memory_delta": "Matched absolute KV token budget; small per-head MLP weights overhead not quantified in main text",
+        "robustness_delta": "N/A (in-distribution 4K evaluation)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 2 (left)"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "LagKV and KeyDiff (attention-free heuristics) and TOVA / SnapKV (attention-based heuristics) on OASST2-4k.",
+      "matched_constraints": "Same model (Qwen2.5-7B-Chat), uniform absolute KV budget, compress-after-prefill on OASST2-4k test set; KVP trained offline on OASST2-4k while baselines are training-free (TOVA/SnapKV use prefill attention).",
+      "metric": "OASST2-4k dataset perplexity (lower is better)",
+      "baseline_value": "From Fig. 2 (right) visual read: at budget 500: LagKV ~3.635, TOVA ~3.645, SnapKV ~3.655, KeyDiff ~3.665, StreamingLLM >3.70; at budget 1000: TOVA ~3.608, LagKV ~3.612, SnapKV ~3.615, KeyDiff ~3.620; at budget 1500: TOVA ~3.603, SnapKV ~3.605, LagKV ~3.606.",
+      "proposed_value": "From Fig. 2 (right) visual read: KVP ~3.643 at budget 500, ~3.610 at budget 1000, ~3.602 at budget 1500, converging near ~3.599 at budgets 2000-3500.",
+      "net_delta_summary": "Visual read from Fig. 2 (right): KVP trails LagKV by ~+0.008 PPL at budget 500 (acknowledged in text), essentially ties TOVA (~3.610 vs ~3.608 at 1000; ~3.602 vs ~3.603 at 1500), and beats KeyDiff, K-Norm, StreamingLLM, and Random across budgets (narrow total PPL dynamic range of ~3.60-3.70).",
+      "pareto_axes": {
+        "quality_delta": "+0.008 PPL worse than LagKV at budget 500; roughly tied with TOVA (-0.001 to +0.002 PPL) and better than KeyDiff/SnapKV/StreamingLLM at budgets 1000-2000 (Fig. 2 right visual estimate)",
+        "latency_log_ratio": "N/A (deferred to App. Sec. A.3)",
+        "compute_delta": "N/A (deferred to App. Sec. A.2/A.3)",
+        "memory_delta": "Matched absolute KV token budget",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 2 (right)"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "strong_prior",
+      "baseline_description": "KeyDiff, LagKV (attention-free heuristics) and SnapKV, TOVA (attention-based heuristics) under chunked prefill-compress on RULER-128K.",
+      "matched_constraints": "Same model (Qwen2.5-7B-Chat), identical chunked prefill-compress protocol with physical tensor compaction and uniform head budgets from 10^2 to 10^4; KVP trained on RULER-4k (same benchmark family, 32x shorter context).",
+      "metric": "RULER-128K mean accuracy across 13 subtasks (%)",
+      "baseline_value": "From Fig. 3 visual read: at budget 100: best baseline ~4-5% (LagKV/KeyDiff/StreamingLLM); at budget 1000: KeyDiff ~16%, LagKV ~15%, TOVA/SnapKV ~12%, StreamingLLM ~8%; at budget 10000: KeyDiff/LagKV ~25.5%, SnapKV ~23.5%, TOVA ~23%, StreamingLLM ~19%. Uncompressed 128K reference not reported.",
+      "proposed_value": "From Fig. 3 visual read: KVP ~9.5% at budget 100, ~20% at budget 1000, ~25% at budget ~4500, ~27.5% at budget 10000.",
+      "net_delta_summary": "Visual read from Fig. 3: KVP dominates every baseline at every budget, gaining ~+4.5 pp at budget 100, ~+4 pp over KeyDiff and ~+8 pp over SnapKV/TOVA at budget 1000, and ~+2 pp over KeyDiff/LagKV (~+4 pp over SnapKV) at budget 10000, though absolute accuracy remains below 30% for all methods.",
+      "pareto_axes": {
+        "quality_delta": "~+2 to +5 pp over strongest attention-free baseline (KeyDiff/LagKV) and ~+4 to +8 pp over SnapKV/TOVA across 10^2-10^4 budgets (Fig. 3 visual estimate)",
+        "latency_log_ratio": "N/A (deferred to App. Sec. A.3)",
+        "compute_delta": "N/A",
+        "memory_delta": "Matched absolute KV token budget (10^2 to 10^4 tokens out of 128K context)",
+        "robustness_delta": "32x context length extrapolation (~4K train to 128K test) under repeated chunked eviction",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "StreamingLLM, LagKV, KeyDiff, SnapKV, and TOVA on zero-shot BoolQ (question excluded from prefill) and LongBench GovReport.",
+      "matched_constraints": "Same model (Qwen2.5-7B-Chat), zero-shot for both KVP^S/KVP^R and all heuristics, compress-after-prefill without question in prefill; note two separate domain-trained KVP checkpoints (KVP^S from OASST2, KVP^R from RULER) are plotted.",
+      "metric": "BoolQ accuracy (%) and LongBench GovReport L-ROUGE",
+      "baseline_value": "From Fig. 4 visual read: BoolQ (Uncompressed ~86.0%): at budget 20: LagKV ~74.5%, StreamingLLM ~73.5%, KeyDiff ~70.5%, TOVA ~68%, SnapKV ~67%; at budget 40: StreamingLLM ~80.5%, LagKV ~80.0%, KeyDiff ~79.0%, TOVA/SnapKV ~76.5%; at budget 60: StreamingLLM ~83.5%, LagKV/KeyDiff ~82.5%. GovReport (Uncompressed ~32.5): at budget 100: LagKV ~15.0, KeyDiff/SnapKV ~14.5; at budget 500: SnapKV ~25.5, LagKV ~23.0, KeyDiff ~22.5; at budget 1000: SnapKV ~29.0, LagKV/KeyDiff ~26.5.",
+      "proposed_value": "From Fig. 4 visual read: BoolQ: KVP^S ~78.5% (20), ~83.0% (40), ~84.5% (60); KVP^R ~75.0% (20), ~80.5% (40), ~83.0% (60). GovReport: KVP^S ~17.5 (100), ~25.5 (500), ~28.5 (1000), ~32.0 (5000); KVP^R ~15.5 (100), ~24.0 (500), ~27.5 (1000).",
+      "net_delta_summary": "Visual read from Fig. 4: KVP^S outperforms all baselines on BoolQ (+4 pp over LagKV at budget 20, +2.5 pp over StreamingLLM at budget 40) and beats all attention-free baselines on GovReport (+2.5 L-ROUGE at budget 100, +2.0 at budget 1000), while SnapKV matches or slightly edges out KVP^S on GovReport around budgets 500-5000 (~29.0 vs ~28.5 at 1000) and KVP^R trails KVP^S on both tasks (and slightly trails StreamingLLM on BoolQ at budget 60).",
+      "pareto_axes": {
+        "quality_delta": "BoolQ: KVP^S +2.5 to +4 pp vs best baseline at budgets 20-40; GovReport: KVP^S +2.5 L-ROUGE at budget 100, ~-0.5 vs SnapKV (+2.0 vs LagKV/KeyDiff) at budget 1000 (Fig. 4 visual estimate)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "Matched absolute KV token budget",
+        "robustness_delta": "Zero-shot OOD transfer without question in prefill; performance depends on matching training domain (KVP^S vs KVP^R)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "KeyDiff, LagKV, TOVA, SnapKV, StreamingLLM, K-Norm on zero-shot LongBench Passage Retrieval (English and Chinese).",
+      "matched_constraints": "Same model (Qwen2.5-7B-Chat), zero-shot chunked prefill-compress with physical tensor compaction across absolute budgets 50-20,000.",
+      "metric": "LongBench Passage Retrieval Score (EN and ZH)",
+      "baseline_value": "From Fig. 5 visual read: EN at budget 500: LagKV ~22%, KeyDiff ~19%, TOVA/SnapKV ~17%; EN at budget 1000: KeyDiff ~48%, LagKV ~45%, TOVA ~38%, SnapKV ~36%. ZH at budget 500: LagKV ~23%, KeyDiff ~22%, TOVA ~20%, SnapKV ~17%; ZH at budget 1000: KeyDiff ~52%, LagKV ~49%, TOVA ~43%, SnapKV ~38%.",
+      "proposed_value": "From Fig. 5 visual read: EN: KVP^R ~55% (500), ~87% (1000), ~99% (5000); KVP^S ~30% (500), ~59% (1000), ~98% (5000). ZH: KVP^R ~44% (500), ~65% (1000), ~85% (5000); KVP^S ~25% (500), ~54% (1000), ~84% (5000).",
+      "net_delta_summary": "Visual read from Fig. 5: At budget 1000, KVP^R outperforms the strongest non-KVP baseline (KeyDiff) by ~+39 pp on EN (~87% vs ~48%) and ~+13 pp on ZH (~65% vs ~52%); even conversational KVP^S beats all non-KVP baselines (~+11 pp EN, ~+2 pp ZH at budget 1000).",
+      "pareto_axes": {
+        "quality_delta": "KVP^R +33 to +39 pp (EN) and +13 to +21 pp (ZH) over best heuristic at budgets 500-1000; KVP^S +8 to +11 pp (EN) and +2 pp (ZH) (Fig. 5 visual estimate)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "Matched absolute KV token budget",
+        "robustness_delta": "Strong zero-shot cross-benchmark and cross-lingual (ZH) transfer for retrieval",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 5"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "JudgeQ (concurrent learned future-attention baseline using learnable query embeddings via supervised MSE inside the LLM).",
+      "matched_constraints": "Cited as evaluated on RULER-128K, LongBench Passage Retrieval (EN/ZH), and BoolQ in Appendix Sec. A.4; full protocol and numbers unobservable because appendix is omitted.",
+      "metric": "RULER-128K, LongBench Passage Retrieval (EN/ZH), BoolQ",
+      "baseline_value": "unknown",
+      "proposed_value": "unknown",
+      "net_delta_summary": "Manuscript text states KVP consistently outperforms JudgeQ across RULER-128K, LongBench passage retrieval (EN/ZH), and BoolQ, but actual values are in unincluded Appendix Sec. A.4.",
+      "pareto_axes": {
+        "quality_delta": "unknown (deferred to App. Sec. A.4)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "KVP trains offline on pre-collected traces vs JudgeQ requiring LLM forward passes during training",
+        "memory_delta": "unknown",
+        "robustness_delta": "unknown",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 2",
+        "Sec. 4",
+        "App. Sec. A.4"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Five supervised learning-to-rank objectives (Pointwise Regression, Pairwise RankNet, Listwise ListNet, differentiable Soft-Sort rank MSE, Weighted Soft-Sort) trained with the same MLP architecture, offline traces, and (K, V, pos) features.",
+      "matched_constraints": "Same network, data, and input features on OASST2 test set; however, evaluated only on per-budget proxy cost (-R^b) for a single head (layer 10, head 0) in the visible main body, with no downstream accuracy/PPL comparison and no LambdaRank/delta-AUC-weighted pairwise baseline.",
+      "metric": "Negative per-budget reward -R^b (normalized AUC contribution, lower is better) on OASST2 layer 10, head 0",
+      "baseline_value": "From Fig. 6b visual read: Soft-Sort ~0.0015-0.0035 for budgets 500-3000 but spikes to ~0.012-0.015 at tight budgets (<500); Regression, RankNet, ListNet, and Weighted Soft-Sort sit around ~0.005-0.010 across budgets 500-2500 (rising up to ~0.015-0.020 at high budgets).",
+      "proposed_value": "From Fig. 6b visual read: KVP (RL Agent) remains ~0.001-0.0035 across budgets 0-3200 without tight-budget spike or mid-budget elevation.",
+      "net_delta_summary": "Visual read from Fig. 6b: RL achieves ~2-3x lower per-budget cost than magnitude-sensitive LTR losses across budgets 500-2500 and avoids the ~4-6x tight-budget spike exhibited by magnitude-invariant Soft-Sort (<500), though only on one head's proxy metric in the visible text.",
+      "pareto_axes": {
+        "quality_delta": "~2-3x lower proxy cost -R^b across bulk budgets vs Regression/RankNet/ListNet/Weighted Soft-Sort; avoids ~0.012-0.015 tight-budget spike of Soft-Sort on OASST2 L10H0 (Fig. 6b visual estimate)",
+        "latency_log_ratio": "N/A (identical inference MLP)",
+        "compute_delta": "unknown (training convergence speed of RL vs supervised LTR not reported)",
+        "memory_delta": "Identical inference memory",
+        "robustness_delta": "Robust across both tight (sink-dominated) and wide (non-sink) budgets on L10H0",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.2",
+        "Fig. 6b"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Random eviction and StreamingLLM (fixed sink + recency window) across RULER-4k, OASST2-4k, RULER-128K, BoolQ, GovReport, and LongBench Passage Retrieval.",
+      "matched_constraints": "Same model (Qwen2.5-7B-Chat), identical compression schedule and uniform absolute KV cache budgets.",
+      "metric": "RULER-4k accuracy, RULER-128K accuracy, OASST2-4k PPL, BoolQ accuracy, LongBench Retrieval",
+      "baseline_value": "Visual reads: RULER-4k (b=1000): StreamingLLM ~49%, Random ~46%; RULER-128K (b=1000): StreamingLLM ~8%, Random ~5%; LongBench Retrieval EN (b=1000): StreamingLLM ~18%, Random ~10%.",
+      "proposed_value": "Visual reads: RULER-4k (b=1000): KVP ~79%; RULER-128K (b=1000): KVP ~20%; LongBench Retrieval EN (b=1000): KVP^R ~87%, KVP^S ~59%.",
+      "net_delta_summary": "Large gains over naive baselines across all long-context benchmarks (e.g., ~+30 pp on RULER-4k, ~+12 pp on RULER-128K, ~+69 pp for KVP^R on LongBench Retrieval EN at budget 1000).",
+      "pareto_axes": {
+        "quality_delta": "+12 to +69 pp across long-context tasks at budget 1000",
+        "latency_log_ratio": "N/A (StreamingLLM/Random have near-zero scoring cost; KVP adds MLP + sort cost deferred to App. A.3)",
+        "compute_delta": "KVP requires offline training vs zero training for StreamingLLM/Random",
+        "memory_delta": "Matched KV cache token budget",
+        "robustness_delta": "StreamingLLM fails severely on non-local retrieval/long-context tasks",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Fig. 2",
+        "Fig. 3",
+        "Fig. 4",
+        "Fig. 5"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Static uncompressed-trace future-attention mass A(x_i, x_j) (without value norms ||v_i|| or closed-loop eviction feedback) is an additive, head-independent proxy for downstream task utility across budgets.",
+      "A single uniform budget per head and layer and compress-after-prefill / chunked prefill-compress protocol (without continuous decoding-time eviction) characterizes practical KV cache deployment."
+    ],
+    "origin": "exogenous_reality",
+    "relaxation_delta_vs_baseline": "When moving from single-shot prefill to repeated chunked prefill-compress on 128K contexts (introducing eviction-induced distribution shift relative to uncompressed training traces), KVP still retains a +2 to +8 pp lead over both attention-free (KeyDiff, LagKV) and attention-based (SnapKV, TOVA) baselines (Fig. 3), while query-aware SnapKV/TOVA degrade further when the question is absent from prefill (BoolQ/GovReport, Fig. 4). Conversely, relaxing task-distribution alignment (evaluating RULER-trained KVP^R on conversational BoolQ/GovReport or OASST2-trained KVP^S on retrieval) noticeably shifts performance: KVP^R drops ~3-3.5 pp below KVP^S on BoolQ (budget 20) and ~1.5-2 L-ROUGE on GovReport, while KVP^S drops ~28 pp below KVP^R on LongBench Retrieval EN (budget 1000), though still outperforming non-KVP baselines on retrieval.",
+    "boundary_scientific_value": "Sensitivity to training-domain distribution (KVP^S vs KVP^R) and per-head attention sparsity profiles (Sec. 4.2, Fig. 6a) exposes genuine structural specialization across attention heads and task types (conversational vs. needle/retrieval) rather than an artificial collapse; however, continuous long-generation decoding-time eviction and cross-head budget allocation remain untested boundaries."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C5",
+      "target": "Offline RL policy-gradient objective (Plackett-Luce + RLOO on normalized eviction-cost AUC)",
+      "replacement_baseline": "Supervised learning-to-rank objectives (Pointwise Regression, Pairwise RankNet, Listwise ListNet, Soft-Sort rank MSE, Weighted Soft-Sort) with identical MLP, data, and features",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "On OASST2 test set (layer 10, head 0), RL reduces per-budget cost -R^b by ~2-3x across budgets 500-2500 vs magnitude-sensitive losses and eliminates Soft-Sort's ~0.012-0.015 spike at budgets <500 (Fig. 6b); downstream task accuracy/PPL and multi-head aggregate deltas are not shown.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 4.2",
+        "Fig. 6b"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Input feature composition of scoring MLP: concatenation of (k_i, v_i, pos_i) vs subsets (e.g., k_i only, without v_i, or without pos_i)",
+      "replacement_baseline": "Ablated input features such as key-only MLP(k_i) or position-free MLP(k_i, v_i)",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Not reported in the visible manuscript.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 4.2"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Per-head specialization (separate MLP agent per KV head) vs shared policy across heads/layers",
+      "replacement_baseline": "Single shared MLP across all heads or per-layer shared MLP",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Indirectly motivated via cross-head heuristic failure variation (citing App. Figs. 21-22), but no direct ablation comparing per-head vs shared KVP policy is reported.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 3",
+        "Sec. 4.2",
+        "App. Figs. 21-22"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "Training data distribution for KVP policy (RULER-4k vs OASST2-4k)",
+      "replacement_baseline": "KVP^R (RULER-trained) vs KVP^S (OASST2-trained) evaluated identically zero-shot on BoolQ, GovReport, and LongBench Passage Retrieval EN/ZH",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "KVP^S beats KVP^R on BoolQ (~+2.5 to +3.5 pp at budgets 20-40) and GovReport (~+1 to +2 L-ROUGE at budgets 100-1000), whereas KVP^R beats KVP^S on LongBench Passage Retrieval EN (~+25 to +28 pp at budgets 500-1000) and ZH (~+11 to +19 pp at budgets 500-1000).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 4",
+        "Fig. 5"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "target": "Reward effectiveness: KVP trained on future-attention AUC vs query-aware attention heuristics (TOVA, SnapKV) and attention-free heuristics on test proxy cost -R^b",
+      "replacement_baseline": "TOVA, SnapKV (privileged inference attention), LagKV, KeyDiff, K-Norm, StreamingLLM, Random",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "On OASST2 layer 10 head 0, KVP achieves -R^b ~0.002-0.005 matching the low-cost attention-aware cluster (TOVA/SnapKV), well below attention-free heuristics (~0.008-0.025); full all-layer visualization deferred to App. Figs. 21-22.",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 4.2",
+        "Fig. 6a",
+        "App. Figs. 21-22"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "Note: Abstract text was blank/masked in provided excerpt; headline claims audited from Introduction summary: 'Evaluated across two different model families on long-context synthetic benchmark RULER and a multi-turn natural language benchmark OASST2-4k, KVP significantly outperforms strong heuristic baselines.'",
+      "supported_scope": "In the visible main body, only Qwen2.5-7B-Chat is shown (Fig. 2); KVP outperforms heuristics on RULER-4k across budgets and on OASST2-4k across most budgets except trailing LagKV at the smallest budgets (<~750) while roughly tying TOVA. The second model family (Phi-4 14B) is deferred to unincluded Appendix Fig. 13.",
+      "gap_evidence": "Second model family (Phi-4 14B) is unobservable in the visible manuscript; OASST2-4k PPL dynamic range is narrow (~3.60-3.70) with LagKV ahead at the tightest budgets.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Introduction headline claim: 'Evaluation in a zero-shot generalization setting on downstream benchmarks from the EleutherAI Evaluation Harness shows that KVP retains strong performance out of distribution, even to 32x longer context lengths.'",
+      "supported_scope": "Visible main body substantiates 32x context length extrapolation on RULER-128K (Fig. 3, in-domain task family) and zero-shot generalization on BoolQ, LongBench GovReport, and LongBench Passage Retrieval EN/ZH (Figs. 4-5). ARC-Challenge, MMLU, and HellaSwag are deferred to unincluded Appendix Sec. A.7.",
+      "gap_evidence": "Three of the four cited EleutherAI Harness benchmarks (ARC-Challenge, MMLU, HellaSwag) are unobservable in the visible text; RULER-128K is length extrapolation within the RULER training family rather than OOD task transfer, and its absolute accuracy remains under 30% for all methods.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Introduction / Sec. 4 headline claim: 'highly efficient, as it avoids re-computing attention scores' and 'a robust technique that can be enabled by default to provide memory savings while minimizing degradation to the model's general utility.'",
+      "supported_scope": "Method uses only cached (K, V, pos) with a small per-head MLP and avoids attention-score recomputation conceptually, and improves accuracy/retrieval at fixed token budgets across Figs. 2-5.",
+      "gap_evidence": "No FLOPs, wall-clock latency, MLP parameter count, offline trace storage, or training cost numbers appear in the main body (deferred to unincluded App. Sec. A.2/A.3); Sec. 5 explicitly acknowledges lacking an optimized end-to-end inference pipeline and not evaluating continuous decoding-time eviction.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Sec. 4.2 claim: RL via policy gradients on eviction-cost AUC is necessary over supervised learning-to-rank surrogates because supervised losses either overfit attention sinks or spike at tight budgets.",
+      "supported_scope": "Shown cleanly on per-budget proxy cost -R^b for a single representative head (layer 10, head 0) on OASST2 against five supervised LTR losses (Fig. 6b).",
+      "gap_evidence": "Not validated on downstream LLM accuracy/perplexity or aggregated across all heads/layers in the visible text, and omits direct delta-AUC-weighted pairwise ranking baselines (e.g., LambdaRank/LambdaLoss).",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "Proposition 1 (nestedness + uniqueness implies a single budget-agnostic total order) is elementary and valid; its proof is deferred to unincluded App. A.1, and the manuscript accurately notes that nestedness holds for the additive future-attention surrogate reward rather than arbitrary task rewards. The algebraic rewrite of total eviction cost AUC in Eq. (3.5) (sum_{b=0}^{n-1} C^b = sum_{b=1}^n b * sum_{j=n+1}^{n+f} A(x_{sigma_b}, x_j)) is exact because rank-b token sigma_b is evicted at budgets 0, 1, ..., b-1 (exactly b times). Minor notational imprecisions: Eq. (3.3) writes argsort without specifying descending order; Eq. (3.6) labels rank-b AUC contribution R^b as 'per-budget reward' (clarified in text below Eq. 3.7); Eq. (3.8) omits sigma_{<i} conditioning in log pi_theta(sigma_i^k | X) and episode index k on RLOO baseline R-bar (clarified in prose). Value-vector norms ||v_i|| are omitted from the future-attention importance definition A(x_i, x_j).",
+    "baseline_fairness_status": "Baselines are converted into full rankings and compared under matched uniform per-head/per-layer absolute token budgets and identical compression schedules (compress-after-prefill or chunked prefill-compress), including strong attention-free (LagKV, KeyDiff, K-Norm, StreamingLLM) and query-aware attention-based (SnapKV, TOVA) heuristics. Two important parity nuances: (1) On RULER-4k, OASST2-4k, and RULER-128K (Figs. 2-3), KVP is trained offline on target-benchmark traces whereas all visible baselines are zero-shot training-free heuristics (though SnapKV/TOVA have privileged inference-time attention access); zero-shot OOD parity is restored in Figs. 4-5, though two domain-specific checkpoints (KVP^S, KVP^R) are reported separately rather than one universal policy. (2) Zero learned KV eviction baselines appear in main-body figures—concurrent learned baseline JudgeQ is deferred to unincluded App. Sec. A.4, and LOCRET is excluded due to requiring Q vectors during forward passes.",
+    "leakage_or_circularity_check": "None observed. Offline RL training uses pre-computed traces from training splits and evaluates on held-out test sets (RULER-4k, OASST2-4k) or unseen zero-shot benchmarks (BoolQ, GovReport, LongBench Passage Retrieval). In BoolQ and GovReport, the authors explicitly exclude the question from the prefill stage to prevent query leakage and mirror query-agnostic compression.",
+    "compute_and_artifact_status": "Added burden lands in two places: (a) offline trace collection (storing full Q, K, V tensors over training corpora) and offline RL training of per-head MLPs (one agent per KV head), and (b) inference-time MLP scoring + sorting over cached tokens (plus small MLP parameter memory). Because implementation details, training time, FLOPs, and policy-level wall-clock benchmarks are deferred to unincluded App. Sec. A.2 and A.3, and Sec. 5 explicitly states that an optimized end-to-end inference pipeline is lacking, gain-per-cost under realistic serving latency cannot be verified from the visible manuscript. Code availability: insufficient_spec (no repository URL in visible text, and key hyperparameters—MLP architecture/size, positional encoding scheme enabling 32x length extrapolation, trace count m, batch size K, learning rate, and chunk size—are omitted from the main body and deferred to App. Sec. A.2).",
+    "clarity_and_spec_status": "Writing, motivation, and intuition-before-formalism are clear and well-structured, with helpful qualitative illustration (Fig. 1) and crisp explanation of the Zipfian sink vs. tight-budget trade-off (Sec. 4.2). However, the main body lacks any numerical results tables, error bars/seed counts, and concrete architectural/training specifications (especially how pos_i is encoded to extrapolate 32x from 4K to 128K), relying heavily on an unincluded appendix for reproducibility and secondary benchmarks.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C5",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Single-head proxy cost ablation (OASST2 L10H0) -> Claim that RL is necessary over supervised LTR -> General superiority of RL objective on downstream LLM tasks",
+        "detail": "The RL vs. supervised learning-to-rank ablation in Sec. 4.2 (Fig. 6b) evaluates only proxy cost -R^b on a single head (layer 10, head 0) of OASST2 without downstream task accuracy/PPL results, multi-head aggregates, or a delta-AUC-weighted pairwise baseline (e.g., LambdaRank).",
+        "source_spans": [
+          "Sec. 4.2",
+          "Fig. 6b"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Missing feature and per-head ablations -> Causal attribution of gains to (K, V, pos) inputs and per-head specialization -> Design justification of KVP",
+        "detail": "The visible manuscript provides no ablations isolating the contribution of value vectors v_i, positional features pos_i, or per-head vs. shared MLP parameterizations, and omits the pos_i encoding specification from the main body (deferred to App. Sec. A.2).",
+        "source_spans": [
+          "Sec. 3.1",
+          "Sec. 4.2"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "No end-to-end latency or decoding-time eviction evaluation -> Practical inference efficiency claim -> Deployment readiness as a default memory-saving technique",
+        "detail": "Sec. 5 acknowledges the absence of an optimized end-to-end inference pipeline (policy-level FLOPs/wall-clock deferred to App. Sec. A.3) and no experiments evaluate continuous decoding-time eviction during long generation.",
+        "source_spans": [
+          "Sec. 4",
+          "Sec. 5",
+          "App. Sec. A.3"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Plot-only reporting without tables, CIs, or uncompressed 128K baseline -> Quantitative precision and statistical reliability -> Headline performance margins",
+        "detail": "All main-body results (Figs. 2-6) are reported solely as line plots without exact numerical tables, variance/seed error bars, or an uncompressed accuracy reference on RULER-128K (where all methods score below 30% in Fig. 3).",
+        "source_spans": [
+          "Sec. 4.1",
+          "Fig. 2",
+          "Fig. 3",
+          "Fig. 4",
+          "Fig. 5"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Separate domain-trained checkpoints (KVP^S vs KVP^R) -> Domain specialization gap across unseen tasks -> Universal drop-in policy claim",
+        "detail": "Zero-shot transfer exhibits noticeable domain dependence between KVP^S and KVP^R (~28 pp gap on LongBench Retrieval EN at budget 1000; ~3.5 pp gap on BoolQ at budget 20), and no single mixed-domain KVP model is evaluated to test whether one policy attains both peaks.",
+        "source_spans": [
+          "Sec. 4.1",
+          "Fig. 4",
+          "Fig. 5"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Appendix omitted from excerpt -> Second model family (Phi-4 14B), learned baseline (JudgeQ), harness tasks (ARC-C/MMLU/HellaSwag), and implementation/timing details -> Cross-model and learned-baseline verification",
+        "detail": "Results for Phi-4 14B (App. Fig. 13), JudgeQ comparison (App. Sec. A.4), ARC-Challenge/MMLU/HellaSwag (App. Sec. A.7), all-layer reward plots (App. Figs. 21-22), and hyperparameters/timing (App. Sec. A.2-A.3) are deferred to an appendix not included in the provided text.",
+        "source_spans": [
+          "Sec. 4",
+          "App. Sec. A.2",
+          "App. Sec. A.3",
+          "App. Sec. A.4",
+          "App. Sec. A.7",
+          "App. Fig. 13"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": false
+  }
+}

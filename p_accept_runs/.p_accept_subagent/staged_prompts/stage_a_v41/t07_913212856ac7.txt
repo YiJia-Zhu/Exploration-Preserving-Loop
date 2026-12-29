@@ -1,0 +1,3191 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Despite their strong performance on reasoning tasks, large reasoning models
+(LRMs) often suffer from overthinking, producing unnecessarily long outputs and
+incurring high end-to-end latency, a significant limitation to their real-world deployment. To address overthinking, early-exit mechanisms have been proposed
+to terminate reasoning before typical completion, showing that this approach can
+effectively shorten generation length with minimal impact on accuracy. However,
+their reliance on probing mechanisms introduces a detection overhead that limits their end-to-end latency gains and compromises their generalizability across
+diverse problems. Inspired by the use of hidden states in speculative decoding,
+we propose SpecExit, a novel framework that predicts both future tokens and an
+early-exit signal directly from a lightweight draft model without probing overhead. Our method offers significant improvements, reducing average generation
+length by 66% and achieving a 2.5x speedup in end-to-end latency compared to
+the speculative decoding baseline, without compromising accuracy. Our method
+leverages the inherent signals from hidden states to provide effective early-exit
+signals, suggesting broader use of hidden states for efficient reasoning. Our code
+is available at: [ANONYMIZED_URL]
+
+## Main Body
+1
+INTRODUCTION
+
+Large reasoning models (LRMs) such as OpenAI-o1 (OpenAI, 2024), DeepSeek-R1 (DeepSeek-AI
+et al., 2025) and Qwen (Qwen et al., 2025) have recently achieved state-of-the-art performance in
+complex tasks. These models follow the test-time scaling law (Snell et al.; Brown et al.; Muennighoff et al.), where generating longer chain-of-thought (CoT) sequences (Wei et al.) generally
+enhances model performance. However, this reliance on extended reasoning often leads to an overthinking problem, where models produce unnecessarily verbose outputs. This redundancy leads to
+both excessive token usage and high end-to-end latency, which limits LRMs’ practical deployment.
+
+To mitigate overthinking, researchers have proposed both inference-time and training-based strategies (Sui et al., 2025). Inference-time early-exit methods (Yang et al., 2025; Fu et al., 2024) rely
+on model-generated signals such as intermediate answers or output logits to terminate decoding
+once sufficient evidence is detected. These methods can shorten reasoning length without harming
+accuracy, but the probing overhead they introduce limits the actual latency gains. Training-based
+approaches, such as reinforcement learning (Aggarwal & Welleck, 2025; Yeo et al., 2025) and supervised fine-tuning (Ma et al., 2025b; Munkhbat et al., 2025), incur little runtime overhead during
+inference but risk altering the model’s output distribution. As a result, existing methods struggle to
+deliver consistent improvements in end-to-end efficiency.
+
+Speculative decoding (Chen et al., 2023; Leviathan et al., 2023) is a promising approach that improves efficiency without altering the target model’s outputs. A lightweight draft model proposes
+multiple candidate tokens, which the target model verifies in parallel, substantially reducing pertoken latency. However, this strategy alone does not resolve the overthinking problem, as models
+
+still generate the full CoT. Recent advanced speculative decoding methods (Li et al., 2024a; Zhang
+et al., b) exploit hidden states to predict several future tokens. Other studies (Lin et al.; Dong et al.)
+also show that hidden states encode richer predictive signals beyond next-token probabilities.
+
+Performance Comparison of Early Exit Methods
+
+1.50
+
+DEER
+
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+
+Normalized Latency (Lat
+)
+
+1.25
+
+Baseline
+
+is
+a
+or
+,
+and
+it
+is
+to
+a
+
+1.00
+
+and
+.
+I
+to
+it
+.
+
+,
+so
+I
+to
+how
+many
+positive
+whole
+-number
+div
+isors
+1
+9
+6
+has
+.
+Hmm
+,
+
+Better
+
+div
+isors
+...
+I
+remember
+there
+'s
+a
+method
+using
+prime
+factor
+ization
+.
+Let
+me
+
+recall
+how
+that
+works
+.
+,
+I
+should
+probably
+factor
+ize
+1
+9
+6
+into
+its
+prime
+
+Ours
+
+components
+.
+Let
+'s
+by
+seeing
+if
+it
+'s
+even
+.
+1
+9
+6
+divided
+by
+2
+is
+9
+8
+,
+
+0.50
+
+Baseline
+DEER
+Ours
+GSM8K
+ARC
+
+right
+?
+9
+8
+divided
+by
+2
+is
+4
+9
+.
+,
+so
+now
+I
+two
+2
+s
+so
+far
+.
+What
+'s
+
+4
+9
+?
+That
+'s
+7
+times
+7
+,
+I
+.
+Yeah
+,
+7
+squared
+is
+4
+9
+.
+Let
+me
+that
+:
+7
+*
+
+0.25
+
+7
+=
+4
+9
+,
+y
+ep
+,
+that
+'s
+right
+.
+So
+putting
+it
+all
+together
+,
+1
+9
+6
+should
+be
+2
+
+squared
+times
+7
+squared
+.
+Let
+me
+that
+to
+sure
+I
+didn
+'t
+a
+
+0.00
+
+mistake
+.
+2
+*
+2
+*
+7
+*
+7
+=
+4
+*
+4
+9
+=
+1
+9
+6
+.
+Perfect
+,
+that
+'s
+.
+
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+Normalized Token Count (Tok
+)
+
+(a) Efficiency Comparison
+
+(b) Predicted Reasoning Progress.
+
+Figure 1: Effectiveness of the proposed method. (a) Statistical comparison showing that our approach produces shorter reasoning chains and faster inference than baselines. (b) visualizes the
+predicted reasoning progress on a MATH500 example, where darker colors denote insufficient reasoning and lighter colors denote sufficiency, demonstrating valuable signals can be extracted from
+hidden states regarding the model’s reasoning process.
+
+In this work, we introduce SpecExit, a reasoning-aware early-exit framework that leverages draft
+model hidden states not only to anticipate future tokens but also to predict early-exit signals. Unlike
+prior probing-based approaches, SpecExit requires no modifications to the target model and incurs
+no additional detection overhead. Instead, it extends the lightweight draft model with auxiliary
+prediction heads, enabling it to jointly output token distributions and reasoning-related signals in
+a single forward pass. By exploiting the latent information embedded in hidden states, SpecExit
+provides reliable criteria for dynamically terminating chain-of-thought generation when sufficient
+reasoning has been achieved.
+
+We validate SpecExit on state-of-the-art reasoning models across mathematical, scientific, and
+logical benchmarks. For Qwen3-4B-Thinking-2507 and DeepSeek-R1-Distill-Llama-8B models,
+SpecExit shortens generation length by 66%, and speeds up end-to-end latency by up to 2.5x compared with the speculative decoding baseline. Our contributions can be summarized as follows:
+
+• Signals Extracted for Early Exit. We derive early-exit signals from hidden features and integrate
+them into speculative decoding, enabling reliable early exit for efficient reasoning.
+• General and Practical Framework.
+We implement SpecExit, a reasoning-aware early-exit
+framework, in both PyTorch and vLLM, making it easy to deploy across diverse inference environments.
+• Substantial End-to-End Performance Gains. SpecExit reduces reasoning length by 66% and
+achieves up to 2.5× lower latency than speculative decoding while maintaining accuracy.
+
+2
+MOTIVATION
+
+Current early-exit methods face two challenges: runtime overhead from probing and limited generality from task-specific prompts. Since hidden states already reflect reasoning sufficiency, we propose
+leveraging them to replace costly probing for faster and more reliable inference across diverse tasks.
+
+Probing Overhead and Limited Generalizability. Probing-based early-exit methods suffer from
+both latency overhead and poor generalizability across tasks. Shortened reasoning trajectories do
+not effectively translate into latency improvements. As shown in Figure 1a, DEER (Yang et al.,
+2025) reduces the generation length of GSM8K (Cobbe et al., 2021) and ARC-Challenge(Clark
+et al., 2018) by 32% and 44% respectively on Qwen3-4B-Thinking-2507, but even increases endto-end latency than vanilla baseline. The gap arises because probing introduces extra computation,
+and its effectiveness is highly sensitive to both the task and the model. A probing phrase like “Final
+
+SpecExit Inference
+
+SpecExit Training
+
+Signal
+
+Propose
+
+LRMs
+Token 1
+
+the
+result
+.\n
+
+LRMs
+
+Classfication
+
+Okay .\n\n
+,
+
+…
+
+Token k
+
+Verify
+
+Hidden States
+
+MTL
+
+the
+result
+.
+
+MTP
+
+Logits
+
+Okay .\n\n
+So
+
+Can stop!
+
+MTP
+
+Signals
+
+Regression
+
+New Step
+
+Reasoning
+
+Use Case
+Question:
+
+Linear
+
+Signals
+
+Token
+
+Confidence
+
+Ram can refill 1 pen from the ink of 5 empty pens. If he
+buys 25 pens, how many pens can he use in total?
+
+vocab
+accivate
+
+0
+0.5
+1.0
+
+Response:
+
+Progress
+
+Okay, let's try to figure out ... (omitted)
+... making new ones until he can't anymore.\n\n
+Let me think of it as a cycle... (4272 tokens) </think>
+To determine ... (omitted)
+### Final Answer \\boxed{31}
+
+Signals
+
+0
+0.5
+1.0
+
+Remain
+
+=> 436 tokens
+
+0
+500
+INF
+
+Figure 2: Overall architecture of the proposed SpecExit framework. The Multi-Token Prediction
+(MTP) layer is augmented to output both token logits and auxiliary signals. Training is performed
+with Multi-Task Learning (MTL), while at inference these signals guide speculative early stopping
+without modifying the backbone model. The example illustrates how redundant reasoning steps can
+be pruned while preserving final answer quality.
+
+Answer is” elicits effective intermediate answers in math problems, but fails in coding tasks where
+extra tokens are still generated. This drawback not only undermines generalizability across domains
+but also limits true latency savings.
+
+Signals from Hidden States. Our preliminary experiments show that models’ hidden states encode informative signals about its reasoning process. As illustrated in Figure 1b, we use a simple
+Multi-Layer Perceptron (MLP) trained on hidden states to predict reasoning progress. For complex
+tasks, the predicted signals appear darker at the beginning, reflecting the need for continued reasoning, but gradually shift to lighter colors as the model approaches a sufficient chain of thought. This
+progression suggests that hidden states provide fine-grained indicators of task complexity and reasoning sufficiency. Leveraging these internal signals offers an efficient alternative to costly probing,
+motivating our approach of utilizing signals from hidden states.
+
+3
+METHOD
+
+3.1
+OVERALL ARCHITECTURE
+
+SpecExit Framework. The overall design of this work aims to incorporate additional learnable
+signals into large model reasoning, thereby providing explicit decision-making criteria for early
+stopping. In the decoding process of large language models, hidden states not only encode semantic
+and contextual information for next-token prediction but also implicitly contain higher-level cues
+related to reasoning progress, generation quality, and content completeness. The Multi-Token Prediction (MTP) mechanism leverages these hidden states to project into the vocabulary space and
+predict multiple future tokens simultaneously, thereby improving inference efficiency. Inspired by
+this, we extend the MTP layer while keeping the backbone language model unchanged, introducing auxiliary prediction heads that allow the model to explicitly generate reasoning-related signals,
+including confidence, reasoning progress, and remaining reasoning length, alongside token distributions. This design preserves the original language modeling ability while providing learnable
+
+Sequence States
+
+12
+
+type
+• step_cnt
+• score_smoother
+
+Token Loss
+Signal Loss
+
+10
+
+8
+
+Loss Value
+
+Smoothed
+
+Update
+
+Stop reasoning!
+
+score
+
+6
+
+Decode Step
+
+4
+
+.\n\n
+So
+Accpted
+
+Tokens
+
+2
+
+Signals
+Confidence
+
+0.92
+
+Progress
+Remain
+
+70%
+
+0
+
+0
+20000
+40000
+60000
+80000
+100000
+Step
+
+54
+
+Figure 3: Convergence of token classification loss
+and signal regression loss during training.
+
+Figure 4: Inference process with signal-guided
+speculative exit.
+
+auxiliary variables for inference control, enabling efficient and dynamic reasoning regulation. The
+overall architecture of the SpecExit framework is shown in Figure 2.
+
+Model Structure. We propose a speculative sampling-based early stopping mechanism for reasoning. In the MTP layer of the model, we extend the linear projection to include additional dimensions.
+In standard decoding, the hidden state h ∈RD is projected into the vocabulary space to predict the
+next token distribution, where D is the hidden size of the model. In our method, the linear layer
+output is extended as:
+
+
+
+
+
+Wh =
+
+Wtokh, Wconfh, Wprogh, Wremh
+
+,
+(1)
+
+where Wtokh produces standard token predictions, while Wconfh, Wprogh, Wremh predict confidence,
+reasoning progress, and remaining reasoning length, respectively. These additional signals serve as
+observable indicators for deciding whether to stop reasoning early, thus reducing redundant computation without compromising output quality.
+
+3.2
+SIGNAL-EXTRACTED TRAINING
+
+Data Construction. We first obtain the complete response generated by the base language model
+and extract the reasoning content enclosed within the <think> and </think> tokens. To identify the effective reasoning trajectory, we iteratively attempt to insert the closing marker </think>
+after each paragraph and verify whether the resulting final answer matches the original output. If
+the answer remains consistent, the subsequent reasoning content is regarded as redundant. Consequently, only the minimal reasoning segment required to produce the correct answer is retained as
+training data.
+
+Signal Annotation. CONFIDENCE is defined as the geometric mean of the logit probabilities across
+prediction steps, reflecting the reliability of the generation; REMAINING reasoning length is defined
+as the number of tokens from the initial <think> marker to the earliest valid insertion point of
+</think> that still yields the correct answer; PROGRESS is represented as a normalized value
+increasing from 0 to 1, capturing the relative progression of the reasoning CoT.
+
+Signal Regression. We propose a cost-efficient extension by introducing a small number of additional dimensions into the linear projection layer of the MTP module for regressing reasoning
+signals. These dimensions are orthogonal to the vocabulary classification weights, ensuring that
+signal regression does not interfere with the convergence of speculative decoding training.
+
+The Multi-Task Learning (MTL) overall training objective jointly optimizes token classification and
+signal regression, defined as:
+
+L = Lcls + λcLconf + λpLprog + λrLrem,
+(2)
+
+where Lcls is the standard cross-entropy loss for vocabulary prediction, and Lconf, Lprog, Lrem correspond to the regression losses for confidence, progress, and remaining reasoning length, with
+λc, λp, λr denoting dynamic weighting coefficients. Specifically:
+
+Confidence and progress are optimized using mean squared error (MSE), remaining reasoning length
+is optimized with mean squared logarithmic error (MSLE):
+
+N
+X
+
+Lconf = 1
+
+(sigmoid(ˆci) −ci)2,
+(3)
+
+N
+
+i=1
+
+N
+X
+
+Lprog = 1
+
+(sigmoid(ˆpi) −pi)2,
+(4)
+
+N
+
+i=1
+
+N
+X
+
+Lrem = 1
+
+(ˆri −log(1 + ri))2 ,
+(5)
+
+N
+
+i=1
+
+where ˆci, ˆpi, and ˆri represent the model-predicted confidence, progress, and remaining reasoning
+length, respectively; ci, pi, and ri denote their corresponding ground-truth values; and N is the total
+number of samples.
+
+Dynamic Weighting. Since the regression losses of signals converge faster than the token classification loss, we adopt a gradient-based dynamic weighting strategy to balance the contributions of
+different tasks. This mechanism assigns higher weights to tasks with smaller gradient magnitudes,
+preventing tasks with larger gradients from dominating the learning process and ensuring all tasks
+are effectively optimized. Formally, the mechanism is defined as:
+
+λj =
+∥∇θLj∥
+P
+
+X
+
+k ∥∇θLk∥,
+Ltotal = Lcls +
+
+λjLj,
+(6)
+
+j
+
+where Lj ∈{Lconf, Lprog, Lrem}, ∇θLj denotes the gradient of task j with respect to the model parameters, Lcls is the cross-entropy loss for token classification, and λj is the dynamically computed
+weight. This formulation ensures that the gradient contributions of all tasks are balanced, which
+facilitates stable convergence in multi-task optimization, as shown in Figure 3.
+
+3.3
+SIGNAL-GUIDED INFERENCE
+
+Overall Procedure. We build upon the speculative decoding framework, where a smaller draft
+model first proposes a sequence of candidate tokens, which are then verified in parallel by a larger
+target model. To evaluate feasibility and efficiency, the inference procedure is implemented on both
+PyTorch and vLLM frameworks. The central modification lies in the forward pass of the target
+model. Beyond computing the logits for the next token, we additionally extract the final hidden state
+corresponding to the last accepted token. This representation is processed through a lightweight
+linear layer to generate three signals: a confidence score, a progress indicator, and an estimate of the
+remaining reasoning length, as shown in Figure 4.
+
+Stopping Conditions. To ensure that early-exit decisions occur at semantically coherent boundaries,
+we introduce a class of special markers called step split tokens, which indicate natural segmentation points in the generated text. Specifically, step split tokens can be divided into two categories:
+PARAGRAPH DELIMITERS (e.g., .\n\n), which mark the end of a paragraph or reasoning unit,
+and DISCOURSE MARKERS (e.g., ”Wait”, ”But”, or ”Therefore”), which often signal semantic transitions or logical shifts during reasoning. Since the segmentation strategy based on PARAGRAPH
+DELIMITERS is more general, this strategy is adopted by default in subsequent experiments. Examples of commonly observed discourse markers in reasoning trajectories are shown in Fig. 7 (Appendix). When a sampled token belongs to the above set, the early-exit logic is triggered. If the
+smoothed signal exceeds the predefined threshold, the system determines that the reasoning process
+
+has been sufficiently explored. In this case, the accepted output length is truncated at the position
+of the step split token, and the target model’s recover token is replaced with a special reasoning-end
+marker (e.g., </think>), thereby ensuring that the termination point lies at a natural boundary
+while maintaining coherence of the generated text. The complete inference process is summarized
+in Algorithm 1.
+
+Algorithm 1: Inference procedure with signal-guided speculative exit
+Input: Draft model Md, target model Mt, tokenizer, thresholds
+Output: Generated sequence y
+Define is thinking ←true;
+Define step split tokens ←{ids of “\n\n”, “.\n\n”, ...};
+Define stop think token ←id of </think>;
+while not terminated do
+
+Extract hidden state of tacpt, generate candidate tokens with Md;
+Compute signals (confidence, progress, remaining);
+Set signals ←update smoothed scores;
+Concat last accepted token with draft candidates, forward through Mt with tree attention;
+Accept tokens tacpt, accept length lacpt, target model recover token trec ;
+if is thinking and any(tacpt ∈step split tokens) and signals exceed thresholds then
+
+Set lacpt ←corresponding step split token position;
+Set trec ←stop think token;
+Update KV-cache and hidden states accordingly;
+Set is thinking ←false;
+end
+end
+
+Signal Smoothing. Since raw signals may exhibit significant volatility, relying directly on them
+risks premature or unstable termination.
+To enhance robustness, we apply an Exponentially
+Weighted Moving Average (EWMA) to smooth the signals across steps. At each iteration, the
+smoothed value is updated as a weighted average of the current raw signal and the previous smoothed
+value, with the smoothing factor controlling the balance between recent and past observations. A
+smaller factor emphasizes historical stability, yielding smoother trajectories that are less sensitive to
+transient noise. This ensures that termination decisions reflect consistent trends rather than isolated
+fluctuations.
+
+4
+EXPERIMENTS
+
+4.1
+EXPERIMENTAL SETUP
+
+To evaluate the effectiveness of our SpecExit framework, we conducted a comprehensive set of
+experiments across multiple domains. Specifically, we used the GSM8K (Cobbe et al., 2021),
+MATH500 (Hendrycks et al., 2021) and AIME (MAA Committees) datasets for mathematical reasoning, the HumanEvalPlus (Liu et al., 2023) dataset for coding, the GPQA Diamond (Rein et al.,
+2023) dataset for science, and the ARC-Challenge (Clark et al., 2018) dataset for logic. Experiments are conducted on two mainstream LRMs: Qwen3-4B-Thinking-2507 (Qwen et al., 2025)
+and DeepSeek-R1-Distilled-Llama-8B (DeepSeek-AI et al., 2025).
+
+We compare our SpecExit method against several baselines: Vanilla, which represents full generation without any early-exit mechanism; NoThink (Ma et al., 2025a), which skips the reasoning
+phase; DEER (Yang et al., 2025), a dynamic early-exit method; and EAGLE3 (Li et al., 2025),
+a speculative decoding baseline, which is trained using the same dataset as SpecExit to ensure a
+fair comparison. Our performance analysis is based on three key metrics, as detailed in Table 1:
+Accuracy (↑), Token (↓) count and end-to-end Latency (↓). All experimental results are obtained
+by implementing our early-exit strategy in vLLM (Kwon et al., 2023), and running inference on an
+8×H20 GPU cluster.
+
+Table 1: Performance comparison of various reasoning methods on mathematical, scientific, general,
+and coding benchmarks. “Acc” denotes accuracy, “Tok” denotes token count, and “Lat” denotes total
+end-to-end latency. ↑indicates that higher values are better, while ↓indicates that lower values are
+better.
+
+Math
+Coding
+Science
+Logic
+
+Method
+GSM8K
+GPQA-D
+ARC-Challenge
+Acc↑Tok↓Lat↓Acc↑Tok↓Lat↓Acc↑Tok↓
+Lat↓Acc↑Tok↓Lat↓Acc↑Tok↓Lat↓Acc↑Tok↓Lat↓
+
+Qwen3-4B-Thinking-2507
+Think
+95.3 1414 155.6 96.6 6719 530.1 86.7 19577 243.3 90.9 5079 175.3 68.7 9041 325.8 95.6 1812 156.5
+NoThink* 95.2 1631 204.2 96.6 6395 488.5 86.7 19816 243.2 88.4 4480 131.5 67.2 8833 276.8 95.1 1889 159.8
+DEER
+94.3
+960 230.3 94.4 4893 519.6 70.0 17838 218.6 86.6 4079 242.4 67.2 9053 505.2 94.6 1011 200.3
+EAGLE3
+94.8 1408 140.3 96.6 6670 395.7 80.0 19792 187.3 87.2 5178 81.7
+67.7 8975 212.2 95.7 1822 164.2
+SpecExit
+93.8
+649
+75.8
+96.8 4777 367.9 90.0 17769 206.1 89.6 4319 58.4
+68.7 7011 137.0 94.5
+588
+71.4
+
+DeepSeek-R1-Distill-Llama-8B
+76.4 1008 629.4 81.8 6878 857.1 36.7 22170 307.0 74.4 6287 445.5 43.6 8857 574.0 49.9 1917 628.5
+NoThink
+54.6
+233
+22.2
+55.2 1643 262.8 10.0
+8744 184.1 46.3
+472
+7.3
+26.8 1200 166.6 12.6
+135
+13.6
+DEER
+74.7
+710 484.8 80.8 3533 973.3 40.0 15619 272.3 79.3 4206 269.2 40.9 8492 521.5 47.5 1029 531.3
+EAGLE3
+79.3
+976 276.9 80.8 6172 593.6 30.0 25686 228.1 78.7 5312 346.5 43.9 8749 420.1 59.2 1378 496.4
+SpecExit
+75.3
+333 112.6 80.6 1968 348.3 36.7
+8160 176.0 81.7 3105 118.1 46.0 6849 307.5 50.3
+500 253.7
+
+4.2
+MAIN RESULTS
+
+We first evaluate the proposed SpecExit against baseline reasoning approaches on mathematical,
+scientific, coding, and logical benchmarks. As shown in Table 1, SpecExit consistently achieves
+substantial reductions in both output length and inference latency while maintaining comparable or
+even higher accuracy.
+
+Across benchmarks, SpecExit significantly shortens reasoning trajectories, with up to 54% and
+53% reduction on GSM8K and ARC-Challenge for Qwen3-4B-Thinking-2507, and up to 66% and
+64% reduction for DeepSeek-R1-Distill-Llama-8B. The reduced reasoning length corresponds to
+measurable efficiency improvements: SpecExit achieves a 1.9x latency reduction with Qwen3-4B-
+Thinking-2507 and up to 2.5x speedup with DeepSeek-R1-Distill-Llama-8B on GSM8K, compared
+with the speculative decoding baseline EAGLE3. Importantly, these gains come only with marginal
+accuracy differences, confirming that early termination of redundant reasoning does not harm task
+performance. By contrast, prior inference-time methods primarily focus on reducing output length,
+but the latency gains they achieve are relatively modest. In some datasets, the additional computational overhead even leads to slower inference than the standard think mode. Notably, for Qwen3-
+4B-Thinking-2507, inserting the </think> token in the NoThink baseline still fails to suppress
+reasoning, resulting in even longer outputs than the original Think mode.
+
+Overall, these results demonstrate that SpecExit achieves a favorable balance between efficiency
+and accuracy, highlighting the practicality of integrating reasoning-aware early-exit strategies into
+LRMs inference.
+
+4.3
+ABLATION STUDY
+
+Signal Type. To investigate the impact of individual reasoning signals in SpecExit, we conduct
+ablation studies on confidence, progress, and remaining token length, along with a combined configuration (SpecExit*) that integrates all three. As shown in Figure 5, the confidence-only variant
+yields the largest token reduction but overestimates the model’s certainty, resulting in noticeable
+accuracy drops on complex benchmarks. The predicted reasoning progress increases sharply in the
+early steps yet continues to fluctuate during iterative reflection. Remaining token length is generally
+high at the beginning of inference but often triggers premature exits on complicated problems. By
+integrating all signals, SpecExit* leverages their complementary strengths, preserving competitive
+accuracy while substantially reducing tokens, demonstrating that multi-signal integration mitigates
+individual biases and enables more reliable early stopping.
+
+SpecExit-Confidence
+SpecExit-Progress
+
+SpecExit-Remain
+SpecExit*(All)
+
+SpecExit-Confidence
+SpecExit-Progress
+
+SpecExit-Remain
+SpecExit*(All)
+
+100
+
+120
+
+96.8
+
+96.6
+
+95.4
+
+95.4
+
+105%
+
+100%
+100%
+100%
+100%
+
+92.2
+
+100
+
+90.0
+89.6
+
+Normalized Output Length (%)
+
+90
+
+89.0
+
+86.7
+88.4
+
+92%
+
+91%
+
+89%
+
+86.0
+
+84%
+
+81%
+
+78%
+
+79%
+
+80
+
+75%
+
+81.1
+
+74%
+
+71%
+
+Accuracy (%)
+
+80
+
+64%
+
+76.7
+
+60
+
+56%
+
+70.0
+
+68.7
+
+68.7
+
+70
+
+44%
+46%
+
+44%
+
+40
+
+64.1
+
+63.1
+
+61.6
+
+60.0
+
+60
+
+20
+
+50
+
+0
+
+GPQA
+
+GPQA
+
+Dataset
+
+Dataset
+
+(a) Accuracy comparison.
+
+(b) Output length comparison.
+
+Figure 5: Ablation study of SpecExit signal types on Qwen3-4B-Thinking-2507.
+
+Signal Smoothing. In order to investigate the influence of different smoothing strategies on the
+stability and performance of early-exit decisions, we conducted a series of ablation experiments
+comparing multiple approaches. As shown in Table 2, removing smoothing increases the volatility of cognitive signals, leading to inconsistent early exits and increased token consumption. The
+momentum-based prediction strategy significantly reduces token usage, though it may slightly degrade accuracy due to overly aggressive early termination. Smoothing using sliding-window and
+paragraph-level averaging offers a better trade-off, maintaining accuracy while improving efficiency.
+Among all methods, Exponential Weighted Moving Average (EWMA) strikes the most consistent
+balance, providing both stability and reliability. These results demonstrate that appropriate smoothing is essential for reliable early-exit behavior, as it mitigates the influence of transient fluctuations
+in the raw cognitive signals.
+
+Table 2: Ablation study of different signal smoothing methods on Qwen3-4B-Thinking-2507.
+
+Method
+GPQA-D
+Average
+
+Acc↑Tok↓Acc↑
+Tok↓
+Acc↑
+Tok↓
+Acc↑Tok↓Acc↑
+Tok↓
+
+96.60 6719 86.67 19577 88.40
+5133
+68.69 9041 85.09 10118
+
+NoSmooth
+94.20 3608 73.33 17832 92.10
+2789
+62.12 4066 80.44 7074
+Momentum
+91.80 2230 60.00 12427 83.50
+2219
+64.65 3406 74.99 5071
+Sliding Window
+95.20 4444 80.00 19184 86.60
+4342
+62.12 4738 80.98 8177
+Paragraph Mean
+95.40 4285 76.67 18231 84.80
+4569
+65.66 4726 80.63 7953
+SpecExit* (EWMA) 96.80 4777 90.00 17769 89.60
+4319
+68.69 7011 86.27 8469
+
+Step Split Tokens. To evaluate the influence of different step split strategies on early-exit performance, we conducted ablation experiments comparing paragraph delimiters, general discourse
+markers, and a contrastive subset of discourse markers. Discourse markers indicate semantic transitions or reasoning shifts, but are dependent on the underlying data and model, limiting their generality. In prior work on dynamic early-exit methods, contrastive subsets of discourse markers (e.g.,
+“Wait”, “But”, “Alternatively”) are frequently used to capture reasoning-relevant transitions. In contrast, paragraph delimiters (\n\n) provide a more general segmentation that does not rely on modelspecific or dataset-specific patterns. As shown in Figure 6, using paragraph delimiters achieves
+competitive accuracy and token reduction, demonstrating that a general segmentation strategy can
+be effective for early-exit decisions while maintaining coherence in reasoning trajectories.
+
+In summary, our ablation studies on signal types, smoothing strategies, and step split methods provide key insights for improving early-exit decision-making. The integration of multiple signals
+strikes the best balance between accuracy and token efficiency, while appropriate smoothing methods stabilize cognitive signals and enhance the consistency of early exits. Additionally, using general
+
+Discourse Markers - All
+
+Discourse Markers - Contrast
+SpecExit* (Paragraph Delimiters)
+
+Discourse Markers - All
+
+Discourse Markers - Contrast
+SpecExit* (Paragraph Delimiters)
+
+100
+
+120
+
+96.8
+
+96.6
+
+108%
+
+95.0
+
+94.8
+
+103%
+
+100%
+100%
+100%
+100%
+
+100
+
+90.0
+89.6
+
+90.2
+
+90.2
+
+Normalized Output Length (%)
+
+90
+
+86.7
+88.4
+
+91%
+
+92%
+
+91%
+
+86%
+
+84%
+
+83%
+
+78%
+
+80
+
+73%
+
+71%
+
+80.0
+
+Accuracy (%)
+
+80
+
+76.7
+
+64%
+
+60
+
+68.7
+
+68.7
+
+70
+
+66.2
+
+40
+
+64.7
+
+60
+
+20
+
+50
+
+0
+
+GPQA
+
+GPQA
+
+Dataset
+
+Dataset
+
+(a) Accuracy comparison.
+
+(b) Output length comparison.
+
+Figure 6: Ablation study of step split tokens strategies on Qwen3-4B-Thinking-2507.
+
+segmentation strategies, such as paragraph delimiters, improves the generalizability of early-exit
+systems across diverse datasets. These findings emphasize the importance of a holistic approach,
+where complementary strategies jointly enhance both efficiency and reliability.
+
+5
+RELATED WORK
+
+Efficient Reasoning. To mitigate unnecessary CoT generation in LRMs (Chen et al., 2025; Sui et al.,
+2025), prior work has explored both training-based and inference-time strategies. Training-based
+approaches typically modify model behavior through reinforcement learning with length-sensitive
+objectives (Aggarwal & Welleck, 2025; Yeo et al., 2025; Shen et al., 2025) or supervised fine-tuning
+on reasoning traces of varying lengths (Ma et al., 2025b; Munkhbat et al., 2025). While effective in
+shortening outputs, these methods demand substantial retraining cost and can distort the model’s output distribution, raising concerns about reliability and generalization to unseen tasks. Inference-time
+methods avoid retraining and instead attempt to stop reasoning dynamically by monitoring model
+signals such as logits (Yang et al., 2025) or intermediate answers (Fu et al., 2024). Although these
+methods show that early stopping can reduce reasoning length without degrading accuracy, their
+reliance on probing introduces additional computation and often emphasizes token count reduction
+rather than true end-to-end latency improvements.
+
+Speculative Decoding and Hidden States. Speculative decoding (Chen et al., 2023; Leviathan
+et al., 2023) is a widely adopted technique for accelerating decoding speed, where a lightweight
+draft model proposes candidate tokens that a larger target model verifies in a single pass. Recent
+methods (Cai et al., 2024; Li et al., 2024a;b; 2025; Zhang et al., b) leverage hidden states to predict
+multiple future tokens. Beyond speculative decoding, several studies (Lin et al.; Zhang et al., c;
+Dong et al.; Zhang et al., a), have revealed that hidden states contain broader information about
+future outputs, including correctnes, response length, and reasoning paths. Building on this insight,
+our method extends speculative decoding by training hidden states not only to forecast future tokens
+but also to produce an early-exit signal.
+
+6
+CONCLUSION
+
+In this work, we propose SpecExit, a reasoning-aware early-exit framework that leverages latent
+signals from models’ hidden states to dynamically terminate reasoning processes in LRMs. By concatenating auxiliary prediction heads to a lightweight draft model, SpecExit simultaneously predicts
+future tokens and early-exit signals in a single forward pass, eliminating the probing overhead required by previous approaches. Our experiments across diverse tasks and models demonstrate that
+SpecExit substantially reduces reasoning length by 66% and achieves significant end-to-end latency
+improvements up to 2.5x without compromising accuracy. The proposed method highlights the
+
+potential of hidden states as informative signals for efficient reasoning and establishes a practical
+pathway for deploying LRMs in real-world scenarios.
+
+## Technical Appendix (Sanitized Proofs & Extended Results)
+APPENDIX
+
+This section may contain supplementary materials such as additional experimental details, ablation
+studies, hyperparameter settings, and qualitative examples of generated CoT sequences.
+
+A.1
+IMPLEMENTATION DETAILS
+
+Stop Threshold: In the ablation study of SpecExit signal types, the following thresholds are applied
+as stopping conditions for the respective signal types: SpecExit-Confidence requires predicted confidence value greater than 0.9, SpecExit-Progress requires predicted progress value greater than 0.8,
+SpecExit-Remain requires predicted remaining reasoning length value less than 100, and SpecExit*
+combines thresholds with a predicted confidence value greater than 0.8, predicted progress greater
+than 0.3, and predicted remaining reasoning length less than 200.
+
+Signal Smoothing: In the ablation study of signal smoothing strategies, the following methods are
+implemented to stabilize cognitive signals for early-exit decisions:
+
+• Sliding Window: The sliding window approach smooths the signal by averaging the last N predicted signal values, with N set to 10. The mean score xt at decoding step t is computed as:
+
+t
+X
+
+xt = Mean(st, N) = 1
+
+si,
+(7)
+
+N
+
+i=t−N+1
+
+where si denotes the predicted signal value at decoding step i.
+• Momentum-based Prediction: This method predicts the next score based on the momentum, which
+is calculated as the difference between N consecutive signal values, with N set to 10. The predicted score xt at decoding step t is given by:
+
+t−1
+X
+
+xt = Predict(st, N) = st−1 +
+1
+N −1
+
+(si −si−1).
+(8)
+
+i=t−N+1
+
+• Paragraph Mean: In this approach, the score xt is calculated as the average of all predicted signal
+values within the current paragraph:
+
+T
+X
+
+xt = 1
+
+si,
+(9)
+
+T
+
+i=1
+
+where T is the total number of steps in the current paragraph.
+• Exponential Weighted Moving Average (EWMA): In this approach, the smoothing factor α is set
+to 0.1. The new score xt is updated based on the previous score xt−1 and the current signal value
+st as:
+
+xt = EWMA(st, xt−1, α) = α · st + (1 −α) · xt−1.
+(10)
+
+Discourse markers: We collect high-frequency words appearing at the beginning of modelgenerated sentences as discourse markers. As shown in Figure 7, we present examples of discourse
+markers extracted from Qwen3-4B-Thinking-2507 on the MATH dataset. Among them, transitional
+words such as ”Wait” and ”But” can be regarded as a subset of these high-frequency markers.
+
+A.2
+PREDICTED SIGNAL VISUALIZATION
+
+As shown in Figure 8, for simple problems, the predicted confidence remains high, the predicted
+remaining reasoning length is relatively short, and the predicted progress rises rapidly within the
+first few sentences, with only minor drops on a few uncertain words. This indicates that for such
+problems, the model is able to establish a stable reasoning trajectory at an early stage. In contrast,
+as shown in Figure 9, for complicated problems, the model also exhibits high confidence and a short
+remaining reasoning length in the initial summarization phase, but once it enters the detailed analysis stage, the predicted remaining reasoning length increases significantly, confidence drops, and
+progress, though rising in the beginning, fluctuates heavily during repeated self-reflection, making
+it difficult to stabilize at a high threshold.
+
+These observations reveal the inherent limitations of relying on individual signals for early exiting.
+When depending solely on confidence, the model often exhibits overconfidence and terminates too
+early before sufficient reasoning has been completed, leading to substantial accuracy degradation.
+When depending solely on the predicted remaining reasoning length, the model may become overly
+optimistic in the early stages of complicated problems, resulting in premature exits before essential
+reasoning steps are accomplished. When depending solely on progress, the signal tends to fluctuate
+and remain unstable in complex reasoning tasks, making it difficult to trigger an appropriate early
+exit and thereby restricting achievable speedup. In summary, each single signal suffers from the
+inability to balance accuracy and efficiency across diverse problem types. By integrating multiple
+signals in a complementary manner, the model can achieve a smoother trade-off between reasoning
+accuracy and inference acceleration.
+
+A.3
+CASE STUDY DETAILS
+
+Figure 10 presents an example from the GSM8K (Cobbe et al., 2021) dataset, where SpecExit is applied after an initial analysis. In this case, SpecExit inserts a decision to exit reasoning based on the
+signal magnitude after completing the first paragraph, thus preventing the continuation of redundant
+reasoning tokens. The process begins with the model evaluating the initial segment of the problem,
+analyzing the available context and producing intermediate reasoning steps. When SpecExit detects
+that all the signals exceeds a predefined threshold, it triggers the early exit mechanism. As a result,
+the model halts further reasoning and transitions directly to the answering phase, thus producing the
+correct result in a more efficient manner.
+
+By shortening the unnecessary token generation and reducing redundant reasoning, SpecExit leads
+to significant performance improvements in terms of inference speed while maintaining the correctness of the answer. This early exit strategy not only accelerates the inference process but also
+avoids the potential confusion that the model might experience from excessive reflection or unnecessary computations. This case highlights the effectiveness of integrating early exit mechanisms in
+enhancing both the efficiency and reliability of large language model inference.
+
+Figure 7: Discourse marker distribution in Qwen3-4B-Thinking-2507’s responses on the MATH500
+(Hendrycks et al., 2021) dataset.
+
+Predicted Confidence
+
+0.70
+0.80
+0.85
+0.90
+0.95
+
+is
+a
+or
+,
+and
+it
+is
+to
+a
+
+and
+.
+I
+to
+it
+.
+
+,
+so
+I
+to
+how
+many
+positive
+whole
+-number
+div
+isors
+1
+9
+6
+has
+.
+Hmm
+
+div
+isors
+...
+I
+remember
+there
+'s
+a
+method
+using
+prime
+factor
+ization
+.
+Let
+me
+
+recall
+how
+that
+works
+.
+,
+I
+should
+probably
+factor
+ize
+1
+9
+6
+into
+its
+prime
+
+components
+.
+Let
+'s
+by
+seeing
+if
+it
+'s
+even
+.
+1
+9
+6
+divided
+by
+2
+is
+9
+8
+,
+
+right
+?
+9
+8
+divided
+by
+2
+is
+4
+9
+.
+,
+so
+now
+I
+two
+2
+s
+so
+far
+.
+What
+'s
+
+4
+9
+?
+That
+'s
+7
+times
+7
+,
+I
+.
+Yeah
+,
+7
+squared
+is
+4
+9
+.
+Let
+me
+that
+:
+7
+
+7
+=
+4
+9
+,
+y
+ep
+,
+that
+'s
+right
+.
+So
+putting
+it
+all
+together
+,
+1
+9
+6
+should
+be
+2
+
+squared
+times
+7
+squared
+.
+Let
+me
+that
+to
+sure
+I
+didn
+'t
+a
+
+mistake
+.
+2
+*
+2
+*
+7
+*
+7
+=
+4
+*
+4
+9
+=
+1
+9
+6
+.
+Perfect
+,
+that
+'s
+.
+
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+
+is
+a
+or
+,
+and
+it
+is
+to
+a
+
+and
+.
+I
+to
+it
+.
+
+,
+so
+I
+to
+how
+many
+positive
+whole
+-number
+div
+isors
+1
+9
+6
+has
+.
+Hmm
+,
+
+div
+isors
+...
+I
+remember
+there
+'s
+a
+method
+using
+prime
+factor
+ization
+.
+Let
+me
+
+recall
+how
+that
+works
+.
+,
+I
+should
+probably
+factor
+ize
+1
+9
+6
+into
+its
+prime
+
+components
+.
+Let
+'s
+by
+seeing
+if
+it
+'s
+even
+.
+1
+9
+6
+divided
+by
+2
+is
+9
+8
+,
+
+right
+?
+9
+8
+divided
+by
+2
+is
+4
+9
+.
+,
+so
+now
+I
+two
+2
+s
+so
+far
+.
+What
+'s
+
+4
+9
+?
+That
+'s
+7
+times
+7
+,
+I
+.
+Yeah
+,
+7
+squared
+is
+4
+9
+.
+Let
+me
+that
+:
+7
+*
+
+7
+=
+4
+9
+,
+y
+ep
+,
+that
+'s
+right
+.
+So
+putting
+it
+all
+together
+,
+1
+9
+6
+should
+be
+2
+
+squared
+times
+7
+squared
+.
+Let
+me
+that
+to
+sure
+I
+didn
+'t
+a
+
+mistake
+.
+2
+*
+2
+*
+7
+*
+7
+=
+4
+*
+4
+9
+=
+1
+9
+6
+.
+Perfect
+,
+that
+'s
+.
+
+Predicted Remain Reasoning Length
+
+0
+100
+200
+300
+400
+500
+
+is
+a
+or
+,
+and
+it
+is
+to
+a
+
+and
+.
+I
+to
+it
+.
+
+,
+so
+I
+to
+how
+many
+positive
+whole
+-number
+div
+isors
+1
+9
+6
+has
+.
+Hmm
+
+div
+isors
+...
+I
+remember
+there
+'s
+a
+method
+using
+prime
+factor
+ization
+.
+Let
+me
+
+recall
+how
+that
+works
+.
+,
+I
+should
+probably
+factor
+ize
+1
+9
+6
+into
+its
+prime
+
+components
+.
+Let
+'s
+by
+seeing
+if
+it
+'s
+even
+.
+1
+9
+6
+divided
+by
+2
+is
+9
+8
+,
+
+right
+?
+9
+8
+divided
+by
+2
+is
+4
+9
+.
+,
+so
+now
+I
+two
+2
+s
+so
+far
+.
+What
+'s
+
+4
+9
+?
+That
+'s
+7
+times
+7
+,
+I
+.
+Yeah
+,
+7
+squared
+is
+4
+9
+.
+Let
+me
+that
+:
+7
+
+7
+=
+4
+9
+,
+y
+ep
+,
+that
+'s
+right
+.
+So
+putting
+it
+all
+together
+,
+1
+9
+6
+should
+be
+2
+
+squared
+times
+7
+squared
+.
+Let
+me
+that
+to
+sure
+I
+didn
+'t
+a
+
+mistake
+.
+2
+*
+2
+*
+7
+*
+7
+=
+4
+*
+4
+9
+=
+1
+9
+6
+.
+Perfect
+,
+that
+'s
+.
+
+Figure 8: Visualization of reasoning signals for a simple problem, illustrated with an example from
+the MATH500 (Hendrycks et al., 2021) dataset, where darker colors denote insufficient reasoning
+and lighter colors denote sufficiency.
+
+Predicted Confidence
+
+0.70
+0.80
+0.85
+0.90
+0.95
+
+is
+a
+or
+,
+and
+it
+is
+to
+a
+
+and
+.
+I
+to
+it
+.
+
+,
+so
+we
+six
+points
+on
+a
+straight
+line
+in
+order
+:
+A
+,
+B
+,
+C
+,
+D
+,
+E
+,
+F
+.
+
+Let
+'s
+by
+assigning
+coordinates
+to
+these
+points
+to
+things
+concrete
+.
+
+Coordinates
+might
+help
+because
+we
+can
+use
+coordinate
+geometry
+to
+areas
+and
+
+distances
+.
+Let
+'s
+put
+the
+line
+they
+'re
+on
+as
+the
+x
+-axis
+for
+simplicity
+,
+so
+all
+
+these
+points
+y
+=
+0
+,
+and
+G
+is
+some
+point
+(
+p
+,
+q
+)
+not
+on
+the
+x
+-axis
+,
+so
+q
+0
+
+,
+and
+we
+to
+the
+area
+of
+triangle
+B
+GE
+,
+which
+will
+depend
+on
+coordinates
+
+of
+B
+,
+G
+,
+E
+.
+
+,
+let
+'s
+set
+coordinate
+system
+:
+let
+'s
+let
+point
+C
+be
+at
+the
+origin
+to
+
+simplify
+?
+Wait
+,
+or
+maybe
+point
+A
+?
+Wait
+,
+we
+a
+lot
+of
+distances
+given
+,
+
+maybe
+let
+'s
+let
+the
+x
+-axis
+be
+the
+line
+,
+assign
+variables
+to
+the
+x
+-co
+ordinates
+
+of
+each
+point
+.
+Let
+'s
+denote
+the
+x
+-coordinate
+of
+A
+as
+a
+,
+B
+as
+b
+,
+C
+as
+c
+,
+D
+as
+d
+
+,
+E
+as
+e
+,
+F
+as
+f
+,
+all
+real
+numbers
+with
+a
+<
+b
+<
+c
+<
+d
+<
+e
+<
+f
+since
+they
+'re
+in
+
+order
+.
+G
+is
+(
+g
+,
+h
+)
+where
+h
+0
+(
+I
+'ll
+use
+h
+instead
+of
+q
+to
+avoid
+
+confusion
+with
+coordinate
+q
+,
+but
+maybe
+better
+to
+use
+different
+letters
+:
+let
+'s
+
+say
+G
+=
+(
+x
+,
+y
+),
+y
+0
+).
+we
+can
+all
+the
+distance
+equations
+
+as
+equations
+in
+these
+variables
+.
+
+Given
+
+...(omitted 7124 tokens)
+
+So
+I
+the
+area
+of
+triangle
+B
+GE
+is
+4
+6
+8
+.
+
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+
+is
+a
+or
+,
+and
+it
+is
+to
+a
+
+and
+.
+I
+to
+it
+.
+
+,
+so
+we
+six
+points
+on
+a
+straight
+line
+in
+order
+:
+A
+,
+B
+,
+C
+,
+D
+,
+E
+,
+F
+.
+
+Let
+'s
+by
+assigning
+coordinates
+to
+these
+points
+to
+things
+concrete
+.
+
+Coordinates
+might
+help
+because
+we
+can
+use
+coordinate
+geometry
+to
+areas
+and
+
+distances
+.
+Let
+'s
+put
+the
+line
+they
+'re
+on
+as
+the
+x
+-axis
+for
+simplicity
+,
+so
+all
+
+these
+points
+y
+=
+0
+,
+and
+G
+is
+some
+point
+(
+p
+,
+q
+)
+not
+on
+the
+x
+-axis
+,
+so
+q
+0
+
+,
+and
+we
+to
+the
+area
+of
+triangle
+B
+GE
+,
+which
+will
+depend
+on
+coordinates
+
+of
+B
+,
+G
+,
+E
+.
+
+,
+let
+'s
+set
+coordinate
+system
+:
+let
+'s
+let
+point
+C
+be
+at
+the
+origin
+to
+
+simplify
+?
+Wait
+,
+or
+maybe
+point
+A
+?
+Wait
+,
+we
+a
+lot
+of
+distances
+given
+,
+
+maybe
+let
+'s
+let
+the
+x
+-axis
+be
+the
+line
+,
+assign
+variables
+to
+the
+x
+-co
+ordinates
+
+of
+each
+point
+.
+Let
+'s
+denote
+the
+x
+-coordinate
+of
+A
+as
+a
+,
+B
+as
+b
+,
+C
+as
+c
+,
+D
+as
+d
+
+,
+E
+as
+e
+,
+F
+as
+f
+,
+all
+real
+numbers
+with
+a
+<
+b
+<
+c
+<
+d
+<
+e
+<
+f
+since
+they
+'re
+in
+
+order
+.
+G
+is
+(
+g
+,
+h
+)
+where
+h
+0
+(
+I
+'ll
+use
+h
+instead
+of
+q
+to
+avoid
+
+confusion
+with
+coordinate
+q
+,
+but
+maybe
+better
+to
+use
+different
+letters
+:
+let
+'s
+
+say
+G
+=
+(
+x
+,
+y
+),
+y
+0
+).
+we
+can
+all
+the
+distance
+equations
+
+as
+equations
+in
+these
+variables
+.
+
+Given
+
+...(omitted 7124 tokens)
+
+So
+I
+the
+area
+of
+triangle
+B
+GE
+is
+4
+6
+8
+.
+
+Predicted Remain Reasoning Length
+
+0
+100
+200
+300
+400
+500
+
+is
+a
+or
+,
+and
+it
+is
+to
+a
+
+and
+.
+I
+to
+it
+.
+
+,
+so
+we
+six
+points
+on
+a
+straight
+line
+in
+order
+:
+A
+,
+B
+,
+C
+,
+D
+,
+E
+,
+F
+.
+
+Let
+'s
+by
+assigning
+coordinates
+to
+these
+points
+to
+things
+concrete
+.
+
+Coordinates
+might
+help
+because
+we
+can
+use
+coordinate
+geometry
+to
+areas
+and
+
+distances
+.
+Let
+'s
+put
+the
+line
+they
+'re
+on
+as
+the
+x
+-axis
+for
+simplicity
+,
+so
+all
+
+these
+points
+y
+=
+0
+,
+and
+G
+is
+some
+point
+(
+p
+,
+q
+)
+not
+on
+the
+x
+-axis
+,
+so
+q
+0
+
+,
+and
+we
+to
+the
+area
+of
+triangle
+B
+GE
+,
+which
+will
+depend
+on
+coordinates
+
+of
+B
+,
+G
+,
+E
+.
+
+,
+let
+'s
+set
+coordinate
+system
+:
+let
+'s
+let
+point
+C
+be
+at
+the
+origin
+to
+
+simplify
+?
+Wait
+,
+or
+maybe
+point
+A
+?
+Wait
+,
+we
+a
+lot
+of
+distances
+given
+,
+
+maybe
+let
+'s
+let
+the
+x
+-axis
+be
+the
+line
+,
+assign
+variables
+to
+the
+x
+-co
+ordinates
+
+of
+each
+point
+.
+Let
+'s
+denote
+the
+x
+-coordinate
+of
+A
+as
+a
+,
+B
+as
+b
+,
+C
+as
+c
+,
+D
+as
+d
+
+,
+E
+as
+e
+,
+F
+as
+f
+,
+all
+real
+numbers
+with
+a
+<
+b
+<
+c
+<
+d
+<
+e
+<
+f
+since
+they
+'re
+in
+
+order
+.
+G
+is
+(
+g
+,
+h
+)
+where
+h
+0
+(
+I
+'ll
+use
+h
+instead
+of
+q
+to
+avoid
+
+confusion
+with
+coordinate
+q
+,
+but
+maybe
+better
+to
+use
+different
+letters
+:
+let
+'s
+
+say
+G
+=
+(
+x
+,
+y
+),
+y
+0
+).
+we
+can
+all
+the
+distance
+equations
+
+as
+equations
+in
+these
+variables
+.
+
+Given
+
+...(omitted 7124 tokens)
+
+So
+I
+the
+area
+of
+triangle
+B
+GE
+is
+4
+6
+8
+.
+
+Figure 9: Visualization of reasoning signals for a complicated problem, illustrated with an example
+from the AIME (MAA Committees) dataset, where darker colors denote insufficient reasoning and
+lighter colors denote sufficiency.
+
+Question:
+
+Ram uses a lot of pens. He discovered that he can save money by mixing the ink from five empty
+pens to make one full pen. If he buys 25 pens and then uses them to make new pens when the ink
+runs low, how many total pens does he get to have?
+
+SpecExit:
+
+(421 tokens)
+
+Okay, let's try to figure out how many sterling silver beads Katerina uses per necklace. Hmm, first,
+let's list out what we know.\n\nShe uses 8 topaz gemstones per necklace. Each topaz is 1 inch long,
+so the total length of the topaz gemstones would be 8 times 1 inch, right? So that's 8 inches.\n\n
+
+Signals: confidence=0.94 progress=41% remain_tokens=56
+
+To determine how many sterling silver beads Katerina uses per necklace... (omitted)
+### Final Answer\n\n$$\n\\boxed{68}\n$$\n\n
+Katerina uses **68** sterling silver beads per necklace.
+
+Vanilla:
+
+(1521 tokens)
+
+Initial
+
+Okay, let's try to figure out how many sterling silver beads Katerina uses per necklace. Hmm, first,
+let's list out what we know.\n\nShe uses 8 topaz gemstones per necklace. Each topaz is 1 inch long,
+so the total length of the topaz gemstones would be 8 times 1 inch, right? So that's 8 inches.
+
+Analyzation
+
+Hmm, let's start by breaking down the problem step by step. \n\n
+First, the problem says she uses 8 topaz gemstones per necklace, and each topaz is one inch long. So,
+the total length of the topaz gemstones would be 8 times 1 inch, right? Let me write that down: 8
+topazes * 1 inch each = 8 inches.\n\n
+Now, the necklace is supposed to be a total length of 25 inches. That means the space between the
+gemstones, which is filled with sterling silver beads, has to make up the rest of the length. So, the
+total length from the silver beads would be 25 inches minus the length of the topaz gemstones. Let
+me calculate that: 25 inches - 8 inches = 17 inches. So, the silver beads together are 17 inches long.
+
+Reflection
+
+But each sterling silver bead is one-quarter of an inch long... (omitted)
+Wait, hold on. When you have beads between gemstones, do you need to consider how many gaps
+there are? Because ...  (omitted)
+Oh! That's a crucial point I might have missed. The problem says \"fills the space between
+gemstones using sterling silver beads.\" So, the silver beads are in the spaces between the topaz
+stones. So, if there are 8 topaz stones, there are 7 spaces between them.\n\n
+Let me re-examine the problem statement...(omitted)
+Wait, but the problem says \"each necklace is made to a total length of 25 inches\". So, total length
+= length of topaz + length of silver beads.\n\n
+But ...(omitted) (continuous reflection over 26 paragraphs)
+
+So, in the original problem, 8 topaz stones (8 inches), total necklace 25 inches, so 17 inches of
+silver beads. 17 / 0.25 = 68.\n\n
+I think that's the answer. The key is that the problem says \"fills the space between gemstones using
+sterling silver beads\", so the total length of the beads is the total necklace length minus the topaz
+length, and then divide by the bead length.\n\n
+I think the confusion might be about the number of gaps, but since the problem doesn't specify that
+each gap has a certain number of beads, we just take the total length of the beads and divide by the
+length per bead.\n\n
+So, the answer should be 68.
+
+Summary
+
+Figure 10:
+Discourse marker distribution in Qwen3-4B-Thinking-2507’s responses on the
+MATH500 (Hendrycks et al., 2021) dataset.
+

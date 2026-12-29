@@ -1,0 +1,28 @@
+{
+  "ranking": [
+    "Paper_05",
+    "Paper_03",
+    "Paper_08",
+    "Paper_02",
+    "Paper_01",
+    "Paper_06",
+    "Paper_11",
+    "Paper_07",
+    "Paper_10",
+    "Paper_04",
+    "Paper_09"
+  ],
+  "brief_rationales": {
+    "Paper_05": "Top tier (#1): Reframes the universal long-context KV eviction bottleneck via an exact budget-agnostic AUC ranking objective and offline Plackett-Luce RLOO over static (K, V, pos) features, delivering verified 32x length extrapolation and strong zero-shot cross-lingual/cross-task gains over query-aware baselines with zero contradictions and only localized visible caveats (plot-only reporting and unmeasured end-to-end latency).",
+    "Paper_03": "Top tier (#2): Delivers the cohort's sharpest cross-subfield paradigm surprise by decoding causally pretrained recurrent-depth transformers zero-shot via diagonal diffusion forcing, achieving verified 2.2x-2.5x wall-clock speedups over strong same-constraint adaptive and self-speculative AR rivals, held just behind Paper_05 by its narrower single-family batch-size-1 roofline scope and informal Sec. 4 theory.",
+    "Paper_08": "Top tier (#3): Achieves broad multi-family and long-CoT Pareto gains—surpassing two-stage SFT+OPD averages without rollouts and beating full-vocabulary AKL/ABKD on coding at substantially lower memory and wall-clock cost—ranking just behind Paper_05 and Paper_03 because its objective is a single-lineage KD recombination relying on single-token proxy baselines in Tables 2-4 and overstating its 2.0x-2.5x SFT training cost as SFT-like efficiency.",
+    "Paper_02": "Upper-middle tier (#4): Pairs a compelling mechanistic diagnosis of multimodal on-policy distillation (~92 deg language-visual gradient orthogonality verified by an asymmetric inverse-steering control) with consistent direct same-constraint gains on 7 VLM reasoning benchmarks and GRPO+VGS, trailing Paper_08 due to single-family Qwen3-VL scope, smaller margins at 4B, unspecified stop-gradient in the target, and unverified text-only fluency.",
+    "Paper_01": "Upper-middle tier (#5): Offers deep foundational conditional-computation theory unifying high-dimensional pruning concentration, conditional-perceptron power laws, and infinite-width NNGP cross-kernel recursions with candid pretrained stress tests, but ranks just below Paper_02 because visible main-body theorems contain concrete scope/correctness slips (Gaussian constant in finite-4th-moment Thm. 4.1, vacuous Thm. 5.2 above 4% exit fraction) and empirical transformer slopes diverge by 2.2x-11.4x.",
+    "Paper_06": "Middle tier (#6): Cleanly falsifies the EENN per-exit ECE consensus with overconfident controls and a capacity-matched CCCT ablation across five vision backbones and DomainNet OOD at negligible FLOPs, but ranks below Paper_01 due to shallower formal theory (with a Prop. 3.3 proof flaw uncoupled from its MLP), small gains at 75% FLOPs, vision-only scope, and omitted non-calibration EENN exiting rivals.",
+    "Paper_11": "Middle tier (#7): Delivers strong multi-seed empirical wins over direct same-constraint AIL rivals (DRAIL, GAIL, VAIL) across six robotics benchmarks, notable 2.25x Fetch-pick OOD state-noise resilience, and 15x faster MLP inference, yet trails Paper_06 due to serious visible specification flaws (inverted Eq. 5 BCE objective, backwards tau=0.1 rationale, unspecified conditional action sampling from a joint flow field), a mismatched-reward Maze2d foil, and an unsubstantiated limited-demonstrations claim.",
+    "Paper_07": "Lower-middle tier (#8): Provides a genuine dynamical-systems normalization-placement diagnosis on 1-layer 4-digit addition and positive math gains over fixed-depth SFT on Ouro-1.4B, but sits below Paper_11 because its 1-step JVP spectral-radius rationale collapses toward Frobenius regularization while omitting the criticized DEQ Frobenius baseline, Table 2 lacks compute parity and tabulated Ouro-Random Loop comparisons, and Ouro-1.4B still degrades sharply from 4 to 8 loops.",
+    "Paper_10": "Bottom tier (#9): Retains a real 1.29x-1.79x end-to-end vLLM speedup over same-dataset EAGLE3 across 11 of 12 model-benchmark pairs, but is severely undermined by an undisclosed training dataset, cherry-picked abstract averages hiding a 0.91x AIME slowdown and -4.0/-8.9 pp accuracy drops, an inverted Eq. 6 weighting formula, multiple prose-table contradictions, mismatched DEER foils, and unreported draft acceptance rates.",
+    "Paper_04": "Bottom tier (#10): Exhibits exemplary statistical rigor and verified diagnostic insights on fixed-prefix KV-substitution KL and depth-length Pareto coupling, yet ranks near the bottom because its headline low-threshold method reverses by -9.0 pp across all eight held-out benchmarks against simply raising tau=0.40 on the untrained model at matched cost, both core algorithmic components fail causal ablation, latency is unmeasured, and Table 1 leaves unfinished blank rows.",
+    "Paper_09": "Bottom tier (#11): Combines the cohort's lowest conceptual novelty ceiling (a four-line affine rescaling inside existing LTT with zero-shot fallback) with a core-claim safety breakdown where signed marginal control lets helpful contexts subsidize 0.4-0.8 harmful-subgroup risk violations (vs. zero for always-zero-shot), arithmetically impossible 53%/81.8% layer-reduction claims against a 50% floor, and omitted LTT accuracy tables and Halawi et al. baselines."
+  }
+}

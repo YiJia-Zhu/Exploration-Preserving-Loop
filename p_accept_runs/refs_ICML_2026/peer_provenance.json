@@ -1,0 +1,122 @@
+{
+  "ICML2026_Jb1YBPqyb7.pdf": {
+    "paper_id": "ICML2026_Jb1YBPqyb7",
+    "title": "Decomposed On-Policy Distillation for Vision-Language Reasoning: Steering Gradients for Visual Grounding",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "spotlight",
+    "similarity": 0.132,
+    "provenance": "arxiv_venue_verified",
+    "source_url": "https://arxiv.org/pdf/2606.00564.pdf",
+    "arxiv_version": "v1",
+    "pages": 24
+  },
+  "ICML2026_W7gIiS2y1x.pdf": {
+    "paper_id": "ICML2026_W7gIiS2y1x",
+    "title": "Theoretical Guarantees for One-Shot Magnitude Pruning and Compute-Adaptive Early Exit",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.3517,
+    "provenance": "arxiv_venue_verified",
+    "source_url": "https://arxiv.org/pdf/2609.12337.pdf",
+    "arxiv_version": "v1",
+    "pages": 44
+  },
+  "ICML2026_jTtfB7ur5m.pdf": {
+    "paper_id": "ICML2026_jTtfB7ur5m",
+    "title": "Rethinking Calibration for Early-Exit Neural Networks",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.3397,
+    "provenance": "arxiv_venue_verified",
+    "source_url": "https://arxiv.org/pdf/2508.21495.pdf",
+    "arxiv_version": "v3",
+    "pages": 18
+  },
+  "ICML2026_8bUDbWMo5v.pdf": {
+    "paper_id": "ICML2026_8bUDbWMo5v",
+    "title": "Controlling the Risk of Corrupted Contexts for Language Models via Early-Exiting",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.2381,
+    "provenance": "arxiv_venue_verified",
+    "source_url": "https://arxiv.org/pdf/2510.02480.pdf",
+    "arxiv_version": "v3",
+    "pages": 24
+  },
+  "ICML2026_0OevIlRMYN.pdf": {
+    "paper_id": "ICML2026_0OevIlRMYN",
+    "title": "Learning to Evict from Key-Value Cache",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.225,
+    "provenance": "arxiv_venue_verified",
+    "source_url": "https://arxiv.org/pdf/2602.10238.pdf",
+    "arxiv_version": "v2",
+    "pages": 30
+  },
+  "ICML2026_eFBO8ECxb2.pdf": {
+    "paper_id": "ICML2026_eFBO8ECxb2",
+    "title": "Hybrid Policy Distillation for LLMs",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.1822,
+    "provenance": "arxiv_venue_verified",
+    "source_url": "https://arxiv.org/pdf/2604.20244.pdf",
+    "arxiv_version": "v2",
+    "pages": 20
+  },
+  "ICML2026_tbdSfBMlbq.pdf": {
+    "paper_id": "ICML2026_tbdSfBMlbq",
+    "title": "Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.1754,
+    "provenance": "arxiv_venue_verified",
+    "source_url": "https://arxiv.org/pdf/2605.26733.pdf",
+    "arxiv_version": "v1",
+    "pages": 13
+  },
+  "ICML2026_5RMsiXvUqS.pdf": {
+    "paper_id": "ICML2026_5RMsiXvUqS",
+    "title": "SpecExit: Accelerating Large Reasoning Model via Speculative Exit",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.232,
+    "provenance": "arxiv_preprint",
+    "source_url": "https://arxiv.org/pdf/2509.24248.pdf",
+    "arxiv_version": "v2",
+    "pages": 17
+  },
+  "ICML2026_tAhdexEwnz.pdf": {
+    "paper_id": "ICML2026_tAhdexEwnz",
+    "title": "Adversarial Dual On-Policy Distillation from Expressive Teacher",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "poster",
+    "similarity": 0.171,
+    "provenance": "arxiv_preprint",
+    "source_url": "https://arxiv.org/pdf/2605.27095.pdf",
+    "arxiv_version": "v2",
+    "pages": 27
+  },
+  "ICML2026_h7WBYYJF1Q.pdf": {
+    "paper_id": "ICML2026_h7WBYYJF1Q",
+    "title": "Efficient Parallel Samplers for Recurrent-Depth Models and Their Connection to Diffusion Language Models",
+    "venue": "ICML",
+    "year": 2026,
+    "tier": "spotlight",
+    "similarity": 0.085,
+    "provenance": "arxiv_preprint",
+    "source_url": "https://arxiv.org/pdf/2510.14961.pdf",
+    "arxiv_version": "v1",
+    "pages": 20
+  }
+}

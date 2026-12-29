@@ -1,0 +1,53 @@
+{
+  "charges": [
+    {
+      "charge_id": "Q1",
+      "claim_id": "C2",
+      "charge_type": "hype_overreach",
+      "manuscript_span": "Abstract; Sec. 1; Sec. 4.2; Sec. 6; Table 1",
+      "challenge": "The Abstract, Introduction, and Conclusion claim SpecExit reduces 'average generation length by 66%' and achieves 'a 2.5x speedup in end-to-end latency compared to the speculative decoding baseline, without compromising accuracy,' but Table 1 shows those figures come from a single benchmark/model pair (DeepSeek-8B GSM8K: -65.9% tokens, 2.46x latency) where accuracy drops -4.0pp vs. EAGLE3 (75.3% vs. 79.3%). Across all six benchmarks vs. EAGLE3, macro-average token reduction and total-latency speedup are only 33.1% / 1.29x on Qwen3-4B (including a 0.91x slowdown on AIME: 206.1 vs. 187.3) and 54.9% / 1.79x on DeepSeek-8B (including an -8.9pp accuracy drop on ARC-Challenge: 50.3% vs. 59.2%)."
+    },
+    {
+      "charge_id": "Q2",
+      "claim_id": "C2",
+      "charge_type": "unablated_confounder",
+      "manuscript_span": "Sec. 2 (Fig. 1a); Sec. 4.1; Sec. 4.2; Table 1",
+      "challenge": "SpecExit combines learned early exit with EAGLE3 speculative decoding, whereas the sole dynamic early-exit rival DEER is evaluated only on standard non-speculative decoding, with neither DEER+EAGLE3 nor any simple heuristic early-exit control on top of EAGLE3 tested. Consequently, latency comparisons against DEER (Fig. 1a, Table 1) conflate EAGLE3's speculative drafting speedup (e.g., 2.27x on DeepSeek-8B GSM8K: 629.4 to 276.9 without early exit) with SpecExit's hidden-state early-exit mechanism."
+    },
+    {
+      "charge_id": "Q3",
+      "claim_id": "C1",
+      "charge_type": "hype_overreach",
+      "manuscript_span": "Sec. 3.2 (Eqs. 1-6); Sec. 3.3; Table 1",
+      "challenge": "Sec. 3.2 claims the auxiliary signal dimensions are 'orthogonal to the vocabulary classification weights, ensuring that signal regression does not interfere with the convergence of speculative decoding training,' yet Eqs. (1)-(6) impose no orthogonality constraint over the shared hidden state h and neither draft acceptance rate nor an EAGLE3-only training curve is reported. Contrary to zero overhead and non-interference, Table 1 shows SpecExit is 10.0% slower than EAGLE3 on Qwen3-4B AIME (206.1 vs. 187.3) despite generating 10.2% fewer tokens (17,769 vs. 19,792), and reduces latency by only 7.0% on Qwen3-4B MATH500 (367.9 vs. 395.7) despite 28.4% fewer tokens."
+    },
+    {
+      "charge_id": "Q4",
+      "claim_id": "C1",
+      "charge_type": "broken_proof_or_leakage",
+      "manuscript_span": "Sec. 3.2 (Signal Annotation, Dynamic Weighting, Eq. 6)",
+      "challenge": "Eq. (6) defines dynamic task weights as lambda_j = ||grad_theta L_j|| / sum_k ||grad_theta L_k||, which assigns higher weight to tasks with larger gradient magnitudes—directly inverting the preceding prose ('assigns higher weights to tasks with smaller gradient magnitudes')—without any ablation against fixed weights. In the same section, 'REMAINING reasoning length' is defined as tokens 'from the initial <think> marker to the earliest valid insertion point of </think>,' a step-invariant constant rather than the remaining tokens from the current decoding step."
+    },
+    {
+      "charge_id": "Q5",
+      "claim_id": "C2",
+      "charge_type": "unablated_confounder",
+      "manuscript_span": "Sec. 1; Table 1; Table 2; Fig. 5a; Fig. 6a",
+      "challenge": "Although speculative decoding is stated to leave target outputs unaltered (Sec. 1), Table 1 shows large unexplained accuracy divergences between Vanilla/Think and EAGLE3—including +9.3pp on DeepSeek-8B ARC-Challenge (59.2% vs. 49.9%), -6.7pp on AIME for both models (80.0% vs. 86.7% on Qwen3-4B; 30.0% vs. 36.7% on DeepSeek-8B), and -3.7pp on Qwen3-4B HumanEval+ (87.2% vs. 90.9%)—while Vanilla Qwen3-4B HumanEval+ shifts between Table 1 (90.9%, 5,079 tok) and Table 2/Figs. 5-6 (88.40%, 5,133 tok). Without multi-seed variance or deterministic controls, single-run noise confounds accuracy-parity claims and inflates SpecExit's apparent AIME gains over EAGLE3 (+10.0pp / +6.7pp vs. +3.3pp / 0.0pp vs. Vanilla)."
+    },
+    {
+      "charge_id": "Q6",
+      "claim_id": "C3",
+      "charge_type": "unablated_confounder",
+      "manuscript_span": "Sec. 4.3; Fig. 5; Table 2; Appendix A.1",
+      "challenge": "Ablations of signal combinations (Fig. 5) and smoothing methods (Table 2) evaluate each baseline at a single unmatched threshold without Pareto-frontier or iso-token comparisons, allowing SpecExit* to preserve higher accuracy simply by exiting later (e.g., SpecExit* uses more average tokens than every alternative smoothing method in Table 2: 8,469 vs. 5,071-8,177). Furthermore, Sec. 4.3 directly contradicts its own results by claiming NoSmooth causes 'increased token consumption' (Table 2 shows 7,074 vs. 8,469 tokens) and that SpecExit-Confidence yields 'the largest token reduction' (Fig. 5b shows SpecExit-Remain is shorter on 3 of 4 datasets: 56%/44%/46% vs. 74%/79%/64%)."
+    },
+    {
+      "charge_id": "Q7",
+      "claim_id": "C1",
+      "charge_type": "unobservable_omission",
+      "manuscript_span": "Sec. 3.2; Sec. 4.1; Fig. 3; Appendix A.1 (note: only visual appendix tail past Fig. 9 is truncated)",
+      "challenge": "With the full main body and Appendix A.1 (Implementation Details) visible (only the appendix tail past Fig. 9 is truncated), the manuscript never discloses the training dataset, sample size, domain coverage, or whether a held-out validation split was used to tune the stopping thresholds (0.8, 0.3, 200) and EWMA alpha (0.1), leaving train-test contamination and test-set threshold tuning unverifiable. It also omits the offline compute cost of iterative paragraph-wise </think> insertion/verification (Sec. 3.2) and 100,000-step draft-model training (Fig. 3) despite criticizing training-based methods for retraining cost and comparing against zero-training DEER."
+    }
+  ]
+}

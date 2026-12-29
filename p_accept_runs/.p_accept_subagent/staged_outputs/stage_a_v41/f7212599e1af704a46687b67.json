@@ -1,0 +1,482 @@
+{
+  "research_area": "White-Box LLM Knowledge Distillation",
+  "paper_core_claim": "The manuscript unifies SFT, forward KL, and reverse KL distillation as token-level reweighted log-likelihood optimization and proposes Hybrid Policy Distillation (HPD), which combines a damped reverse-KL gap on offline expert tokens, conditional forward-KL reinforcement, and prefilling-time single-token student sampling without full-vocabulary distribution matching or decoding-time rollouts. Across math reasoning, dialogue personalization, coding, on-policy distillation (OPD), and DPO benchmarks spanning Qwen2.5, LLaMA3, DeepSeek-Coder, and Qwen3 models, HPD outperforms SFT and single-token off-policy KD baselines, exceeds SFT+OPD averages on math reasoning, and reduces extra memory buffers from TiB scale to ~278 GiB while running 1.9x-3.6x faster than full-vocabulary white-box KD methods (ABKD and AKL) on coding.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "empirical",
+    "compute_regime": "heavy_compute",
+    "rationale": "The paper proposes an algorithmic token-level distillation objective (HPD) motivated by a reweighted log-likelihood perspective and validates it empirically on existing math, dialogue, and coding benchmarks across 0.6B-30B LLMs using 2k-step batch-256 long-CoT training, online OPD rollouts, and DPO.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior LLM distillation literature established that SFT provides efficient one-hot supervision but suffers from entropy collapse and train-inference mismatch; off-policy white-box KL/JSD/AKL/ABKD methods balance mode coverage and mode-seeking via full-vocabulary or top-k distribution matching at TiB-scale logit-buffer cost over long sequences; and on-policy distillation (MiniLLM, GKD, OPD) mitigates exposure bias via decoding-time student rollouts at high compute overhead.",
+    "claimed_breakthrough_delta": "HPD claims to unify forward/reverse KL guidance and lightweight on-policy correction using only two token-level evaluations per position during prefilling (the offline expert token and one student-sampled token), avoiding full-vocabulary buffers and sequence rollouts while matching or surpassing two-stage SFT+OPD averages and improving initialization for subsequent OPD and DPO."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "SFT, FKLD, and RKLD can be unified under a single token-level reweighted log-likelihood objective L(theta) = -E[(w(a_t|s_t) log q_theta(a_t|s_t))] differing in data source D^pi and discrepancy weight w(a_t|s_t), where positive weights increase token likelihood and negative weights suppress the sampled token while redistributing probability mass across the vocabulary.",
+      "scope": "Autoregressive language models over finite vocabulary V under offline expert trajectories D (or D^{pi_T}) and on-policy trajectories D^{pi_theta}.",
+      "assumptions": [
+        "Auto-regressive factorization q_theta(tau) = prod_t q_theta(a_t | s_t) with softmax output logits z_v.",
+        "Weights w(a_t | s_t) act as token-level reward/reweighting signals in the gradient propagation expression."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 3",
+        "Sec. 4.1",
+        "Table 1",
+        "Eq. 9-10"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "Off-policy HPD consistently outperforms SFT and off-policy distillation baselines (SeqKD/KD, RKLD, JSD) on long-CoT mathematical reasoning, multi-turn personalization/dialogue, and code generation while preventing training-time entropy collapse and aligning test-time entropy with the teacher.",
+      "scope": "Qwen2.5 (7B->1.5B, 7B->3B) and LLaMA3 (8B->1B, 8B->3B) trained on OpenR1-Math-8192 and evaluated on AIME24, AIME25, AMC (avg.@32) and MATH, OlympiadBench, GPQA (avg.@8); Qwen2.5 (7B->1.5B) on UltraFeedback evaluated on AlpacaEval2, Arena-Hard, MT-Bench; DeepSeek-Coder (6.7B->1.3B) and Qwen2.5-Coder (7B->1.5B) on WizardCoder evaluated on HumanEval and MBPP (pass@1, greedy).",
+      "assumptions": [
+        "White-box access to teacher token log-probabilities p(.|s_t) over a shared vocabulary.",
+        "Offline training trajectories closely approximate the teacher distribution (teacher trained on OpenR1-Math-8192 + GRPO in Sec. 5.1, or prompted teacher generations in Sec. 5.2-5.3).",
+        "Off-policy KD baselines (SeqKD/KD, RKLD, JSD) are approximated via single-token reweighted log-likelihood estimators on offline tokens."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 5.1-5.3",
+        "Fig. 1",
+        "Table 2",
+        "Table 3",
+        "Table 4",
+        "Alg. 1"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Off-policy HPD alone achieves higher average reasoning scores than two-stage SFT + OPD, and using HPD as initialization for OPD (HPD + OPD) further improves reasoning accuracy, mean advantage, teacher KL alignment, and test-time entropy stability compared to SFT + OPD.",
+      "scope": "Qwen2.5 (7B->1.5B) and LLaMA3 (8B->1B) on OpenR1-Math-8192 with online rollouts (batch size 256 = 64 prompts x 4 rollouts, 300 steps in Fig. 2), evaluated on AIME24, AIME25, AMC, MATH, OlympiadBench, and GPQA.",
+      "assumptions": [
+        "White-box teacher log-probabilities evaluated on student-generated online rollouts.",
+        "Identical OPD training configuration applied on top of SFT vs. HPD checkpoints."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 5.4",
+        "Fig. 2",
+        "Table 5"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "Both core mechanisms of HPD—prefilling-time student token sampling (suppressing overestimated non-expert tokens) and conditional doubling of the forward-KL expert weight (Reinforce operation)—are individually necessary for sustained downstream accuracy gains and faster KL reduction, without introducing extra hyperparameters.",
+      "scope": "2,500-step math reasoning training curves (AIME 24+25 average and log KL loss) comparing full HPD, HPD w/o Sampling, and HPD w/o Reinforce.",
+      "assumptions": [
+        "Fixed reinforcement multiplier of 2 on p(a_t*|s_t) when k1 > 0 and k1' < 0."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 6",
+        "Fig. 3",
+        "Eq. 12-15"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "HPD reduces extra distribution-matching memory buffers from TiB scale (AKL >1.5-1.8 TiB; ABKD ~0.9-1.1 TiB) to ~278 GiB and lowers wall-clock overhead to ~2.0-2.5x SFT (vs. ~3.5-5.0x for AKL and ~2.8-3.3x for ABKD), achieves higher or equal coding pass@1 in substantially less training time (7h30m vs. 27h/14h), and scales to a larger teacher-student gap and 20K/38K reasoning lengths.",
+      "scope": "Memory/wall-clock accounting on Qwen2.5-7B->1.5B (batch 32, seq len 10,240, vocab 152,064, bf16); coding comparison on Qwen-Coder 7B->1.5B (4096-token setting); stronger-teacher distillation from Qwen3-30B-A3B-Thinking-2507 to Qwen3-0.6B trained up to 20K tokens and evaluated on AIME-24/25 at 20K and 38K generation caps.",
+      "assumptions": [
+        "Teacher forward pass and student sampling occur during prefilling without decoding-time rollouts or full-vocabulary/top-k KL sorting."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 7.1",
+        "Sec. 7.2",
+        "Table 6",
+        "Table 7"
+      ]
+    },
+    {
+      "id": "C6",
+      "statement": "HPD serves as an effective initialization for preference alignment (DPO), outperforming SFT+DPO and RKLD+DPO on Qwen2.5-3B and enabling multi-iteration self-distillation evolving while keeping the original SFT dataset fixed.",
+      "scope": "Qwen2.5-3B-Base evaluated on AlpacaEval2 (AE-LC, AE-WR) and Arena-Hard (Arena-WR) for one-stage DPO initialization (Table 8) and two-iteration self-distillation with updated DPO teachers (Table 9).",
+      "assumptions": [
+        "Availability of preference dataset for DPO stage and fixed SFT dataset across self-distillation iterations."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 8.1",
+        "Sec. 8.2",
+        "Fig. 4",
+        "Table 8",
+        "Table 9"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses an externally grounded LLM compression bottleneck: white-box full-vocabulary KD incurs TiB-scale logit-buffer overhead on long-CoT sequences (8K-20K tokens), online OPD incurs costly autoregressive rollouts, and SFT suffers from entropy collapse and train-inference mismatch. Targets the pre-paper practical consensus that blending forward/reverse KL with on-policy exposure-bias correction requires either full-vocabulary/top-k distribution matching or decoding-time student rollouts.",
+    "paradigm_and_structural_coupling": "Couples three token-level components into an asymmetric offline+prefill objective: a damped reverse-KL gap with gated FKLD masking on expert tokens, prefilling-time single-token student sampling with negative-only suppression, and conditional 2p expert reinforcement when an overestimated student token is suppressed. While the coupled probability-redirection mechanism is supported by ablations (Fig. 3), the underlying primitives (reweighted NLL view, K1 discrepancy, FKLD/RKLD blending, prefill sampling) extend existing KD paradigms and derive a significant portion of their practical value from engineering amortization (2 token evaluations instead of |V|).",
+    "pre_paper_insight_and_cross_synthesis": "Demonstrates the counter-intuitive empirical finding that single-token prefilling-time student sampling with asymmetric expert reinforcement on offline prefixes can match or slightly exceed two-stage SFT+OPD average reasoning scores while preventing SFT entropy collapse. Operates within a single lineage (white-box and policy-gradient LLM knowledge distillation).",
+    "stress_frontier_vs_sandbox": "Tests demanding long-generation reasoning regimes (8K-20K training / 38K eval tokens, 50x parameter gap Qwen3-30B-A3B->0.6B) alongside dialogue, code, OPD, and DPO across four model families, though main Tables 2-4 compare only against single-token off-policy proxies rather than full-vocab KD. Added burden lands on training compute/memory (~278 GiB extra logit buffers and ~2.0-2.5x SFT wall-clock in Table 6), which is realistic and favorable versus TiB-scale AKL/ABKD or rollout-heavy OPD, though substantially higher than the paper's 'SFT-like efficiency' framing implies."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C2",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Standard SFT (constant weight 1 on offline expert tokens).",
+      "matched_constraints": "Direct same-constraint rival: identical OpenR1-Math-8192 dataset, teachers (Qwen2.5-7B, LLaMA3-8B), students (1.5B/3B, 1B/3B), 2k steps, batch size 256, avg.@32 (AIME/AMC) and avg.@8 (MATH/Obly./GPQA).",
+      "metric": "6-benchmark math reasoning average (AIME24, AIME25, AMC, Math, Obly., GPQA)",
+      "baseline_value": "Qwen2.5-1.5B: 22.80; Qwen2.5-3B: 32.67; LLaMA3-1B: 13.88; LLaMA3-3B: 29.45",
+      "proposed_value": "Qwen2.5-1.5B: 30.24; Qwen2.5-3B: 39.83; LLaMA3-1B: 18.01; LLaMA3-3B: 34.56",
+      "net_delta_summary": "+7.44 pp (Qwen2.5-1.5B), +7.16 pp (Qwen2.5-3B), +4.13 pp (LLaMA3-1B), +5.11 pp (LLaMA3-3B); outperforms SFT on all 24 model-benchmark cells.",
+      "pareto_axes": {
+        "quality_delta": "+4.13 to +7.44 pp average across 4 students (Table 2)",
+        "latency_log_ratio": "Inference: 1.0x (unchanged); Training wall-clock: ~2.0-2.5x SFT (Table 6)",
+        "compute_delta": "Requires 1 teacher forward pass + student prefill sampling (~2.0-2.5x SFT wall-clock)",
+        "memory_delta": "+~13.04 GiB model states (~35.39 vs ~22.35 GiB) and +~278 GiB extra logits/buffers (Table 6)",
+        "robustness_delta": "OOD GPQA: +9.07 pp (Qwen2.5-1.5B), +10.98 pp (Qwen2.5-3B), +5.69 pp (LLaMA3-1B), +9.48 pp (LLaMA3-3B)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 2",
+        "Table 6",
+        "Fig. 1"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Best single-token off-policy KD proxy per model (JSD or SeqKD approximated on offline expert tokens only, without full-vocab KL or student sampling).",
+      "matched_constraints": "Same-budget single-token offline reweighting proxies (2k steps, batch 256), but mismatched relative to full-vocabulary/on-policy formulations of original SeqKD/RKLD/JSD papers.",
+      "metric": "6-benchmark math reasoning average (Table 2)",
+      "baseline_value": "Qwen2.5-1.5B (JSD): 26.43; Qwen2.5-3B (JSD): 36.61; LLaMA3-1B (JSD): 15.62; LLaMA3-3B (SeqKD): 31.84",
+      "proposed_value": "Qwen2.5-1.5B: 30.24; Qwen2.5-3B: 39.83; LLaMA3-1B: 18.01; LLaMA3-3B: 34.56",
+      "net_delta_summary": "+3.81 pp (Qwen2.5-1.5B), +3.22 pp (Qwen2.5-3B), +2.39 pp (LLaMA3-1B), +2.72 pp (LLaMA3-3B); statistically significant (p < 0.01) on 22/24 cells.",
+      "pareto_axes": {
+        "quality_delta": "+2.39 to +3.81 pp over strongest single-token off-policy proxy",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Similar offline teacher+student forward passes plus 1 sampled-token lookup per position",
+        "memory_delta": "N/A",
+        "robustness_delta": "OOD GPQA vs best proxy: +0.69 pp (Qwen2.5-1.5B vs RKLD 27.40), +2.14 pp (Qwen2.5-3B vs JSD 29.17), +0.07 pp (LLaMA3-1B vs RKLD 23.86), +0.19 pp (LLaMA3-3B vs RKLD 26.96)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5",
+        "Table 2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Best off-policy single-token KD proxy (JSD/KD) on dialogue personalization (Table 3) and coding (Table 4).",
+      "matched_constraints": "Same datasets (UltraFeedback, WizardCoder), model pairs, and 2k-step fine-tuning; baselines use single-token offline approximations rather than full-vocab KD.",
+      "metric": "Personalization: AE-LC / AE-WR / Arena-WR / MT-1T / MT-2T (Table 3); Coding: HumanEval / MBPP / AVG pass@1 (Table 4)",
+      "baseline_value": "Dialogue JSD: 13.48 / 13.89 / 20.20 / 6.96 / 5.21; Coding DS-Coder KD: 65.20 / 64.00 / 64.60; Qwen-Coder JSD: 77.40 / 74.60 / 76.00",
+      "proposed_value": "Dialogue HPD: 13.75 / 14.25 / 21.80 / 7.23 / 5.84; Coding DS-Coder HPD: 69.50 / 63.20 / 66.35; Qwen-Coder HPD: 79.30 / 75.40 / 77.35",
+      "net_delta_summary": "Dialogue vs JSD: +0.27 pp AE-LC, +0.36 pp AE-WR, +1.60 pp Arena-WR, +0.27 MT-1T, +0.63 MT-2T. Coding AVG: +1.75 pp on DS-Coder (trails KD by -0.80 pp on MBPP), +1.35 pp on Qwen-Coder.",
+      "pareto_axes": {
+        "quality_delta": "+0.27 to +1.60 pp / +0.27 to +0.63 MT points on dialogue; +1.35 to +1.75 pp AVG pass@1 on coding",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 3",
+        "Table 4"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Two-stage SFT followed by On-Policy Distillation (SFT + OPD).",
+      "matched_constraints": "Direct same-dataset/same-model comparison on OpenR1-Math-8192 (batch size 256, 64 prompts x 4 rollouts for OPD); note HPD alone uses zero online rollouts while HPD+OPD matches the two-stage OPD rollout budget of SFT+OPD. Separate MiniLLM vs. GKD rows and exact total GPU-hours are not reported.",
+      "metric": "6-benchmark math reasoning average (Table 5)",
+      "baseline_value": "SFT + OPD — Qwen2.5-1.5B: 29.56; LLaMA3-1B: 17.06",
+      "proposed_value": "HPD alone — Qwen2.5-1.5B: 30.24, LLaMA3-1B: 18.01; HPD + OPD — Qwen2.5-1.5B: 33.41, LLaMA3-1B: 20.40",
+      "net_delta_summary": "Off-policy HPD alone beats SFT+OPD by +0.68 pp (Qwen2.5-1.5B) and +0.95 pp (LLaMA3-1B) on average without rollouts; HPD+OPD beats SFT+OPD by +3.85 pp (Qwen2.5-1.5B) and +3.34 pp (LLaMA3-1B).",
+      "pareto_axes": {
+        "quality_delta": "HPD alone vs SFT+OPD: +0.68 / +0.95 pp; HPD+OPD vs SFT+OPD: +3.85 / +3.34 pp",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "HPD alone avoids decoding-time rollouts of SFT+OPD (exact GPU-hour ratio omitted)",
+        "memory_delta": "N/A",
+        "robustness_delta": "OOD GPQA: HPD alone beats SFT+OPD by +2.14 pp (Qwen2.5-1.5B) and +3.48 pp (LLaMA3-1B); adding OPD to HPD slightly decreases GPQA (-0.88 pp and -0.26 pp) while still exceeding SFT+OPD (+1.26 pp and +3.22 pp)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5.4",
+        "Fig. 2",
+        "Table 5"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Full-vocabulary / distribution-matching white-box KD methods AKL (Wu et al., 2025) and ABKD (Wang et al., 2025).",
+      "matched_constraints": "Direct same-constraint rival on Qwen-Coder 7B->1.5B (4096-token coding setup, greedy decoding) and matched memory/wall-clock accounting on Qwen2.5 7B->1.5B (batch 32, seq len 10,240, vocab 152,064, bf16); not evaluated on math reasoning or personalization.",
+      "metric": "Extra logit/buffer memory, relative wall-clock vs SFT, coding train time, and HumanEval / MBPP pass@1 (Table 6)",
+      "baseline_value": "AKL: >1.5 TiB (>1.8 TiB cum.), ~3.5-5.0x SFT, 27h, 75.00 / 75.40; ABKD: ~0.9-1.1 TiB, ~2.8-3.3x SFT, 14h, 74.40 / 73.50",
+      "proposed_value": "HPD: ~278 GiB, ~2.0-2.5x SFT, 7h30m, 79.30 / 75.40",
+      "net_delta_summary": "HPD beats AKL by +4.30 pp HumanEval (ties MBPP at 75.40) in 3.6x less train time (7.5h vs 27h) and >5.5x less extra memory; beats ABKD by +4.90 pp HumanEval and +1.90 pp MBPP in 1.87x less train time (7.5h vs 14h) and ~3.3-4.0x less extra memory.",
+      "pareto_axes": {
+        "quality_delta": "+4.30 / +0.00 pp vs AKL; +4.90 / +1.90 pp vs ABKD (HumanEval / MBPP)",
+        "latency_log_ratio": "3.60x faster training than AKL; 1.87x faster training than ABKD (2.25x slower than SFT 3h20m)",
+        "compute_delta": "-19.5h vs AKL, -6.5h vs ABKD (+4.17h vs SFT) on coding",
+        "memory_delta": "~278 GiB extra buffers vs >1.5-1.8 TiB (AKL) and ~0.9-1.1 TiB (ABKD); +~278 GiB vs SFT (0 GiB)",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 7.1",
+        "Table 6"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Original un-distilled Qwen3-0.6B student under matched generation caps (no SFT or competing KD baseline reported).",
+      "matched_constraints": "Same student model (Qwen3-0.6B) and evaluation cap (20K or 38K tokens), but no competing distillation baseline; note distilled HPD generates ~1.74-1.80x longer reasoning traces on average.",
+      "metric": "AIME-24 and AIME-25 accuracy at 20K and 38K generation limits (Table 7)",
+      "baseline_value": "20K: AIME-24 11.25, AIME-25 18.44; 38K: AIME-24 11.35, AIME-25 18.85",
+      "proposed_value": "20K: AIME-24 12.19, AIME-25 20.73; 38K: AIME-24 15.78, AIME-25 24.17",
+      "net_delta_summary": "20K: +0.94 pp (+8.36% rel.) AIME-24, +2.29 pp (+12.42% rel.) AIME-25; 38K: +4.43 pp (+39.03% rel.) AIME-24, +5.32 pp (+28.22% rel.) AIME-25 (with avg trace length rising from 16,719->29,112 and 14,919->26,902 tokens).",
+      "pareto_axes": {
+        "quality_delta": "+0.94 to +5.32 pp (+8.36% to +39.03% relative) over base student",
+        "latency_log_ratio": "Inference trace length ~1.74x-1.80x longer (slower inference per question)",
+        "compute_delta": "unknown (training cost for 20K Qwen3-30B-A3B->0.6B run not separately reported)",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 7.2",
+        "Table 7"
+      ]
+    },
+    {
+      "claim_id": "C6",
+      "baseline_type": "same_budget",
+      "baseline_description": "SFT + DPO and RKLD + DPO on Qwen2.5-3B-Base (Table 8).",
+      "matched_constraints": "Same base model (Qwen2.5-3B-Base), teacher, and DPO pipeline (detailed settings deferred to omitted Appendix J); RKLD uses the paper's off-policy approximation.",
+      "metric": "AlpacaEval2 (AE-LC %, AE-WR %), Arena-Hard (Arena-WR %), and mean delta vs SFT (Table 8)",
+      "baseline_value": "SFT+DPO: 10.42 / 9.27 / 10.40 (Delta +1.81); RKLD+DPO: 15.45 / 16.78 / 21.80 (Delta +9.74 reported, +9.79 arithmetic)",
+      "proposed_value": "HPD+DPO: 17.68 / 17.65 / 25.10 (Delta +11.92)",
+      "net_delta_summary": "HPD+DPO outperforms SFT+DPO by +10.11 pp mean delta and RKLD+DPO by +2.18 pp reported (+2.13 pp arithmetic), approaching teacher M_T (18.46 / 14.35 / 26.80) and surpassing teacher on AE-WR (+3.30 pp).",
+      "pareto_axes": {
+        "quality_delta": "+2.23 pp AE-LC, +0.87 pp AE-WR, +3.30 pp Arena-WR over RKLD+DPO",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 8.1",
+        "Table 8"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "White-box access to teacher token log-probabilities over a shared tokenizer/vocabulary with the student.",
+      "Offline dataset trajectories closely reflect the teacher distribution (e.g., teacher first trained on OpenR1-Math-8192 + GRPO or used to generate training responses) and single-token prefilling-time student sampling under ground-truth prefixes sufficiently corrects exposure bias."
+    ],
+    "origin": "exogenous_reality",
+    "relaxation_delta_vs_baseline": "Removing white-box teacher log-probabilities disables HPD, RKLD, JSD, AKL, ABKD, and white-box OPD equally, collapsing all methods to black-box SFT/SeqKD. Relaxing the offline-prefix restriction to full on-policy rollouts (Sec. 5.4, Table 5) improves both SFT (+6.76 pp Qwen2.5-1.5B, +3.18 pp LLaMA3-1B) and HPD (+3.17 pp Qwen2.5-1.5B, +2.39 pp LLaMA3-1B), with HPD+OPD maintaining a +3.85 pp / +3.34 pp lead over SFT+OPD. Relaxing the single-token baseline approximation to full-vocabulary white-box KD (Table 6, coding only) shows HPD still outperforms AKL (+4.30/0.00 pp) and ABKD (+4.90/+1.90 pp) at 1.9x-3.6x lower training time, though this relaxation is untested on math reasoning and dialogue.",
+    "boundary_scientific_value": "Exposes a genuine efficiency-versus-exposure-bias boundary in long-horizon LLM distillation: prefilling-time single-token student sampling recovers much of full online OPD's gain at ~2.0-2.5x SFT cost, while still leaving a ~2.4-3.2 pp margin recoverable via full online rollouts."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C4",
+      "target": "Prefilling-time student token sampling (a_t ~ q_theta(.|s_t) and negative suppression weight w_t)",
+      "replacement_baseline": "HPD w/o Sampling (offline expert token reweighting only, Eq. 12)",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "From Fig. 3(a-b) curves over 2,500 steps (no exact numeric table reported): AIME 24+25 performance plateaus early around ~5.5-6% vs ~9% for full HPD, and log KL loss stalls higher (~3.5e-2 vs <2e-2).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 6",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "Conditional Reinforce operation (doubling FKLD weight to 2p(a_t*|s_t) when k1 > 0 and k1' < 0)",
+      "replacement_baseline": "HPD w/o Reinforce (keeping p(a_t*|s_t) + k1 without doubling)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "From Fig. 3(a-b) curves over 2,500 steps (no exact numeric table reported): slower KL divergence reduction (~2.5e-2 vs <2e-2) and lower downstream AIME 24+25 accuracy (~7-7.5% vs ~9%).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 6",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "Specific weight functional choices (q_theta prefactor in k1/k1' vs unbiased MC K1 log p - log q_theta; exact 2x reinforcement factor; masking k1' >= 0)",
+      "replacement_baseline": "Alternative reinforcement multipliers, un-damped MC K1 weight, or unmasked k1'",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Not ablated in the manuscript.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 6",
+        "Eq. 11-14"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "target": "Single-token off-policy KD baseline proxies in Tables 2-4",
+      "replacement_baseline": "Full-vocabulary or top-k white-box KD (FKLD/RKLD/JSD/AKL/ABKD) on math reasoning and personalization",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "Evaluated only against AKL and ABKD on Qwen-Coder 7B->1.5B (Table 6: HPD 79.30/75.40 vs AKL 75.00/75.40 and ABKD 74.40/73.50); unexecuted on math reasoning and personalization due to TiB-scale memory overhead.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 5",
+        "Sec. 7.1",
+        "Table 2",
+        "Table 3",
+        "Table 6"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "Retaining SFT-like efficiency / the efficiency of one-hot supervision without full-vocabulary matching or sequence rollouts (Abstract, Sec. 1, Sec. 10).",
+      "supported_scope": "Avoids TiB-scale full-vocabulary distribution-matching buffers (reducing >0.9-1.8 TiB for ABKD/AKL to ~278 GiB) and decoding-time OPD rollouts, running 1.87x-3.60x faster than ABKD/AKL on coding (Table 6).",
+      "gap_evidence": "Table 6 shows HPD still incurs ~2.0-2.5x SFT wall-clock time (7h30m vs 3h20m on coding), ~35.39 GiB vs ~22.35 GiB raw model states, and ~278 GiB vs 0 GiB extra logit buffers due to teacher forward passes and student logit sampling, which is substantially heavier than SFT.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Consistently outperforms all baseline distillation methods and matches or outperforms standard SFT + OPD pipelines with less cost (Sec. 1, Sec. 5.1.2, Sec. 5.4.2).",
+      "supported_scope": "Outperforms SFT and single-token offline reweighted proxies (SeqKD/KD, RKLD, JSD) on 4 math reasoning models (Table 2), 1 dialogue model (Table 3), and 2 coding model averages (Table 4); beats AKL/ABKD on 1 coding pair (Table 6); beats SFT+OPD averages on 2 math models (Table 5).",
+      "gap_evidence": "Off-policy baselines in Tables 2-4 are single-token offline approximations rather than full-vocabulary KD or standard SeqKD; Table 5 does not report separate MiniLLM/GKD rows despite citing them in Sec. 5.4.1 nor compares against cited hybrid DistillLLM-2; exact wall-clock cost of SFT+OPD vs HPD is omitted; and on Qwen2.5-1.5B, HPD alone slightly trails SFT+OPD on MATH (63.40 vs 63.88) and Obly. (32.53 vs 32.94) despite higher overall average.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Demonstrating improved optimization stability, computational efficiency, and final performance across diverse model families and scales (Abstract, Sec. 7.2, Sec. 8.2).",
+      "supported_scope": "Covers Qwen2.5, LLaMA3, DeepSeek-Coder, Qwen2.5-Coder, and Qwen3 (0.6B-30B-A3B) across math, dialogue, coding, OPD, and DPO.",
+      "gap_evidence": "The stronger-teacher Qwen3-30B-A3B->0.6B experiment (Table 7) and iterative self-distillation experiment (Table 9) compare only against base/SFT without any competing KD baseline, and Qwen3-0.6B's 38K gains coincide with ~1.74x-1.80x longer generated reasoning traces.",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "No formal theorems appear in the main body; derivations are elementary gradient and reweighting formulations (with full derivations deferred to omitted Appendices B.1, C, D, E). Three localized mathematical/notational discrepancies exist in the visible text: (1) Eq. (11) and Alg. 1 define k1 = q_theta(a_t*|s_t)[log p - log q_theta] and k1' = q_theta(a_t|s_t)[log p - log q_theta] as 'the negative reverse k1 estimator', whereas the MC K1 estimator in Eq. (8) for a_t ~ q_theta has no q_theta prefactor—multiplying a_t ~ q_theta by q_theta(a_t|s_t) yields a q_theta-damped (effectively q_theta^2-weighted) update rather than an unbiased MC K1 estimator of reverse KL; (2) Eq. (10) states -dL/dz_v proportional to w_hat_t * q_v * (1 - q_v) (v = a_t) and -w_hat_t * q_{a_t} * q_v (v != a_t), introducing an extra scalar factor q_{a_t} relative to the exact softmax log-likelihood gradient w_hat_t * (I[v=a_t] - q_v) (proportional for fixed a_t, but imprecise across tokens); (3) Sec. 5 writes the off-policy RKLD proxy estimator as q*(log q - log p), opposite in sign to Table 1 (log p - log q) and Eq. (11) under Eq. (9)'s leading minus sign (likely a prose typo, unverifiable because Appendix C is omitted). In Table 8, the RKLD+DPO Delta entry is reported as +9.74 whereas the mean of the table's deltas over SFT ((5.35 + 9.42 + 14.60)/3) is +9.79 (0.05 discrepancy; all other rows match to 0.01).",
+    "baseline_fairness_status": "Mixed parity. Direct same-constraint external rivals are properly tested in Table 6 (AKL and ABKD on Qwen-Coder 7B->1.5B) and Table 5 (SFT+OPD on Qwen2.5-1.5B and LLaMA3-1B). However: (1) Tables 2-4 replace off-policy baselines (SeqKD/KD, RKLD, JSD) with custom single-token offline reweighted proxies evaluated solely on expert tokens (notably SeqKD uses weight p instead of standard unweighted SFT on teacher outputs and drops below base M_S in Table 3; RKLD/JSD neither sample from q_theta nor sum over V), omitting full-vocab/top-k baselines on math and dialogue; (2) Sec. 5.4.1 names MiniLLM and GKD but Table 5 merges them into a single '+ OPD' row and omits cited hybrid baseline DistillLLM-2 (Ko et al., 2025); (3) Table 7 (Qwen3-30B-A3B->0.6B) omits SFT and all KD baselines, and Table 9 omits iterative SFT/KD baselines; (4) statistical significance t-tests (p < 0.01) in Tables 2 and 5 reflect evaluation sampling repeats (avg.@32 / avg.@8) rather than multi-seed training variance.",
+    "leakage_or_circularity_check": "None observed between training corpora (OpenR1-Math-8192, UltraFeedback, WizardCoder) and evaluation benchmarks (AIME24/25, AMC, MATH, OlympiadBench, GPQA, AlpacaEval2, Arena-Hard, MT-Bench, HumanEval, MBPP). Checkpoints in Sec. 5.1.1 are selected via a validation set whose exact split specification is deferred to omitted Appendix F.",
+    "compute_and_artifact_status": "Added burden sits exclusively in training-time compute and memory: ~35.39 GiB raw model states (vs ~22.35 GiB SFT), ~278 GiB extra logit/sampling buffers (vs 0 GiB SFT), and ~2.0-2.5x SFT wall-clock (7h30m vs 3h20m on coding), with zero added inference latency (except longer CoT traces observed in Table 7). Relative to full-vocab white-box KD (AKL >1.5-1.8 TiB / 27h; ABKD ~0.9-1.1 TiB / 14h) and rollout-heavy OPD, gain-per-cost is favorable for long-CoT offline distillation, though total GPU-hours for the math reasoning and OPD runs are not reported. Code availability: 'reconstructible_without_url' (anonymized URL placeholder provided; Algorithm 1 specifies the loss, while learning rates, stop-gradient handling, sampling temperature, hardware specs, and eval prompts are deferred to omitted Appendices F-J).",
+    "clarity_and_spec_status": "Well-structured with clear intuition-before-formalism motivation, informative training-dynamics plots (Figs. 1-3), and concise pseudocode (Alg. 1). Key reproducibility specs are missing from the main body because Appendices B-J are omitted: explicit stop-gradient notation on w_t* and w_t in Alg. 1, student sampling temperature for a_t ~ q_theta(.|s_t), optimizer/LR schedules, exact GPU hardware, numeric ablation values for Fig. 3, and which exact OPD algorithm (MiniLLM vs GKD vs negative-K1 reward) produced Table 5.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Single-token offline proxies for SeqKD/RKLD/JSD in Tables 2-4 -> Unmeasured gap to full-vocabulary/top-k KD on math and dialogue -> Headline off-policy dominance across tasks",
+        "detail": "Off-policy baselines in Tables 2-4 are single-token offline reweighted proxies rather than full-vocabulary/top-k KL or standard SeqKD, while full-vocabulary white-box rivals (AKL/ABKD) are benchmarked only on one coding pair in Table 6.",
+        "source_spans": [
+          "Sec. 5",
+          "Table 2",
+          "Table 3",
+          "Table 4",
+          "Table 6"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Extra q_theta prefactor in Eq. (11)/Alg. 1 and Eq. (10) plus RKLD sign flip in Sec. 5 -> Imprecise formal correspondence to Eq. (8) MC K1 estimator -> Unified theoretical framing of HPD",
+        "detail": "Eq. (11) and Alg. 1 multiply student-sampled log-ratios by q_theta(a_t|s_t) while referring to them as the negative reverse K1 estimator of Eq. (8), Eq. (10) carries an extra q_{a_t} scalar factor, and Sec. 5 prints the RKLD proxy with an inverted sign.",
+        "source_spans": [
+          "Sec. 3.3",
+          "Sec. 4.1",
+          "Sec. 4.2",
+          "Sec. 5",
+          "Eq. 8",
+          "Eq. 10",
+          "Eq. 11",
+          "Alg. 1"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Omitted MiniLLM/GKD/DistillLLM-2 breakdown and OPD wall-clock cost -> Incomplete on-policy rival parity -> Claimed superiority over OPD pipelines at lower cost",
+        "detail": "Sec. 5.4.1 introduces MiniLLM and GKD and Sec. 9 cites hybrid DistillLLM-2, but Table 5 reports only a single undifferentiated '+ OPD' row without end-to-end wall-clock comparison against HPD.",
+        "source_spans": [
+          "Sec. 5.4",
+          "Sec. 9",
+          "Table 5"
+        ]
+      },
+      {
+        "claim_id": "C5",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Missing SFT/KD baselines in Table 7 and 2.0-2.5x SFT overhead in Table 6 -> Unisolated advantage under 50x teacher gap and overstated SFT-like efficiency -> Scaling and efficiency claims",
+        "detail": "Table 7 compares Qwen3-30B-A3B->0.6B HPD only against the un-distilled student (with ~1.74x-1.80x longer reasoning traces) without SFT/KD baselines, and Table 6 shows HPD still requires ~278 GiB extra buffers and ~2.0-2.5x SFT wall-clock.",
+        "source_spans": [
+          "Sec. 7.1",
+          "Sec. 7.2",
+          "Table 6",
+          "Table 7"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Plot-only ablations without hyperparameter/functional-form sensitivity -> Unverified necessity of exact 2x multiplier and q_theta damping -> Mechanistic design optimality",
+        "detail": "Sec. 6 provides only plotted curves in Fig. 3 without exact numerical ablation metrics and does not ablate the 2x reinforcement factor, q_theta prefactor in k1/k1', or k1' >= 0 masking.",
+        "source_spans": [
+          "Sec. 4.2",
+          "Sec. 6",
+          "Fig. 3"
+        ]
+      },
+      {
+        "claim_id": "C6",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Missing iterative baseline in Table 9 and 0.05 arithmetic slip in Table 8 -> Unbenchmarked iterative self-distillation gain -> Broader alignment versatility claim",
+        "detail": "Table 9 evaluates iterative HPD+DPO without an iterative SFT/RKLD or regenerated-data DPO baseline, and Table 8 prints RKLD+DPO Delta as +9.74 instead of +9.79 from the reported column values.",
+        "source_spans": [
+          "Sec. 8.1",
+          "Sec. 8.2",
+          "Table 8",
+          "Table 9"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Omitted Appendices B-J -> Unobservable hyperparameter, derivation, and evaluation protocol details -> Full specification audit",
+        "detail": "Derivations and experimental specifications referenced in Appendices B.1 and C-J are not included in the provided manuscript excerpt.",
+        "source_spans": [
+          "Sec. 3.3",
+          "Sec. 4.1",
+          "Sec. 5",
+          "Sec. 8.1"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": false
+  }
+}

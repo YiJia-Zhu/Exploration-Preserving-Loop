@@ -1,4 +1,6 @@
 """Question sampling, held-out isolation and transient teacher storage."""
+import os
+import json
 from pathlib import Path
 import random
 import tempfile
@@ -10,6 +12,22 @@ from ep_loop.data import sample_rollout_indices, split_training_records
 
 
 class RolloutProtocolTests(unittest.TestCase):
+    def test_rlt_defaults_follow_ouro_model_size(self):
+        from ep_loop.fastpath.rlt_actor import default_rlt_scheduler_options
+
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory)
+            (checkpoint / 'config.json').write_text(
+                json.dumps({'num_hidden_layers': 24}), encoding='utf-8')
+            self.assertEqual(default_rlt_scheduler_options(checkpoint), dict(
+                max_num_seqs=8, max_num_batched_tokens=1024,
+                prefill_chunk_size=128, enable_preemption=True))
+            (checkpoint / 'config.json').write_text(
+                json.dumps({'num_hidden_layers': 48}), encoding='utf-8')
+            self.assertEqual(default_rlt_scheduler_options(checkpoint), dict(
+                max_num_seqs=4, max_num_batched_tokens=512,
+                prefill_chunk_size=128, enable_preemption=True))
+
     def test_all_pool_reserves_disjoint_reproducible_dev_questions(self):
         records = [dict(id=i) for i in range(1000)]
         first = split_training_records(records, None, 64, 64, 42)
@@ -60,6 +78,35 @@ class RolloutProtocolTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'nonnegative'):
             sample_rollout_indices(rng, 30, 4, start=-1)
 
+    def test_rlt_dynamic_scheduler_defaults_to_lossless_profile(self):
+        from ep_loop.fastpath.rlt_rollout import _rollout_scheduler_options
+        from ep_loop.fastpath.rlt_actor import RltActor
+
+        with patch.dict(os.environ):
+            os.environ.pop('EP_LOOP_RLT_DYNAMIC_SEQS', None)
+            self.assertEqual(_rollout_scheduler_options(),
+                             dict(max_num_seqs=4, max_num_batched_tokens=512,
+                                  prefill_chunk_size=128, enable_preemption=True))
+            os.environ['EP_LOOP_RLT_DYNAMIC_SEQS'] = '0'
+            with self.assertRaises(ValueError):
+                _rollout_scheduler_options()
+            os.environ['EP_LOOP_RLT_DYNAMIC_SEQS'] = '4'
+            options = _rollout_scheduler_options()
+        self.assertEqual(options, dict(max_num_seqs=4, max_num_batched_tokens=512,
+                                       prefill_chunk_size=128, enable_preemption=True))
+
+        def start(actor, command, *args, **kwargs):
+            self.assertIn('--enable-preemption', command)
+            self.assertIn('--refresh-layer0-kv', command)
+            for key, value in [('--max-num-seqs', '4'), ('--max-num-batched-tokens', '512'),
+                               ('--max-model-len', '8386'), ('--prefill-chunk-size', '128')]:
+                self.assertEqual(command[command.index(key) + 1], value)
+            actor.runtime = dict(options, incremental_allocation=True)
+
+        with patch.object(RltActor, '_start', start):
+            RltActor('model', '0', 'log', loops=4, max_model_len=8386, python_bin='python',
+                     refresh_layer0_kv=True, **options)
+
     def test_rad_opd_requests_use_one_threshold_per_response(self):
         from ep_loop.config import load_config, validate_training_config
         from ep_loop.fastpath.rlt_rollout import generate_rlt_rollouts
@@ -80,7 +127,9 @@ class RolloutProtocolTests(unittest.TestCase):
 
         def responses(requests):
             self.assertEqual([(r['exit_threshold'], r['seed']) for r in requests], expected * len(records))
-            for i, request in enumerate(requests):
+            # Different lengths can make later requests finish first.
+            for i in reversed(range(len(requests))):
+                request = requests[i]
                 depth = i % len(thresholds) + 1
                 yield i, dict(token_ids=[7, 2], exit_depths=[4, depth],
                               finish_reason='stop', executed_token_loops=4 * len(request['input_ids']) + depth), 0.1

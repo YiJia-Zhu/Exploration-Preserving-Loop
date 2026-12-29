@@ -1,0 +1,1489 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Learning from demonstrations in embodied control is often cast as behavioral cloning, and recent
+diffusion or flow-matching policies improve this
+paradigm by modeling multi-modal expert actions.
+Yet these methods remain offline supervised learn-
+
+ers: the policy is trained only on expert states
+and receives no corrective signal on the states
+it actually visits. On-policy distillation (OPD)
+offers a natural remedy, but standard OPD assumes a strong fixed teacher, which is unavailable
+in demonstration-only control. We propose FA-
+OPD, an adversarial dual on-policy distillation
+method in which a Flow Matching (FM) teacher is
+learned from demonstrations and co-trained with
+a lightweight MLP student. The teacher provides
+two complementary signals on student rollouts.
+The reward channel learns an expert-likeness objective over state-action pairs and drives online
+exploration through long-horizon policy optimization. The action channel supplies dense local targets at student-visited states, stabilizing exploitation. FA-OPD couples them so that reward distillation enables generalization beyond point-wise
+demonstrations, while action distillation keeps
+exploration anchored near expert-like behavior.
+Across six robot navigation, manipulation, and
+locomotion benchmarks, FA-OPD beats strong
+baselines and shows much stronger robustness under noisy or limited demonstrations. Source code:
+[ANONYMIZED_URL]
+
+## Main Body
+1. Introduction
+
+Learning from demonstrations (LfD) is a central setting
+in robot navigation, manipulation, and locomotion, where
+specifying a reward is difficult but collecting demonstrations
+is feasible. The most direct approach is behavioral cloning
+(BC): train a policy by supervised learning on expert stateaction pairs. Recent diffusion and Flow Matching (FM)
+policies have made this supervised paradigm substantially
+more expressive by fitting complex, multi-modal action distributions that simple Gaussian heads cannot represent (Chi
+et al., 2024; Zhang et al., 2025a;b; Braun et al., 2024). Flow
+Matching is especially attractive because it offers efficient
+training and stable sampling for multi-modal data (Lipman
+et al., 2022; Liu et al., 2025).
+
+However, the limitation is that BC remains an offline supervised learner. The policy is trained on expert states but
+deployed on its own induced state distribution, so early mistakes can move it outside the demonstration manifold and
+compound over time (Ross et al., 2011; Simchowitz et al.,
+2025). This exposure-bias problem becomes sharper when
+demonstrations are limited, noisy, or sub-optimal (Yu et al.,
+2025; Wan et al., 2025c; 2024), as we observe in Section 4.3.
+Expressive diffusion or FM policy classes improve how well
+the expert dataset is fit, but they do not by themselves provide corrective supervision on the states the learned policy
+actually visits.
+
+On the other hand, on-policy distillation (OPD) (Agarwal
+et al., 2023; 2024; Lu, 2025; DeepSeek-AI, 2026) gives a
+useful template for this problem: let the student roll out,
+query a teacher for dense supervision on the student’s own
+distribution, and update the student from that feedback. Existing OPD methods usually assume that the teacher is already a strong fixed model. This assumption is natural in
+settings such as language-model post-training, but it is often unavailable in embodied tasks. In our setting, the only
+supervision is a static demonstration set. Thus the teacher
+must itself be learned from the demonstrations and remain
+calibrated as the student distribution changes. We therefore
+ask: can OPD work for embodied tasks when the teacher is
+learned and co-trained with the student?
+
+Recent language-model post-training systems make this motivation concrete: Thinking Machines Lab frames OPD as
+
+the combination of on-policy student rollouts with dense
+teacher grading for RL training, while DeepSeek-V4 consolidates multiple domain specialists through on-policy
+reverse-KL distillation and full-vocabulary logit matching
+(Lu, 2025; DeepSeek-AI, 2026). These examples suggest
+two broad supervision styles: score-based feedback, where
+the teacher signal is optimized through an RL-style objective, and target-based feedback, where teacher outputs are
+treated as supervised targets through KL-style distillation
+(Agarwal et al., 2023; 2024). Translating this split to embodied control gives the central design question of FA-OPD:
+what should the learned teacher provide? A scalar score
+and an action target have complementary roles. The score is
+the exploration-driving channel: by learning an adversarial
+expert-likeness objective over state-action pairs, it can evaluate the student’s own visits, including states not exactly
+present in the demonstrations, and supports long-horizon
+policy improvement through PPO. However, this learned
+objective can extrapolate poorly if the policy drifts far from
+demonstration support. The action target is the exploitationstabilizing channel: it gives dense, low-variance local corrections at student-visited states, but by itself it reduces
+to on-policy imitation without an explicit scalar objective
+for online improvement. A useful embodied OPD teacher
+should therefore provide both signals: the reward channel
+drives online improvement, while the action channel keeps
+that reward-guided exploration anchored near expert-like
+behavior.
+
+To this end, we propose FA-OPD, an adversarial dual onpolicy distillation method built around an adversarially cotrained Flow Matching teacher. On each rollout, the same
+FM teacher supplies two channels of supervision: (i) it
+scores each (s, a) the student visits via an adversarial FMenhanced discriminator (reward distillation, used as a reward in RL), and (ii) it shows expert-like target actions at
+student-visited states for the student to regress onto via MSE
+(action distillation, the on-policy analog of DAgger (Ross
+et al., 2011)). The teacher is learned and co-trained as a
+binary classifier between expert and student visits, so the supervision signal sharpens where the student currently needs
+it. We defer the analysis of why FM is a good teacher choice
+(its loss is an ELBO-based proxy for the optimal scoring
+objective) to Appendix D.
+
+This design uses FM for what it is good at–distributionaware supervision–while avoiding the main practical costs
+of deploying an FM policy directly. FM action generation
+requires iterative sampling or ODE/flow inference, and direct online policy-gradient updates must either differentiate
+through those iterations or approximate the needed density/importance ratios, which is unstable and costly in practice
+(Park et al., 2025; Zhang et al., 2026) (Appendix C). In FA-
+OPD, the FM teacher supervises training, but gradients flow
+only through a Gaussian MLP student; policy optimization
+
+stays within a standard PPO loop, and deployment is a single
+MLP forward pass. We also discuss why a unimodal Gaussian student can still benefit from a multi-modal teacher in
+Appendix A.
+
+We summarize our contributions:
+
+• We introduce adversarial dual on-policy distillation,
+a framework that couples a scalar reward channel for
+online improvement with an action-target channel for
+local correction. Our ablations show neither channel
+alone achieves comparable performance; their complementarity under a co-trained teacher is the core
+architectural contribution.
+
+• We instantiate this framework with a Flow Matching
+teacher, giving FA-OPD. The framework does not depend on this choice; we explain in Appendix D why
+FM is a good fit.
+
+• Across six robot navigation, manipulation, and locomotion benchmarks, FA-OPD beats strong baselines,
+is much more robust to noisy or limited supervision
+and to OOD states, and runs at MLP-policy speed at
+deployment.
+
+2. Background
+
+2.1. Flow Matching (FM) for Generative Modeling
+
+Following the generative modeling paradigm, FM aims to
+learn a generator Gθ that produces samples aligning with a
+target distribution, based on samples from this distribution.
+FM assumes the existence of a continuous flow that transforms a simple initial distribution N(0, I) at t = 0 to the
+target distribution at t = 1. This transformation is defined
+by the ordinary differential equation:
+
+d
+dtϕt(x) = vt(ϕt(x)),
+ϕ0(x) = x.
+
+The core idea is to regress a parametric vector field vt(x; θ)
+toward a target vector field ut(x) that generates a desired
+probability density path pt(x). This is formalized through
+the FM objective:
+
+LFM(θ) = Et,pt(x) ∥vt(x) −ut(x)∥2 ,
+
+where t ∼U[0, 1] and x ∼pt(x). Since the marginal vector field ut(x) and probability path pt(x) are generally intractable, Conditional Flow Matching (CFM) (Lipman et al.,
+2022) provides a practical alternative. Let q(x1) be the data
+distribution and pt(x|x1) be a conditional probability path
+satisfying p0(x|x1) = p(x) and p1(x|x1) = N(x1, σ2
+
+minI).
+The marginal path is:
+
+Z
+
+pt(x|x1)q(x1)dx1 = Ex1[pt(x|x1)].
+
+pt(x) =
+
+The CFM objective is defined as:
+
+LCFM(θ) = Et,q(x1),pt(x|x1) ∥vt(x) −ut(x|x1)∥2 .
+
+Crucially, it is shown that ∇θLFM(θ) = ∇θLCFM(θ), making CFM a tractable training objective.
+
+A common choice for the conditional path is a Gaussian
+parameterization: pt(x|x1) = N
+
+x | µt(x1), σt(x1)2I
+
+,
+with boundary conditions µ0(x1) = 0, σ0(x1) = 1,
+µ1(x1) = x1, and σ1(x1) = σmin. The conditional path
+is manually defined (e.g., function ut(x1) and σt(x1)).
+
+2.2. Inverse Reinforcement Learning and Adversarial
+Imitation Learning
+
+Inverse Reinforcement Learning derives a reward function
+given expert demonstrations, and optimize the policy based
+on this reward function (Ng et al., 2000). Belonging to IRL
+paradigm, adversarial imitation learning (AIL) reframes
+the problem through adversarial training. It employs a discriminator D(s, a) to distinguish between expert and agent
+trajectories, while the policy π is optimized to generate trajectories that fool the discriminator. The discriminator is
+optimized through the following objective:
+
+D
+E(s,a)∼ρE[log D(s, a)] + E(s,a)∼ρπ[log(1 −D(s, a))],
+
+max
+
+where ρE and ρπ represent the state-action distributions of
+the expert and the learning agent respectively. The discriminator’s output provides an adaptive reward signal that guides
+the policy optimization. Although the discriminator-derived
+reward in our method is grounded in the AIL paradigm, we
+refer to the overall approach as FA-OPD because it complements this reward-based distillation with a second, actionbased distillation term (Sec. 3.4) within a unified on-policy
+distillation framework.
+
+2.3. On-Policy Distillation
+
+On-policy distillation (OPD) (Agarwal et al., 2023; 2024)
+trains a student policy by querying a fixed teacher on outputs
+the student itself generates. Formally, the student rolls out
+(s, a) ∼πϕ, the teacher returns a per-sample score sT (s, a)
+
+(e.g., teacher log-probability or a reward-model score), and
+the student is updated to maximize E(s,a)∼πϕ[sT (s, a)] via
+RL or REINFORCE-style gradients. OPD addresses the
+well-known exposure-bias problem of off-policy supervised
+distillation: the student is supervised on the states it actually
+visits, so it never learns to recover from its own mistakes
+off-distribution. In existing OPD methods the teacher is
+assumed pre-trained and frozen (e.g., a larger LLM, a value
+model, or a reward model fitted offline). The setting of this
+paper differs in that no such pre-trained teacher exists; the
+teacher must be learned from the same expert demonstrations the student is trying to imitate, and we will see that it is
+
+
+
+Figure 1. FA-OPD uses the FM teacher only during training. It dis-
+
+tills to the MLP student through two channels: reward distillation
+supplies expert-likeness scores for PPO, while action distillation
+supplies dense target actions at student-visited states. Only the
+MLP student is deployed.
+
+most useful when co-trained adversarially with the student
+rather than pre-trained.
+
+3. Methodology
+
+In this work, we propose FA-OPD, a teacher-student architecture where a training-time FM teacher guides the online
+update of a lightweight MLP student from expert demonstrations. Figure 1 illustrates the general workflow of FA-OPD.
+We first explain why FM is useful as an expressive teacher
+but unattractive as the deployed online actor, then introduce
+the FM-enhanced discriminator for reward distillation, and
+finally present action distillation and the combined student
+objective.
+
+3.1. Flow Matching as an Expressive Policy Class
+
+We begin with how flow matching could be utilized to model
+the policy in RL. Flow Matching is known for its strong
+capability to fit complex data distributions, which is particularly essential in robot learning. This is because real-world
+demonstrations often exhibit multi-modal characteristics
+arising from diverse expert behaviors (Black et al., 2024).
+The FM policy is formulated via a conditional FM model
+defined by an ordinary differential equation (ODE):
+
+Z
+
+πθ(a | s) = pθ(a1 | s) =
+
+pθ(a0:T | s)da0:T −1,
+(1)
+
+where pθ means the probability density function corresponding to specific vector field parametrized by θ, T means the
+number of discrete time steps used to approximate the continuous probability flow, and at denotes the status at flow
+time t ∈[0, 1], with a0 ∼N(0, I) as the prior distribution
+
+and a1 as the action used for the policy. The probability
+path is modeled through a vector field vθ conditioning on s:
+
+dat
+
+dt = vθ(at, s, t).
+(2)
+
+To train the FM policy, the most common approach is behavioral cloning (Torabi et al., 2018) based on the Flow
+Matching loss (Lipman et al., 2023):
+
+h
+
+LFM(θ) = Et∼U[0,1],(s,a1)∼DE,at∼pt(a|s,a1)
+
+∥vθ(at, s, t) −ut(at | a1, s)∥2 i
+(3)
+
+where DE is the expert dataset, ut(at | a1, s) is the predefined conditional flow velocity, and at is sampled from
+the pre-defined conditional probability path connecting a0
+and a1 given s. Upon sufficient training of the FM policy,
+actions are generated by solving the ODE forward in time:
+
+Z 1
+
+a1 = a0 +
+
+0
+vθ(at, s, t)dt,
+(4)
+
+using numerical ODE solvers.
+
+An FM policy is attractive for cloning multi-modal expert
+behavior, but offline cloning still lacks corrective interaction
+with the environment and generalizes poorly when demonstrations are limited or sub-optimal. Directly making the
+FM policy the online RL actor is also unattractive: each
+action requires iterative flow inference, and policy-gradient
+updates must backpropagate through this process or approximate intractable density/importance ratios. This makes the
+FM policy gradient hard to compute and costly in practice;
+Appendix C provides theoretical details.
+
+3.2. FM-Enhanced Discriminator
+
+To address these limitations, FA-OPD keeps FM as a
+training-time teacher and deploys a cheap PPO-compatible
+MLP student. Motivated by Adversarial Imitation Learning (AIL) (Ho & Ermon, 2016; Peng et al., 2018; Wang
+et al., 2024; Lai et al., 2024), which learns a discriminator to
+distinguish expert and agent behavior and provides reward
+signals for online policy update, we use an FM teacher to
+model the expert state-action joint distribution and infuse
+this distributional knowledge into an AIL reward. Specifically, we replace the traditional MLP-based discriminator
+in Eq. 5 by an FM-enhanced discriminator DFM, and update
+the discriminator via:
+
+θ
+LFM = E(s,a)∼ρE[log(1 −DFM,θ(s, a))]+
+
+min
+
+E(s,a)∼ρπ[log(DFM,θ(s, a))].
+
+Ideally, the FM-enhanced discriminator could take stateaction pair as input and output a scaler to answer the question: “how possible that this action a is sampled from
+
+expert data distribution given state s”.
+The traditional
+AIL’s discriminator adopts an MLP architecture and naively
+models the data-point-level similarity (Wang et al., 2024).
+In contrast, the FM-enhanced discriminator models the
+distribution-level similarity between the agent’s state-action
+pair and expert data distribution. In this way, the rich knowledge of FM model has been “infused” into the output of
+discriminator, which will be used to shape the reward signal:
+
+rθ(s, a) = log(DFM,θ(s, a)) −log(1 −DFM,θ(s, a)). (6)
+
+This framework fully follows the paradigm of AIL, and the
+reward function is adapted from AIRL (Fu et al., 2017),
+a popular variant of AIL, to provide a dense and guiding
+reward signal that encourages the agent’s policy to match
+the expert’s distribution during online update.
+
+OPD interpretation.
+The construction above is equivalently an on-policy distillation of the FM teacher into the
+MLP student: at each visit (s, a) ∼πϕ, the teacher returns a
+per-action score (the AIRL log-ratio computed from DFM,θ,
+Eq. 6), and the student is updated to maximize that score
+via PPO. The novelty over standard OPD lies in the teacher
+itself: instead of being a frozen pre-trained model, it is
+co-trained adversarially against the student via Eq. 5, so
+the score becomes a better-calibrated indicator of expertlikeness as training progresses (we formalize this in Appendix D).
+
+3.3. How to design DFM,θ?
+
+The design philosophy of FM-enhanced discriminator
+DFM,θ is essential in our work since it directly affects the
+quality of reward signals in terms of the expressiveness of
+expert behavior. Inspired by FPO (McAllister et al., 2025)
+which suggests that the loss value of an FM policy is a strong
+positive indicator of the similarity between one specific input and the target distribution, we adapt this insight into
+the design of DFM,θ. Specifically, the “teacher” FM model
+takes the joint (s, a) pair as input during training, modeling
+not only the action pattern but also the state distribution (the
+reason for such design will be explained in Appendix A).
+Then, the loss function is:
+
+LFM(θ) = Et∼U[0,1],(s1,a1)∼DE,(st,at)∼pt(·|(s1,a1))
+
+(7)
+
+[∥vθ((st, at), t) −ut((st, at) | (s1, a1))∥2].
+
+Intuitively, the loss value will decrease as the FM model
+gradually fits the distribution of dataset D. Therefore, we
+can use the loss value to measure the distribution-level distance between one specific data point (s′, a′) and the target
+distribution by canceling the uncertainty of the expectation
+that comes from (s1, a1) ∼D and replaces the (s1, a1) by
+(s′, a′) (McAllister et al., 2025):
+
+(5)
+
+Distθ(s′, a′) = Et∼U[0,1],(st,at)∼pt(·|(s′,a′))
+
+(8)
+
+[∥vθ((st, at), t) −ut((st, at) | (s′, a′))∥2].
+
+Meanwhile, inspired by (Lai et al., 2024) and to help the
+discriminator to discern the expert data and agent data, we
+further improve the design by conditioning the “teacher”
+FM model on an indicator variable c, which takes value
+from {0, 1} to represent whether the FM model is fitting
+expert data or agent data:
+
+Distθ(s′, a′|c) = Et∼U[0,1],(st,at)∼pt(·|(s′,a′))
+
+[∥vθ((st, at), t|c) −ut((st, at) | (s′, a′), c)∥2],
+
+where Dist(s′, a′|c = 1) represents the distance between
+(s′, a′) and expert data distribution, Dist(s′, a′|c = 0)
+
+means the distance between (s′, a′) and agent data distribution. Then, the FM-enhanced discriminator DFM,θ(s, a) is
+given by a temperature-scaled Softmax transformation:
+
+
+
+−Distθ(s, a | c=1)/τ
+
+exp
+
+
+
+−Distθ(s, a | c=1)/τ
+
+−Distθ(s, a | c=0)/τ
+
+exp
+
++ exp
+
+(10)
+The temperature τ > 0 controls the sharpness of the discriminator. The raw Dist values are not bounded inside [0, 1]:
+in our experiments they fluctuate from sub-unit values for
+well-fit expert points up to magnitudes above 1 for out-ofdistribution agent rollouts during early training, depending
+on the environment dimensionality. Without scaling, this
+would push the Softmax into hard {0, 1} regimes and destabilize the AIRL log-ratio reward (Eq. 6). We adopt a single
+fixed τ = 0.1 for all environments without per-task tuning;
+the role and chosen value are reported in Appendix E (Table 2). This formulation keeps the output normalized within
+[0, 1], makes it compatible with the traditional AIL setting
+of Eq. 5, and yields a calibrated indicator of distributionlevel similarity between (s, a) and the expert data while
+remaining aware of the agent’s data.
+
+3.4. Action Distillation
+
+The reward distillation of Sec. 3.2–3.3 supervises the student
+through a single scalar score per visit, which PPO can optimize over rollouts but can be noisy on out-of-distribution
+states where the FM-enhanced discriminator may extrapolate poorly (Fujimoto et al., 2019). We complement it with
+a second, denser form of supervision: at each state s the
+student visits during its on-policy rollouts, we let the FM
+teacher generate an expert-distributed action aG and ask the
+student to regress onto it. This is the on-policy analog of
+DAgger (Ross et al., 2011): the student is corrected at exactly the states it actually encounters, using teacher-supplied
+targets, with the key difference that our teacher is not an
+oracle expert but a flow-matching generator co-trained with
+
+the student. The combined objective is:
+
+"X
+
+#
+
+ϕ
+J (ϕ) = E(s,a)∼πϕ
+
+γkrθ(s, a)
+
+−
+
+max
+
+k
+
+|
+{z
+}
+reward distillation (Sec. 3.2)
+
+(11)
+
+h
+
+∥aπ −aG∥2i
+
+β Es∼ρπϕ, aπ∼πϕ(·|s)
+
+,
+
+aG∼Gθ(·|s,c=1)
+
+(9)
+
+|
+{z
+}
+action distillation (DAgger-style)
+
+where ρπϕ is the student’s state visitation distribution, Gθ
+is the FM generator role of the teacher (sharing parameters with the FM-enhanced discriminator), γ is the discount
+factor, and β trades off the two distillation modes. The
+student policy πϕ is a simple MLP throughout, so gradients
+of both terms flow only through an affine reparameterization (avoiding the BPTT pathology of FM-policy methods,
+Appendix C).
+
+.
+
+Why dual distillation?
+FA-OPD combines two forms of
+on-policy distillation that supervise the student on its own
+rollouts but use the shared FM teacher in different roles. In
+reward distillation (Sec. 3.2, Sec. 3.3), the teacher acts as
+an FM-enhanced scorer: it scores each visited (s, a), and
+PPO uses this score as a per-action reward. This channel
+supplies an expert-likeness objective for exploration and
+long-horizon online improvement. In action distillation,
+the same teacher acts as an FM generator: at each studentvisited state, it generates an expert-like target action, and
+the student is regressed onto it via MSE. This channel supplies dense local correction for exploitation, in the spirit of
+DAgger (Ross et al., 2011), except our teacher is a learned,
+co-trained generator rather than an oracle expert.
+
+Each mode alone has a known failure case. With reward
+only, the student can explore and optimize a learned expertlikeness objective, but the learned reward may extrapolate
+poorly if the policy drifts far from demonstration support.
+With action only, the student receives stable local corrections, but the objective becomes imitation-like and does
+not provide a scalar signal for reward-guided exploration.
+The dual objective makes the two channels regulate each
+other: reward distillation gives the student an online improvement signal, while action distillation converts the FM
+teacher’s local generative knowledge into a stabilizing exploitation signal. Both modes share a single conditional
+FM teacher, co-trained as a binary classifier between expert
+and student visits (Sec. 3.3); our ablations (Appendix F.2)
+show that neither β = 0 (reward only) nor overly large β
+(action-dominated training) matches the dual setting; the
+best β is in the middle.
+
+4. Experiments
+
+Evaluation protocol.
+Although FA-OPD is framed as
+on-policy distillation, our experiments use the standard
+learning-from-demonstrations (LfD) setup: each task gives
+a static set of expert trajectories and no true environment
+reward at training time. This setup is the same as the one in
+the imitation-learning (IL) literature, so we compare against
+the strongest IL baselines under this data condition: Diffusion Policy, Flow Matching Policy, the GAIL family, and
+DRAIL. The comparison is meaningful regardless of how
+each method frames itself internally.
+
+As illustrated in Figure 5 in Appendix, we evaluate our
+method across six environments spanning navigation, locomotion, and manipulation. Each single experiment is
+repeated for 4 random seeds. Appendix E shows the hardware setup and more details. Our experiments aim to answer
+four research questions (RQs):
+
+• [RQ 1.] How efficient is FA-OPD in terms of the
+convergence speed to learn a high-performing policy?
+
+• [RQ 2.] Does FA-OPD really helps the learned policy
+to generalize to unseen states better?
+
+• [RQ 3.] Could FA-OPD show stronger robustness
+against sub-optimal demonstrations?
+
+• [RQ 4.] Why not simply integrate FM into online RL
+to address the limitation of FM policies?
+
+4.1. [RQ 1.] Learning Efficiency Study
+
+First, we evaluate the efficiency and effectiveness with
+which FA-OPD learns to perform the task from expert
+demonstrations.
+For tasks with a binary success indicator—including Ant-goal, Hand-rotate, Fetch-pick, and
+Maze2d—we report the training curve of success rate (yaxis, range 0–1) against training steps (x-axis). For tasks
+without a binary outcome measure, namely Hopper and
+Walker2d, we report the average return (y-axis, range 0
+to + inf) over training steps. To assess the learning efficiency of FA-OPD, we compare it with two categories of
+baselines: (1) Supervised Behavioral Cloning methods: Diffusion Policy (DP) (Chi et al., 2024) and Flow-Matching
+Policy (FP) (Zhang et al., 2025a); and (2) Inverse Reinforcement Learning (IRL) methods: GAIL (Ho & Ermon,
+2016), VAIL (Peng et al., 2018), WAIL (Xiao et al., 2019),
+AIRL (Fu et al., 2017), and DRAIL (Lai et al., 2024). Note
+that methods in category (1) do not involve online policy
+updates, so their performance curves appear as horizontal
+lines. This comparison helps illustrate how FA-OPD addresses key limitations of FP (as well as DP). Comparisons
+with category (2) demonstrate the advantages of FA-OPD
+within the IRL paradigm. Please refer to Appendix G and
+
+G.1 for the technical details of baselines, the discussion
+about the difference between FA-OPD and DRAIL.
+
+As shown in Figure 2, FA-OPD achieves the best final performance across all six environments except Ant-goal and
+reaches near-100% success in Hand-rotate and Fetch-pick.
+Compared to other IRL algorithms, FA-OPD converges
+faster and attains better ultimate performance in Hand-rotate,
+Fetch-pick, and Walker2d, owing to its strong capacity to
+model complex expert distributions and maintain stable policy improvement during online updates. In the remaining
+three environments, it still outperforms other IRL methods
+by a smaller margin while exhibiting lower variance, indicating higher stability. Relative to supervised behavioral
+cloning methods (DP/FP), FA-OPD substantially surpasses
+them in all environments except Ant-goal, highlighting a
+fundamental limitation of Flow Matching Policy and Diffusion Policy—the lack of active exploration. FA-OPD
+addresses this through online reinforcement learning and a
+balanced exploration–exploitation strategy, enabling robust
+handling of unseen states. In Ant-goal, FA-OPD performs
+similarly to DP and FP because the task’s simple path to the
+goal is fully covered by the expert data, making extensive
+exploration unnecessary. The quantitative results of this
+study is provided in Table 3 at Appendix F.1.
+
+4.2. [RQ 2.] Generalization Study
+
+To assess FA-OPD’s ability to generalize to unseen states,
+we conducted a generalization study on Manipulation tasks
+(Figure 3 and Figure 7 in Appendix). Specifically, we
+introduced varying levels of noise to the initial and goal
+states in the Hand-rotate and Fetch-pick environment, testing whether the learned policies of FA-OPD and baseline
+methods could adapt to new trajectories under perturbed conditions. Noise scales included 1× (original expert setting),
+1.25×, 1.5×, 1.75×, 2.00×, and 2.25×, where 1.25× denotes
+noise 1.25 times greater than that used during expert data
+collection. As shown in Figure 7, all methods exhibit performance degradation in Hand-rotate as noise increases, yet
+FA-OPD consistently outperforms the baselines across all
+noise levels. Specifically, FA-OPD maintains a success rate
+above 0.95 up to 1.5× noise, while the performance of DP
+and FP declines more sharply, dropping from 0.91 to nearly
+0.82. This underscores the importance of online environmental interaction—even for policies capable of modeling
+complex action distributions. On the other hand, GAIL
+shows significant performance degradation (from around
+0.91 to nearly 0.5) with only slight additional noise, and
+WAIL fails extensively under higher noise conditions. The
+limited generalization ability of GAIL and WAIL highlights
+the key role that FM played in capturing the multi-modal
+state-action distribution to handle diverse scenarios.
+
+Figure 3 shows the final performance of each method af-
+
+Ant-goal
+
+Hand-rotate
+
+Fetch-pick
+
+1.00
+
+1.00
+
+1.00
+
+Success Rate
+
+Success Rate
+
+Success Rate
+
+0.75
+
+0.75
+
+0.75
+
+0.50
+
+0.50
+
+0.50
+
+0.25
+
+0.25
+
+0.25
+
+0.00
+
+0.00
+
+0.00
+
+0
+1
+2
+3
+4
+5
+Step (M)
+
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+Step (M)
+
+0
+2
+4
+6
+8
+10
+Step (M)
+
+Hopper
+
+Maze2d
+
+Walker2d
+
+1.00
+
+4000
+
+Average Return
+
+Average Return
+
+3000
+
+Success Rate
+
+0.75
+
+3000
+
+0.50
+
+1000
+
+0.25
+
+1000
+
+0
+
+0
+
+0.00
+
+0
+5
+10
+15
+20
+25
+Step (M)
+
+0
+1
+2
+3
+4
+5
+Step (M)
+
+0
+1
+2
+3
+4
+5
+6
+7
+8
+Step (M)
+
+DRAIL
+GAIL
+WAIL
+VAIL
+AIRL
+DP
+FP
+FA-OPD (Ours)
+
+Figure 2. Learning curve of FA-OPD and baselines across 6 environments.
+
+ter 107 training steps in the Fetch-pick environment, with
+varying noise levels defined similarly as in Hand-rotate. We
+observe similar but more contrasting and compelling results:
+FA-OPD suffers from minimal and negligible performance
+degradation as noise levels increase. For baselines, static
+methods like FP and DP steadily suffer from performance
+drops due to the lack of generalization in behavior cloning.
+Notably, a large proportion of baselines fail to learn any
+patterns from demonstrations (i.e., achieve 0 success rate)
+as noise levels increase, such as GAIL, WAIL, and AIRL.
+The most competitive baselines in this environment, namely
+DRAIL and VAIL, can roughly maintain their performance
+when noise levels are not large (i.e., from 1.00 to 1.25), but
+suffer from drastic drops when noise levels further increase.
+Overall, FA-OPD demonstrates much stronger generalization to unseen states compared to all baselines in Fetch-pick,
+due to its policy expressiveness during training and the
+combination of reward and action distillation under online
+interaction. To further justify our claim, we also conducted
+the generalization study in Navigation and Locomotion
+tasks in Appendix F.3.
+
+As we previously explained, FA-OPD overcomes the limitation of lack-of-online-exploration inherent in traditional
+flow-matching and diffusion policies, which becomes catastrophic when expert demonstrations are sub-optimal. This
+section validates that claim by evaluating the robustness
+of FA-OPD, FP, and DP to sub-optimal expert data in the
+Walker2d environment. Specifically, we trained each algorithm using expert demonstrations with varying levels of
+episode return and compared the converged performance
+of the learned policies. As shown in Table 1, when expert
+returns are extremely low (ID: 1), DP slightly outperforms
+both FP and FA-OPD. This is expected and exposes a known
+boundary of any IRL method that learns its reward purely
+from expert data: with near-novice demonstrations (Expert Return ≈265), the FM discriminator cannot recover
+a meaningful density-ratio signal, and the resulting reward
+is essentially uninformative for online exploration. The
+diffusion / flow behavioral cloning baselines fare slightly
+better here only because they directly imitate the dataset,
+regardless of its quality. As soon as the expert exceeds this
+novice threshold (ID ≥2), the situation reverses sharply
+and FA-OPD takes a substantial lead. However, once the
+expert performance exceeds a novice level (i.e., achieves relatively higher returns), FA-OPD significantly surpasses both
+DP and FP (IDs: 2–5), and even achieves beyond-expert
+performance in some cases (IDs: 2–3). These results demonstrate the robustness of FA-OPD to sub-optimal expert data.
+In contrast, FP and DP, which lack online interaction, are
+prone to overfitting to the expert data. This is particularly
+detrimental when the data quality is poor. FA-OPD remains
+robust under the same conditions because the expert data
+only indirectly guides online exploration and policy updates
+through the reward signal: it influences the “teacher” FM
+model without directly constraining the agent’s simple MLP
+policy.
+
+4.3. [RQ 3.] Robustness Study
+
+Table 1. Robustness in Walker2d: We compare Diffusion Policy
+(DP), Flow-Matching Policy (FP), and our FA-OPD with suboptimal experts, reporting average return (± std. over four seeds),
+with the best result highlighted in bold. The higher the ID values,
+the more optimal the expert data.
+
+ID
+Expert Return
+DP
+FP
+
+1
+265.36
+247.24 (±19.3)
+218.33 (±20.2)
+99.05 (±5.1)
+2
+1965.58
+1270.25 (±143.7)
+1342.47 (±168.1)
+2093.14 (±311.7)
+3
+2662.14
+1710.47 (±154.5)
+1578.91 (±175.6)
+2618.49 (±356.9)
+4
+4653.69
+1814.64 (±150.1)
+1746.66 (±173.3)
+4061.33 (±421.1)
+5
+5357.37
+2091.17 (±168.6)
+2014.28 (±199.7)
+4287.24 (±434.4)
+
+4.4. [RQ 4.] Case Study: FM policy with online RL
+
+Given the poor robustness of FM policies in offline settings
+with sub-optimal expert data, a natural question is whether
+we can instead update an FM policy online with policy gradients. While theoretically feasible, this introduces substantial
+instability and extra computational overhead (see Appendix
+C). We empirically validate this in Maze2d by comparing
+FA-OPD’s training curves and wall-clock time (Figure 4)
+against two naive baselines we proposed and one existing
+work that all couple online RL with an FM policy: FM-A2C
+(baseline), which updates the FM policy via an actor-critic
+framework using reparameterization without explicit density evaluation; FM-PPO (baseline), which applies Proximal
+Policy Optimization with reparameterization and requires
+explicit density computation for importance sampling; and
+FPO (McAllister et al., 2025), which uses the FM loss to
+approximate a proxy importance ratio and then performs a
+standard PPO update.
+
+As shown in Figure 4a, three alternative ways for online
+updating FM policies via policy gradient fail to learn a feasible policy. Among these, FM-PPO appears to be the most
+promising one, reaching a peak success rate of near 0.33,
+but rapidly declines due to instability caused by backpropagation through time (BPTT). In contrast, FA-OPD avoids
+the instability of FM policy’s gradient computation by infusing knowledge from a “teacher” FM model into a student
+policy. This policy can be updated stably using standard
+policy gradient methods, thereby achieving consistent and
+superior performance. Figure 4b compares the training time
+(for 8192 training epoches) and inference time (over 40k
+transition steps) of each algorithm. In terms of training cost,
+both FM-PPO and FPO are considerably more costly: FM-
+PPO requires Hutchinson trace estimation (Lipman et al.,
+2022) to approximate probability densities, while FPO must
+compute FM losses for both old and new policies to estimate
+importance sampling ratios for each sample—both of which
+are computationally intensive. In contrast, FA-OPD is significantly more efficient due to its architectural design that
+minimizes overhead. During inference, FM-PPO, FM-A2C
+and FPO have similarly high time cost since they use FM
+
+1.0
+
+Average Suc. Rate
+
+0.8
+
+0.6
+
+0.4
+
+0.2
+
+0.0
+
+1.0
+1.25
+1.5
+1.75
+2.0
+2.25
+Noisy level
+
+DRAIL
+GAIL
+WAIL
+VAIL
+AIRL
+DP
+FP
+
+Figure 3. Performance of all methods in Fetch-pick environment
+
+across 6 noisy-levels.
+
+policies with the same architecture. In contrast, FA-OPD has
+significantly lower time cost. The key reason is that the other
+three methods adopt FM policy that requires multi-step numerical integration for action generation, while FA-OPD’s
+behavioral policy is a simple MLP-based policy which is as
+capable as the FM policy in terms of performance.
+
+Notably, since FPO assumes the RL setting, namely we
+have access to the true reward of environment, we conduct
+the experiments of these three baselines (FPO, FM-A2C
+and FM-PPO) with access to true reward. Although FA-
+OPD follows the IRL setting without access to the true
+reward, the comparison is still meaningful because all four
+methods perform online policy improvement driven by a
+reward signal. For fair comparison, we conducted additional
+experiments with the unified learned reward in Appendix
+F.4.
+
+5. Related Work
+
+Diffusion policy (Ankile et al., 2024; Chi et al., 2024; Pearce
+et al., 2023; Reuss et al., 2023; Sridhar et al., 2023; Ze et al.,
+2024) pioneers the use of modern generative models for
+policy representation, advancing the ability to capture complex action distributions beyond Gaussian approximations.
+Following the success of diffusion models, Flow Matching
+(FM) offers a promising alternative that enables efficient
+training, fast sampling, and improved generalization compared to diffusion models (Lipman et al., 2023; Zheng et al.,
+2023), and has gained popularity in robot learning (Braun
+et al., 2024; Zhang & Gienger, 2025), image generation
+(Lipman et al., 2023; Esser et al., 2024), and video synthesis
+(Kong et al., 2025; Wan et al., 2025a).
+
+However, traditional diffusion or FM policies are typically
+designed for offline settings to clone expert data through
+supervised learning. Recently, several works attempted to
+adapt diffusion policies to reinforcement learning beyond
+mere behavioral cloning. For example, DQL (Wang et al.,
+2023) and IDQL (Hansen-Estruch et al., 2023) employ diffusion models to represent the policy network and use an actorcritic architecture (Konda & Tsitsiklis, 1999) to perform
+policy-gradient optimization. Nevertheless, these methods
+suffer from extreme instability during policy gradient computation due to the long-chain structure of the diffusion
+policy. FQL (Park et al., 2025) follows a similar approach
+but uses an FM policy and infuses knowledge from a full
+FM model into a simpler one to improve stability. However,
+these methods are designed only for offline settings and lack
+support for exploration in online environments.
+
+To adapt the strong distribution-matching capability of diffusion or FM policies to online settings, DIPO (Yang et al.,
+2023) introduces action gradients to directly update action
+batches based on the Q-function and re-fits the distribution
+
+Training Time per Algorithm (8192 epoches)
+
+Figure 4. Comparison of four algorithms for online updating FM policies. The left figure (a) shows the training curve of four algorithms
+
+in Maze2d, and the right figure (b) compares the computational overhead (time cost) of four algorithms.
+
+Maze2d
+
+1.0
+
+FM-A2C
+
+78.08
+
+0.8
+
+FM-PPO
+
+Training time (s)
+
+60
+
+FPO
+
+Success Rate
+
+0.6
+
+40
+
+0.4
+
+20
+
+0.2
+
+0
+
+0.0
+
+FM-PPO
+
+0
+1
+2
+3
+4
+5
+Step
+1e6
+
+(a) Training curve
+
+of new action batches, but is limited to purely value-based
+reinforcement learning. Alternatively, QSM (Psenka et al.,
+2025) and DPPO (Ren et al., 2024) use policy gradients to
+fine-tune pre-trained diffusion policies in online environments. Similar to DPPO, ReinFlow (Zhang et al., 2025b)
+pre-trains a flow-matching policy and fine-tunes it in online
+environments. Recent work further studies latent-space optimization or spatially aware RL adaptation for diffusion/FM
+policies (Zhang et al., 2026; Pan et al., 2026). Flow-GRPO
+(Liu et al., 2025) and ORW-CFM-W2 (Fan et al., 2025) also
+use RL to fine-tune flow matching models, but with a focus on vision-based tasks rather than policy modeling. Our
+method eliminates the need for post-training fine-tuning and
+enables learning a policy from scratch that benefits from
+the distribution-matching capability and efficiency of Flow
+Matching Model.
+
+Similar to ours, many IRL methods learn a reward to guide
+online exploration. The most established is the GAIL family (Ho & Ermon, 2016)—including GAIL-GP, VAIL, and
+WAIL (Peng et al., 2018; Xiao et al., 2019)—which pioneered adversarial imitation learning; related AIL formulations have also been used for sparse and noisy sequential
+data (Wan et al., 2025b). However, GAIL-style methods
+typically use simple discriminators that do not explicitly
+model distributions, often yielding imprecise rewards for
+behaviors close to expert demonstrations. To address this,
+DiffAIL (Wang et al., 2024) and DRAIL (Lai et al., 2024)
+adopt diffusion-based discriminators to improve distribution
+matching capabilities. Despite better discrimination, they
+are computationally inefficient and tend to poorly calibrate
+rewards on out-of-distribution (OOD) state-action pairs. FA-
+OPD overcomes these issues by using an optimal-transport
+Flow Matching discriminator that is significantly more efficient and robust.
+
+On-policy distillation.
+A related line of work uses onpolicy distillation to train a student model on its own rollouts under supervision from a teacher (Agarwal et al., 2023;
+2024). These methods have been behind much of the recent
+progress in LLM post-training, and they assume a strong,
+
+Inference Time per Algorithm (40k steps)
+
+552.47
+549.42
+550.47
+
+500
+
+66.28
+
+Inference time (s)
+
+400
+
+300
+
+200
+
+100
+
+7.63
+
+6.02
+
+36.56
+
+0
+
+FM-PPO
+
+FM-IRL
+
+FM-IRL
+
+FPO
+
+FPO
+
+FM-A2C
+
+FM-A2C
+
+(b) Training and Inference time
+
+fixed pre-trained teacher (a larger LLM, a value model, or
+a fitted reward model). The OPD literature splits into two
+supervision modes: reward-based, where the teacher’s score
+becomes a per-action RL reward, and target-based, where
+the teacher’s output becomes a direct regression target. DAgger (Ross et al., 2011) is the canonical example of the targetbased mode in control. FA-OPD combines both modes
+under a single co-trained teacher (Sec. 3.1). The teacher is
+learned from demonstrations rather than pre-trained, which
+our experiments show is important: a frozen pre-trained
+teacher gives uncalibrated scores on the student’s changing
+on-policy distribution, while a co-trained teacher stays sharp
+at the expert/student boundary throughout learning.
+
+Table 7 in Appendix H summarizes the properties of existing
+works.
+
+6. Conclusion
+
+In this work, we identify the key limitations of behaviorcloning-based FM policies, and the key challenges of applying FM policies in online reinforcement learning. Then,
+we propose a novel framework, Flow Adversarial On-
+Policy Distillation (FA-OPD), that enables effective online policy updates using expert demonstrations while enabling the policy to benefit from the strength of FM. Extensive experiments across robot navigation, manipulation,
+and locomotion tasks validate the effectiveness, generalizability, robustness, and efficiency of the proposed approach. The source code of this project is provided at
+[ANONYMIZED_URL]
+
+## Technical Appendix (Sanitized Proofs & Extended Results)
+E.1. Algorithmic Details
+
+E.1.1. CHOICE OF CONDITIONAL PROBABILITY PATHS IN FM
+
+We model the joint vector x = (s, a) and condition the model on c ∈{0, 1} (e.g., c=1 for expert data, c=0 for agent
+data). For the conditional probability path, we use a simple straight-line (i.e. Optimal Transport path (Lipman et al., 2022))
+conditional path between a noise start point and a target joint sample:
+
+x0 ∼N(0, I),
+xt = (1 −t) x0 + t x1,
+t ∈[0, 1],
+x1 = (s1, a1).
+(28)
+
+Under this path, the target velocity is time-constant:
+
+ut(xt | x1, c) = x1 −x0,
+(29)
+
+while the model predicts vθ(xt, t | c). The corresponding Flow Matching loss is:
+
+∥vθ(xt, t | c) −(x1 −x0)∥2 ,
+xt = (1 −t)x0 + tx1.
+(30)
+
+LFM(θ) = E(x1,c)∼D, x0∼N(0,I)
+
+t∼U[0,1]
+
+Optimal Transport paths offer key advantages in probability path construction. First, OT paths form the shortest geodesic
+connections between distributions, mathematically achieved by minimizing the transport cost. This shortest-path property
+yields two central benefits: it significantly improves training efficiency, as straighter trajectories result in lower variance and
+faster convergence; and it enhances sample quality by better preserving structural features of the target distribution.
+
+E.1.2. COMPUTATION OF DIST IN THE FM-ENHANCED DISCRIMINATOR
+
+We use the FM model over the joint input x = (s, a) and condition on c ∈{0, 1} (expert: c=1, agent: c=0). Given a target
+pair x1 = (s, a), we sample a noise start x0 ∼N(0, I) and define the straight-line conditional path
+
+xt = (1 −t) x0 + t x1,
+t ∈[0, 1],
+(31)
+
+with target velocity
+
+ut(xt | x1, c) = x1 −x0.
+(32)
+
+The FM distance (our “loss”) at (s, a) under condition c is the expectation of the per-sample discrepancy:
+
+i
+
+h
+
+ vθ(xt, t | c) −(x1 −x0)
+
+2
+
+Distθ(s, a | c) = E t∼U[0,1], x0∼N(0,I)
+
+,
+xt = (1 −t)x0 + tx1.
+(33)
+
+2
+
+Monte Carlo estimation.
+We approximate the expectation by Monte Carlo. With S samples {(ti, x(i)
+
+0 )}S
+i=1,
+
+S
+X
+
+d
+Distθ(s, a | c) = 1
+
+2
+
+vθ
+
+0
+
+
+x(i)
+
+x1 −x(i)
+
+2,
+x(i)
+
+t
+= (1 −ti) x(i)
+
+
+
+t , ti | c
+
+−
+
+0 + ti x1.
+(34)
+
+S
+
+i=1
+
+In practice we use stratified time sampling ti ∈[0, 1] with small jitter and vectorize all S samples across the batch for
+efficiency. For the discriminator branch during training, we also support the S=1 single-sample variant (one t and one x0
+per (s, a)) for speed, which is an unbiased estimator of the expectation.
+
+From Dist to reward.
+Given the label-conditioned distances, we form the FM-enhanced discriminator via a temperaturescaled Softmax over negative distances (consistent with Eq. 10):
+
+
+
+−d
+Distθ(s, a | c=1)/τ
+
+DFM,θ(s, a) =
+exp
+
+,
+(35)
+
+
+
+−d
+Distθ(s, a | c=1)/τ
+
+−d
+Distθ(s, a | c=0)/τ
+
+exp
+
++ exp
+
+and compute the reward with the standard AIL/AIRL transform
+
+1 −DFM,θ(s, a)
+
+
+rθ(s, a) = log DFM,θ(s, a) −log
+
+.
+(36)
+
+Thus, smaller FM loss implies smaller Dist, larger DFM, and a higher reward.
+
+Role of the temperature τ and typical Dist ranges.
+Because Distθ(s, a | c) is a (scaled) negative ELBO (Appendix D,
+Proposition D.1), its scale is determined by the joint dimensionality dim(s) + dim(a) and the noise scale used in the OT
+path, and is therefore environment-dependent. Empirically in our six benchmarks, expert points yield Dist ∈[10−1, 1] once
+the FM model has converged, while early-training agent rollouts produce Dist ≳1 and occasionally an order of magnitude
+larger. A unit-temperature Softmax over such raw distances saturates to a hard {0, 1} classifier on most (s, a) pairs, which
+collapses the AIRL log-ratio reward to a flat ±∞signal and destabilizes PPO updates. Introducing τ in Eq. 10 keeps the
+operating point of the Softmax in its informative regime regardless of the absolute distance scale, which we found removed
+the need for per-task tuning: a single τ = 0.1 generalizes across all six environments. The value is reported in Table 2.
+
+E.1.3. IMPLEMENTATION PHILOSOPHY OF FA-OPD
+
+A notable strength of FA-OPD is its algorithmic simplicity: the FM teacher changes the discriminator internals, but the
+deployed actor remains a standard Gaussian MLP optimized by PPO. Practitioners only need to implement DFM,θ while
+keeping interface compatibility with GAIL’s discriminator API. The rest of the training pipeline (policy optimization, replay
+buffer management, and adversarial updates) is the same as vanilla GAIL.
+
+When the action-distillation weight β = 0, the student strictly follows the standard PPO paradigm: a value/advantage
+function on the learned reward and a Gaussian MLP actor trained with the clipped PPO objective. When β̸ = 0, we only add
+a single MSE term against teacher-generated targets, so the student can still be built on stock PPO with a modified reward
+and an action-distillation module.
+
+These strengths collectively make FA-OPD accessible and easy to implement.
+
+E.1.4. POLICY ARCHITECTURE DETAILS
+
+For all methods that use MLP policy architecture, we adopts a diagonal Gaussian policy: the policy is a diagonal Gaussian
+with a state-dependent learnable mean µ and single learnable log-std vector Σ of size action dim. Σ is a global stateindependent parameter, initialized to zeros (so std=exp(0)=1), broadcast across the batch, and optimized jointly with the
+actor via the PPO objective; it receives gradients from both the policy log-likelihood term and the entropy bonus in standard
+PPO paradigm. It is not a fixed constant and not state-dependent. Using a single global learnable log-std vector for PPO’s
+diagonal Gaussian policy improves stability and simplicity: it decouples exploration scale from state, reducing gradient
+variance, typically yielding more stable, reproducible training and smoother convergence under PPO’s clipped objective
+compared to state-dependent variance heads.
+
+E.2. Experimental Details
+
+To ensure fair comparison, we adopt a practical two-tier strategy for hyperparameter configuration. For shared components,
+like policy and critic networks, learning rates, batch sizes, and discount factors, all methods use identical settings. This
+ensures that performance differences reflect genuine algorithmic improvements rather than implementation advantages.
+For FA-OPD’s unique components (FM-enhanced discriminator), we deliberately choose one straightforward set of
+hyperparameters and fix them across all tasks without per-task tuning. This prioritizes demonstrating robustness and
+generality of the experiment results.
+
+E.2.1. HYPERPARAMETERS DETAILS OF FA-OPD
+
+We summarize the hyperparameters used by FA-OPD in Table 2. They cover the FM-enhanced discriminator, the FM vector
+field, distance-based reward, and training logistics.
+

@@ -1,0 +1,1319 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+While on-policy distillation offers dense supervision for training small reasoning models, its
+optimization dynamics in the multimodal domain
+remain under-explored. In this work, we challenge the standard monolithic view of Vision-
+Language Model (VLM) distillation by mathematically decomposing the loss into two distinct components: the language prior and visual grounding. Our analysis uncovers that gradient vectors
+for these components are nearly orthogonal, indicating that the objective of aligning with the
+teacher’s language distribution is geometrically
+independent from the objective of matching its
+visual perception. Consequently, standard optimization passively follows a suboptimal compromise trajectory that implicitly balances the
+two objectives. Hypothesizing that visual grounding constitutes the primary bottleneck for visionlanguage reasoning, we introduce Visual Gradient Steering (VGS), a method that dynamically
+reorients the update vector to prioritize the visual
+subspace. Experimental results on multiple distillation settings and complex multimodal benchmarks demonstrate that VGS significantly outperforms the standard monolithic formulation of
+on-policy distillation, achieving superior grounding with minimal training overhead. The code is
+publicly accessible at [ANONYMIZED_URL] OPD.
+
+## Main Body
+1. Introduction
+
+The recent surge in reasoning models has demonstrated that
+scaling inference-time compute by enabling models to gen-
+
+Figure 1. Visual Gradient Steering (VGS) outperforms stan-
+
+dard monolithic distillation. We compare the reasoning performance of student models distilled from a 8B teacher. VGS
+(purple) consistently surpasses the standard baseline (green) across
+diverse multimodal benchmarks for both (a) 2B and (b) 4B students, demonstrating superior visual grounding.
+
+erate intermediate reasoning steps can dramatically enhance
+problem-solving capabilities (Comanici et al., 2025; Yang
+et al., 2025; Team, 2025). To train these reasoning models,
+Reinforcement Learning with Verifiable Rewards (RLVR)
+has emerged as the standard for domains like mathematics
+and coding where ground truth is easily verifiable (Yang
+et al., 2024; Guo et al., 2025; Shao et al., 2024; Yoon et al.,
+2025a; 2026). However, for smaller models, RLVR encounters a cold start problem. Sparse, outcome-based rewards
+fail to provide sufficient signal for models that initially lack
+robust reasoning policies.
+
+On-Policy Distillation (Agarwal et al., 2024; Xi et al., 2024;
+Deng et al., 2025) offers a superior alternative. Unlike
+RLVR which relies on delayed outcome feedback, on-policy
+distillation leverages a stronger teacher model to provide
+dense, token-level supervision on the student’s own rollouts. This overcomes the reward sparsity problem while
+still allowing the student to learn error recovery and reasoning coherence, akin to a chess coach critiquing every move
+rather than just the final result.
+
+Despite its success in text-only domains, on-policy distillation remains under-explored in Vision-Language Models (VLMs). For instance, recent models such as Qwen3-
+VL (Bai et al., 2025) explicitly restrict distillation to text-
+
+Figure 2. Overview of Visual Gradient Steering (VGS). (Left) Given a multimodal query (Image I and Prompt x), we sample a rollout
+
+τ from the student policy and compute log-probabilities from both the student and teacher models under multimodal (I, x) and unimodal
+(x, text-only) contexts. (Middle) We decompose the standard monolithic objective into two distinct components: a Language Prior
+(LLang) that matches the teacher’s text-only distribution, and a Visual Grounding objective (LVis) that targets a constructed distribution
+q∗
+
+T isolating the teacher’s visual information gain. (Right) Our geometric analysis reveals that standard distillation (LStandard) acts as a
+passive compromise between these often orthogonal objectives. VGS explicitly steers the gradient update toward the visual subspace
+(LVis), prioritizing perceptual fidelity over generic language modeling.
+
+only data to fine-tune the LLM backbone, neglecting visual
+grounding alignment.
+
+We find that a direct extension of standard on-policy distillation to the multimodal domain typically defaults to optimizing a single, monolithic objective. In this work, we
+challenge this formulation by mathematically decomposing
+the loss into distinct Language Prior and Visual Grounding components, uncovering a fundamental tension between
+them (Figure 2). Through gradient analysis, we identify a
+geometric pathology where the gradient vectors for these
+components are frequently orthogonal. This indicates that
+the objective of aligning with the teacher’s language distribution is geometrically independent from the objective
+of matching its visual perception. Consequently, standard
+distillation naively sums these gradients and passively follows a suboptimal compromise trajectory that fails to strictly
+enforce perceptual fidelity.
+
+Hypothesizing that visual grounding constitutes the primary
+bottleneck for vision-language reasoning, we introduce Visual Gradient Steering (VGS). This gradient update rule
+explicitly prioritizes the visual subspace by dynamically reorienting the optimization trajectory to maximize the alignment with the teacher’s visual information gain. By ensuring
+that the model concentrates its update budget on resolving
+perceptual ambiguities rather than generic language modeling, VGS achieves superior alignment performance (Figure
+1). In summary, our key contributions are:
+
+• Geometric Analysis of VLM Distillation. We provide
+the first gradient-level analysis of on-policy distillation in
+VLMs, revealing the orthogonality between language and
+vision gradients and identifying the suboptimal ”compromise trajectory” of standard monolithic formulations.
+
+• Visual Gradient Steering (VGS). We propose a novel optimization objective that separates visual and language su-
+
+pervision, steering the gradient update to strictly enforce
+visual grounding without degrading linguistic fluency.
+
+• Superior Reasoning Alignment. We show that VGS
+significantly outperforms the standard monolithic formulation of on-policy distillation on complex multimodal
+reasoning benchmarks, with minimal training overhead.
+
+2. Background and Problem Formulation
+
+2.1. Distillation for Autoregressive Reasoning
+
+In reasoning tasks, given a query x, the model generates a multi-step reasoning trajectory τ. Formally, τ =
+(h1, . . . , hT , ˆy) consists of a sequence of intermediate
+
+reasoning steps {hk}T
+
+k=1, commonly termed a Chain-of-
+Thought (CoT), followed by a final predicted answer ˆy.
+
+In the context of distillation, we optimize a student model
+pθ
+
+S to match a fixed teacher model qT using dense, tokenlevel supervision. We quantify the discrepancy between the
+teacher and student for a trajectory τ using the sequencelevel Kullback-Leibler (KL) divergence, defined as the average token-level Forward KL divergence across the sequence:
+
+|τ|
+X
+
+ℓForward(τ) ≜1
+
+qT(· | τ<t, x) ∥pθ
+
+
+
+S(· | τ<t, x)
+
+DKL
+
+.
+
+|τ|
+
+t=1
+
+The notations qT (· | τ<t, x) and pθ
+
+S(· | τ<t, x) denote the
+full categorical distributions over the vocabulary V at step
+t for the teacher and student, respectively.
+
+Standard Sequence-Level Knowledge Distillation (SeqKD)
+(Kim & Rush, 2016; Taori et al., 2023), often referred to as
+Off-Policy Distillation, minimizes the Forward KL Divergence. This objective computes the expected sequence divergence over trajectories sampled strictly from the teacher:
+
+LOff-Policy =
+E
+τ∼qT [ℓForward(τ)] .
+(1)
+
+While effective for initialization, Forward KL is modecovering, where it forces the student to assign probability mass to all modes of the teacher’s distribution. For
+reasoning tasks, this is often suboptimal, since if the student lacks the capacity to model the full complexity of the
+teacher, it forces the student to bridge distinct modes with
+low-probability transitions, leading to hallucinations and implausible reasoning chains (Gu et al., 2024; Agarwal et al.,
+2024). Furthermore, this off-policy approach suffers from
+exposure bias: the student is never trained to recover from
+its own autoregressive errors.
+
+To address these limitations, recent works (Agarwal et al.,
+2024; Gu et al., 2024) advocate for On-Policy Distillation via the Reverse KL Divergence. We first define the
+trajectory-wise Reverse KL for a trajectory τ as:
+
+|τ|
+X
+
+ℓReverse(τ) ≜1
+
+pθ
+
+S(· | τ<t, x) ∥qT(· | τ<t, x)
+
+DKL
+
+|τ|
+
+t=1
+
+This approach minimizes the expected sequence-level divergence over trajectories sampled from the student:
+
+LOn-Policy =
+E
+
+[ℓReverse(τ)] .
+(2)
+
+S
+
+This formulation offers two primary benefits. First, Reverse
+KL is mode-seeking; it penalizes the student for generating
+samples unlikely under the teacher (qT ≈0), prioritizing
+high-confidence reasoning paths over broad coverage (Gu
+et al., 2024; Agarwal et al., 2024). Second, by sampling
+τ ∼pθ
+
+S, the student learns from its own rollouts (on-policy),
+effectively closing the training-inference gap.
+
+2.2. The Standard Monolithic Multimodal Objective
+
+In the Vision-Language domain, we extend this on-policy
+formulation to include visual context. Given an input image
+I and text prompt x, we define the monolithic trajectorywise divergence for a trajectory τ as:
+
+|τ|
+X
+
+ℓStandard(τ) ≜1
+
+pθ
+
+S(· | τ<t, I, x) ∥qT(· | τ<t, I, x)
+
+DKL
+
+|τ|
+
+t=1
+
+(3)
+Standard approaches optimize the expectation of this quantity over trajectories sampled from the student:
+
+LStandard =
+E
+
+[ℓStandard(τ)] .
+(4)
+
+However, as we demonstrate next, this treats the learning signal as a unified whole, obscuring the distinct contributions
+of Language Prior Matching and Visual Grounding.
+
+3. Revisiting On-Policy Distillation in
+Vision-Language
+
+3.1. Decomposing the Monolithic Objective
+
+By applying Bayes’ Rule, we can factorize the conditional
+probability of any multimodal generator p to isolate the
+underlying components of the objective. The log-likelihood
+decomposes into a language prior, a visual likelihood, and a
+sequence-independent constant:
+
+log p(τ | I, x) = log p(τ | x)
+|
+{z
+}
+Language Prior
+
++ log p(I | τ, x)
+|
+{z
+}
+Visual Likelihood
+
+−log p(I | x).
+
+(5)
+Applying this identity to both the student pθ
+
+S and teacher
+qT reveals that the standard monolithic objective implicitly
+combines two distinct goals: matching the Language Prior
+(reasoning style) and matching the Visual Likelihood (perceptual grounding). Note that the evidence term log p(I | x)
+is constant with respect to the generated sequence τ and acts
+solely as a normalizing factor.
+
+
+
+.
+
+I. Language Prior Matching (LLang).
+This objective
+aligns the student’s unimodal distribution pθ
+
+S(· | x) with
+the teacher’s qT (· | x), ensuring that the base reasoning
+style is transferred independent of visual context I. We first
+define the trajectory-wise language divergence:
+
+|τ|
+X
+
+ℓLang(τ) ≜1
+
+pθ
+
+
+
+S(· | τ<t, x) ∥qT(· | τ<t, x)
+
+DKL
+
+. (6)
+
+|τ|
+
+t=1
+
+We minimize the expectation of this divergence. Crucially,
+while we compute gradients on the unimodal distributions,
+we sample trajectories τ from the full multimodal policy
+pθ
+
+S(· | I, x) to maintain on-policy alignment with the student’s actual generation distribution:
+
+LLang =
+E
+
+[ℓLang(τ)] .
+(7)
+
+II. Visual Grounding Matching (LVis).
+This objective
+isolates the Visual Likelihood term identified in Eq. 5. This
+term, log p(I | τ, x), represents the model’s perceptual
+sensitivity, quantifying how well the generated reasoning
+causally explains the visual input. Although explicit computation of the likelihood is intractable in autoregressive models, Bayes’ Rule reveals that it differs from the computable
+Visual Information Gain—the log-ratio of the posterior to
+the prior—only by a sequence-independent constant:
+
+
+
+.
+
+log p(I | τ, x) = [log p(τ | I, x) −log p(τ | x)]
+|
+{z
+}
+Visual Information Gain
+
++ log p(I | x).
+
+(8)
+Since the evidence term log p(I | x) depends only on the image and is constant with respect to the trajectory τ, matching
+the teacher’s information gain is mathematically equivalent
+to aligning the student’s visual perception.
+
+Figure 3. Geometric Analysis of Gradient Dynamics. (a) As visual dependency increases, the angle between Language and Visual
+
+gradients widens, approaching orthogonality in high-dependency regions. The emergence of obtuse angles (> 90◦, dashed box) at the
+extreme specifically motivates the Language Preservation regularizer (Eq. 16) to prevent gradient conflict. (b, c) The standard monolithic
+gradient (∇LStandard) acts as a passive bisector, maintaining a relatively static compromise orientation (≈40◦−50◦) relative to both
+components, failing to fully align with the visual signal even when perceptual necessity is maximal (Bin 9).
+
+Formally, we achieve this by constructing a visual target
+distribution q∗
+
+T that retains the student’s language prior but
+substitutes its visual likelihood with that of the teacher:
+
+q∗
+
+T (τ | I, x) ∝pθ
+
+S(τ | x) · qT (I | τ, x).
+(9)
+
+Substituting the Bayesian expansion of the teacher’s likelihood into Eq. 9 yields the tractable target logits in log-space:
+
+log q∗
+
+T (τ | I, x) = log pθ
+
+S(τ | x)+
+
+(log qT (τ | I, x) −log qT (τ | x)) −log Z∗.
+
+(10)
+
+Crucially, the marginal evidence term log qT (I | x) acts as
+a scalar offset across all tokens. In our autoregressive formulation, this constant is absorbed into the local partition
+function Z∗, which is computed implicitly via the Softmax
+operator at each decoding step.
+
+We finally define the trajectory-wise visual divergence
+ℓVis(τ) against this target and its corresponding expectation:
+
+|τ|
+X
+
+ℓVis(τ) ≜1
+
+S(· | τ<t, I, x) ∥q∗
+
+pθ
+
+T (· | τ<t, I, x)
+
+DKL
+
+|τ|
+
+t=1
+
+LVis =
+E
+
+[ℓVis(τ)] .
+(11)
+
+3.2. Geometric Analysis of Gradient Dynamics
+
+To understand the optimization dynamics of the standard
+monolithic objective, we empirically analyzed the geometric relationships between its decomposed gradient vectors. Specifically, we investigate how the standard update
+∇LStandard positions itself relative to the Language Prior
+(∇LLang) and Visual Grounding (∇LVis) gradients across
+tokens with varying degrees of visual dependency.
+
+Analysis Setup. We analyze the gradient dynamics on validation prompts, using trajectories sampled on-policy from
+
+the full multimodal student policy, τ ∼pθ
+
+S(· | I, x). To
+categorize the perceptual necessity of each generated token,
+we define the Visual Dependency Score (VDS) using the
+teacher’s distribution:
+
+VDSt = DKL(qT (· | τ<t, I, x) ∥qT (· | τ<t, x)).
+(12)
+
+We bin all generated tokens into 10 equal-frequency quantiles based on their VDS; bin 0 represents tokens with minimal visual dependence, while bin 9 represents tokens where
+the teacher relies heavily on visual evidence.
+
+Figure 3 visualizes the angular relationships across these
+bins. Our analysis highlights two key geometric properties:
+
+I. Orthogonality at the Visual Extremes (Figure 3-(a)).
+We first examine the relationship between the language and
+visual gradients. We observe a distinct monotonic trend:
+as the visual dependency of the token increases, the angle
+between ∇LLang and ∇LVis widens.
+
+• In low-dependency regions (bin 0), the gradients are
+moderately aligned (θ ≈60◦).
+
+
+
+,
+
+• In high-dependency regions (bin 9), the gradients
+become nearly orthogonal (θ ≈92◦).
+
+II. The Standard Loss as a Static Bisector (Figure 3-
+(b), (c)).
+Next, we analyze the orientation of the standard
+monolithic gradient ∇LStandard. Figures 3-(b) and (c) show
+the angle of the standard gradient relative to the Visual and
+Language components, respectively.
+
+We observe that the standard objective consistently maintains a “compromise” trajectory. Even for the most visually
+critical tokens (Bin 9), where the ideal update should arguably align with the visual evidence, ∇LStandard retains a
+significant offset of ≈42◦from ∇LVis. Simultaneously,
+it remains similarly distant from the language gradient
+
+Figure 4. Training Dynamics. We compare the evolution of decomposed loss components during training across different methods. (a)
+Visual Grounding (LVis): VGS (blue) significantly accelerates visual learning compared to the standard monolithic baseline (LStandard,
+green), especially for high-dependency tokens (Bins 7–9). (b) Language Prior (LLang): Without regularization, aggressive visual steering
+(γ = 2.0, dark blue) causes the language prior to diverge (“unlearning”), particularly in high-conflict visual regimes (Bins 7–9). Our final
+method with Language Preservation (LVGS-LP, pink) successfully prevents this degradation while maintaining superior visual grounding.
+
+(≈50◦). This geometric rigidity indicates that the standard
+objective acts as a passive bisector: it creates a fixed average between the language and visual directions, treating
+both signals as equally important.
+
+Hypothesis: Breaking the Optimization Symmetry.
+We
+hypothesize that the standard objective is suboptimal because it enforces geometric symmetry on an inherently
+asymmetric task. Since performance is constrained by a perceptual bottleneck, and language gradients are orthogonal
+to visual improvements, the standard compromise update is
+inefficient. We propose that explicitly steering the gradient
+toward the visual subspace introduces a necessary inductive
+bias, prioritizing the resolution of perceptual ambiguities
+over generic language modeling.
+
+4. Method: Visual Gradient Steering
+
+Motivated by the geometric pathology observed in Sec. 3.2,
+we propose Visual Gradient Steering (VGS) to construct a
+gradient update that prioritizes the visual subspace.
+
+The Steered Objective.
+We first define the trajectory-wise
+steered objective ℓVGS(τ), which augments the standard
+distillation loss ℓStandard(τ) with an auxiliary visual term:
+
+ℓVGS(τ) ≜ℓStandard(τ) + γℓVis(τ),
+(13)
+
+where ℓVis(τ) corresponds to the visual grounding objective
+derived in Eq. 11, and γ ≥0 is the steering coefficient that
+controls the strength of the visual correction. The final loss
+function is then minimizing the expected steered objective:
+
+LVGS = ηVGS(γ) ·
+E
+
+[ℓVGS(τ)] .
+(14)
+
+Gradient Norm Normalization.
+To ensure the optimization remains stable, we introduce a scaling factor ηVGS(γ).
+
+We define ηVGS(γ) such that the norm of the steered gradient
+equals the norm of the original standard gradient:
+
+ηVGS(γ) ≜
+∥∇θLStandard∥2
+∥∇θLStandard + γ∇θLVis∥2
+
+.
+(15)
+
+This normalization ensures that VGS changes only the direction of the update—steering it toward the visual subspace—without altering the magnitude of the parameter
+steps. This effectively decouples the “steering” (controlled
+by γ) from the “learning rate” (controlled by the optimizer),
+a stability principle widely adopted in multi-task learning (Chen et al., 2018). In practice, to avoid the computational overhead of dynamic norm calculation, we set
+ηVGS(γ) to a fixed constant dependent on γ, as empirical
+analysis in Appendix A confirms the gradient magnitude
+ratio remains stable throughout training.
+
+Mitigating Destructive Gradient Interference.
+While
+VGS effectively steers generation toward visual grounding, our analysis (Figure 3-(a)) reveals that tokens with the
+highest visual dependency exhibit obtuse angles (> 90◦)
+between the visual and language gradients. In these regimes,
+optimizing solely for visual grounding yields a negative projection onto the language gradient, effectively “unlearning”
+the language prior. Figure 4 confirms this empirically: the
+Language Prior Matching loss (LLang) for high-VDS tokens
+diverges significantly during training with LVGS alone.
+
+To prevent this, we introduce a Language Preservation
+(LP) regularizer. We apply this term selectively to the top
+30% of tokens ranked by VDS (Eq. 12; corresponding to
+Bins 7–9), where this gradient conflict is most prevalent.
+We define the trajectory-wise preservation loss as:
+
+|τ|
+X
+
+ℓLP(τ) ≜1
+
+
+
+1[VDSt > Q0.7]
+
+|τ|
+
+(16)
+
+t=1
+
+
+
+pθ
+
+· DKL
+
+S(· | τ<t, x) ∥qT(· | τ<t, x)
+
+,
+
+Table 1. Main Results on Vision-Language Reasoning Benchmarks. We compare the distillation performance of Visual Gradient
+
+Steering (VGS) against the standard monolithic baseline. All student models (2B and 4B) are distilled from the same Qwen3-VL-
+8B-Instruct teacher trained with GRPO. VGS consistently outperforms the standard approach across all benchmarks, achieving higher
+accuracy in both greedy decoding (Acc@1) and stochastic sampling (Acc@16).
+
+(T=1.0)
+8B
+2B
+Qwen3-VL-8B-Instruct →Qwen3-VL-2B-Instruct
+62.03
+45.83
+47.33
+48.07
+48.34
++2.14
++1.01
+60.01
+45.53
+46.19
+48.88
+46.47
++3.35
++0.28
+79.63
+56.02
+59.68
+58.10
+60.10
++2.08
++0.42
+73.85
+54.59
+55.76
+56.19
+56.52
++1.61
++0.76
+43.15
+28.08
+30.64
+31.76
+31.59
++3.68
++0.95
+44.14
+24.14
+25.37
+25.59
+26.73
++1.45
++1.36
+66.79
+51.86
+50.52
+54.11
+53.24
++2.26
++2.72
+61.37
+43.74
+45.07
+46.10
+46.14
++2.37
++1.07
+8B
+4B
+Qwen3-VL-8B-Instruct →Qwen3-VL-4B-Instruct
+62.03
+48.93
+55.79
+56.43
+56.86
+56.86
++1.07
++0.43
+60.01
+47.10
+55.80
+56.43
+58.70
+56.98
++2.90
++0.55
+79.63
+57.18
+71.53
+73.60
+74.31
+73.89
++2.78
++0.29
+73.85
+53.67
+70.18
+68.33
+71.10
+68.53
++0.92
++0.20
+43.15
+26.54
+40.75
+39.17
+40.31
+39.22
+-0.44
++0.05
+44.14
+31.40
+37.96
+39.26
+40.59
+40.16
++2.63
++0.90
+66.79
+61.94
+64.46
+64.82
+65.49
+65.92
++1.03
++1.10
+61.37
+46.68
+56.64
+56.86
+58.12
+57.27
++1.56
++0.50
+
+Standard
+
+Student
+
+Teacher
+
+where Q0.7 denotes the 70th percentile threshold of the
+Visual Dependency Score distribution. This term penalizes deviation from the teacher’s language prior only when
+the visual steering signal is likely to be destructive. We
+incorporate this into our final trajectory-wise objective:
+
+ℓVGS-LP(τ) = ℓVGS(τ) + λℓLP(τ)
+
+= ℓStandard(τ) + γℓVis(τ) + λℓLP(τ),
+(17)
+
+where γ acts as a primary steering coefficient (typically γ ≥
+1) to drive visual adaptation, while λ serves as a conservative
+regularization weight (e.g., λ ≈0.01) to selectively prevent
+catastrophic forgetting. The total loss is minimized over
+the expectation of this objective, scaled by the adaptive
+normalization factor ηVGS(γ) in Eq. 15:
+
+LVGS-LP = ηVGS(γ) ·
+E
+
+[ℓVGS-LP(τ)] .
+(18)
+
+As demonstrated in Figure 4, this formulation successfully
+mitigates the divergence of the language prior, ensuring that
+the model retains its reasoning capabilities even in highconflict visual regimes.
+
+5. Experimental Setup
+
+5.1. Models and Datasets
+
+We conduct our training on the Vision-SR1-47K dataset (Li
+et al., 2025). This dataset consists of 47k triplets (I, x, y),
+
+VGS
+Improvement
+
+Acc@16
+
+Acc@16
+
+Acc@16
+
+(T=1.0)
+
+(T=1.0)
+
+containing an image I, a question x, and a verifiable final
+answer y. For a controlled experimental setting, we avoid
+using off-the-shelf reasoning models where the training
+mixture is unknown. Instead, we train a reasoning teacher
+by fine-tuning the Qwen3-VL-8B-Instruct (Bai et al., 2025)
+using Group Relative Policy Optimization (GRPO) (Shao
+et al., 2024) for 2 epochs on Vision-SR1-47K dataset. Full
+implementation details are in Appendix B.1. For the student
+policies, we utilize the smaller Qwen3-VL-2B-Instruct and
+Qwen3-VL-4B-Instruct (Bai et al., 2025).
+
+We evaluate on seven vision-language reasoning benchmarks. For mathematical reasoning, we utilize MathVision (Wang et al., 2024) and MathVerse (Zhang et al.,
+2024), reporting results on the Visual Dominant (VD) and
+Visual Only (VO) subsets. For visual logic, we employ
+LogicVista (Xiao et al., 2024), VisualPuzzles (Song et al.,
+2025), and VlmsAreBlind (Rahmanzadehgervi et al., 2024).
+Finally, we test multidisciplinary reasoning using MMMU-
+Pro (Yue et al., 2024) in its 4-option setting.
+
+5.2. Implementation details
+
+Prompt Format.
+To ensure structural alignment, both the
+teacher (during GRPO) and the student (during distillation)
+utilize a unified system prompt. This enforces a strict reasoning format, requiring the model to explicitly delimit the
+internal reasoning trace from the final answer. The full
+prompt template is provided in Appendix B.4.
+
+Hyperparameters.
+We optimize the objective in Eq. 17
+with a steering coefficient of γ = 2.0 and λ = 0.01 across
+all experiments. For the gradient normalization, we set
+η(γ) = 0.41 for Qwen3-VL-2B-Instruct and η(γ) = 0.36
+for Qwen3-VL-4B-Instruct as justified in Appendix A. All
+other training configurations were kept identical to the baseline for fair comparison. Full hyperparmater details and
+sensitivity analysis is provided in Appendix B.2, B.3.
+
+6. Experimental Results
+
+We evaluate Visual Gradient Steering (VGS) by distilling a
+GRPO-trained Qwen3-VL-8B-Instruct teacher into 2B and
+4B student models. As detailed in Table 1, VGS consistently outperforms the standard monolithic baseline across
+all seven vision-language benchmarks. The improvement is
+particularly pronounced when the teacher-student capacity
+gap is large. In the Qwen3-VL-8B →Qwen3-VL-2B setting, VGS achieves an average greedy accuracy (Acc@1)
+of 46.10%, surpassing the baseline (43.74%) by a significant margin of +2.37%. This gain is driven by substantial
+improvements in visually intensive tasks like VisualPuzzles
+(+3.68%) and LogicVista (+3.35%). This trend extends to
+the larger Qwen3-VL-4B student, where VGS improves average Acc@1 to 58.12% (+1.56% over baseline), effectively
+closing the gap to the 8B teacher (61.37%).
+
+Furthermore, we assess policy robustness via stochastic
+sampling (Acc@16), calculated as the average accuracy
+over 16 independent generations (temperature T = 1.0),
+where VGS consistently yields higher average accuracy
+across both scales. We provide a computational overhead
+comparison in Appendix C and the training dynamics in
+Section 9.
+
+7. Validating the Asymmetric Maturity
+Hypothesis
+
+A core premise of our approach is the Asymmetric Maturity Hypothesis (Sec. 3.2): we posit that visual grounding
+is the primary optimization bottleneck, while the language
+prior is already comparatively robust. To validate this, we
+perform an inverse steering experiment: What happens if
+we steer the gradient towards the Language Prior instead?
+
+We define the Language Steering objective symmetrically
+to VGS-LP. This objective steers the generation toward the
+unimodal language prior (LLang) while strictly preserving
+visual grounding on high-dependency tokens:
+
+h
+
+LLang-Steer =ηLang(γLang) ·
+E
+
+ℓStandard(τ)
+
+i
+
++ γLangℓLang(τ) + λℓVP(τ)
+
+,
+(19)
+
+where ηLang(γLang) is the adaptive scaling factor, defined
+
+Figure 5. Validating the Asymmetric Maturity Hypothesis.
+While steering toward the language matching reduces accuracy
+compared to the standard baseline, steering toward the visual subspace yields consistent performance gains.
+
+analogously to Eq. 15 but using the language gradient direction to maintain optimization stability:
+
+ηLang(γ) ≜
+∥∇θLStandard∥2
+∥∇θLStandard + γLang∇θLLang∥2 .
+(20)
+
+The term ℓVP(τ) is the Visual Preservation regularizer,
+which penalizes deviations from the teacher’s visual distribution q∗
+
+T (Eq. 10) specifically on tokens where visual
+grounding is most critical:
+
+|τ|
+X
+
+ℓVP(τ) ≜1
+
+
+
+1[VDSt > Q0.7]
+
+|τ|
+
+t=1
+
+
+
+S(· | τ<t, x) ∥q∗
+
+pθ
+
+· DKL
+
+T(· | τ<t, x)
+
+.
+(21)
+
+Similar to our VGS-LP formulation (Eq. 17), we set λ to
+a small regularization value (i.e., 0.01). This ensures a
+symmetric comparison where both objectives steer a primary
+modality while safeguarding the other against catastrophic
+forgetting.
+
+Figure 5 compares the performance of Visual Steering
+(γ > 0) versus Language Steering (γlang > 0). As shown in
+the plot (where the y-axis represents the average accuracy
+across the 7 benchmarks listed in Table 1), increasing the
+visual steering coefficient γ yields improvements, boosting
+the average from the baseline. In contrast, steering towards
+the language prior (γlang > 0) harms performance, with accuracy dropping below the baseline. This confirms that the
+model’s language prior is already robust; forcing updates
+towards it consumes the optimization budget without gain.
+The visual modality, however, remains the critical bottleneck, responding positively to targeted gradient injection.
+
+8. RL Fine-Tuning + On-Policy Distillation
+
+As noted by Agarwal et al. (2024), on-policy distillation can
+be naturally combined with Reinforcement Learning (RL)
+
+Table 2. Ablation Results on RL + On-Policy Distillation. We evaluate the effectiveness of integrating distillation objectives into the
+
+GRPO training loop using Qwen3-VL-2B-Instruct. Our Visual Gradient Steered (VGS) method consistently outperforms the standard
+monolithic distillation baseline when combined with RL.
+
+47.66
+49.59
+45.85
+46.86
+50.29
+49.26
++4.44
++2.40
+
+46.43
+44.24
+44.64
+45.28
+46.88
+46.01
++2.24
++0.73
+
+59.03
+59.68
+61.11
+60.43
+64.81
+61.44
++3.70
++1.01
+
+53.67
+56.47
+58.03
+55.89
+57.80
+57.70
+-0.23
++1.81
+
+30.22
+31.64
+31.08
+31.36
+31.68
+32.23
++0.60
++0.87
+
+27.20
+28.02
+25.26
+25.98
+27.17
+27.52
++1.91
++1.54
+
+49.61
+50.16
+51.90
+50.77
+51.74
+51.85
+-0.16
++1.08
+
+44.83
+45.68
+45.41
+45.22
+47.20
+46.57
++1.79
++1.35
+
+Figure 6. Training Dynamics Analysis of Pure Distillation and GRPO Settings. (a) Average accuracy evolution during on-policy
+
+distillation for Qwen3-VL-2B and 4B students. VGS achieves higher accuracy throughout training compared to the standard monolithic
+baseline. (b) Analysis of the GRPO framework (using Qwen3-VL-2B). Left: VGS combined with GRPO yields the highest accuracy
+trajectory, outperforming both pure GRPO and GRPO + Standard Distillation. Right: While pure GRPO suffers from length explosion,
+both distillation methods regularize generation length to match the teacher’s average; however, VGS achieves significantly higher accuracy
+within this efficient length constraint.
+
+GRPO + Standard
+
+Student (2B)
+GRPO
+
+Acc@16
+
+(T=1.0)
+
+objectives, as both paradigms involve sampling trajectories
+directly from the student’s current policy. We investigate
+whether our proposed steering towards the visual subspace
+(LVGS-LP, Eq. 17) can enhance this synergy when fine-tuning
+with GRPO (Shao et al., 2024).
+
+Following the formulation of Agarwal et al. (2024), we
+construct the unified training objective as a weighted convex
+combination of the RL reward and the distillation constraint.
+We define the total objective JTotal(θ) as:
+
+G
+X
+
+"
+
+1
+G
+
+
+
+JTotal(θ) =
+E
+{τi}G
+
+(1 −α)OGRPO(τi)
+
+i=1∼pθ
+
+i=1
+
+S
+
+(22)
+
+#
+
+−αℓVGS-LP(τi)
+
+,
+
+where OGRPO(τi) is the standard GRPO surrogate objective
+(clipped advantage) without the KL penalty, and ℓVGS-LP
+serves as the visual distillation regularizer. We compare
+
+GRPO + VGS
+Improvement
+
+Acc@16
+
+Acc@16
+
+Acc@16
+
+(T=1.0)
+
+(T=1.0)
+
+(T=1.0)
+
+three training configurations on the Vision-SR1-47K dataset
+(Li et al., 2025):
+
+1. GRPO (Standard): Pure RL optimization maximizing
+the correctness reward (equivalent to α = 0).
+
+2. GRPO + Standard-KD: RL regularized by the standard monolithic distillation loss. This corresponds to
+Eq. 22 where ℓVGS-LP is replaced by ℓStandard. We set α
+to 0.3
+
+3. GRPO + VGS (Ours): RL regularized by our visually
+steered objective in Eq. 22. We set α to 0.3.
+
+As shown in Table 2, while Standard-KD improves stability over pure GRPO, it suffers from the compromise effect,
+pulling the policy back towards the teacher’s generic average. GRPO + VGS significantly outperforms both baselines.
+By using VGS as the regularizer, we enforce a constraint that
+is orthogonal to the RL reward: the RL objective optimizes
+
+for the correct answer, while VGS ensures the reasoning
+process remains visually grounded. This suggests that VGS
+is a versatile objective that can be plugged into various
+post-training paradigms to enforce perceptual fidelity.
+
+9. Training Dynamics
+
+In Figure 6, we present the average accuracy evolution
+across all 7 benchmark datasets during training. First, Figure 6-(a) compares the 2B and 4B students in the on-policy
+distillation setting. At both scales, our VGS approach consistently achieves a higher accuracy curve compared to the
+standard monolithic baseline, demonstrating the effectiveness of visual gradient steering.
+
+Furthermore, Figure 6-(b) (left) displays the average accuracy in the RL (GRPO) + on-policy distillation setup that
+was introduced in Section 8. While adding distillation accelerates training in general, our VGS yields a distinctively
+higher accuracy curve. Figure 6-(b) (right) illustrates the
+generation length dynamics. We observe that both distillation objectives constrain the student to converge toward the
+teacher’s average generation length, preventing the length
+explosion seen in standard GRPO. Notably, VGS achieves
+significantly higher accuracy at this constrained length compared to Standard On-Policy Distillation, further validating
+the efficacy of visual gradient steering for reasoning efficiency.
+
+10. Related Works
+
+Reinforcement Learning for Reasoning
+Expanding beyond foundational RLHF and preference optimization
+paradigms (Christiano et al., 2017; Bai et al., 2022; Ouyang
+et al., 2022; Yoon et al., 2024; Rafailov et al., 2023; Yoon
+et al., 2025b), recent large-scale reinforcement learning (RL)
+training across diverse tasks has significantly elevated the
+general reasoning capabilities of LLMs (Guo et al., 2025;
+Team et al., 2025; Lambert et al., 2024). These advancements are predominantly driven by Reinforcement Learning
+from Verifiable Rewards (RLVR) frameworks (Yang et al.,
+2024; Guo et al., 2025; Shao et al., 2024; Yoon et al., 2025a;
+2026).
+
+However, a persistent challenge in standard RLVR environments is that outcome rewards are typically sparse, generated only at the very end of a token sequence. To resolve
+this credit assignment dilemma, several recent studies have
+developed process reward models (PRMs) (Li & Li, 2025;
+Cheng et al., 2026; Zhang et al., 2025; Lee et al., 2025) to
+evaluate step-by-step progressions within a generation; however, these PRMs typically demand specialized data curation
+and independent training pipelines. To circumvent reward
+sparsity without the overhead of an explicit PRM, on-policy
+distillation has emerged as a compelling alternative, leverag-
+
+ing dense, token-level supervision from a powerful teacher
+model (Yang et al., 2025; Guha et al., 2025; Agarwal et al.,
+2024).
+
+On-Policy Knowledge Distillation
+Knowledge Distillation (KD) has been widely adopted as a popular paradigm
+for developing efficient Small Large Language Models
+(SLMs) by leveraging supervision from larger teacher models (Yang et al., 2025; Team et al., 2024; Guo et al., 2025;
+Muralidharan et al., 2024; Gu et al., 2024; Agarwal et al.,
+2024). Gu et al. (2024) demonstrated that reverse KL divergence is more effective than forward KL in preventing the
+student model from overestimating low-probability regions
+inherent in the teacher distribution. Furthermore, Agarwal
+et al. (2024) experimentally analyzed the trade-offs between
+on-policy KD, where the student model generates the training data, and off-policy settings, as well as the balance
+between reverse and forward KL objectives. In this work,
+we employ on-policy distillation with reverse KL divergence
+to enhance reasoning capabilities in instruction-tuned models with minimal distribution shift from initial student (Gu
+et al., 2024).
+
+Vision-Focused Knowledge Distillation in MLLMs
+Knowledge distillation in the vision-language domain has
+recently garnered significant research attention as a key strategy for developing efficient, small-scale Multimodal Large
+Language Models (MLLMs). Cai et al. (2025) utilized this
+approach to distill broad visual instruction-following capabilities from large-scale teachers into efficient student
+models. Furthermore, to address finer-grained perceptual
+alignment, Jain et al. (2025) introduced visual embedding
+distillation to transfer spatial knowledge, while Kim et al.
+(2025) proposed an explicit attention alignment framework
+to enable student models to inherit the teacher’s compositional reasoning patterns. In contrast to computationally
+intensive methods relying on auxiliary encoders or explicit
+feature alignment, our approach minimizes complexity by
+steering the student’s visual grounding directly through the
+teacher’s decomposed output logits.
+
+11. Conclusion
+
+We identify a fundamental limitation in standard monolithic objectives: due to the asymmetric maturity of MLLM
+modalities, the gradient acts as a passive bisector that fails to
+correct the weaker visual signal. We propose Visual Gradient Steering (VGS) to resolve this by explicitly prioritizing
+the visual subspace during optimization. Our experiments
+demonstrate that VGS not only outperforms standard distillation but also serves as a critical regularizer for RL (GRPO)
+fine-tuning. These findings confirm that breaking optimization symmetry, rather than treating modalities equally, is
+essential for unlocking faithful multimodal grounding.
+

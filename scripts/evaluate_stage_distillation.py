@@ -53,10 +53,11 @@ def evaluation_engines(modes, pending, args, config, directory, max_model_len, g
                     python_bin=ROOT / 'ep_loop_envs/vllm026/bin/python', attention_backend='FLASHINFER',
                     **readout)
             else:
-                from ep_loop.fastpath.rlt_actor import RltActor
+                from ep_loop.fastpath.rlt_actor import RltActor, default_rlt_scheduler_options
                 backend = RltActor.from_release(directory, gpu, log, loops=loops,
-                    max_model_len=max_model_len, max_num_batched_tokens=4096,
-                    prefill_chunk_size=128, kv_block_size=64, dtype=args.rlt_dtype)
+                    max_model_len=max_model_len, kv_block_size=64, dtype=args.rlt_dtype,
+                    refresh_layer0_kv=bool(config['algorithm'].get('refresh_layer0_kv', False)),
+                    **default_rlt_scheduler_options(directory))
         if name == 'pytorch':
             if any(mode[0] == 'learned' for mode in group) and getattr(
                     backend.model.config, 'ep_loop_student_policy', None) != 'learned':

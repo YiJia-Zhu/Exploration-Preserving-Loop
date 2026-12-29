@@ -1,0 +1,53 @@
+{
+  "resolutions": [
+    {
+      "charge_id": "Q1",
+      "verification_status": "unsupported",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 3.5 ('setting the wavefront to 1 token, we exactly recover the token-per-token adaptive compute sampler'); Sec. 5 ('comparable Hugging Face transformers implementations with dynamic KV caching'); Table 1 (Adaptive Compute AR: 66.9/12.2/26.1/29.5 t/s vs. Diff. Sampler r'=4: 157.3/30.3/64.9/70.2 t/s); Table 2 (Static AR r=32 vs. Diff. Sampler r'=4 across GSM8K, Minerva Math, HumanEval, MBPP)",
+      "affected_claims": [
+        "C1",
+        "C3"
+      ],
+      "resolution_note": "While Table 1 includes Adaptive Compute AR (the wavefront-1 ablation per Sec. 3.5) and Speculative Decoding AR showing a 2.22x-2.49x incremental speedup for wavefront parallelism, the visible experimental setup omits non-adaptive Algorithm 1 benchmarks, drops both accelerated AR baselines in Table 2 (while replacing MATH500 with Minerva Math), and never explicitly specifies whether KV-cache sharing (Sec. 3.2) is enabled for the AR baselines."
+    },
+    {
+      "charge_id": "Q2",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 5.1 ('minor trade-offs in generation quality of around 1%'); Table 2 caption ('accuracy deviations within 0.5-1%'); Table 1 (Huginn-0125 HumanEval: Static AR r=32 22.56%, Static AR r=8 21.34% at 61.7 t/s vs. Diff. Sampler r'=4 20.12% at 64.9 t/s, -2.44 pp; MBPP r'=2, beta_t=0.5 27.80% vs. 31.60%, -3.80 pp); Table 2 (SWA MBPP 31.20%->29.20%, -2.00 pp; Math-Finetuned HumanEval 17.07%->15.24%, -1.83 pp); Sec. 5 ('evaluated with a batch size of 1... see additional discussion in Section A.2')",
+      "affected_claims": [
+        "C1",
+        "C3"
+      ],
+      "resolution_note": "The prose and Table 2 caption claims of 0.5-1% accuracy deviations are contradicted by reported coding drops of -1.83 pp to -2.44 pp at default settings (-3.80 pp on MBPP at r'=2, beta_t=0.5) and by Static AR (r=8) beating Diff. Sampler (r'=4) on HumanEval at similar throughput, though primary speedups on GSM8K, MATH500, Minerva Math, and MBPP remain intact and batch-size-1 is an explicitly stated scope boundary (with Sec. A.2 omitted)."
+    },
+    {
+      "charge_id": "Q3",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 3.3 ('maintaining equivalent total FLOP requirements'); Sec. 3.5 Rem. 3.2 ('FLOP costs for prelude and coda equal one pass through the recurrent block... total FLOP costs of running the baseline algorithm for w tokens are (r + 1)fw, compared to (r + r/r')fw for the non-adaptive diffusion sampler... this FLOP inefficiency'); Sec. 4.3 Thm. 4.4 & Rem. 4.5 ('d_DF(T) = d_AR(T) and w_DF(T) > w_AR(T)')",
+      "affected_claims": [
+        "C4"
+      ],
+      "resolution_note": "Sec. 3.3's claim of equivalent total FLOPs directly contradicts Remark 3.2's accounting of (r + r/r')fw versus (r + 1)fw non-attention FLOPs from running distinct prelude P and coda C blocks every r' steps, and this extra sequential P/C weight-loading cost also undercuts informal Theorem 4.4's exact equality d_DF(T) = d_AR(T) when r' < r (while formal proof assumptions reside in the omitted appendix and empirical decoding speedups survive intact)."
+    },
+    {
+      "charge_id": "Q4",
+      "verification_status": "unobservable",
+      "impact": "none",
+      "evidence_span": "Truncated/Omitted (appendix_included=false; main body cites Appendix Algorithm 2 in Sec. 3.3/3.5, Figure 12 in Sec. 3.5, informal Theorems 4.2 and 4.4 without proofs in Sec. 4.2-4.3, and Section A.2 in Sec. 5)",
+      "affected_claims": [
+        "C4",
+        "C1"
+      ],
+      "resolution_note": "Because the technical appendix is omitted from the provided excerpt (appendix_included=false), the formal proofs of Theorems 4.2 and 4.4, Appendix Algorithm 2, Figure 12 heatmaps, and Section A.2 batch-size scaling analysis cannot be verified."
+    }
+  ],
+  "routing_override": {
+    "override": false,
+    "new_contribution_type": null,
+    "new_evidence_paradigm": null,
+    "evidence_reason": "None"
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "research_area": "Recurrent-Depth LLM Parallel Inference Acceleration",
+  "paper_core_claim": "This work adapts diffusion forcing sampling with KV-cache sharing, adaptive latent-convergence exits, conditioning momentum, and linear state-noise injection to parallelize decoding across token positions in pretrained causal recurrent-depth transformers (3.5B Huginn-0125) without weight retraining. Evaluated at batch size 1 on A100-40GB GPUs across GSM8K, MATH500/Minerva Math, HumanEval, and MBPP, the sampler achieves 4.36x-4.81x (up to 6.03x at r'=2, beta_t=0.5) median throughput speedup over 32-step static autoregressive decoding and 2.22x-2.49x over adaptive-compute and self-speculative autoregressive baselines, with default-setting accuracy deltas from +0.40 pp to -2.44 pp.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "hybrid",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript proposes a training-free parallel decoding algorithm for pretrained recurrent-depth language models coupled with an informal depth-vs-width scaling analysis, evaluated empirically on existing math and coding benchmarks using 3.5B checkpoints on single A100-40GB GPUs.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior inference for pretrained recurrent-depth transformers (Huginn-0125, Geiping et al., 2025) executed layer recurrence sequentially one token at a time (default 32 steps), with existing acceleration limited to token-level adaptive early exit (~1.85x-1.93x speedup) or self-speculative drafting (~1.92x-2.10x speedup), while diffusion forcing (Chen et al., 2024a) and block diffusion (Arriola et al., 2025) were applied to models trained with diffusion objectives rather than causal truncated-unrolling models.",
+    "claimed_breakthrough_delta": "Demonstrates that causally pretrained recurrent-depth transformers with input injection and fungible KV states can be decoded zero-shot as continuous latent diffusion models via diagonal diffusion-forcing wavefronts, achieving 4.36x-4.81x speedup over 32-step static AR (and 2.22x-2.49x over adaptive-compute and self-speculative AR) at batch size 1 with roughly +0.40 pp to -2.44 pp task accuracy changes, paired with an informal theoretical argument that diffusion forcing strictly increases decoding width at equal depth under fixed hardware runtime."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Applying the adaptive diffusion forcing sampler (default r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) with KV-cache sharing to pretrained 3.5B Huginn-0125 accelerates batch-1 decoding by 4.36x-4.81x over Static AR (r=32) and by 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR across GSM8K, MATH500, HumanEval, and MBPP, with accuracy deltas of +0.31 pp, +0.40 pp, -2.44 pp, and -0.60 pp relative to Static AR (r=32) (and 4.99x-6.03x speedup at r'=2, beta_t=0.5 with -1.06 pp to -3.80 pp vs. Static AR r=32, 0.00 pp on MATH500).",
+      "scope": "Pretrained 3.5B Huginn-0125 evaluated in Hugging Face transformers with dynamic KV caching, batch size 1, single sandboxed A100-40GB GPU, across GSM8K, MATH500, HumanEval, and MBPP.",
+      "assumptions": [
+        "Single-sequence memory-bandwidth-bound regime (batch size 1, wavefront W <= L*).",
+        "Model exhibits input injection, decodable intermediate states, and KV-cache sharing across recurrence depths."
+      ],
+      "dependencies": [
+        "C2",
+        "C4"
+      ],
+      "source_spans": [
+        "Abstract",
+        "Sec. 3.3-3.5",
+        "Sec. 5",
+        "Sec. 5.1",
+        "Table 1",
+        "Fig. 1",
+        "Fig. 2"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "Recurrent-depth architectures featuring input injection and decodable intermediate states (robust recurrence) support diffusion forcing sampling without retraining, and Huginn-0125 natively supports KV-cache sharing across recurrence depths (storing only the latest recurrence KV per token, reducing KV memory by factor r) while matching non-shared baseline GSM8K accuracy across r=0 to 32.",
+      "scope": "KV-cache sharing parity empirically plotted on Huginn-0125 for GSM8K across recurrence depths r=0..32; applicability to other recurrent-depth architectures (Csordas et al., Schone et al., Mohtashami et al., Wang et al.) stated as architectural criteria.",
+      "assumptions": [
+        "Input injection separates latent recurrent state from input token embeddings so states can course-correct under evolving prefixes.",
+        "KV states from different recurrence depths are fungible."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 3.1-3.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Default diffusion forcing hyperparameters (r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) transfer without re-tuning to two additional 3.5B Huginn-0125 variants (SWA checkpoint and MetaMath-finetuned checkpoint), delivering 3.95x-5.10x speedups over Static AR (r=32) across GSM8K, Minerva Math, HumanEval, and MBPP; on GSM8K, injecting linearly scheduled state noise (beta_t > 0) improves the accuracy-throughput Pareto frontier at small inner recurrences (r' <= 6), small conditioning EMA (eta=0.1) yields a slight accuracy gain, optimal wavefront size is 64-128 on A100-40GB, and headway h > 1 gives negligible speedup at lower accuracy.",
+      "scope": "Three 3.5B Huginn-0125 checkpoints on GSM8K, Minerva Math, HumanEval, and MBPP (Table 2); hyperparameter sweeps (r', epsilon, eta, beta_t, W_max, h) measured on GSM8K with Huginn-0125 (Figs. 5-8).",
+      "assumptions": [
+        "Accelerator-specific memory/compute roofline (sandboxed A100-40GB).",
+        "Linear decay schedule for state noise coefficient beta_t over token recurrence steps."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 3.4",
+        "Sec. 5.1-5.2",
+        "Table 2",
+        "Fig. 5",
+        "Fig. 6",
+        "Fig. 7",
+        "Fig. 8"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "Under matched parameter count and scaling factor s (excluding CoT length scaling), (i) during prefilling, depth scaling via recurrence is more expressive than token-repetition width scaling, achieves asymptotic cost E_Depth <= E_Width-KVShare < E_Width-NoShare, and matches width-scaling parallelism once prompt length L >= L*; and (ii) during decoding with r > 1, KV-cache sharing, and wavefront W <= L*, diffusion forcing attains equal depth d_DF(T) = d_AR(T) and strictly greater width w_DF(T) > w_AR(T) than autoregressive decoding within the same hardware runtime budget T.",
+      "scope": "Transformer-based autoregressive LLMs without CoT length scaling; presented as informal Definitions/Theorems 4.1, 4.2, and 4.4 with remarks 4.3 and 4.5.",
+      "assumptions": [
+        "Prompt length L >= L* for prefill parallelism saturation.",
+        "Wavefront size W <= L* during decoding so multi-token I/O cost is asymptotically equivalent to single-token I/O.",
+        "Shared model parameters and shared KV states across recurrence steps."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Abstract",
+        "Sec. 4.1-4.3",
+        "Def. 4.1",
+        "Thm. 4.2",
+        "Rem. 4.3",
+        "Thm. 4.4",
+        "Rem. 4.5"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "With causal attention and adaptive latent-distance freezing (delta_i = ||z_i - z_{prev,i}||_2 / ||z_i||_2 < epsilon), the adaptive diffusion forcing sampler converges inductively from left to right to the same sequence as autoregressive sampling if the recurrent operator R is a contraction mapping.",
+      "scope": "Informal inductive convergence argument for causal recurrent-depth models; authors note that practical large-scale models are not easily proven contractive.",
+      "assumptions": [
+        "Recurrent block R is a contraction mapping.",
+        "Strict causal masking so earlier frozen positions are unaffected by downstream candidate tokens."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 3.5",
+        "Rem. 3.1",
+        "Fig. 4"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses a genuine exogenous inference bottleneck of recurrent-depth LLMs: sequential multi-step layer recurrence (32 iterations/token in Huginn-0125) makes small-batch autoregressive decoding severely memory-bandwidth-bound (~6-36 t/s). Pre-paper consensus mitigated this only via token-wise early exiting or self-speculative drafting (~2x speedup).",
+    "paradigm_and_structural_coupling": "Couples diagonal diffusion-forcing wavefront parallelism with KV-cache sharing, adaptive latent-distance freezing, conditioning momentum, and noise injection into a training-free inference loop where removing KV sharing explodes memory O(r) and removing adaptive freezing/inner recurrence risks cascading drift (Fig. 4). However, the accompanying Sec. 4 theory is informal (formal proofs absent from visible text) and abstracts away prelude/coda FLOP overhead and wavefront convergence stalls noted in Sec. 3.5/Rem. 3.2.",
+    "pre_paper_insight_and_cross_synthesis": "Cross-subfield synthesis connecting sequence diffusion inference (diffusion forcing, Chen et al., 2024a; block diffusion, Arriola et al., 2025) to causally pretrained recurrent-depth transformers (Geiping et al., 2025). Contrary to pre-paper intuition that models trained solely with causal truncated unrolling require finalized prefixes and clean latent trajectories, Huginn-0125 supports zero-shot parallel diagonal refinement and exhibits Pareto gains from injecting intermediate Gaussian state noise at low inner recurrence r'.",
+    "stress_frontier_vs_sandbox": "Evaluated only in a sanitized batch-size-1, unoptimized Hugging Face transformers environment on a single A100-40GB GPU across 3 checkpoints of one 3.5B model family. Added burden falls on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive stall iterations) and GPU parallel headroom, so gains rely on staying strictly memory-bandwidth-bound (batch_size * W <= L*) and remain untested under batched serving or compiled engines (deferred to omitted App. A.2)."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C1",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Static autoregressive decoding at default recurrence depth (Static AR, r=32) for Huginn-0125.",
+      "matched_constraints": "Direct same-constraint rival: identical 3.5B Huginn-0125 checkpoint, batch size 1, Hugging Face transformers with dynamic KV cache, sandboxed A100-40GB GPU, 4 benchmarks (GSM8K, MATH500, HumanEval, MBPP).",
+      "metric": "Task Accuracy (%) and median throughput (tokens/s)",
+      "baseline_value": "GSM8K: 41.77% (36.1 t/s); MATH500: 17.60% (6.4 t/s); HumanEval: 22.56% (13.5 t/s); MBPP: 31.60% (15.3 t/s)",
+      "proposed_value": "Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s). Diff. Sampler (r'=2, beta_t=0.5): GSM8K 40.71% (182.2 t/s); MATH500 17.60% (35.9 t/s); HumanEval 20.12% (67.4 t/s); MBPP 27.80% (92.3 t/s)",
+      "net_delta_summary": "For r'=4, beta_t=0: GSM8K +0.31 pp (4.36x faster), MATH500 +0.40 pp (4.73x faster), HumanEval -2.44 pp (4.81x faster), MBPP -0.60 pp (4.59x faster). For r'=2, beta_t=0.5: GSM8K -1.06 pp (5.05x), MATH500 0.00 pp (5.61x), HumanEval -2.44 pp (4.99x), MBPP -3.80 pp (6.03x).",
+      "pareto_axes": {
+        "quality_delta": "+0.31 pp GSM8K, +0.40 pp MATH500, -2.44 pp HumanEval, -0.60 pp MBPP (r'=4, beta_t=0)",
+        "latency_log_ratio": "4.36x-4.81x faster median t/s (4.99x-6.03x at r'=2, beta_t=0.5)",
+        "compute_delta": "Higher FLOPs: non-attention FLOP ratio ~(r + r/r')/(r + 1) = 40/33 (~1.21x) for non-adaptive r'=4, plus adaptive stall overhead (Rem. 3.2); exact FLOPs not measured",
+        "memory_delta": "KV cache shrunk ~r-fold via KV sharing (Fig. 3) to fixed-depth size; active wavefront adds up to W_max=128 latent states",
+        "robustness_delta": "Across SWA and MetaMath-finetuned variants (Table 2, using Minerva Math instead of MATH500): 3.95x-5.10x faster with accuracy deltas from -2.00 pp to +0.08 pp",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Table 2",
+        "Rem. 3.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Adaptive Compute AR (token-by-token latent-distance early exit from Geiping et al., 2025, with tuned threshold epsilon).",
+      "matched_constraints": "Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU, tuned exit threshold epsilon comparable to diffusion sampler.",
+      "metric": "Task Accuracy (%) and median throughput (tokens/s)",
+      "baseline_value": "GSM8K: 42.23% (66.9 t/s); MATH500: 18.20% (12.2 t/s); HumanEval: 21.95% (26.1 t/s); MBPP: 30.20% (29.5 t/s)",
+      "proposed_value": "Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s)",
+      "net_delta_summary": "GSM8K -0.15 pp (2.35x faster), MATH500 -0.20 pp (2.48x faster), HumanEval -1.83 pp (2.49x faster), MBPP +0.80 pp (2.38x faster).",
+      "pareto_axes": {
+        "quality_delta": "-0.15 pp GSM8K, -0.20 pp MATH500, -1.83 pp HumanEval, +0.80 pp MBPP",
+        "latency_log_ratio": "2.35x-2.49x faster median t/s",
+        "compute_delta": "Higher per-token prelude/coda FLOPs and potential wavefront stall steps vs. token-wise early exit; exact FLOPs unreported",
+        "memory_delta": "Adds active wavefront states up to W_max=128",
+        "robustness_delta": "Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Self-Speculative Decoding AR using Huginn-0125 as its own draft model (drafting 4 tokens ahead with 4 draft recurrence steps each, tuned on GSM8K).",
+      "matched_constraints": "Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU (draft configuration tuned on GSM8K).",
+      "metric": "Task Accuracy (%) and median throughput (tokens/s)",
+      "baseline_value": "GSM8K: 42.76% (69.5 t/s); MATH500: 17.80% (13.4 t/s); HumanEval: 20.12% (27.5 t/s); MBPP: 30.60% (31.6 t/s)",
+      "proposed_value": "Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s)",
+      "net_delta_summary": "GSM8K -0.68 pp (2.26x faster), MATH500 +0.20 pp (2.26x faster), HumanEval 0.00 pp (2.36x faster), MBPP +0.40 pp (2.22x faster).",
+      "pareto_axes": {
+        "quality_delta": "-0.68 pp GSM8K, +0.20 pp MATH500, 0.00 pp HumanEval, +0.40 pp MBPP",
+        "latency_log_ratio": "2.22x-2.36x faster median t/s",
+        "compute_delta": "Both trade extra parallel FLOPs for lower latency; exact FLOP comparison unreported",
+        "memory_delta": "Active wavefront up to W_max=128 vs. 4 draft tokens",
+        "robustness_delta": "Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "same_budget",
+      "baseline_description": "Static AR with reduced recurrence depth (r=8), operating in a comparable throughput range.",
+      "matched_constraints": "Direct same-constraint baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.",
+      "metric": "Task Accuracy (%) and median throughput (tokens/s)",
+      "baseline_value": "GSM8K: 31.61% (137.5 t/s); MATH500: 14.80% (23.1 t/s); HumanEval: 21.34% (61.7 t/s); MBPP: 27.40% (57.2 t/s)",
+      "proposed_value": "Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s)",
+      "net_delta_summary": "GSM8K +10.47 pp (1.14x faster), MATH500 +3.20 pp (1.31x faster), HumanEval -1.22 pp (1.05x faster), MBPP +3.60 pp (1.23x faster).",
+      "pareto_axes": {
+        "quality_delta": "+10.47 pp GSM8K, +3.20 pp MATH500, -1.22 pp HumanEval, +3.60 pp MBPP",
+        "latency_log_ratio": "1.05x-1.31x faster median t/s",
+        "compute_delta": "Higher total recurrence FLOPs than Static AR r=8, amortized via parallel wavefront",
+        "memory_delta": "Active wavefront up to W_max=128",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Static AR truncated to r=4 recurrence steps (matching the sampler's inner recurrence r'=4).",
+      "matched_constraints": "Direct same-constraint naive baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.",
+      "metric": "Task Accuracy (%) and median throughput (tokens/s)",
+      "baseline_value": "GSM8K: 1.59% (312.9 t/s); MATH500: 3.20% (18.6 t/s); HumanEval: 0.61% (244.1 t/s); MBPP: 1.40% (49.6 t/s)",
+      "proposed_value": "Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s)",
+      "net_delta_summary": "GSM8K +40.49 pp (0.50x speed), MATH500 +14.80 pp (1.63x faster), HumanEval +19.51 pp (0.27x speed), MBPP +29.60 pp (1.42x faster).",
+      "pareto_axes": {
+        "quality_delta": "+40.49 pp GSM8K, +14.80 pp MATH500, +19.51 pp HumanEval, +29.60 pp MBPP",
+        "latency_log_ratio": "0.27x-0.50x on GSM8K/HumanEval; 1.42x-1.63x faster on MBPP/MATH500",
+        "compute_delta": "Substantially higher FLOPs than Static AR r=4",
+        "memory_delta": "Active wavefront up to W_max=128",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "analytical_bound",
+      "baseline_description": "Token-repetition width scaling (Width-KVShare, Width-NoShare) for prefill and standard AR decoding for decode.",
+      "matched_constraints": "Theoretical comparison at equal parameter count and scaling factor s (prefill), and equal runtime budget T with W <= L* and KV-cache sharing (decode); excludes CoT length scaling and batched serving.",
+      "metric": "Asymptotic prefill cost E, decoding depth d(T), and decoding width w(T)",
+      "baseline_value": "Prefill: E_Width-KVShare < E_Width-NoShare; Decode: d_AR(T), w_AR(T)",
+      "proposed_value": "Prefill: E_Depth <= E_Width-KVShare < E_Width-NoShare (higher expressiveness); Decode: d_DF(T) = d_AR(T), w_DF(T) > w_AR(T)",
+      "net_delta_summary": "Informally claims lower/equal prefill cost with greater expressiveness when L >= L*, and strictly greater decode width at equal depth when W <= L* (formal proofs omitted from visible body).",
+      "pareto_axes": {
+        "quality_delta": "Claimed strictly higher theoretical expressiveness",
+        "latency_log_ratio": "Equal runtime budget T assumed",
+        "compute_delta": "Prefill E_Depth <= E_Width-KVShare < E_Width-NoShare",
+        "memory_delta": "Assumes KV-cache sharing",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1-4.3",
+        "Thm. 4.2",
+        "Thm. 4.4"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Memory-bandwidth-bound small-batch regime (batch_size = 1 and wavefront size W <= L*) where parallelizing W tokens incurs asymptotically identical I/O latency to 1 token.",
+      "Pretrained recurrent-depth model natively supports input injection, decodable intermediate states, and fungible KV-cache sharing across recurrence depths."
+    ],
+    "origin": "exogenous_reality",
+    "relaxation_delta_vs_baseline": "As batch size B increases past B * W > L* (shifting from memory-bound to compute-bound), diffusion forcing loses parallelization speedup while still incurring higher non-attention FLOPs (~(r + r/r')/(r + 1) from repeated prelude/coda passes in Rem. 3.2) plus adaptive stall overhead, causing throughput to converge toward or drop below Adaptive Compute AR and Static AR (r=32), which execute fewer FLOPs per token (batch > 1 is not measured in the visible text, deferred to App. A.2). If input injection or KV-cache sharing is absent (e.g., Coconut-style feedback loops), diffusion forcing cannot be applied zero-shot or incurs O(r) KV memory blowup, whereas standard AR decoding still functions.",
+    "boundary_scientific_value": "Reflects a genuine GPU roofline phase transition at the memory-to-compute saturation threshold L* (manifested empirically as throughput saturating at wavefront W=64-128 on A100-40GB in Fig. 8 left), delimiting latency-critical low-batch inference as the true operating regime."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C2",
+      "target": "KV-cache sharing across recurrence depths (cache size 1 per token)",
+      "replacement_baseline": "Per-recurrence KV cache (cache size proportional to r)",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "Visually matches baseline GSM8K accuracy across r=0..32 (both curves reach ~44-45% by r=32 in Fig. 3) while reducing KV-cache memory by factor r; exact tabular deltas and non-GSM8K tasks not reported.",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 3.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "target": "Inner recurrence steps r' per outer diffusion forcing step",
+      "replacement_baseline": "Sweep of r' from 1 to 32 (with r'=32 matching full sequential inner steps)",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "On GSM8K (beta_t=0, Fig. 5 left), accuracy rises from ~31% at r'=1 (~185 t/s) to ~40.5% at r'=2 (~180 t/s), ~42.1% at r'=4 (~157 t/s), and ~42.7% at r'=32 (~36 t/s); across Table 1, lowering r'=4 (beta_t=0) to r'=2 (beta_t=0.5) increases speed by 1.04x-1.31x while changing accuracy by -1.37 pp GSM8K, -0.40 pp MATH500, 0.00 pp HumanEval, and -3.20 pp MBPP.",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 3.3",
+        "Sec. 5.2",
+        "Table 1",
+        "Fig. 5",
+        "Fig. 7"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Adaptive latent-distance exit criterion (Eq. 3, threshold epsilon) vs. simplified fixed-step exit (Alg. 1)",
+      "replacement_baseline": "Sweep of epsilon in [0.03, 0.80] (Fig. 5 right); fixed-step exit (Alg. 1) not quantitatively benchmarked against adaptive exit (Alg. 2)",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "On GSM8K (Fig. 5 right), accuracy stays ~42% for epsilon in [0.03, 0.10] as throughput rises from ~157 to ~190 t/s, then drops to ~38% at 0.25 and ~31% at 0.80; direct quantitative comparison against non-adaptive fixed exit is omitted.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 3.5",
+        "Sec. 5.2",
+        "Fig. 4",
+        "Fig. 5"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "target": "Conditioning embedding momentum / EMA (eta in Eq. 1)",
+      "replacement_baseline": "Zero momentum (eta=0.0) and larger momentum (eta in [0.2, 0.5]) at beta_t=0",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "On GSM8K (Fig. 6 left), eta=0.1 yields a small visual accuracy increase (~42.1% vs ~41.5% at eta=0.0) at ~157 t/s, whereas eta=0.5 degrades accuracy to ~36% and throughput to ~140 t/s.",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 3.4",
+        "Sec. 5.2",
+        "Fig. 6"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "target": "Linearly scheduled intermediate state noise injection (beta_t in Eq. 2)",
+      "replacement_baseline": "No noise (beta_t=0); prose also mentions sqrt-scaled and constant beta_t schedules without visible data",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "At r'=4 on GSM8K (Fig. 6 right), noise gives no accuracy or speed gain; across the (r', beta_t) Pareto frontier on GSM8K (Fig. 7), moderate noise (beta_t=0.2-0.5) dominates beta_t=0 at small r' (e.g., (2, 0.2) ~41.2% vs (2, 0) ~40.5% at ~180-185 t/s; (6, 0.2) ~42.4% at ~125 t/s). Schedule comparisons (linear vs. sqrt/constant) have no visible measurements.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 3.4",
+        "Sec. 5.2",
+        "Fig. 6",
+        "Fig. 7"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "target": "Maximum wavefront size W_max and multi-token headway h",
+      "replacement_baseline": "Sweeps of W_max in [4, 1024] and headway h in [1, 128] on GSM8K",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "Increasing W_max from 4 to 64-128 raises throughput from ~40 t/s to ~160 t/s at stable ~42% accuracy before slight decline at 256-1024 (Fig. 8 left); increasing headway h > 1 yields minimal throughput change (~155-165 t/s) while degrading accuracy from ~42% to ~38.5-40% (Fig. 8 right).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 5.2",
+        "Fig. 8"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Batched inference (batch_size > 1) and optimized serving backends",
+      "replacement_baseline": "Autoregressive baselines at batch_size > 1",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Not evaluated in visible text; batch size > 1 discussion is deferred to Appendix Section A.2 (not included).",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 5",
+        "Table 1"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "Leading to up to a 5x speedup (and in Sec. 5.1/Table 2: around 5x speedups with minor quality trade-offs of around 1% / within 0.5-1%).",
+      "supported_scope": "Batch-size-1 decoding of 3.5B Huginn-0125 variants in unoptimized HF transformers on A100-40GB yields 4.36x-4.81x (r'=4, beta_t=0) and 4.99x-6.03x (r'=2, beta_t=0.5) speedup over Static AR (r=32), and 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR.",
+      "gap_evidence": "Accuracy drops exceed 1% on coding benchmarks (-2.44 pp on Huginn-0125 HumanEval, -2.00 pp on SWA MBPP, -1.83 pp on Math-Finetuned HumanEval, and -3.80 pp on MBPP at r'=2, beta_t=0.5), and the ~5x figure holds only against unaccelerated Static AR (r=32) at batch size 1 rather than stronger AR accelerators (~2.2x-2.5x) or batched serving.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Theoretically, generation with our sampler is strictly more expressive than the baseline autoregressive generation using the same time budget on modern hardware.",
+      "supported_scope": "Stated as informal Theorem 4.4 under W <= L*, KV-cache sharing, and equal asymptotic I/O latency for W tokens vs. 1 token, claiming d_DF(T) = d_AR(T) and w_DF(T) > w_AR(T).",
+      "gap_evidence": "No formal proofs appear in the visible body; the idealized I/O model omits extra prelude/coda FLOPs executed every r' steps (Rem. 3.2) and adaptive stall iterations (Fig. 4), and empirical coding accuracy on HumanEval/MBPP is slightly below Static AR (r=32) rather than higher.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Can be directly applied to existing 3.5B recurrent-depth transformers without any tuning (and in Sec. 3.2: applicable to all recurrent-depth models fulfilling input injection and robust recurrence).",
+      "supported_scope": "Zero-shot weight-free application verified on three checkpoints of a single 3.5B model family (Huginn-0125, SWA, and MetaMath-finetuned).",
+      "gap_evidence": "No other recurrent-depth architectures or model scales are empirically tested, and while model weights are untuned, sampler hyperparameters (r', epsilon, eta, beta_t, W_max) were swept on GSM8K before being held fixed.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Diffusion forcing sampling outperforms even well-tuned speculative decoding baselines for the same model with speed gains that can be smoothly traded off against accuracy (Sec. 1).",
+      "supported_scope": "In Table 1 (batch size 1, Huginn-0125), Diff. Sampler (r'=4, beta_t=0) is 2.22x-2.36x faster than Self-Speculative Decoding AR across all 4 tasks with +0.20 pp (MATH500), 0.00 pp (HumanEval), +0.40 pp (MBPP), and -0.68 pp (GSM8K); smooth GSM8K trade-off curves appear in Figs. 5 and 7.",
+      "gap_evidence": "Self-speculative decoding achieves slightly higher GSM8K accuracy (42.76% vs. 42.08%) and is omitted from the multi-checkpoint comparison in Table 2 and from batch > 1 regimes.",
+      "status": "supported"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "Section 4 states Definition 4.1, Theorem 4.2, and Theorem 4.4 exclusively as informal statements with all formal proofs absent from the visible main body (presumably deferred to an unincluded appendix). Theorem 4.4's claim that d_DF(T) = d_AR(T) under equal runtime budget T relies on neglecting the extra prelude/coda passes executed every r' inner steps (~(r + r/r')/(r + 1) non-attention FLOP overhead noted in Rem. 3.2) and adaptive convergence stalls (Fig. 4). Remark 3.1's fixed-point convergence argument assumes R is a contraction mapping, which the authors candidly note is not established for large-scale recurrent transformers. Simplified Algorithm 1 omits pruning frozen tokens from latent state z and contains a shape slip on line 6 (InitState(1, alpha) added to full wavefront z), deferring the full procedure to omitted Appendix Algorithm 2.",
+    "baseline_fairness_status": "Table 1 includes strong, direct same-constraint baselines on identical hardware and backend (batch size 1, HF transformers dynamic KV cache, A100-40GB): Static AR (r=4, 8, 32, 64), tuned Adaptive Compute AR, and tuned Self-Speculative Decoding AR (4 draft tokens x 4 draft steps). Fairness/reporting caveats: (1) Table 1's bottom summary row and abstract emphasize 4.36x-4.81x speedups vs. Static AR (r=32) rather than 2.22x-2.49x vs. Adaptive/Speculative AR; (2) Table 2 omits Adaptive Compute AR and Self-Speculative AR altogether and switches MATH500 to Minerva Math without explanation; (3) the text does not clarify whether KV-cache sharing is also enabled for AR baselines in Table 1; (4) on HumanEval in Table 1, Static AR (r=8) slightly outperforms Diff. Sampler (r'=4, beta_t=0) on accuracy (21.34% vs. 20.12%) at comparable throughput (61.7 vs. 64.9 t/s), which is not discussed.",
+    "leakage_or_circularity_check": "No test-set or label leakage observed; the sampler requires no training. Minor tuning overlap: sampler defaults (r', epsilon, eta, W_max) and self-speculative drafting parameters were selected via GSM8K sweeps (Figs. 5-8) while GSM8K is included in Tables 1-2, though the chosen hyperparameters transfer unchanged to MATH500, Minerva Math, HumanEval, MBPP, and two additional checkpoints.",
+    "compute_and_artifact_status": "Added burden lands on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive wavefront stall iterations) and GPU parallel utilization headroom, while KV-cache memory drops ~r-fold via KV sharing (offset slightly by up to W_max=128 active latent states). Gain-per-cost is strong for latency-sensitive single-sequence (batch_size=1) serving, but cost reporting is optimistic-only because compute-bound batched serving (batch_size > 1, deferred to omitted App. A.2) and optimized serving engines (e.g., vLLM, torch.compile, CUDA graphs) are not evaluated. Code availability: 'reconstructible_without_url' (no repo URL in anonymized draft; core rules appear in Sec. 3 and Eqs. 1-3, but missing specs include full Algorithm 2, Sample(p) decoding strategy/temperature, prompt/few-shot templates, run counts/CI definitions for Tables 1-2 and Fig. 7 error bars, and MetaMath finetuning hyperparameters).",
+    "clarity_and_spec_status": "Clear intuition-before-formalism presentation supported by informative visual diagrams (Figs. 1, 2, 4). Several minor presentation and specification inconsistencies exist: Table 2 mislabels throughput columns as 'Time' instead of 't/s' and claims accuracy deviations 'within 0.5-1%' despite drops up to -2.44 pp (Table 1/2 Huginn-0125 HumanEval) and -2.00 pp (SWA MBPP); Sec. 5.2 states Fig. 5 plots two beta_t values whereas Fig. 5 only shows beta_t=0; Table 1 caption mixes 'total evaluation time divided by the number of samples' with median 't/s'; Fig. 4 caption writes 'r < 4' instead of 'r' < 4'; and Tables 1-2 omit run counts or uncertainty estimates.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C1",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Batch-size-1 unoptimized HF transformers evaluation -> Unverified throughput when batch_size * W > L* or under compiled serving -> Practical generality of ~5x speedup claim",
+        "detail": "All runtime experiments use batch size 1 in unoptimized Hugging Face transformers on A100-40GB, leaving performance under batched serving (deferred to omitted Sec. A.2) and kernel-optimized inference engines unverified.",
+        "source_spans": [
+          "Sec. 5",
+          "Table 1",
+          "Rem. 3.2"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Omitted appendix -> Formal proofs of Thm. 4.2/4.4, full Algorithm 2, Fig. 12, and Sec. A.2 unseen -> Theoretical and implementation completeness unverified",
+        "detail": "Formal proofs of informal Theorems 4.2 and 4.4, full adaptive Algorithm 2, Appendix Fig. 12, and the batch-size discussion in Sec. A.2 are absent because the appendix is not included.",
+        "source_spans": [
+          "Alg. 1",
+          "Sec. 3.5",
+          "Sec. 4.2-4.3",
+          "Sec. 5"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Idealized I/O model neglecting prelude/coda passes and adaptive stalls -> d_DF(T) = d_AR(T) assumption -> Strict expressiveness dominance at equal time budget",
+        "detail": "Informal Theorem 4.4 ignores the extra per-outer-step prelude/coda cost acknowledged in Remark 3.2 and adaptive wavefront stalls seen in Fig. 4, while empirical accuracy on HumanEval (-2.44 pp) and MBPP (-0.60 pp) slightly trails Static AR (r=32).",
+        "source_spans": [
+          "Sec. 3.5",
+          "Rem. 3.2",
+          "Sec. 4.3",
+          "Thm. 4.4",
+          "Table 1"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Single 3.5B model family tested -> Unverified transfer to other recurrent architectures/scales and non-GSM8K KV-sharing parity -> Broad architectural generality claim",
+        "detail": "Empirical results cover only three checkpoints of Huginn-0125 (3.5B), and KV-cache sharing parity is verified only on GSM8K, leaving other recurrent-depth architectures and larger scales untested.",
+        "source_spans": [
+          "Sec. 3.2",
+          "Fig. 3",
+          "Table 1",
+          "Table 2"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Missing fixed-exit vs. adaptive-exit ablation and noise-schedule data + minor caption/table discrepancies -> Incomplete causal isolation of individual sampler components",
+        "detail": "No quantitative ablation compares adaptive exit (Alg. 2) against fixed exit (Alg. 1) or linear vs. sqrt/constant noise schedules, and minor reporting slips occur (Table 2 'Time' headers and 'within 0.5-1%' caption vs. -2.44 pp/-2.00 pp drops, Fig. 5 omitting a second beta_t curve, missing decoding/temperature specs).",
+        "source_spans": [
+          "Sec. 3.4-3.5",
+          "Sec. 5.1-5.2",
+          "Table 1",
+          "Table 2",
+          "Fig. 5"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Omitted strong AR accelerators in Table 2 and HumanEval Static AR (r=8) parity -> Narrower multi-checkpoint baseline verification",
+        "detail": "Table 2 omits Adaptive Compute AR and Self-Speculative Decoding AR and substitutes Minerva Math for MATH500, while on Table 1 HumanEval Static AR (r=8) edges out Diff. Sampler (r'=4, beta_t=0) in accuracy (21.34% vs. 20.12%) at similar speed (61.7 vs. 64.9 t/s).",
+        "source_spans": [
+          "Table 1",
+          "Table 2"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": false
+  }
+}

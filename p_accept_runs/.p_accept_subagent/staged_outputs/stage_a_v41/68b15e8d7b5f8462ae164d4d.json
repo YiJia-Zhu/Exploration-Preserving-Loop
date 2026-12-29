@@ -1,0 +1,411 @@
+{
+  "research_area": "Conditional Computation and Pruning Theory",
+  "paper_core_claim": "This manuscript analyzes static one-shot magnitude pruning and adaptive early exit under a unified partial-versus-full computation framework from single neurons to infinite-width deep networks. It proves a finite-dimensional concentration bound for one-shot pruning similarity, derives power-law compute-accuracy tradeoff upper bounds for a conditional perceptron and frozen-backbone distilled early-exit networks whose decay exponent scales as 0.5/(1 - rho^2), and characterizes layerwise pruning distortion via an infinite-width Gaussian cross-kernel recursion.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "analytical_diagnostic_route",
+    "evidence_paradigm": "hybrid",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript primarily introduces an analytical theoretical framework deriving closed-form concentration bounds, NNGP cross-kernel recursions, and power-law compute-accuracy scaling laws for conditional computation, accompanied by lightweight corroborating simulations and post-hoc pretrained model diagnostics without proposing a new SOTA training algorithm or benchmark.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior empirical studies established that one-shot magnitude pruning can retain high accuracy at moderate sparsity and that early-exit networks maintain near-full accuracy over broad compute budgets before degrading steeply; existing pruning theory primarily addressed iterative prune-train pipelines or general compression/generalization bounds, while early-exit literature remained largely empirical and policy-driven without closed-form compute-accuracy scaling laws.",
+    "claimed_breakthrough_delta": "Provides closed-form asymptotic similarity limits with explicit O(n^-1/2) + 4*exp(-C2*n*eps^2) concentration rates for single-neuron one-shot magnitude pruning, a depth-propagating infinite-width cross-kernel recursion separating directional misalignment from scale attenuation across activations, and explicit power-law excess-error upper bounds O(eps^A) with alignment-controlled exponent A = 0.5/(1 - rho^2) for single-neuron conditional perceptrons and frozen-backbone early-exit deep networks (with distilled correlation concentrating to chi_phi^(L-l) in the NNGP limit)."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "For i.i.d. Gamma(s, theta) variables G_1,...,G_n and pruning rate q in (0,1), the retained upper order-statistic ratio Xi_n converges in probability to tau_q = Gamma(s+1, omega_q/theta)/Gamma(s+1) with deviation bound P(|Xi_n - tau_q| >= eps) <= C1*n^(-1/2) + 4*exp(-C2*n*eps^2) for eps in (0, C3] and n >= C4/eps; for uniform isotropic weights w on S^(n-1), inner products converge to w^T w_p -> tau_q and w^T w_tilde_p -> sqrt(tau_q) with Gamma(1/2, 2).",
+      "scope": "Asymptotic high-dimensional single-neuron isotropic model (w uniform on S^(n-1)), extended to blockwise N:M pruning in App. A.5, and validated via 100,000-trial Monte Carlo simulations at q = 0.9 for d in {10, 100, 1000, 10000}.",
+      "assumptions": [
+        "G_1,...,G_n are i.i.d. Gamma(s, theta) random variables (corresponding to isotropic Gaussian or uniform-on-S^(n-1) weight vectors w for Corollary 2.2).",
+        "0 < q < 1, eps in (0, C3], and integer n >= C4/eps where C1..C4 depend only on (q, s, theta)."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 2",
+        "Thm. 2.1",
+        "Cor. 2.2",
+        "Fig. 1",
+        "Sec. 6",
+        "Fig. 2",
+        "App. A.1"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "In the high-dimensional student-teacher conditional perceptron (n, N_t -> infinity with alpha = N_t/n fixed) using a max-margin student w and magnitude-pruned early-exit vector w_tilde_p at sparsity q, for normalized FLOP constraint mu_c <= 1 - eps (eps > 0), generalization error satisfies eps_c <= eps_uc + (2*eps/q)^A where A = 0.5/(1 - rho^2) and rho = cos(arccos(sqrt(tau_q)) + pi*eps_uc), so excess error decays polynomially in the compute gap with exponent diverging as rho -> 1.",
+      "scope": "Single-neuron binary classification with i.i.d. Gaussian inputs and teacher x_1,...,x_{N_t}, t ~ N(0, I_n), max-margin student classifier, and confidence-thresholded early exit |w_tilde_p^T x| >= lambda.",
+      "assumptions": [
+        "Training inputs x_1,...,x_{N_t}, test input x, and teacher t are i.i.d. standard isotropic Gaussian (or uniform on S^(n-1)).",
+        "Asymptotic limit n, N_t -> infinity with fixed alpha = N_t/n.",
+        "Unconditional student is the max-margin classifier w and sparsity rate q in (0,1) produces normalized compute mu_c <= 1 - eps."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 3.2",
+        "Sec. 3.3",
+        "Ex. 3.1",
+        "Thm. 3.1"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "In an L-layer fully connected network with neuronwise magnitude pruning at rate q and renormalization by 1/sqrt(tau_q), as widths m_1,...,m_L -> infinity with fixed depth L, empirical self-kernels of unpruned and renormalized-pruned networks converge to the same deterministic limit K^(l)_inf = K_hat^(l)_inf while cross-kernels evolve via C^(l)_inf,ij = T_phi([[K^(l-1)_inf,ii, sqrt(tau_q)*C^(l-1)_inf,ij], [sqrt(tau_q)*C^(l-1)_inf,ji, K_hat^(l-1)_inf,jj]]), yielding asymptotic output MSE 2*(K^(L)_inf,ii - C^(L)_inf,ii) and activation-specific recursions alpha_l = (2/pi)*arcsin(sqrt(tau_q)*alpha_{l-1}) for Signum and alpha_l = kappa_R(sqrt(tau_q)*alpha_{l-1}) for normalized ReLU.",
+      "scope": "L-layer fully connected random networks with fixed depth L and infinite width; qualitative activation ordering tested empirically on pretrained CIFAR-10 CNNs (VGGNet7 with ReLU and Signum, L=7; MobileNetV2 with ReLU6, L=53) without renormalization.",
+      "assumptions": [
+        "Layer weight entries W^(l)_ij are i.i.d. zero-mean, unit variance with finite fourth moments, and readout weights y are independent zero-mean i.i.d. (using Gaussian overlap sqrt(tau_q) from Cor. 2.2).",
+        "Activation phi normalized as E[phi(Z)] = 0, E[phi(Z)^2] = 1, chi_phi = E[Z*phi(Z)] in [0,1] for Z ~ N(0,1), and unit input norm (1/m_0)||x_i||^2 = 1 for the scalar alpha_l reductions.",
+        "Joint infinite-width limit m_1,...,m_L -> infinity with L fixed and no retraining after pruning."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.1",
+        "Sec. 4.2",
+        "Thm. 4.1",
+        "Ex. 4.1",
+        "Ex. 4.2",
+        "Sec. 6",
+        "Fig. 3"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "For a frozen-backbone network with a least-squares distilled linear exit head at layer l (normalized cost kappa_l in (0,1)) under within-class sub-Gaussian score tail and linear-regression residual assumptions with correlation rho_l, a compute constraint mu'_c <= 1 - eps (eps in (0, 1 - kappa_l)) achieves generalization error eps_c <= eps_uc + (8*pi*eps/(1 - kappa_l))^(A') with A' = 0.5/(1 - rho_l^2); in the infinite-width i.i.d. Gaussian random-backbone limit, the true within-class distilled correlation concentrates in probability to rho_tilde_{l,inf} = chi_phi^(L-l), yielding explicit depth-gap exponent A'_inf = 0.5/(1 - chi_phi^(2*(L-l))).",
+      "scope": "Binary classification with frozen backbone and single distilled linear exit head; qualitative power-law behavior and alignment-dependent slope ordering empirically tested on frozen 6-block DistilBERT (SST-2, binary, exits l=1..5) and 12-layer ViT-Base (CIFAR-100, 100-class with max-softmax gating, exits l in {3,6,9,11}).",
+      "assumptions": [
+        "Assumption 5.1: class-standardized exit and final scores (U, V) satisfy P(|U| >= t | Y=y) <= 2*exp(-t^2/2), E[V | U, Y=y] = rho_l * U, and residual R = V - rho_l*U is conditionally sub-Gaussian with variance proxy 1 - rho_l^2 with common rho_l across both classes y in {-1, +1}.",
+        "For Proposition 5.3 and Corollary 5.4: i.i.d. Gaussian frozen backbone W^(m) with 1/sqrt(m) scaling, normalized activation phi satisfying Eq. (6), and infinite-width limit m -> infinity."
+      ],
+      "dependencies": [
+        "C3"
+      ],
+      "source_spans": [
+        "Sec. 5.1",
+        "Sec. 5.2",
+        "Assump. 5.1",
+        "Thm. 5.2",
+        "Prop. 5.3",
+        "Cor. 5.4",
+        "Sec. 6",
+        "Fig. 4",
+        "Fig. 5"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses a genuine foundational theoretical bottleneck in conditional computation—explaining why one-shot magnitude pruning preserves accuracy at moderate sparsity and why early-exit networks exhibit sharp compute-accuracy phase curves across layers—rather than an artificial micro-puzzle or passive archive accounting. Pre-paper theory focused mostly on iterative prune-train dynamics or worst-case compression bounds, leaving closed-form compute-accuracy scaling laws and depth-compounding misalignment under one-shot pruning and frozen-backbone early exit largely uncharacterized.",
+    "paradigm_and_structural_coupling": "Frames static pruning and adaptive early exit under a deliberate Minimal Canonical partial-versus-full computation abstraction, coupling Gamma order-statistic concentration into both the conditional perceptron exponent and the NNGP cross-kernel recursion while linking deep early-exit exponents to NNGP depth-gap correlation decay chi_phi^(L-l). Note that static deep pruning (Sec. 4) and deep early exit (Sec. 5) share the NNGP formalism and 0.5/(1-rho^2) scaling structure but operate on separate partial mechanisms (weight magnitude masking vs. layer truncation), so tau_q does not appear in Sec. 5.",
+    "pre_paper_insight_and_cross_synthesis": "Provides an explicit quantitative scaling law where early-exit excess error decays as O(eps^(0.5/(1-rho^2))) with an alignment-controlled exponent diverging as rho -> 1, together with activation-sensitive depth-accumulation recursions showing why Signum collapses dramatically faster than ReLU under identical pruning rates. Cross-synthesizes high-dimensional order statistics (conditional independence + Berry-Esseen), statistical-mechanics teacher-student perceptron analysis, and infinite-width NNGP kernel propagation.",
+    "stress_frontier_vs_sandbox": "Formal proofs live in idealized isotropic/Gaussian infinite-width binary sandboxes, whereas Sec. 6 probes finite-width pretrained models (CIFAR-10 CNNs including 53-layer MobileNetV2 without renormalization, fine-tuned 6-layer DistilBERT on SST-2, and 12-layer 100-class ViT-Base on CIFAR-100 with max-softmax confidence) that stress-test theory beyond its assumptions and candidly expose 2.2x-11.4x slope discrepancies and finite-test-set quantization. Compute burden is minimal (analytical derivation plus lightweight post-hoc inference and linear-head distillation) with no real-time deployment overhead claimed."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C1",
+      "baseline_type": "analytical_bound",
+      "baseline_description": "Asymptotic theoretical limit sqrt(tau_0.9) ~= 0.66279 from Cor. 2.2 vs. empirical finite-dimensional distributions of W^T W_ee at d in {10, 100, 1000, 10000}.",
+      "matched_constraints": "Identical isotropic Gaussian weight model and pruning rate q = 0.9 across 100,000 Monte Carlo trials per dimension (diagnostic verification).",
+      "metric": "Cosine similarity W^T W_ee probability density concentration around sqrt(tau_0.9)",
+      "baseline_value": "sqrt(tau_0.9) ~= 0.66279 (theoretical limit)",
+      "proposed_value": "Empirical PDF peak centered at ~0.663 narrowing sharply from width ~0.4 (d=10) to <0.02 (d=10000)",
+      "net_delta_summary": "Empirical distributions visibly concentrate onto sqrt(tau_0.9) ~= 0.66279 as d grows from 10 to 10,000; at q = 0.4, renormalized cosine similarity sqrt(tau_0.4) ~= 0.982 (10.8 deg) vs. unrenormalized inner product tau_0.4 ~= 0.965.",
+      "pareto_axes": {
+        "quality_delta": "N/A",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "40%-90% coordinates pruned (q = 0.4 to 0.9)",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Cor. 2.2",
+        "Fig. 1",
+        "Sec. 6",
+        "Fig. 2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Unconditional full-compute perceptron (lambda -> infinity) spending mu_uc = 2n FLOPs on every input with generalization error eps_uc.",
+      "matched_constraints": "Same max-margin student w, same Gaussian student-teacher data distribution and aspect ratio alpha = N_t/n (analytical comparison).",
+      "metric": "Asymptotic generalization error vs. normalized FLOPs mu_c",
+      "baseline_value": "Error = eps_uc at normalized FLOPs mu_c = 1",
+      "proposed_value": "Error eps_c <= eps_uc + (2*eps/q)^A at normalized FLOPs mu_c <= 1 - eps, where A = 0.5/(1 - rho^2)",
+      "net_delta_summary": "Reducing normalized FLOPs by compute gap eps incurs at most (2*eps/q)^A excess generalization error (polynomial decay with A -> infinity as rho -> 1); tighter exact lower-bound overlap <w_tilde_p, t> is unknown/unproven.",
+      "pareto_axes": {
+        "quality_delta": "Excess error <= +(2*eps/q)^(0.5/(1 - rho^2))",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Normalized FLOPs reduced by eps (early exit: 2(n-k)+1 vs full fallback: 2n+2 vs baseline: 2n)",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 3.3",
+        "Thm. 3.1"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "analytical_bound",
+      "baseline_description": "Analytical infinite-width NNGP pruning MSE curves (App. F.5, Fig. 3c) vs. empirical unrenormalized magnitude pruning on pretrained CIFAR-10 CNNs (Figs. 3a-3b).",
+      "matched_constraints": "Diagnostic qualitative comparison across three activation/depth settings: VGGNet7 Signum (L=7), MobileNetV2 ReLU6 (L=53), and VGGNet7 ReLU (L=7) on CIFAR-10; mismatched renormalization (unrenormalized empirical vs. renormalized Thm. 4.1, with non-renormalized theory deferred to App. C.4/F.5) and mismatched x-axis ranges (q in [0,0.5] empirical vs. [0,1] theory).",
+      "metric": "Test accuracy, Normalized logits MSE (empirical), and analytical MSE across sparsity q",
+      "baseline_value": "Theoretical ordering (Fig. 3c): Signum (L=7) steepest MSE rise > ReLU6 (L=53) intermediate > ReLU (L=7) lowest",
+      "proposed_value": "Empirical CIFAR-10 (Figs. 3a-3b): Signum collapses by q~0.25 (NMSE ~0.95), MobileNetV2 ReLU6 drops sharply after q~0.25 (NMSE ~0.85 at q=0.5), VGGNet7 ReLU maintains ~0.92 acc (NMSE <0.05 up to q=0.5)",
+      "net_delta_summary": "Qualitative fragility ordering matches exactly across all three regimes (Signum > ReLU6/L=53 > ReLU/L=7); exact quantitative MSE matching is not established and ReLU6 vs. ReLU is confounded with depth (L=53 vs. L=7) and architecture.",
+      "pareto_axes": {
+        "quality_delta": "Qualitative ordering match across sparsity q in [0, 0.5]",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Sparsity sweep q in [0, 0.5]",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.2",
+        "Ex. 4.1",
+        "Ex. 4.2",
+        "Sec. 6",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "analytical_bound",
+      "baseline_description": "Analytical small-compute-gap log-log slope A'_l = 0.5/(1 - rho_l^2) from Thm. 5.2 evaluated at measured exit-to-final correlations rho_l vs. empirical early-exit excess-error slopes on frozen DistilBERT (SST-2).",
+      "matched_constraints": "Same frozen 6-block DistilBERT fine-tuned on SST-2 with linear distilled exit heads at l in {1,2,3,4,5} and threshold sweep (diagnostic theory-vs-experiment check; no competing early-exit algorithm claimed to be beaten).",
+      "metric": "Log-log power-law exponent (slope of excess error vs. compute gap) across exits l = 1..5",
+      "baseline_value": "Analytical (A'_1..A'_5) ~= (0.62, 0.72, 0.91, 1.09, 11.00) from measured rho = (0.446, 0.553, 0.669, 0.736, 0.977)",
+      "proposed_value": "Empirical (A_hat_1..A_hat_5) ~= (1.69, 2.28, 2.02, 3.46, 11.75)",
+      "net_delta_summary": "Qualitative steepening and sharp jump at l=5 match; quantitatively, empirical slopes exceed analytical upper-bound slopes by 2.2x-3.2x for l <= 4 (rescaled A_hat_l*(1-rho_l^2) in [1.1, 1.6] vs. theoretical 0.5, with slight non-monotonicity between l=2 at 2.28 and l=3 at 2.02), and l=5 matches closely (11.75 vs. 11.00) but rests on only 6 nonzero points.",
+      "pareto_axes": {
+        "quality_delta": "Excess error decays from ~10^-1 to ~10^-3 across compute gap ~0.9 down to ~0.03 (Fig. 4)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Compute gap sweep ~0.03 to ~0.9",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Thm. 5.2",
+        "Sec. 6",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "analytical_bound",
+      "baseline_description": "Analytical binary-score exponent A'_l = 0.5/(1 - rho_l^2) from Thm. 5.2 vs. empirical multi-class early-exit log-log slopes on frozen 12-layer ViT-Base (CIFAR-100).",
+      "matched_constraints": "Same frozen ViT-Base fine-tuned on CIFAR-100 with linear distilled exit heads at l in {3,6,9,11}, evaluated with 100-class max-softmax confidence gating (out-of-assumption multi-class stress test).",
+      "metric": "Log-log power-law exponent near smallest compute gaps across exits l in {3, 6, 9, 11}",
+      "baseline_value": "Analytical (A'_3, A'_6, A'_9, A'_11) ~= (0.53, 0.60, 0.77, 1.24) from measured rho = (0.246, 0.412, 0.589, 0.773)",
+      "proposed_value": "Empirical (A_hat_3, A_hat_6, A_hat_9) ~= (1.56, 3.16, 8.78); A_hat_11 unstable due to test-set quantization",
+      "net_delta_summary": "Qualitative power-law decay and monotonic steepening with depth hold, but empirical slopes exceed binary-theory exponents by 2.9x (l=3), 5.3x (l=6), and 11.4x (l=9), indicating a substantial quantitative gap under 100-class max-softmax gating.",
+      "pareto_axes": {
+        "quality_delta": "Excess error spans ~10^0 down to ~10^-4 across compute gaps ~10^-2 to 10^0 (Fig. 5)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Compute gap sweep ~0.01 to ~0.7",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Thm. 5.2",
+        "Sec. 6",
+        "Fig. 5"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "I.i.d. isotropic Gaussian weights and infinite-width NNGP limit (Secs. 2, 4.1, 5.2; note Thm. 4.1 states finite-4th-moment i.i.d. weights while relying on the Gaussian constant tau_q from Cor. 2.2).",
+      "Within-class bivariate sub-Gaussian tail domination with exact linear conditional mean E[V | U, Y=y] = rho_l * U, common class correlation rho_l, and binary scalar-margin gating (Assumption 5.1, Thm. 5.2), with non-vacuousness (<1) requiring exit fraction eps/(1 - kappa_l) < 1/(8*pi) ~= 0.04."
+    ],
+    "origin": "canonical_testbed",
+    "relaxation_delta_vs_baseline": "Relaxing i.i.d. Gaussian weights in Thm. 4.1 to arbitrary finite-4th-moment distributions invalidates the specific Gaussian constant tau_q (e.g., Rademacher weights retain energy 1-q != tau_q) unless tau_q is replaced by the distribution's truncated second moment. Relaxing infinite-width Gaussian MLPs and renormalization to pretrained finite CNNs (Fig. 3) preserves activation fragility ordering (Signum > ReLU6/deep > ReLU) but loses exact numerical correspondence. Relaxing Assumption 5.1 and binary scoring to fine-tuned transformers preserves approximate small-gap power-law decay and monotonic steepening with rho_l, while empirical exponents exceed the upper-bound analytical exponent 0.5/(1-rho_l^2) by 2.2x-3.2x on binary DistilBERT (SST-2) and 2.9x-11.4x on 100-class ViT-Base (CIFAR-100); weakening the numerical tail constants in (13)-(14) only shifts the prefactor while keeping the exponent at 0.5/(1-rho_l^2).",
+    "boundary_scientific_value": "Assumption sensitivity exposes genuine mechanistic transitions—infinite derivative of arcsin at 1 causing Signum pruning fragility versus smooth ReLU decay, exponential depth decay chi_phi^(L-l) of distilled alignment, and exponent divergence as alignment rho -> 1—while clarifying that the exact prefactor and exponent values act as conservative upper-bound surrogates rather than exact predictors for trained multi-class networks."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C3",
+      "target": "Activation nonlinearity phi in static one-shot magnitude pruning",
+      "replacement_baseline": "VGGNet7 with Signum activation vs. VGGNet7 with ReLU activation at matched depth L = 7 on CIFAR-10 (and matched L = 7 analytical recursions in Fig. 3c)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "At q = 0.25, VGGNet7 Signum accuracy collapses from ~0.88 to ~0.10 (logit NMSE ~0.95), whereas VGGNet7 ReLU maintains ~0.92 accuracy (logit NMSE <0.05 up to q = 0.5).",
+      "status": "supported",
+      "source_spans": [
+        "Ex. 4.1",
+        "Ex. 4.2",
+        "Sec. 6",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "Exit depth l (controlling within-class alignment rho_l) in frozen-backbone early exit",
+      "replacement_baseline": "Earlier vs. deeper linear distilled exits on the same frozen backbone (l = 1..5 on DistilBERT SST-2; l in {3,6,9,11} on ViT-Base CIFAR-100)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Increasing exit layer raises alignment rho_l from 0.446 to 0.977 (DistilBERT) and 0.246 to 0.773 (ViT-Base), increasing empirical power-law slope from 1.69 to 11.75 (DistilBERT, with minor dip 2.28 -> 2.02 from l=2 to l=3) and 1.56 to 8.78 (ViT-Base, l=3 to l=9).",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 5.2",
+        "Sec. 6",
+        "Fig. 4",
+        "Fig. 5"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "target": "Weight renormalization (1/sqrt(tau_q)) during deep network magnitude pruning",
+      "replacement_baseline": "Unrenormalized magnitude pruning vs. renormalized magnitude pruning",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Analytically compared at single neuron (sqrt(tau_q) vs. tau_q, Fig. 1); deep-network non-renormalized recursion deferred to omitted App. C.4 and empirical CNN pruning in Fig. 3 runs only unrenormalized pruning without a renormalized counterpart.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 2",
+        "Fig. 1",
+        "Sec. 4.1",
+        "Sec. 6"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Neuron input dimension d in one-shot magnitude pruning concentration",
+      "replacement_baseline": "Sweep over d in {10, 100, 1000, 10000} at fixed sparsity q = 0.9 across 100,000 trials",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Simulated PDFs narrow monotonically around sqrt(tau_0.9) ~= 0.66279, peak density rising from ~3 (d=10) to >50 (d=10000).",
+      "status": "supported",
+      "source_spans": [
+        "Thm. 2.1",
+        "Cor. 2.2",
+        "Sec. 6",
+        "Fig. 2"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "In an asymptotic single-neuron model, we prove a concentration theorem for one-shot magnitude pruning with explicit rates.",
+      "supported_scope": "Theorem 2.1 proves P(|Xi_n - tau_q| >= eps) <= C1*n^(-1/2) + 4*exp(-C2*n*eps^2) for i.i.d. Gamma order statistics, yielding Corollary 2.2 for isotropic w uniform on S^(n-1), corroborated by Fig. 2 (d up to 10^4).",
+      "gap_evidence": "Middle portion of Theorem 2.1 proof (Steps 1-2 and Lemma A.9) is omitted by character budget (unobservable); visible lemmas A.1-A.6 and Steps 3-4 are consistent.",
+      "status": "supported"
+    },
+    {
+      "claim_in_abstract": "We introduce the conditional perceptron for early exit and show that its excess generalization error decays as a power of the compute gap, with an exponent that grows to infinity as the alignment between partial and full computations tends to one.",
+      "supported_scope": "Theorem 3.1 states an achievability upper bound eps_c <= eps_uc + (2*eps/q)^A with A = 0.5/(1 - rho^2) for the Gaussian student-teacher max-margin perceptron.",
+      "gap_evidence": "Result is an upper bound (not a tight matching lower bound, candidly noted in Sec. 3.3), omits explicit feasibility condition eps < q (and eps < q/2 for non-vacuousness), Sec. 3.3 prose contains a minor slip saying rho 'not too far from zero' gives A > 1 (requires |rho| > 1/sqrt(2)), and proof is in omitted App. B (unobservable).",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "We extend the analysis to deep networks, characterizing how pruning-induced distortions accumulate with depth and deriving a corresponding compute-accuracy tradeoff for frozen-backbone early exit under a neural network Gaussian process model.",
+      "supported_scope": "Theorem 4.1 gives an infinite-width NNGP cross-kernel recursion for renormalized pruning; Theorem 5.2, Proposition 5.3, and Corollary 5.4 give a power-law early-exit tradeoff under Assumption 5.1 and an i.i.d. Gaussian frozen backbone (rho_tilde_{l,inf} = chi_phi^(L-l)).",
+      "gap_evidence": "Theorem 4.1 states finite-4th-moment i.i.d. weights while applying the Gaussian constant tau_q (only valid for Gaussian weights), Example 4.2 incorrectly states Eq. (6)'s E[phi(Z)] = 0 holds for normalized ReLU (E[phi(Z)] = 1/sqrt(pi)), Theorem 5.2's 8*pi prefactor restricts non-vacuous bounds to exit fraction < 1/(8*pi) ~= 0.04, and all deep-network proofs are in omitted Appendices C-E (unobservable).",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Numerical simulations corroborate the predicted scaling laws.",
+      "supported_scope": "Monte Carlo concentration (Fig. 2) matches Corollary 2.2 quantitatively; CIFAR-10 CNN pruning (Fig. 3), DistilBERT SST-2 (Fig. 4), and ViT-Base CIFAR-100 (Fig. 5) corroborate qualitative activation ordering and power-law steepening with exit alignment.",
+      "gap_evidence": "Quantitative slopes on pretrained transformers diverge systematically from A'_l = 0.5/(1 - rho_l^2) by 2.2x-3.2x on binary DistilBERT (with non-monotonic l=2 vs. l=3 and only 6 nonzero points at l=5) and 2.9x-11.4x on 100-class ViT-Base (with l=11 unstable from quantization); CNN pruning compares unrenormalized finite models and confounds MobileNetV2 depth (L=53) with ReLU6 activation.",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "Visible Appendix A (Lemmas A.1-A.6 and Steps 3-4 of Thm. 2.1, Eqs. 17-73 and 114-123) is algebraically consistent; numerical checks of tau_0.4 (sqrt(tau_0.4) ~= 0.982, 10.8 deg) and tau_0.9 (sqrt(tau_0.9) ~= 0.66279) and analytical slopes A'_l = 0.5/(1 - rho_l^2) in Sec. 6 match exactly. Four localized formal/prose defects are visible in the main body: (1) Sec. 4.1/Thm. 4.1 assumes only i.i.d. zero-mean unit-variance weights with finite fourth moments while using the Gaussian constant sqrt(tau_q) from Cor. 2.2, which fails for non-Gaussian distributions (e.g., Rademacher weights retain energy 1-q != tau_q); (2) Example 4.2 states Eq. (6) holds for normalized ReLU sqrt(2)*max{t,0} although E[phi(Z)] = 1/sqrt(pi) != 0 (the kernel recursion kappa_R itself remains valid); (3) Thm. 3.1 omits the domain bound eps < q (and eps < q/2 for non-vacuousness) and Sec. 3.3 text misstates 'rho is not too far from zero' for A > 1 (requires |rho| > 1/sqrt(2)); (4) Thm. 5.2's prefactor 8*pi inside (8*pi*eps/(1-kappa_l))^A' renders the explicit bound vacuous (>1) unless exit fraction eps/(1-kappa_l) < 1/(8*pi) ~= 0.04, and Prop. 5.3 does not state input distributional conditions for Hermite projection chi_phi^(L-l) or verify Assumption 5.1 in the NNGP limit. The middle of App. A and all proofs of Thm. 3.1, Thm. 4.1, Thm. 5.2, Prop. 5.3, Cor. 5.4, and App. F diagnostics are omitted due to character budget (unobservable).",
+    "baseline_fairness_status": "Exempt from SOTA algorithm benchmarking because the paper is a theoretical/diagnostic study evaluating its own analytical scaling predictions against Monte Carlo simulations and post-hoc pretrained networks without claiming state-of-the-art pruning or early-exit accuracy. Within the diagnostic comparisons, Fig. 3 compares unrenormalized CNN pruning against theoretical curves from omitted App. F.5 across different x-axis scales (q in [0,0.5] vs. [0,1]) and confounds depth/architecture with activation between VGGNet7 (L=7, ReLU) and MobileNetV2 (L=53, ReLU6).",
+    "leakage_or_circularity_check": "No test-set training leakage is evident in the stated protocol (Sec. 5.1 specifies calibrating exit threshold lambda on a held-out validation set, while Figs. 4-5 sweep thresholds across operating points). Note that Sec. 5.2/Sec. 6 estimate the diagnostic alignment parameter rho_l = Corr(f_l, f_L) on the evaluation set to overlay analytical slopes A'_l onto empirical test curves; this is a post-hoc goodness-of-fit check rather than model selection, though exact validation/test split sizes and log-log slope fitting intervals are not reported in the main text.",
+    "compute_and_artifact_status": "Minimal compute burden: analytical theory plus lightweight Monte Carlo draws (100k trials up to d=10^4), unstructured one-shot pruning of CIFAR-10 CNNs, and linear least-squares distillation heads on frozen DistilBERT-6L and ViT-Base backbones, fully compatible with the post-hoc efficiency regime targeted. Code availability: 'insufficient_spec' (no public repository URL provided; main body lacks training/fine-tuning/distillation hyperparameters, seed counts/error bars, exact log-log slope fit windows for Figs. 4-5, and exact formula for Fig. 3c curves deferred to omitted App. F.5).",
+    "clarity_and_spec_status": "Strong intuition-before-formalism narrative flow progressing cleanly from single neurons to deep networks and static to adaptive regimes, with candid scope remarks in Sec. 3.3 and Sec. 7. Minor notation/specification blemishes include the Eq. (6) zero-mean mismatch in Example 4.2, the 'rho not too far from zero' slip in Sec. 3.3, missing domain qualifiers (eps < q in Thm. 3.1; input distribution in Prop. 5.3), inconsistent x-axis ranges and omitted analytical overlay lines between Fig. 4 and Fig. 5 / Fig. 3b and Fig. 3c, and experimental hyperparameters omitted from the main text.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C2",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Uniform cohort budget truncation -> Omitted middle of App. A and omitted Appendices B-F -> Proofs of Thms. 3.1, 4.1, 5.2, Prop. 5.3, Cor. 5.4, non-renormalized App. C.4, and diagnostics App. F.5-F.7 cannot be audited directly.",
+        "detail": "Middle portion of Appendix A and all of Appendices B through F are omitted by the evaluation character budget and therefore unobservable.",
+        "source_spans": [
+          "App. A",
+          "Sec. 3.3",
+          "Sec. 4.2",
+          "Sec. 5.2",
+          "Sec. 6"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Finite-4th-moment weight hypothesis in Sec. 4.1 -> Application of Gaussian-specific overlap sqrt(tau_q) -> Thm. 4.1 requires Gaussian weight entries (or distribution-specific tau_q), and Ex. 4.2 misstates Eq. (6) zero-mean for ReLU.",
+        "detail": "Sec. 4.1 assumes only i.i.d. finite-4th-moment weights while inserting the Gaussian constant sqrt(tau_q) from Cor. 2.2 (invalid for non-Gaussian weights such as Rademacher), and Example 4.2 claims Eq. (6) holds for normalized ReLU despite E[phi(Z)] = 1/sqrt(pi) != 0.",
+        "source_spans": [
+          "Sec. 4.1",
+          "Thm. 4.1",
+          "Ex. 4.2"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Omitted feasibility bounds and prose slip in Thm. 3.1 -> Non-vacuousness and A > 1 regime narrowed -> Achievability bound holds strictly for small eps < q/2 and high alignment |rho| > 1/sqrt(2).",
+        "detail": "Theorem 3.1 omits the feasibility constraint eps < q (and eps < q/2 for (2*eps/q)^A < 1), and Sec. 3.3 text inaccurately describes rho 'not too far from zero' as yielding A > 1 when A = 0.5/(1-rho^2) > 1 requires |rho| > 1/sqrt(2).",
+        "source_spans": [
+          "Sec. 3.3",
+          "Thm. 3.1"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Conservative 8*pi prefactor in Thm. 5.2 and binary scalar surrogate Assumption 5.1 -> Quantitative mismatch with trained multi-class models -> Empirical slopes exceed analytical A'_l by 2.2x-3.2x (DistilBERT) and 2.9x-11.4x (ViT-Base CIFAR-100).",
+        "detail": "Theorem 5.2 is non-vacuous (<1) only for exit fraction eps/(1-kappa_l) < 1/(8*pi) ~= 0.04, and empirical small-gap slopes diverge from A'_l = 0.5/(1-rho_l^2) by 2.2x-3.2x on binary DistilBERT (with l=2 vs. l=3 non-monotonic and l=5 using 6 nonzero points) and up to 11.4x on 100-class ViT-Base (with l=11 unstable from test-set quantization).",
+        "source_spans": [
+          "Thm. 5.2",
+          "Sec. 6",
+          "Fig. 4",
+          "Fig. 5"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Unrenormalized CNN pruning and confounded MobileNetV2 architecture/depth in Fig. 3 -> Only qualitative ordering validated -> Renormalized Thm. 4.1 prediction and isolated ReLU6 saturation effect are not directly verified.",
+        "detail": "Sec. 6 (Fig. 3a-b) evaluates only unrenormalized pruning on CIFAR-10 CNNs without testing the renormalized scheme of Thm. 4.1, confounds MobileNetV2's depth (L=53) and architecture with ReLU6 activation against VGGNet7 (L=7), and compares q in [0,0.5] empirical curves against q in [0,1] theoretical curves in Fig. 3c.",
+        "source_spans": [
+          "Sec. 6",
+          "Fig. 3"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Missing implementation and fitting protocol specs in main body -> Exact reproduction of empirical slopes and CNN curves cannot be verified -> Experimental reproducibility is incomplete from visible text.",
+        "detail": "Main body omits code links, seed counts/uncertainty intervals, distillation/fine-tuning hyperparameters, exact validation/test split counts, and the compute-gap window used to fit empirical log-log slopes in Figs. 4-5.",
+        "source_spans": [
+          "Sec. 5.1",
+          "Sec. 6",
+          "Fig. 3",
+          "Fig. 4",
+          "Fig. 5"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": true
+  }
+}

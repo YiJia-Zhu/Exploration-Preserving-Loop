@@ -1,0 +1,1559 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Looped language models apply a shared stack
+of layers repeatedly at each token position, and
+learned exit gates promise adaptive depth during
+generation. However, realizing real compute reduction requires halting early and letting deeper
+loops at later positions reuse an exited token’s
+last-computed keys and values (Ragged KV). Applying this cache policy directly to a pretrained
+looped model suffers from two key drawbacks:
+(i) cache mismatch, because deeper layers receive
+shallow key-value entries absent during full-depth
+training; and (ii) trajectory mismatch, because
+early halting alters both generated prefixes and
+downstream gate inputs. To address both issues,
+we propose Ragged-Aware Dynamic On-Policy
+Distillation (RAD-OPD), a cache-consistent and
+trajectory-matched post-training framework that
+adapts a looped model to dynamic early exit while
+keeping its native exit gate fixed. Specifically,
+the student samples on-policy rollouts across
+multiple exit thresholds under Ragged KV, replays the recorded exit paths with differentiable
+key-value reuse, and aligns its exit-depth predictions with a frozen full-depth teacher via reverse KL divergence. Across mathematical, scientific, and coding benchmarks, RAD-OPD substantially improves low-threshold early-exit accuracy
+and reduces sensitivity to key-value substitution,
+while clarifying how executed depth and response
+length jointly govern the accuracy–compute tradeoff.
+
+## Main Body
+1. Introduction
+
+Looped language models (LMs) apply a shared stack of
+Transformer layers repeatedly at each token position, scal-
+
+Preliminary work. Under review by the [VENUE] ([VENUE]). Do not distribute.
+
+Fixed depth
+Ragged KV
+
+Native Ouro KV
+Ragged KV
+
+100
+
+80
+
+Native: executes all 4 loops
+
+90
+
+70
+
+80
+
+0.50
+0.70
+0.90
+
+60
+
+70
+
+25.0
+pp
+
+35.4
+pp
+
+60
+
+50
+
+50
+
+0.15
+
+40
+
+40
+
+0.20
+
+30
+
+30
+
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+
+.05
+.20 .30 .40 .50
+.70
+.90
+Exit threshold τ
+
+(a) MATH-500.
+
+(b) BBH.
+
+Figure 1. Accuracy collapse of untrained Ouro under Ragged KV.
+(a) On MATH-500 (Ouro-1.4B-Thinking), Ragged KV at
+τ = 0.10 averages 1.99 loops yet trails Fixed-2 by 35.4 points. (b)
+On BBH (Ouro-1.4B), Native Ouro KV executes all four loops
+at each threshold, whereas Ragged KV averages 1.45–4.00 loops
+across ten thresholds and degrades sharply at low τ.
+
+ing depth without adding parameters (Dehghani et al., 2019;
+Geiping et al., 2025; Zhu et al., 2025). With a learned exit
+gate, a looped model can allocate fewer iterations to easy
+tokens and deeper recurrence to harder steps. While promising, converting shallow readout into real compute reduction
+remains challenging during autoregressive decoding: under
+native execution (e.g., Native Ouro KV (Zhu et al., 2025)),
+the engine still runs all four loops at each position to avoid
+missing deeper-loop key-value (KV) entries for subsequent
+tokens, simulating shallow readout without reducing decode
+compute. To skip remaining loops in practice, recent systems adopt Ragged KV (i.e., last-exited KV reuse), halting
+an exited token immediately so deeper loops at later positions read its last computed KV entry (Geiping et al., 2025;
+Mishra et al., 2026).
+
+As illustrated in Figure 1, however, applying Ragged KV
+directly to untrained Ouro causes severe accuracy degradation. On MATH-500 (Figure 1a), Ragged KV at τ = 0.10
+averages nearly the same decode depth as Fixed-2 (1.99 vs.
+2.00 loops), yet trails Fixed-2 by 35.4 points. Similarly, on
+BIG-Bench Hard (BBH, Figure 1b), fixing prompt depth
+and threshold at τ = 0.20 yields 65.93% accuracy under
+Native Ouro KV compared with 40.93% under Ragged KV.
+Prevailing pretraining and cross-loop distillation recipes
+(Zhu et al., 2025; Wang et al., 2026) supervise complete
+per-loop caches (or a fixed shallow depth) and never ob-
+
+serve prefixes generated under dynamic halting. Whether
+using full-depth recurrence or fixed-depth distillation, these
+methods share one design: they optimize predictions under
+uniform, complete KV histories rather than the mixed-depth
+caches and self-generated trajectories induced by dynamic
+early exit.
+
+Intuitively, effective post-training for dynamic early exit
+should be cache-consistent (i.e., aligning representations
+under the reused KV states encountered at inference) and
+trajectory-matched (i.e., supervising the student on its own
+early-exit rollouts across thresholds). However, applying
+pretrained or fixed-depth weights directly under Ragged KV
+violates both properties, introducing two key limitations:
+
+• Cache Mismatch. Pretrained looped models expect each
+loop d to attend over depth-d KV states. Substituting an
+exited token’s shallow KV perturbs later attention outputs,
+causing sharp accuracy losses even at fixed threshold and
+prefill depth (Figure 1b); this discrepancy is amplified
+across thousands of positions in long reasoning traces.
+• Trajectory Mismatch. Under aggressive early exit, perturbed hidden states shift sampled tokens and gate inputs,
+causing prefixes to diverge from full-depth trajectories.
+As a result, untrained Ouro at low thresholds collapses
+into premature Loop-1 exits, repetition, and truncation,
+trailing Fixed-2 at matched depth (Figure 1a).
+
+To address both limitations, we propose Ragged-Aware
+Dynamic On-Policy Distillation (RAD-OPD), a cacheconsistent and trajectory-matched post-training framework
+for looped LMs. The key idea is to train a student on (i)
+its own multi-threshold dynamic rollouts rather than fixeddepth prefixes and (ii) differentiable Ragged KV replay
+rather than complete per-loop caches, aligning each exitdepth prediction to a frozen full-depth teacher (Figure 2).
+Specifically, at each update the student samples Ragged KV
+rollouts at τ ∈{0.10, 0.20, 0.30, 0.40} and records tokens
+and exit depths ei. During replay, each layer constructs
+ceff
+
+i,d = c(min(d,ei))
+
+i
+by indexing the reused branch so later attention losses can backpropagate into earlier shallow KV entries, while the exit gate remains frozen. A frozen four-loop
+teacher scores the identical prefixes with complete per-loop
+KV, and we minimize the response-averaged reverse KL
+divergence DKL(pb,t∥qb,t) at each student readout depth.
+Multi-threshold rollouts counter trajectory mismatch, while
+differentiable Ragged KV replay addresses cache mismatch;
+together, they make early-exit adaptation cache-consistent
+and trajectory-matched.
+
+We evaluate RAD-OPD on Ouro-1.4B-Thinking
+across MATH-500 and eight held-out mathematical, scientific, and coding benchmarks. First, RAD-OPD substantially improves low-threshold early exit across all eight heldout tasks while clarifying how depth, length, and higherthreshold baselines govern the accuracy–cost trade-off (cf.
+
+Section 5.2). Second, a fixed-prefix KV perturbation test and
+exit-depth stratification show that RAD-OPD reduces sensitivity to KV substitution roughly fourfold and suppresses
+premature Loop-1 collapse despite frozen gate weights (cf.
+Section 5.3). Third, controlled ablations isolate reused-KV
+gradients, threshold coverage, rollout length, and update
+count (cf. Section 5.4). We highlight that RAD-OPD offers a cache-consistent and trajectory-matched post-training
+recipe for dynamic early exit in looped LMs.
+
+2. Related Work
+
+Adaptive Depth and Ragged KV in Looped LMs. Weightshared depth recurrence lets a single Transformer stack vary
+compute per token (Dehghani et al., 2019; Banino et al.,
+2021; Geiping et al., 2025; Bae et al., 2025; Zhu et al.,
+2025). In autoregressive decoding, halting early leaves missing deeper-loop KV entries. Whereas non-looped early-exit
+models such as CALM (Schuster et al., 2022) propagate exited hidden states through skipped projections, tied weights
+in looped LMs let deeper loops directly reuse an exited token’s last-computed KV entry, c(min(d,ei))
+
+i
+. This last-exited
+reuse rule—widely termed Ragged KV—appears across
+both serving systems and learning studies. On the inference
+and serving side, Huginn (Geiping et al., 2025) attends to the
+last available KV state under adaptive compute; Continuous
+Depth Batching (CDB) (Schwethelm et al., 2026) copies
+exit KV into skipped slots for dynamic batching; FlashLoop
+(Yang & Liu, 2026) reuses prior-loop KV for converged
+inactive tokens with residual quantization; SwiftLoop (Zhao
+et al., 2026) freezes token states via a hindsight-trained predictor while preserving exit-pass KV; and LoopServe (Cho
+et al., 2026) eliminates HBM copying via zero-copy exitstep aliasing at loop-step granularity. On the diagnostic and
+training side, Mishra et al. (2026) formalize Ragged KV
+for Ouro and study ragged-aware pretraining from scratch;
+Wu et al. (2026) show that realized compute savings often lag behind expected halting depth and compare hiding,
+state copying, and direct exit-KV reuse, finding that naive
+reuse degrades pretrained Ouro at low thresholds; AdaPonderLM (Song et al., 2026) embeds masked exit-KV reuse
+into pretraining with learned gates; DMO (Wei et al., 2026)
+evaluates exit-depth KV reuse fidelity on mixture-pretrained
+looped LMs; and FLUENT (Seo et al., 2026) evaluates
+practiced early-exit policies under Ragged KV in Crafter
+while using dense readout on language tasks. Other KV designs alter cache topology—such as recursion-wise masking
+or loop-1 sharing (Bae et al., 2025), fixed shared memory or KV replay (Conchello Vendrell et al., 2026; Monea
+et al., 2026; Licakova et al., 2026), or duo-causal attention
+(You et al., 2026)—rather than preserving per-loop KV with
+dynamic last-exited reuse. While effective for serving or
+pretraining from scratch, post-training a pretrained reasoning looped LM to mitigate cache mismatch and trajectory
+
+I. Inference Mechanism: Original vs. Ragged/Last Exit KV
+
+All four loops run and store 16 distinct KV states
+11 distinct KV states in 16 slots
+
+II. Training Framework: RAD-OPD Four-Threshold On-Policy Self-Distillation
+
+executed
+exit round
+target token / prediction
+frozen teacher model
+trainable student model
+
+Figure 2. Overview of RAD-OPD. Top: across four decode positions with depths (2, 3, 2, 4), Native Ouro computes 16 KV states, whereas
+
+Ragged KV computes 11 states and copies exit states into the five deeper slots. Bottom: the student samples rollouts at four thresholds,
+replays exits with differentiable Ragged KV reuse, and aligns predictions with a frozen four-loop teacher reading complete per-loop KV.
+
+Original Dynamic Exiting (Full-Depth Allocated KV)
+
+1
+
+1
+
+1
+
+1
+
+loop 1
+
+2
+
+2
+
+2
+
+2
+
+loop 2
+
+3
+
+3
+
+3
+
+3
+
+loop 3
+
+4
+
+4
+
+4
+
+4
+
+loop 4
+
+token3
+
+token4
+
+token1
+
+token2
+
+Trainable Student (Ragged KV Inference)
+
+4-Threshold On-Policy Rollouts
+Dynamic depth per token on yx,τ
+
+Dynamic early exits on token sequence
+
+token1token2 token3token4
+
+1
+
+1
+
+loop 1
+
+τ = 0.40
+
+(Deep)
+4
+4
+3
+4
+
+Each
+Trajectory
+
+2
+
+2
+
+loop 2
+
+τ = 0.30
+(Med-Deep)
+3
+4
+
+2
+3
+
+3
+
+2
+
+loop 3
+
+τ = 0.20
+(Med-Shallow)
+
+2
+3
+2
+
+3
+
+2
+
+loop 4
+
+4
+
+1
+2
+1
+1
+
+τ = 0.10
+(Shallow)
+
+p(token2)
+
+p(token3)
+
+p(token1)
+
+θ
+
+θ
+
+θ
+
+On-policy student rollouts
+
+per training step
+
+last-exited KV
+
+mismatch under aggressive Ragged KV decoding remains
+largely underexplored.
+
+On-Policy Distillation for Recurrent Computation. Because autoregressive learners encounter prefixes induced by
+their own policies (Ross et al., 2011), on-policy distillation
+queries a teacher on student-generated trajectories (Agarwal
+et al., 2024), often with reverse KL divergence (Gu et al.,
+2024). In looped LMs, Looped Latent Attention (O’Neill &
+Reid, 2026) shows that on-policy student-prefix distillation
+recovers long-generation accuracy lost under compressed
+cross-loop caches, and LoopOPD (Wang et al., 2026) distills
+full-depth predictions into fixed shallow loops on student
+prefixes. However, fixed-depth distillation never exposes
+the student to mixed-depth caches or dynamic stopping trajectories. To address these gaps, we propose RAD-OPD, a
+cache-consistent and trajectory-matched distillation framework combining multi-threshold on-policy rollouts with
+differentiable Ragged KV replay.
+
+3. Preliminaries
+
+We review the adaptive halting rule and cache policies in
+Section 3.1, and define compute accounting in Section 3.2.
+
+3.1. Adaptive Halting and Cache Policies
+
+Consider a looped LM with maximum depth D = 4,
+where h(d)
+
+j
+is the hidden state at position j after loop
+d ∈{1, . . . , D} and the native exit gate predicts conditional halting probability gj,d from h(d)
+
+j . With cumulative
+
+probability Fj(d) = 1 −Qd
+
+k=1(1 −gj,k), the readout depth
+
+Ragged / Last-Exit KV (Compute-Efficient Cache Reuse)
+
+1
+
+1
+
+1
+
+1
+
+loop 1
+
+2
+
+2
+
+2
+
+2
+
+loop 2
+
+2
+
+3
+
+2
+
+3
+
+loop 3
+
+2
+
+3
+
+2
+
+4
+
+loop 4
+
+token1
+
+token2
+
+token3
+
+token4
+
+Frozen Teacher (Full Loop Inference)
+
+Complete 4-loop dense inference
+
+1
+
+1
+
+1
+
+1
+
+1
+
+1
+
+loop 1
+
+Evaluate
+
+2
+
+2
+
+2
+
+2
+
+2
+
+2
+
+loop 2
+
+Prefix
+
+2
+
+3
+
+3
+
+3
+
+3
+
+3
+
+loop 3
+
+2
+
+4
+
+4
+
+4
+
+4
+
+4
+
+loop 4
+
+Teacher
+
+p(token4)
+
+q(token2)
+
+θ
+q(token3)
+
+θ
+q(token4)
+
+θ
+q(token1)
+
+Targets
+
+θ
+
+θ
+
+KL
+Gradient Update ∇θ
+
+rj at threshold τ ∈(0, 1] is:
+
+
+
+{d < D : Fj(d) ≥τ} ∪{D}
+
+rj = min
+
+,
+(1)
+
+where logits are read from h(rj)
+
+j
+. Under both dynamic policies, the full prompt (including any assistant prefix) is prefilled at depth four, and the first generated token is sampled
+from the final prompt position at loop four.
+
+Cache policies. Fixed-d runs d ∈{2, 3, 4} loops during
+prefill and decode. Each loop reads its own KV history.
+Native Ouro KV allows shallow readout via Equation 1 but
+still executes all four loops at each decode step. Under
+Ragged KV, execution halts at depth ei = ri, and at each
+layer and loop d the effective KV pair from earlier position
+i is:
+
+i,d = c(min(d,ei))
+
+i
+,
+c(k)
+
+i
+= (K(k)
+
+i
+, V (k)
+
+ceff
+
+i
+),
+(2)
+
+where c(k)
+
+i
+is position i’s KV pair at loop k. vLLM-RLT
+copies exit values into deeper pages, whereas PyTorch replay selects tensors by index, yielding identical attention
+inputs with potentially different physical memory.
+
+3.2. Compute Accounting
+
+For each benchmark, we estimate generation cost in tokenloops per answer from the mean generated length (Avg Tok)
+and the mean number of loops executed per decode position
+(Avg Loop):
+
+Cost = Avg Tok × Avg Loop.
+(3)
+
+Fixed-d executes d loops per position and Native Ouro KV
+executes four. For Ragged KV, we average the actual exit
+
+depths over all decode positions. Tables 1 and 14 report this
+estimate in thousands (K), using unrounded inputs. We average the resulting costs equally across benchmarks. Tables 6
+and 15 report total execution counts separately. Because
+Equations 1 and 2 couple halting with downstream KV states
+and response length T, untrained Ragged KV suffers from
+both cache mismatch and trajectory mismatch.
+
+4. Methodology
+
+This section presents RAD-OPD, a cache-consistent and
+trajectory-matched post-training method for dynamic early
+exit. We first describe multi-threshold on-policy rollout
+collection in Section 4.1. Then, in Section 4.2, we present
+differentiable Ragged KV replay and frozen-teacher alignment.
+
+4.1. Multi-Threshold On-Policy Rollouts
+
+To address trajectory mismatch across operating depths,
+RAD-OPD samples training sequences directly from the
+current student policy under Ragged KV. Both student
+and teacher are initialized from Ouro-1.4B-Thinking,
+with the teacher and all native exit-gate parameters frozen.
+
+Prompt pool and rollout sampling. We filter DAPO-Math-
+17k (Yu et al., 2025) using the frozen four-loop teacher,
+retaining 603 prompts on which at least two of four teacher
+samples are correct and terminate normally within 8,192
+new tokens. Each update takes four consecutive prompts
+(cycling as needed) and samples one Ragged KV rollout per
+prompt at each τ ∈{0.10, 0.20, 0.30, 0.40} with respective
+seeds {42, 43, 44, 45}, yielding 16 rollouts while recording
+tokens and exit depths. Sampling uses temperature 1.0,
+top-p 0.7, and an 8,192-token limit. Any suffix with eight
+consecutive copies of a 1–64 token span triggers repetition
+stopping; we mask the repeated suffix from its first copy
+and discard empty responses.
+
+4.2. Ragged-Aware Replay and Teacher Alignment
+
+To mitigate cache mismatch, RAD-OPD replays each
+recorded rollout under the exact mixed-depth cache generated at rollout time.
+
+Differentiable Ragged KV replay. Holding recorded text
+and exit depths fixed, each layer and depth d selects current
+KV for active positions (ei ≥d) and indexes the preceding
+effective KV for exited positions (ei < d), implementing
+Equation 2. Indexing preserves the autograd graph so later
+attention losses backpropagate through reused shallow KV
+entries. Our Detach ablation applies a stop-gradient solely
+to the reused branch while leaving forward activations identical; sampling and discrete exit decisions remain outside
+the gradient graph.
+
+Frozen teacher alignment. For each valid response b ∈B
+and position t ∈{1, . . . , Lb}, let pb,t be the student’s fullvocabulary distribution at its recorded readout depth under
+Ragged KV replay. The frozen teacher scores the identical
+prefix (x, y<t) at full depth four with complete per-loop KV,
+supplying its fourth-loop distribution qb,t directly (w = 0).
+We minimize the response-balanced reverse KL loss:
+
+Lb
+X
+
+L = 1
+
+1
+Lb
+
+X
+
+DKL(pb,t∥qb,t),
+(4)
+
+|B|
+
+t=1
+
+b∈B
+
+where B is the set of nonempty responses and Lb is the valid
+length after masking. Equal response weighting prevents
+long rollouts from dominating updates, and both streams
+predict the first answer token from the final prompt position
+at loop four (see Figure 2 and Algorithm 1 in Appendix A).
+
+5. Experiments
+
+We evaluate RAD-OPD through three research questions:
+accuracy and compute trade-offs (RQ1), the mechanisms of
+KV substitution and stopping decisions (RQ2), and sensitivity to training choices (RQ3).
+
+5.1. Experiment Setup
+
+Models and selection.
+We evaluate Ouro-1.4B-
+Thinking before and after RAD-OPD at fixed depths 2
+and 4 and under Ragged KV (τ = 0.10, 0.40). We also
+test original Ouro at depth 3. Among updates 96, 128, 160,
+and 192, update 128 had the highest accuracy and lowest dynamic token-loops at both thresholds on MATH-500
+(Hendrycks et al., 2021; Lightman et al., 2024). We reserve
+eight other tasks for evaluation. We train Fixed-2 LoopOPD
+(Wang et al., 2026) for 128 updates on the same 512 prompts
+and test both fixed depths and both thresholds (Appendix E).
+
+Benchmarks, sampling, and metrics. Evaluation covers nine Thinking benchmarks: MATH-500 (500), AIME
+2024–2026 (30 each), AMC23 (40), BeyondAIME (100)
+(ByteDance Seed, 2025), GPQA-Diamond (198) (Rein et al.,
+2024), English text-only OlympiadBench math (674) (He
+et al., 2024), and HumanEval (164) (Chen et al., 2021). We
+draw four answers per question on AIME 2024–2026 and
+AMC23 and one on the other five tasks (1,766 questions
+and 2,156 responses per complete setting). Table 1 covers
+23,716 responses across 11 complete settings (with student
+fixed-depth checks in Tables 4 and 11). The BBH analysis (Figure 1b) uses non-Thinking Ouro-1.4B (5 items
+× 27 tasks, 4 draws (Suzgun et al., 2023)). Within each
+benchmark, settings share prompts, temperature 1.0, topp 0.7, repetition stopping, and hash-fixed seeds (base 42),
+with an 8,192-token limit on MATH-500 and HumanEval
+and 16,384 on the other seven tasks (see Appendix B).
+Fixed-depth runs use BF16 in vLLM 0.26 (Kwon et al.,
+
+Table 1. Main Thinking results on Ouro-1.4B-Thinking across nine benchmarks (update 128 for students). Each benchmark reports
+
+Pass@1 (Acc, %) and generation cost (Cost, K token-loops, Equation 3), alongside macro-averaged Acc, mean executed decode loops
+(Loop), and Cost. Dynamic policies are grouped by compute regime rather than raw τ, with our methods shaded and the best Pass@1 per
+dynamic regime in bold. Daggers mark four draws per question and the star marks the selection set. Blank rows reserve space for Layer-0
+KV refresh. Per-task depth/length/cost breakdowns and student fixed-depth checks appear in Tables 4, 6, and 11; non-Thinking results
+appear in Table 14.
+
+500∗
+AIME
+
+2024†
+AIME
+
+2025†
+AIME
+
+2026†
+AMC
+
+MATH-
+
+23†
+
+GPQA-
+Diamond
+
+Olympiad
+
+Human
+
+Eval
+Average
+
+AIME
+
+Bench
+
+Method
+Policy
+
+Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc↑Loop↓Cost↓
+
+Static Depth Baselines (Reference)
+Original (Teacher)
+86.4 11.0 45.8 43.7 39.2 45.6 40.8 40.2 80.6 23.3 30.0 46.0 40.9 33.5 58.9 28.0 85.4 11.9
+56.4
+4.00
+31.5
+Fixed-3
+8.3 45.8 32.6 30.8 35.4 36.7 31.1 81.2 17.9 17.0 36.2 33.8 27.0 57.6 22.0 83.5
+8.6
+52.4
+3.00
+24.3
+6.2 19.2 24.6 21.7 24.7 19.2 23.6 63.1 14.2 12.0 23.8 20.7 18.2 48.8 16.0 75.6
+6.4
+39.7
+2.00
+17.5
+LoopOPD
+86.4 11.2 40.8 44.6 32.5 46.4 35.8 42.1 78.8 23.2 23.0 46.3 40.4 36.1 57.3 29.4 83.5 11.6
+53.2
+4.00
+32.3
+LoopOPD
+78.0
+6.4 23.3 25.2 22.5 24.8 20.8 23.5 63.1 14.9 12.0 24.9 21.7 19.5 50.1 16.8 79.9
+6.2
+41.3
+2.00
+18.0
+
+Dynamic Early Exit — Low-Compute Regime
+τ = 0.10 42.0
+9.4
+1.7 21.6
+0.8 21.5
+0.0 22.5 16.9 17.2
+0.0 22.7
+7.6 14.9 17.8 17.0 37.2
+8.8
+13.8
+2.00
+17.3
+LoopOPD
+τ = 0.10 40.4
+7.8
+0.8 16.6
+2.5 17.0
+1.7 16.0 21.2 13.5
+1.0 18.3
+5.1 12.1 14.7 14.4 36.6
+7.6
+13.8
+1.65
+13.7
+τ = 0.10 79.6
+7.2 30.8 29.8 25.8 29.3 20.0 27.7 64.4 17.0 11.0 31.3 30.8 22.0 50.9 19.0 79.3
+6.3
+43.6
+2.40
+21.1
+RAD-OPD (refresh)
+
+Dynamic Early Exit — Balanced / High-Accuracy Regime
+τ = 0.40 84.2
+7.1 46.7 28.1 34.2 29.7 33.3 27.5 78.8 15.3 19.0 31.3 39.4 23.6 55.8 18.5 82.3
+7.1
+52.6
+2.55
+20.9
+LoopOPD
+τ = 0.40 82.6
+6.9 40.8 27.4 33.3 28.0 30.8 26.6 72.5 15.9 18.0 29.7 32.8 23.0 54.5 18.2 80.5
+7.1
+49.5
+2.38
+20.3
+τ = 0.40 87.0
+7.9 43.3 31.3 43.3 33.5 34.2 31.4 76.2 17.0 16.0 34.8 38.4 25.9 59.6 21.2 84.8
+8.3
+53.7
+2.97
+23.5
+RAD-OPD (refresh)
+
+generation rather than truncation.
+• RAD-OPD substantially improves low-threshold early
+exit, yet increases depth and trails original Ouro at
+τ = 0.40. At τ = 0.10, RAD-OPD (update 128) improves Pass@1 on all eight held-out tasks by 11.0 (BeyondAIME) to 47.5 (AMC23) points, all intervals excluding zero (Table 4), while executing 0.24–0.51 additional
+decode loops and higher token-loops on six tasks. Compared with original Fixed-2, it scores higher on seven heldout tasks (positive intervals on AIME 2024 and GPQA-
+Diamond) at higher cost on all eight. Moreover, raising
+original Ouro’s threshold to τ = 0.40 reverses the ranking: original Ouro at τ = 0.40 outperforms the τ = 0.10
+student by 3.0–15.8 points across all eight held-out tasks
+(seven intervals exclude zero and HumanEval spans zero,
+Table 7). In token-loops, the τ = 0.10 student uses 796
+fewer on HumanEval ([78, 1497]), while intervals span
+zero on the other seven tasks.
+• At τ = 0.40, RAD-OPD costs less than Fixed-3 and
+Fixed-4 on average. Against original Ouro at τ = 0.40,
+RAD-OPD gains on four held-out tasks and loses on
+four. Only AIME 2025 (+9.2 [0.8, 17.5]) and Olympiad-
+Bench (+3.9 [1.0, 6.7]) exclude zero. It uses 0.33–0.48
+more loops and 9.5–15.2% more token-loops. Relative to
+original Fixed-3, mean generation cost across the eight
+held-out tasks falls by 3.5% ([0.9, 6.1]), with a Pass@1
+difference of +1.2 points ([−1.3, 3.6]). We resample
+paired questions within each task and weight tasks equally.
+Relative to original Fixed-4, token-loops fall by 21.4–
+28.3% on all eight tasks. Seven accuracy intervals span
+zero. BeyondAIME drops from 30.0% to 16.0% (−14.0
+
+2023), whereas Ragged KV uses FP32 in vLLM-RLT 0.2.0.
+We report Pass@1 (mean per-question correct fraction)
+and Pass@4 (Table 5), including truncated and repetitionstopped outputs, with 95% percentile intervals from 10,000
+question-level bootstrap resamples.
+
+5.2. (RQ1) Accuracy and Compute Trade-offs
+
+Table 1 summarizes nine-benchmark Pass@1 and per-task
+generation cost, while Figure 3 traces the full MATH-
+500 accuracy–compute trade-off across thresholds down
+to τ = 10−5. Because different training objectives and
+cache policies shift the exit-gate distribution, identical τ
+values do not correspond to identical compute; we therefore
+group dynamic policies by compute regime in Table 1 and
+compare all static and dynamic operating points directly
+on both decode-loop and generation-cost axes in Figure 3.
+Unless noted, we compare total token-loops including prefill
+(Table 6). Appendix B gives paired intervals.
+
+• Untrained Ragged KV at τ = 0.10 degrades severely
+across all benchmarks and rarely recovers with longer
+budgets. Original Ouro at τ = 0.10 trails Fixed-2 on all
+nine benchmarks (all paired 95% intervals below zero),
+with the largest gap on AMC23 (16.9% vs. 63.1%). Extending the cap from 8K to 16K recovers few answers at
+τ = 0.10: among 809 extended responses, 422 end in
+repetition, 279 hit the new limit, and 108 stop normally,
+converting 16 incorrect answers to correct (preserving all
+3 originally correct). In contrast, extending 713 responses
+at τ = 0.40 recovers 130 correct answers (preserving all
+15), showing low-threshold collapse stems from degraded
+
+Original Fixed-2/3/4
+LoopOPD Fixed-2/4
+Original Ragged
+LoopOPD Ragged
+RAD-OPD (Ours)
+
+Figure 3. MATH-500 accuracy–compute trade-offs on Ouro-1.4B-Thinking across static depths (Original Fixed-2/3/4 and LoopOPD
+
+Fixed-2/4) and dynamic Ragged KV thresholds (Original τ ∈[0.05, 0.90], LoopOPD τ ∈{0.10, 0.40}, and RAD-OPD at update 128
+across seven thresholds from τ = 10−5 to 0.40). Generation cost follows Equation 3 and excludes prefill.
+
+90
+
+.40
+
+.60
+
+.40
+
+Better
+
+MATH-500 Pass@1 (%)
+
+.40
+
+F3
+
+80
+
+F2
+
+10−3
+.005
+
+.10
+
+.05
+
+70
+
+10−4
+
+60
+
+50
+
+10−5
+
+.05
+.20
+
+40
+
+.10
+
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+(a) Mean executed decode loops
+
+[−23.0, −5.0]).
+• Answer length changes which policies lie on the frontier. On MATH-500, update 96 at τ = 0.10 scores 73.8%
+at 2.291 loops versus 40.4% at 2.308 loops for original
+Ouro at τ = 0.20 (+33.4 points [29.0, 37.8]). At update
+128, the τ = 0.10 student reaches 79.6% at 2.357 loops.
+Original Ouro at τ = 0.40 uses more loops (2.490) but
+shorter answers and scores 84.2% at lower cost (7,578
+vs. 7,685 token-loops). Of the three student thresholds
+in Figure 8, only τ = 0.40 lies on the joint token-loop
+frontier. It scores 87.0% at 8,327 token-loops, three fewer
+correct answers than original Ouro at τ = 0.60 for 10.4%
+lower cost.
+• Below two loops, longer answers offset early exits. On
+MATH-500 (Figure 3), τ = 0.005 scores 75.0% at 1.975
+loops versus 77.4% for Fixed-2 (−2.4 points [−6.0, 1.4]).
+Lowering τ from 10−4 to 10−5 cuts depth from 1.56 to
+1.40 loops but lengthens answers from 3,733 to 4,544
+tokens, raising generation cost by 8.6%.
+• Fixed-depth gains are limited. RAD-OPD’s Fixed-4
+intervals span zero on all nine tasks, and Fixed-2 loses
+accuracy on BeyondAIME and OlympiadBench (Table 4).
+Relative to original Ouro, LoopOPD’s mean difference
+across tasks is +1.54 points [−0.40, 3.49] at two loops
+and −3.28 [−5.22, −1.39] at four (Table 11).
+
+Additional comparisons. On MATH-500, Ragged-Aware
+training at τ = 0.40 reaches 81.6% at 7,547 token-loops.
+RAD-OPD at τ = 0.10 scores 2.0 points lower [−5.4, 1.2]
+at similar cost. Entropy-based stopping yields much longer
+answers at similar depths (Appendix F). With non-Thinking
+Ouro, low-threshold gains vary across tasks, from +10.4
+points on HumanEval to −4.0 on GPQA-Diamond (Table 14).
+
+.40
+
+.60
+
+F4
+
+F4
+
+.40
+
+Better
+
+.40
+
+F3
+
+F2
+
+.10
+
+.005
+
+.05
+
+10−3
+
+10−4
+
+10−5
+
+.05
+
+.10
+
+.20
+
+6
+7
+8
+9
+10
+11
+(b) Generation cost (K token-loops)
+
+0.3
+
+0.22
+0.24
+0.25
+
+Loop-1 share (%)
+
+60
+
+Mean KL (nats)
+
+0.2
+
+0.18
+
+−23 pp
+
+40
+
+0.1
+
+0.06
+
+20
+
+0.0
+
+1
+2
+3
+4
+5
+6
+7
+8
+Token bin (×1k)
+
+0–0.5k
+0.5–1k
+1–1.5k
+1.5–2k
+Decode position
+
+(b) Loop-1 exits (τ = 0.10).
+
+(a) KV perturbation.
+
+Figure 4. Mechanisms behind RAD-OPD’s recovery. (a) Fixed-
+
+prefix KV perturbation test on 24 original MATH-500 traces (1,371
+positions): DKL(pragged∥pfull) decreases ≈4× across all bins.
+(b) On MATH-500 (τ = 0.10), RAD-OPD suppresses Loop-1
+exits across all 1,024-token bins with frozen gate weights.
+
+5.3. (RQ2) Mechanism Analysis
+
+To explain why RAD-OPD restores Ragged KV accuracy
+with frozen gate weights, we isolate KV-substitution robustness from stopping shifts.
+
+Fixed-prefix KV perturbation test.
+To separate KVsubstitution sensitivity from text divergence and deeper
+exits, we replay the first 24 SHA-256-sorted original MATH-
+500 traces (τ = 0.10) twice per model with identical depths:
+once under Equation 2 and once with full four-loop KV.
+We compute DKL(pragged∥pfull) every 32 decode positions
+through 2,048 (FP32 forwards, FP64 log-probabilities), averaging within then across questions per 512-position bin.
+As shown in Figure 4a, mean KL for original Ouro is
+0.223, 0.239, 0.248, and 0.182 nats, decreasing for RAD-
+OPD (update 128) to 0.052, 0.060, 0.054, and 0.048 nats
+(improving on 23/24, 24/24, 21/21, and 16/19 questions;
+paired 95% intervals [−0.235, −0.120], [−0.225, −0.138],
+
+Table 2. MATH-500 ablations (8K cap), grouped by update budget and threshold τ. P@1, length-limit stops (Limit), and repetition stops
+(Repeat) are percentages; Avg Tok is mean generated tokens and Cost is mean token-loops per answer. Best P@1 per block is bolded.
+
+Configuration
+P@1 (%)
+Avg Tok
+Limit (%)
+Repeat (%)
+
+Four-Threshold, No-Detach (default)
+68.2
+2.137
+3,639
+8,240
+24.0
+3.2
+Four-Threshold, w/ Detach
+67.8
+2.051
+3,643
+7,933
+24.0
+4.2
+Single-Threshold (τ = 0.05)
+74.2
+2.310
+3,382
+8,277
+20.4
+1.6
+
+Four-Threshold, 8K Cap (default)
+2.291
+3,282
+7,983
+19.2
+2.8
+Eight-Threshold, 8K Cap
+74.2
+2.210
+3,458
+8,105
+21.0
+2.4
+Four-Threshold, 4K Cap
+74.2
+2.262
+3,271
+7,861
+18.0
+2.8
+
+Four-Threshold, 8K Cap (default)
+84.6
+2.885
+2,850
+8,685
+12.6
+1.2
+Eight-Threshold, 8K Cap
+85.0
+2.790
+2,775
+8,204
+11.6
+1.2
+Four-Threshold, 4K Cap
+2.871
+2,744
+8,338
+10.6
+1.4
+
+Update 48 Ablations (Eval τ = 0.10)
+
+Update 96 Ablations (Eval τ = 0.10)
+
+Update 96 Ablations (Eval τ = 0.40)
+
+[−0.290, −0.129], and [−0.187, −0.084] nats). With prefixes and depths fixed, this roughly fourfold decrease reflects
+stronger representation compatibility under KV substitution,
+though it does not separate reuse gradients from forward
+exposure.
+
+Suppression of shallow exit collapse. Even with all 2,049
+gate parameters frozen (verified in FP32; see Appendix A),
+representation alignment reshapes gate inputs: on MATH-
+500 (τ = 0.10), Loop-1 exits decrease from 50.0% to 28.4%
+in the first 1,024 tokens and from 64.2% to 35.5% in the
+last bin (Figure 4b; see Appendix C). Pairing original and
+update-128 responses at τ = 0.10 yields 192 gains and 4
+losses (+37.6 [33.2, 42.0]): of 188 net additional solved
+questions, 105 stem from original limit stops and 48 from
+repetition stops, while cost decreases by 5,685 token-loops
+on newly solved questions (increasing by 2,681 on persistently incorrect ones). Across the eight held-out tasks at
+τ = 0.10, repetition stops decrease from 904 to 118 of
+1,656 responses, and original repetition (313) plus limit
+stops (117) account for 83.7% of 514 net additional correct
+responses. At τ = 0.40 on MATH-500 (36 gains, 22 losses),
+original limit/repetition stops contribute +31 net gains vs.
+−17 on originally normal stops. Together, these results
+show RAD-OPD restores dynamic decoding via both KVsubstitution tolerance and suppression of premature Loop-1
+collapse.
+
+5.4. (RQ3) Ablation Study and Training Trajectory
+
+Table 2 compares training choices on MATH-500. Appendix I varies the range of rollout thresholds. All four
+paired intervals for teacher extrapolation include zero (Table 10).
+
+Gradients through reused KV. We compare default RAD-
+OPD with Detach over 48 updates using identical initial
+weights, the first 192 ordered prompts, four seeds per
+prompt, rollout cap, teacher, mask, and optimizer while each
+student samples on-policy. On a fixed trace (4, 1, 4, 2, 3) of
+
+FP32 Ouro, detaching reused KV leaves logits identical
+while changing the first layer’s key-projection gradient by
+ℓ2 norm 0.06356. On update 1, both runs generate the identical 66,279 tokens, exits, and mean loss (0.10727), with
+gradient norms 3.563 (default) vs. 2.261 (Detach). At update 48 (τ = 0.10), default solves 341 questions vs. 339
+for Detach (41 gains, 39 losses; +0.4 [−3.0, 4.0]), both hitting the length limit on 120 questions while reuse gradients
+add 0.087 loops and 308 token-loops. Therefore, while the
+reused-KV backward path alters gradients, its independent
+accuracy benefit remains unresolved at 48 updates.
+
+Threshold coverage and rollout length. At update 48
+(τ = 0.10), single-threshold training (τ = 0.05) reaches
+74.2%, exceeding four-threshold training (68.2%) by 6.0
+points ([2.4, 9.6]), using 0.173 more loops and 257 fewer
+tokens per answer (cost within 0.5%; its pool prefix matches
+the main snapshot, though per-response logs are unavailable
+and both threshold count and values differ). At update 96,
+eight thresholds ({0.10, . . . , 0.40, 0.50, 0.60, 0.80, 1.00})
+add two solved questions per threshold (+0.4 points;
+[−3.0, 3.8] at τ = 0.10, [−2.2, 3.0] at τ = 0.40) with lower
+depth, but double rollouts from 1,536 to 3,072 (7.36 to
+13.88M tokens), confounding coverage with sampling volume. Across the same 384 prompts (96 updates), extending
+the rollout cap from 4K to 8K increases training tokens from
+5.08 to 7.36M with paired differences of −0.4 [−3.8, 3.0]
+(τ = 0.10) and −1.2 [−3.8, 1.4] (τ = 0.40); we keep fourthreshold 8K for selection.
+
+Training trajectory. Figure 5 tracks MATH-500 across 192
+updates (see Appendix D). From update 96 to 128, Pass@1
+increases by 5.8 points ([2.4, 9.4]) to 79.6% at τ = 0.10 as
+cost decreases from 7,983 to 7,685 token-loops; at τ = 0.40,
+accuracy peaks at 87.0% with cost decreasing from 8,685 to
+8,327. Further training reduces accuracy to 77.8% (2.392
+loops) at τ = 0.10 and 85.6% (2.964 loops) at τ = 0.40 by
+update 160; by update 192, depth increases further (2.418
+and 2.988 loops) while accuracy remains below update 128
+(−1.2 [−4.4, 2.0] at τ = 0.10, −0.8 [−3.2, 1.8] at τ =
+
+3.2
+
+Ragged τ=0.40
+
+Orig. Fixed-4
+
+Token-loops / ans (k)
+
+2.94
+
+Ragged τ=0.10
+
+Ragged τ=0.40
+Ragged τ=0.10
+
+2.8
+
+10
+
+70
+
+8.33k
+
+2.4
+
+8
+
+55
+
+2.36
+
+7.68k
+
+Ragged τ=0.40
+
+Orig. Fixed-2
+
+2.0
+
+Ragged τ=0.10
+
+40
+
+6
+
+0
+96
+128
+160
+192
+Training update
+
+0
+96
+128
+160
+192
+Training update
+
+0
+96
+128
+160
+192
+Training update
+
+(a) MATH-500 Pass@1.
+
+(b) Mean executed decode loops.
+
+(c) Token-loops per answer.
+
+Figure 5. MATH-500 trajectory across updates (0: original Ouro; shaded: selected update 128; fixed-depth checks omitted at update 160).
+
+Update 128 attains peak accuracy and minimum dynamic token-loop cost at both thresholds.
+
+0.40). These results show moderate distillation reaches the
+best trade-off before depth drift erodes compute reduction.
+
+6. Limitations
+
+We selected the Thinking checkpoint on MATH-500, and
+our bootstrap intervals condition on the observed training
+runs and generation seeds without adjusting for selection or
+multiple comparisons; intervals spanning zero cannot establish equivalence. The fixed-prefix KV test covers 24 traces
+(with shorter answers dropping out of later bins), matching
+average depth leaves individual token depths unconstrained,
+and automated graders can miss equivalent solutions (Appendix B). Finally, the main Thinking comparison uses
+BF16 in vLLM for fixed depths and FP32 in vLLM-RLT
+for dynamic policies, token-loops omit backend overhead
+and physical KV allocation, and end-to-end latency as well
+as transfer to architectures such as Huginn (Appendix J)
+remain open questions.
+
+7. Conclusion
+
+This paper studied dynamic early exit in looped LMs
+under Ragged KV, where pretrained models face cache
+mismatch and trajectory mismatch. To address both issues, we proposed RAD-OPD, a cache-consistent and
+trajectory-matched distillation framework that samples
+multi-threshold rollouts under Ragged KV, replays exits
+with differentiable KV reuse, and aligns predictions with
+a frozen full-depth teacher while freezing the exit gate.
+On Ouro-1.4B-Thinking, RAD-OPD improved lowthreshold accuracy across all eight held-out tasks and reduced fixed-prefix KV sensitivity, whereas the separate non-
+Thinking experiment showed less consistent gains. The
+Thinking student at τ = 0.10 executed more loops than
+original Ouro at the same threshold and trailed original
+Ouro at τ = 0.40, while at τ = 0.40 it used fewer tokenloops than full-depth Ouro with mixed accuracy changes
+including a decline on BeyondAIME, and the independent
+benefit of gradients through reused KV remains uncertain.
+

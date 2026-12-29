@@ -14,6 +14,44 @@
 
 原生 Ouro KV 的数据来自临时测速入口，使用 vLLM 0.26 V2 Model Runner、FlashInfer 和 CUDA Graph。每步执行四轮，首个 token 从第 4 轮采样，后续由退出门选择读出轮次。Ragged KV 的实际平均解码轮数按 vLLM-RLT 的早退轮次统计。
 
+## vLLM-RLT 调度加速的无损短测
+
+2026-12-27 在 HK188 的同一型号 RTX PRO 5000 上并行运行两张单卡作业。输入来自 `data/rad_opd/short_train_8k.jsonl`，按 tokenizer 后提示长度选取最短的 8 道题，题目、顺序、采样种子、阈值 `τ=0.254`、FP32、L0 Refresh、4 轮 prefill 和 `max_new_tokens=8192` 完全相同。两组只改变调度配置，且都从同一份 1.4B Thinking 权重加载。
+
+| 配置 | 并发 | `max_num_batched_tokens` | 增量分配 / 抢占 | 墙钟生成时间 | 新 token | token-loop |
+|---|---:|---:|---|---:|---:|---:|
+| 原始基线 | 4 | 4,096 | 关闭 | 268.05 s | 25,423 | 50,863 |
+| 加速配置 | 8 | 1,024 | 开启 | 175.35 s | 25,423 | 50,863 |
+
+这里的耗时从引擎初始化完成后开始计，只统计整批生成。加速配置耗时为基线的 **65.4%**，即 **1.53×**。8/8 题的完整 token ID 序列、逐 token `exit_depths` 和结束原因完全一致，说明在这批输入上增量分配、抢占和更高并发没有改变采样结果。该结果是同卡、同输入的短测，支持无损调度和吞吐提升，不能单独外推到所有长度分布。
+
+[逐题对照](../ep_loop_runs/accel_probe_20261227/results/comparison.json) · [基线汇总](../ep_loop_runs/accel_probe_20261227/results/summary.json) · [加速汇总](../ep_loop_runs/accel_probe_20261227/results/accel_summary.json)
+
+### 1.4B 并发 16 扩展短测
+
+在同一 HK188 RTX PRO 5000 上扩展到 32 道 8K 题，比较 `8/1024` 和 `16/2048`。两组均启用增量分配和抢占，使用相同的 FP32、L0 Refresh、采样参数和退出阈值。`16/2048` 用时 **659.27 s**，`8/1024` 用时 **835.04 s**，加速 **1.27×**。两组生成 134,471 个 token 和 279,591 个 token-loop 完全相同，32/32 题的 token ID、退出轮次和结束原因完全一致。16 并发发生 10 次暂停恢复，仍保持逐 token 一致。
+
+[32 题逐题对照](../ep_loop_runs/accel_probe_20261228_32/results/comparison.json) · [32 题输入清单](../ep_loop_runs/accel_probe_20261228_32/input/manifest.json)
+
+### 2026-12-28 正式 `rlt_server` 分批复核
+
+为避免长回答请求一次性排队造成主机内存超限，64 道短题按两个 32 题 API 批次提交。两组均使用同一 checkpoint、同一题目和种子、FP32、同步 CUDA Graph、L0 Refresh、`prefill_chunk_size=128` 和 8,192 新 token 上限。基线为 `max_num_seqs=8, max_num_batched_tokens=4096`，候选为 `16/2048` 并开启增量分配与抢占。两组均通过正式 `RltActor → rlt_server` 入口。
+
+| 配置 | 两批总时间 | 新 token | token-loop | 逐题 token / 深度 / 结束原因 |
+|---|---:|---:|---:|---|
+| 8/4096 | 1,591.98 s | 248,864 | 521,388 | 参考 |
+| 16/2048 + 抢占 | 1,222.07 s | 248,864 | 521,388 | 64/64 完全一致 |
+
+候选配置加速 **1.303×**，发生 70 次暂停和恢复，逐题输出仍完全一致。`32/4096` 的第一批耗时 872.81 s，慢于 `16/2048` 的 709.82 s，且仅 31/32 题保持 token 级一致，因此不进入正式评测。逐题结果和汇总见 [pair_comparison.json](../ep_loop_runs/accel_probe_20261228_64/pair_comparison.json)。
+
+### 2026-12-28 16K 长题无损复核
+
+在 HK188 同一张 RTX PRO 5000 上，先用 `b_03_004` 的前 4 题做长回答复核，再完成该分片的 24 题整批对照。两次运行均使用同一 Step 128、τ=0.254、L0 Refresh 权重、输入顺序、采样种子、FP32、4 轮 prefill、16,384 新 token 上限和 `prefill_chunk_size=128`。基线是 `4/4096`，候选是 `4/512` 并开启增量分配和抢占。
+
+前 4 题和整批均为逐 token、逐退出深度和结束原因完全一致。整批 24 题生成 238,279 个 token、499,619 个 token-loop。基线用时 2,144.1 秒，候选用时 2,135.45 秒，候选快约 0.4%。长题的 KV 容量限制了并发收益，因此正式 16K 分片采用 `4/512 + incremental_allocation + enable_preemption`，8K 短题继续采用已验证的 `16/2048`。
+
+[长题逐题对照](../ep_loop_runs/accel_probe_long_20261228_4_512_full/pair_comparison.json) · [长题候选汇总](../ep_loop_runs/accel_probe_long_20261228_4_512_full/summary.json) · [长题运行时信息](../ep_loop_runs/accel_probe_long_20261228_4_512_full/runtime.json)
+
 ## RAD-OPD 实际训练耗时
 
 2026-11-29 的筛题试跑在单张 H100 上训练 16 步。每步从筛出的 45 道 DAPO 题里抽 **4 道不同的题**，学生每题在线生成 **4 条 rollout**，共 **16 条回答**，随后做一次优化器更新。每条回答最多生成 **16,384 个新 token**，采样种子为 `42–45`。16 步合计生成 256 条回答，覆盖 37 道不同的题。 [训练配置](../ep_loop_runs/rad_opd_dapo_teacher_filter_20261129/training/resolved_config.json) · [逐条 rollout](../ep_loop_runs/rad_opd_dapo_teacher_filter_20261129/training/rollouts_rank0.jsonl)

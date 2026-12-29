@@ -1,0 +1,2111 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Early-exit neural networks (EENNs) accelerate
+inference by allowing intermediate classifiers to
+stop computation once predictions are confident
+enough.
+Most methods rely on confidence
+thresholds for exiting, and consequently, improving classifier calibration is widely assumed to
+improve performance. In this work, we challenge
+this assumption and show that calibration alone
+is not sufficient for EENNs to exploit adaptive
+computation. To address this insufficiency, we
+introduce Early-Exit Failure Prediction (EEFP),
+which accounts for both prediction correctness
+and the cost of further computation. We also
+propose a lightweight, EEFP-motivated procedure
+to improve the intermediate classifiers, which can
+directly replace calibration in EENNs. Extensive
+experiments demonstrate that our approach
+achieves
+superior
+cost-accuracy
+trade-offs
+compared to calibration, and EEFP more reliably
+reflects overall EENN performance. Our code is
+available at [ANONYMIZED_URL]
+
+## Main Body
+1. Introduction
+
+The rapid growth of deep learning has led to an increasing
+demand for resource-efficient models. Early-exit neural
+networks (EENNs) address this challenge by allowing a
+model to dynamically process input samples and assign less
+computation to easy samples, thereby reducing the average inference cost. EENNs enable inference to terminate
+early by attaching auxiliary classifiers to intermediate layers and halting computation once the prediction is thought
+to be either correct or sufficiently good as to not make
+further computation worthwhile. Early-exit mechanisms
+were originally introduced in the context of vision models (Lee et al., 2015; Larsson et al., 2017; Panda et al.,
+
+Preprint. May 28, 2026.
+
+Block 1
+Block 2
+Block 3
+. . .
+
+Features 1
+Features 2
+Features 3
+
+Head 1
+
+Head 2
+
+Head 3
+
+Pred.: Lion×
+
+Pred.: Tiger×
+
+Pred.: Lion×
+
+Liger
+
+Conf: 0.38
+
+Conf: 0.42
+
+Conf: 0.47
+
+Calib.
+
+Calib.
+
+Calib.
+
+EEFP CC
+
+EEFP CC
+
+EEFP CC
+
+Conf: 0.36
+
+Conf: 0.39
+
+Conf: 0.43
+
+Calibration results
+in wasted compute.
+
+< τ
+CONT.
+
+< τ
+CONT.
+
+< τ
+CONT.
+
+EEFP identifies
+“futile” sample
+
+Conf: 0.88
+
+Skipped
+Skipped
+
+≥τ
+EXIT
+
+and exits early.
+
+Figure 1. Conceptual comparison between standard confidence
+
+calibration and our proposed method for early-exit failure prediction. We consider a “futile” sample, which no exit in the model can
+classify correctly. Standard Calibration (yellow): Calibration
+equates reliability with the probability of correctness, resulting in
+low confidence (less than exit confidence threshold τ) for samples the model is likely to get wrong. This forces the sample to
+traverse the entire architecture, causing significant computational
+waste. EEFP Confidence Correction (purple): Our method detects cases for which additional effort is futile, enabling the model
+to assign high exit confidence and halt execution immediately.
+
+2016; Teerapittayanon et al., 2016; Huang et al., 2018; Kaya
+et al., 2019), and have since emerged as a natural solution for resource-constrained scenarios (Wang et al., 2019;
+Tambe et al., 2021; Fang et al., 2020; Ghodrati et al., 2021;
+Laskaridis et al., 2020; Shao et al., 2021; Li et al., 2020;
+Jazbec et al., 2023). More recently, early-exit architectures
+have been successfully adopted in natural language processing (Zhou et al., 2020; Liao et al., 2021; Schuster et al.,
+2022; Wójcik et al., 2023; Jazbec et al., 2024b), including
+reasoning models (Yang et al., 2025; Jiang et al., 2025).
+
+The most common early-exit strategy relies on prediction
+confidence, allowing the network to stop inference when
+an intermediate classifier produces a prediction whose confidence exceeds a predefined threshold. This introduces
+a trade-off between prediction quality and computational
+cost, where higher thresholds generally improve the network
+accuracy at the expense of increased computation. Naturally, ensuring that exit decisions are correct improves the
+cost-accuracy trade-off inherent to such dynamic inference
+systems. As a result, a substantial body of prior work has
+equated reliable exit decisions with well-calibrated confidence estimates, and in turn, has focused on improving the
+calibration of EENN classifiers under the assumption that
+
+better calibration improves overall performance (Qendro
+et al., 2021; Lilli et al., 2021; Pacheco et al., 2023; Meronen
+et al., 2024; Mofakhami et al., 2024; Hao et al., 2026).
+
+However, in this work, we demonstrate that this assumption
+is not entirely correct. We provide a theoretical investigation
+of calibration in EENNs and show how the motivations for
+employing EENNs are at odds with the standard notions
+of calibration. In particular, calibration of individual exits
+fails to account for the sequential structure of early-exit
+classifiers. We show that calibration alone—without additional assumptions relating to exit ordering—cannot reliably
+improve EENN performance.
+
+As an alternative to calibration, we take inspiration from failure prediction (Corbière et al., 2019) and propose Early-Exit
+Failure Prediction (EEFP). Crucially, unlike a calibrated
+
+exit, an EEFP-aligned exit is structure aware: it considers
+not only the correctness of the current classifier but also
+the potential correctness of the subsequent classifiers. We
+introduce a lightweight EEFP-based confidence-correction
+procedure that serves as an effective alternative to exiting
+via classifier confidence. Figure 1 conceptually compares
+our method to confidence-based exiting.
+
+Across a range of standard benchmarks, we demonstrate that
+networks corrected with our approach consistently achieve
+better cost–accuracy characteristics than their confidencecalibrated counterparts. Importantly, we also show how our
+EEFP score reliably captures differences in quality between
+different EENNs: networks whose classifiers achieve higher
+EEFP scores perform better, while calibration metrics fail
+to reflect such differences.
+
+Our contributions are as follows:
+
+• We provide a theoretical analysis showing that standard
+notions of calibration, developed for isolated classifiers,
+are insufficient for EENNs.
+
+• We address the limitations of calibration by adapting
+failure prediction for EENNs and introducing the Early-
+Exit Failure Prediction (EEFP) score.
+
+• We design an EEFP-aligned confidence-correction
+procedure that improves cost-accuracy trade-offs in
+EENNs across multiple benchmarks.
+
+2. Background
+
+In this section, we give the necessary background information on early-exit neural networks (EENNs) (2.1) and
+classifier calibration (2.2).
+
+2.1. Early-Exit Neural Networks
+
+EENNs extend standard neural networks, endowing them
+with intermediate classifiers that perform sequential pre-
+
+dictions during inference. They can be represented as a
+sequence of models f 1(x), . . . , f m(x), . . . , f M(x), each of
+which maps from a multivariate feature space x ∈X to
+a (K −1)-dimensional simplex: f m : X 7→∆K−1. We
+assume a K-class classification problem with labels taking the form of class indices and denoted y ∈Y. The
+model’s distribution over class labels at step m is then
+y ∼Categorical(f m(x)), with fm
+
+y (x) denoting the
+classifier’s confidence assigned to label y. Assume the
+data is generated from unknown distributions x ∼P(x) and
+y ∼P(y|x), which we can infer only through i.i.d. samples.
+
+Assume that each sub-model of an EENN has an associated computational cost λ1, . . . , λM s.t. λm ∈(0, 1), and
+this overhead is constant across exits (i.e. roughly uniform
+parameter count between exits): λ1 = . . . = λM. A very
+common method for determining when to exit in EENNs is
+via confidence thresholding: the user must specify a threshold τ ∈(0, 1), and the network will terminate at the m-th
+step if maxk f m
+
+k (x) > τ. The choice of τ represents the
+user’s preferences for the tradeoff between computation and
+accuracy: lower τ reduces the computation at the cost of accuracy, while higher τ increases the accuracy and compute.
+
+2.2. Calibration
+
+Assume for now we are in the simpler case of having only
+one classifier f(x), defined just as the EENN component
+classifiers above. Let Φ : X 7→U be a grouping function
+that partitions the feature space X by assigning each point to
+a group indexed by u ∈U. Thus the equivalence classes of
+Φ are simply the points in feature space that are assigned to
+the same group: [x]Φ = {x′|Φ(x) = Φ(x′)} ⊆X. We can
+now define a general notion of calibration (Dawid, 1982):
+Definition 2.1. Calibration: A predictor f is (first-order)
+calibrated w.r.t. a choice of Φ if
+
+fy(x) = E [P(y = y|x) | x ∈[x]Φ]
+
+= P (y = y|Φ(x)) , ∀x ∈X, ∀y ∈Y.
+(1)
+
+This means that f is calibrated if the confidence it assigns
+to every (x, y) pair equals the average probability of that
+label within the group to which x is assigned. The choice of
+Φ naturally gives rise to stronger and weaker forms of calibration (Vaicenavicius et al., 2019), and properly choosing
+Φ is known as the reference class problem (Hájek, 2007).
+
+The strongest form of calibration is canonical calibration,
+which is when the predictor is actually the Bayes predictor,
+having matched all the underlying conditional probabilities.
+Definition 2.2.
+Canonical Calibration: A predictor f
+is canonically calibrated if it is calibrated w.r.t. the identity function Φ(x) = x: fy(x) = P (y = y|x) ,
+∀x ∈
+X, ∀y ∈Y.
+
+Canonical calibration is ‘strong’ because the grouping func-
+
+tion is ‘fine grained’, creating a unique group for every point
+in feature space. This strength propagates into downstream
+decision-making: making per-instance decisions by thresholding the predictor (e.g. fy(x) ≥90%?) is optimal for
+controlling Bayes risk since one is thresholding based on
+the actual conditional probabilities. On the other hand, we
+can create a weak notion of calibration by considering a
+‘coarse grained’ grouping function. For example, consider a
+
+binary classification problem with balanced classes. The prediction f(x) = 0.5 ∀x ∈X is marginally calibrated since
+it has matched the class base rate. Yet, while the model is
+calibrated in this weak sense; of course, this is not a good
+predictive model since it is maximally ambivalent for every
+feature vector. Here we can also see that making decisions
+based on thresholding is nonsensical since the model has a
+constant output: there is no variability in decision making,
+as the same decision would be taken for all of X.
+
+In practice, we usually choose a grouping function that is in
+between the two fine-to-coarse extremes above. In the Machine Learning literature, classifiers are usually evaluated
+based on confidence calibration (Guo et al., 2017), which is
+when the grouping function is based on the predictive model
+itself—specifically, by the predictor’s maximum confidence
+over classes.
+
+Definition 2.3.
+Confidence Calibration:
+Let ˆy
+=
+arg maxy fy(x). A predictor f is confidence calibrated
+if it is calibrated w.r.t. Φ(x) = maxy fy(x):
+
+max
+
+
+
+
+
+fˆy(x) = P
+
+,
+∀x ∈X
+
+y
+fy(x)
+
+y = ˆy
+
+This choice of group function is rather natural and can be
+captured with the intuition: over all the cases for which
+the predictor is 70% confident in the modal class, is the
+predictor’s accuracy 70%? Confidence calibration is the
+variant that is of most interest to us. This is because the
+standard EENN exiting strategy of maxk f m
+
+k (x) > τ, mentioned above, is closely related to the grouping function that
+defines confidence calibration. A classifier’s distance from
+being calibrated is quantified by expected calibration error
+(ECE). ECE for confidence calibration is computed as
+
+P
+
+max
+
+,
+
+
+
+
+
+ECE(f m) = Ex
+
+−fm
+
+y = ˆy
+
+y
+fy(x)
+
+ˆy (x)
+
+where again ˆy
+=
+arg maxy fy(x).
+Yet in practice, with fm
+
+y (x) being a floating point number, it
+is unlikely that there will be groups of sufficient
+size to estimate P (y = ˆy | maxy fy(x)).
+Thus we
+must resort to discretizing the interval [0, 1] into ‘bins’
+(e.g. [0, .05], (.05, .1], . . . , (.95, 1.]), which should be done
+adaptively to the data at hand (Kumar et al., 2019).
+
+3. The Interplay Between Calibration and
+Adaptive Compute in EENNs
+
+We are now ready to study EENNs through the lens of
+calibration and investigate how the particular structure and
+assumptions underlying EENN interact with calibration.
+
+3.1. Trivial and Non-Trivial Early-Exit NNs
+
+We begin with a definition of a useless EENN.
+
+Definition 3.1. Trivial EENN: We call an EENN ‘trivial’
+if all of its constituent predictive models are identical:
+
+f m(x) = f m′(x), ∀m, m′ ∈[1, M], ∀x ∈X.
+
+If all the constituent predictive models return the same probability vector for all inputs, then clearly there is no reason
+to ‘keep around’ all M exits. Instead, the modeler should
+just use f 1(x) (assuming it has the smallest computational
+overhead) to make all predictions and discard the M −1
+other sub-models. One may also consider ‘partially trivial’
+EENNs, which would have some but not total redundancy in
+its sub-classifiers. For our theoretical treatment, we assume
+that all EENNs are either trivial or non-trivial, since any
+partially trivial EENN can have its redundant sub-models
+pruned in order to make it non-trivial.
+
+We can now show our first result: that canonically calibrated
+EENNs are trivial EENNs.
+
+Proposition 3.2. Canonically Calibrated EENNs are Trivial: If all constituent models of an EENN are canonically
+calibrated, then the EENN is trivial.
+
+Proof: By the definition of canonical calibration, f m(x) =
+P(y|x), ∀x ∈X, ∀m ∈[1, M]. Thus all M sub-models are
+encoding the same distribution, the Bayes classifier P(y|x).
+
+While Proposition 3.2 encodes a best-case scenario that
+would all but never occur in practice, it shows that for an
+EENN to be non-trivial, we expect model misspecification.
+Moreover, the sub-models should be misspecified in unique
+ways in order to justify keeping all M exits in the EENN.
+However, Proposition 3.2 is not necessarily true for other
+forms of calibration.
+
+Proposition 3.3.
+Calibration Does Not Imply a Trivial
+EENN: Assume an EENN is calibrated w.r.t. grouping function Φ for all sub-models. If there exists an equivalence
+class of size 2 or larger with unique evaluations of f m(x),
+then the EENN is not necessarily trivial.
+
+Proof: Assume an EENN is calibrated w.r.t. Φ and is trivial. For an equivalence class containing x and x′ such
+that P(x) = P(x′), let the predictive distributions encoded
+by the mth subclassifier be switched, meaning f m(x) →
+f m(x′) and f m(x′) →f m(x). This new EENN is still
+
+calibrated w.r.t. Φ—since permuting f’s values within an
+equivalence class leaves the expectation unchanged—but
+now f m encodes a different predictive model than the other
+M −1 subclassifiers. Thus calibration can be preserved
+while making the EENN non-trivial. For example, a trivial EENN for a balanced binary prediction task could be
+marginally calibrated if all exits output f m(x) = .75 for
+half of the instances and f m(x′) = .25 for the other half.
+Exchanging some instances for the mth exit to output the
+opposite value preserves marginal calibration while making
+the mth exit encode a different model from the others.
+
+3.2. EENNs with Meaningful Adaptive Computation
+
+Now that we have established that an EENN can be trivial
+under some forms of calibration (e.g. canonical calibration),
+but not all, the natural question is: what are properties that
+we should be looking for in a calibrated EENN? To answer
+this question, we must first define the concept of excess
+conditional risk:
+
+Definition 3.4. Excess Conditional Risk: Assume the log
+loss. Let R(f m, x) be the risk under the model at exit m,
+and let R∗(x) be the Bayes conditional risk. The excess
+risk is: ∆(f m, x) ≜R(f m, x) −R∗(x), with ∆(f m, x)
+being non-negative and R∗(x) = H [y|x], the irreducible
+uncertainty in the generative process.
+
+This notion of excess risk is important since, recalling Proposition 3.2, an EENN’s exits must be different from the Bayes
+classifier in order for it to be non-trivial! In other words,
+there must be excess risk, and we are interested in how it is
+allocated across the exits. Now with this notion of suboptimality (w.r.t the Bayes classifier), we define the class of
+ideal EENNs whose excess risk reduces with each exit.
+
+Definition 3.5. Conditional Anytime EENN: We say an
+EENN has a conditional anytime property if the excess
+conditional risk is strictly decreasing with each exit:
+
+∆(f 1, x) > ∆(f 2, x) > . . . > ∆(f M, x).
+
+We call these ‘conditional anytime’ EENNs since they have
+the anytime property of using more compute results in lower
+risk for each test point (Zilberstein, 1996; Jazbec et al.,
+2023), as the EENN is approaching the Bayes classifier with
+depth. In turn, any subsequent exit is superior to the current
+one, making the exiting decision entirely a function of one’s
+computational budget. However, most EENNs exhibit only
+a marginal anytime property (Jazbec et al., 2023), meaning
+that excess risk decreases not for each point but just on
+average over P(x): Ex[∆(f 1, x)] > . . . > Ex[∆(f M, x)].
+
+Now assume a non-trivial EENN is calibrated with a different grouping function at each exit: Φ1, . . . , ΦM. The
+excess risk at each exit can then be characterized by how
+informative x is about y within the group [x]Φm.
+
+Proposition 3.6. Excess Risk for Calibrated Exits: Assume an EENN is non-trivial and calibrated at each exit
+w.r.t grouping functions Φ1, . . . , ΦM. Then the EENN’s
+group-conditional excess risk at exit m ∈[1, M] is:
+
+E [ ∆(f m, x) | x ∈[x]Φm]
+
+= H [y|Φm(x)] −E [H [y|x] | x ∈[x]Φm]
+
+= I [ y, x | Φm(x) ]
+
+where I denotes mutual information.
+
+This result shows that a calibrated exit controls excess risk
+but only on average over x’s group. Mutual information
+decreases as excess risk decreases: x provides less and
+less predictive information than what is already encoded
+in the grouping function. However, this result alone tells
+us nothing about an EENN having an anytime property.
+For that to occur, we need to have the grouping functions
+structured across the exits.
+
+Theorem 3.7. Grouping Refinement Reduces Excess Risk
+Across Exits: If the grouping functions form a refinement
+
+chain Φ1 ⪯· · · ⪯ΦM, then for every pair of exits (m, e)
+such that m < e, we have:
+
+E[∆(f m, x) −∆(f e, x) | Φm(x)] = I[y, Φe(x) | Φm(x)]
+
+Non-negativity of conditional mutual information then gives
+a group-conditional anytime property.
+
+Proof. By Proposition 3.6, E[∆(f m, x) | Φm] = I[y, x |
+Φm], and analogously E[∆(f e, x) | Φm] = I[y, x |
+Φe, Φm] = I[y, x | Φe], using Φm ⪯Φe so that Φe already
+determines Φm. The chain rule for conditional mutual information yields I[y, x | Φm] = I[y, Φe | Φm] + I[y, x |
+Φe, Φm], and subtracting gives the claim.
+
+The key takeaway of this result (and this paper) is that it
+is not enough for an EENN to be calibrated. Rather, it
+must have its calibration be well-structured such that later
+partitions refine earlier ones: Φ1 ⪯· · · ⪯ΦM. This is the
+vital property that links computation and calibration.
+
+Confidence Calibration
+Next we consider confidence
+calibration, a focus of both the machine learning and EENN
+literatures. We show that it fails to control the excess risk:
+
+Proposition 3.8. Confidence Calibration Does Not Control
+Log-Loss-Based Risk: Assume K ≥3. For any confidence
+level c ∈(0, 1), there exist confidence-calibrated predictors
+f m with arbitrarily large ∆(f m, x) under log-loss.
+
+Proof: Consider any x for which some non-modal class
+y′̸ = arg maxy f m
+
+y (x) has positive probability under the
+true generative process, P(y = y′ | x) > 0. Modify f m
+
+on this input by setting f m
+
+y′ (x) = ϵ and redistributing the
+
+remaining confidence 1 −c −ϵ over the other K −2 nonmodal classes. The modal-class probability is unchanged—
+so the modified predictor is still confidence calibrated—but
+the pointwise log-loss now contains the term −P(y = y′ |
+x) · log ϵ, which diverges as ϵ →0. Hence R(f m, x) →
+∞and ∆(f m, x) →∞, while confidence calibration is
+preserved for every ϵ. □
+In Proposition 3.6, calibration
+w.r.t. Φm pins down the entire predictive distribution on each
+equivalence class, so excess risk is controlled (by mutual
+information). Confidence calibration, in contrast, controls
+only one of the output coordinates. Since log-loss depends
+on whichever coordinate matches the true label, the excess
+risk is not bounded at all. The EENN can therefore fail to
+satisfy a group-conditional anytime property even though
+every exit is perfectly confidence calibrated.
+
+However, the failure mode of Proposition 3.8 is specific to
+log-loss, and if we weaken the excess risk such that it only
+considers the modal class, then confidence calibration can
+control the excess risk. Below we consider ∆0-1(f m, x), the
+excess risk under the 0-1-loss.
+
+Lemma 3.9. Confidence Calibration Controls 0-1 Excess
+Risk: Assuming f m is confidence calibrated at level c ∈
+(0, 1), the group-conditional 0-1-excess risk satisfies
+
+c = max
+
+
+
+
+
+E
+
+y
+f m
+
+∆0-1(f m, x)
+
+y (x)
+
+=
+
+c = max
+
+
+
+
+
+E
+
+y
+P(y = y | x)
+
+y
+f m
+
+−c.
+
+y (x)
+
+max
+
+Proof: The 0-1 risk at x depends on f m only through
+
+y (x), namely R0-1(f m, x) = P(y̸ =
+ˆy(x) | x). Averaging over the equivalence class of c and
+applying confidence calibration, P(y = ˆy(x) | c) = c,
+gives E[R0-1(f m, x) | c] = 1 −c. The Bayes 0-1 risk
+averaged over the class is E[1 −maxy P(y = y | x) | c],
+and subtracting yields the stated excess. □
+Even though
+confidence calibration can control excess risk under an appropriate (matching) choice of loss function, we still need
+the additional, structural ordering of the grouping function
+in order for the EENN to support anytime computation.
+
+ˆy(x) = arg maxy f m
+
+4. Early Exit Failure Prediction (EEFP)
+
+As argued in the previous section, classifier calibration that
+is localized per-exit is ill-suited to EENNs, as its underlying assumptions are fundamentally misaligned with EENN
+design. Calibration, without inter-exit structural assumptions, ignores the computational cost induced by subsequent
+exit decisions. Therefore, we next consider an alternative
+prediction problem that explicitly accounts for the utility
+of subsequent classifiers in the exit decision. We show that
+when this alternative meta-model is calibrated, it contains
+the necessary awareness of the inter-exit quality.
+
+4.1. Failure Prediction for EENNs
+
+We begin by formulating the ideal exiting criteria for
+EENNs. Given a true label y and prediction ym of the
+m-th classifier in the EENN, the optimal stopping decision
+for exit m, denoted ⊗m, is:
+
+(
+
+1,
+if ym = y ∨∀e≥m ye̸ = y
+0,
+otherwise.
+(2)
+
+⊗m =
+
+This means that the EENN should exit at the m-th classifier (⊗m = 1) if its prediction is correct or if none of
+the subsequent classifiers would be correct. Consequently,
+⊗m = 1 indicates that exiting at depth m is predictively
+and computationally optimal: processing the sample with
+deeper classifiers cannot produce a better prediction with
+less computation. We refer to this task as failure prediction (Corbière et al., 2019; Hendrycks & Gimpel, 2016) to
+emphasize its awareness of computation.
+
+Failure prediction is challenging as it must be done without
+access to the true label and without obtaining the predictions
+of future exits. Yet this prediction task should be tractable
+in many cases, as it does not require p(⊗m|x) to know exactly what label the future exits will predict. Rather, it only
+requires inferring the binary variable of whether some unspecified future exit(s) will be correct. A similar assumption
+is employed by the learning to defer literature (Mozannar &
+Sontag, 2020; Verma et al., 2023) for modeling human prediction quality without having to fully encode the human’s
+behavior within a model.
+
+Given a fixed EENN and prediction task, the
+underlying generative model for failure prediction is:
+
+M
+Y
+
+P(⊗m = 1|x) = P(ym = y|x) +
+
+P(ye̸ = y|x)
+
+e=m
+
+X
+
+where
+P(ym = y|x) =
+
+P(y = y′|x) · f m
+
+y′ (x)
+
+y′∈Y
+
+and P(ym̸ = y|x) = 1 −P(ym = y|x). Thus P(ym = y|x)
+denotes the probability of the predictions sampled from f m
+
+colliding with the true label sampled from P(y|x). Now
+assume the EENN is calibrated w.r.t. grouping functions
+Φ1, . . . , ΦM. The next result links the anytime property to
+a monotonically-increasing probability of stopping:
+
+Proposition 4.1. Refinement Implies Monotone Stopping:
+Assume the setting of group-conditional anytime computa-
+
+tion: each exit f m is calibrated w.r.t Φm and the partitions
+are ordered by refinement Φ1 ⪯· · · ⪯ΦM. Then the
+EEFP-style stopping probability is non-decreasing in m, in
+expectation over each equivalence class of the coarser exit:
+
+[x]Φm
+
+E
+
+P(⊗m = 1 | x)
+
+
+
+
+
+≤
+
+[x]Φm
+
+E
+
+P(⊗m+1 = 1 | x)
+
+
+
+
+
+∀m ∈[1, M−1].
+
+The proof is provided in Appendix A. While failure prediction is sensitive to the partition-granularity of the current
+exit vs future ones, its view of future exits is in aggregate. In
+other words, the probability of stopping is the same regardless of whether the correct prediction is expected to arrive at
+the next exit or the very last one. To achieve this level of sensitivity, one must modify the product QM
+
+e=m P(ye̸ = y|x)
+so that it is not permutation invariant. We leave this as a
+topic for future work.
+
+4.2. Meta-Classifier for Failure Prediction
+
+We propose a post-training method for EENNs that directly
+predicts the optimal stopping decision ⊗m. Instead of relying on standard calibration methods such as temperature
+calibration, which ignore downstream computation, we train
+lightweight meta-models to estimate the probability of stopping at a given depth. Based on the predictions of the current
+classifier, these modules model the optimal stopping decision ⊗m by outputting a scalar stopping probability. This
+approach therefore provides an alternative confidence score
+that explicitly accounts for inter-exit dynamics.
+
+Our first implementation operates using the exit classifier’s
+confidences as inputs:
+
+p (⊗n,m = 1|xn; f m) ≜gm
+
+π1(xn), . . . , f m
+
+f m
+
+
+
+πk(xn)
+
+where ⊗n,m is the stopping decision of the m-th exit for
+the n-th sample, and π1, . . . , πk denotes the top-k-ranked
+(e.g. k = 5) class indices according to a descending ordering
+of f m’s confidences. In our experiments, gm is implemented
+as a multi-layer perceptron (MLP).
+
+Our second implementation leverages the predictions made
+at previous exits as additional input features:
+
+≜
+
+⊗n,m = 1|xn; f 1, . . . , f m
+
+p
+
+ (4)
+
+
+
+f 1
+
+π(m,k)(xn), . . . , f m
+
+gm
+
+π(m,k)(xn)
+
+h
+
+where π(m, k) denotes the top-k-ranked class indices as
+computed for the m-th exit’s classifier confidences. We
+give this model the subscript h for ‘history’, as it has the
+ability to see how the top-k-classes’ confidences evolved
+over the exits that have been evaluated so far. Again gm
+
+h
+is implemented as an MLP whose architecture is the same
+except for the change in feature dimensionality.
+
+To train both implementations, we first train the EENN of interest and freeze its weights. Then, for each exit m ∈[1, M],
+we train the corresponding failure prediction model g using the binary cross-entropy loss on a held-out set. During
+training, predictions from all M classifiers are collected to
+compute true stopping targets, as defined in Eq. (2). Once
+trained, g’s output confidences can be used for thresholdbased exiting, just as the classifier confidences are typically
+used: if p(⊗m = 1|x) > τ, then exit.
+
+4.3. Metric for Failure Prediction
+
+To measure the ability to predict failure, we propose an
+EEFP score for m-th internal classifier using the observed
+value of ⊗m, as defined in Equation (2), and confidence
+scores cn,m (i.e. the m-th exit’s score for the n-th sample):
+
+
+
+
+
+m; {xn, yn, yn,m, . . . , yn,M}N
+
+≜
+
+EEFP
+
+n=1
+
+ (5)
+
+
+
+{cn,m, ⊗n,m}N
+
+AUROC
+
+n=1
+
+where yn denotes the true label for the n-th sample and
+yn,m = arg maxy f m
+
+y (xn) the prediction of the m-th exit
+for the n-th sample. The confidence scores c are computed
+in two ways, to compare EEFP with traditional classifierconfidence-based exiting. For the former, cn,m = gm(·).
+For the latter, cn,m = maxy f m
+
+y (xn). AUROC measures
+the probability that a randomly chosen correct prediction
+receives a higher confidence score than a randomly chosen
+incorrect one, reflecting how well the confidence scores
+separate the true stopping decisions.
+
+5. Experiments
+
+(3)
+
+We conduct experiments in standard computer vision settings and evaluate early-exit ResNet-34 (He et al., 2016),
+ViT-Tiny, ViT-Small (Dosovitskiy et al., 2021), Efficient-
+Net (Tan et al., 2019), and MSDNet (Huang et al., 2018)
+on CIFAR100 (Krizhevsky & Hinton, 2009), TinyImageNet (Yang, 2015), and ImageNet-1k (Deng et al., 2009)
+datasets. We train baseline early-exit models from scratch,
+with the exception of the ImageNet models, for which we
+start from a pretrained checkpoint. We then freeze the
+weights of the resulting models and use them as the starting
+point for two post-training procedures: temperature calibration (described in detail in Appendix B and Appendix C)
+and an EEFP-inspired confidence correction method (described in detail in Appendix C). Unless stated otherwise,
+we use the “history” variant of confidence correction defined in Equation (4), with k = 5 in the top-k operator as
+our primary method in all the analyzed settings.
+
+We evaluate the methods by considering the compute–accuracy trade-off of the whole EENN, as well as the
+expected calibration error (ECE) and our proposed EEFP
+score obtained for the individual classifiers. To obtain the
+compute–accuracy characteristics, we dynamically evaluate the networks with varying exit thresholds and plot the
+average compute per sample (measured in FLOPs) and the
+classification accuracy corresponding to the thresholds. This
+enables us to analyze how each metric correlates with the
+end-to-end performance of EENNs and to assess their suitability as indicators of overall early-exit behavior.
+
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+Inference FLOPs
+1e9
+
+Figure 2. Cost-accuracy trade-off, alongside the expected calibration error (ECE) and our proposed early-exit failure prediction (EEFP)
+
+score for each intermediate classifier, for Resnet-34 on the TinyImageNet. We compare the standard early-exit model, temperaturecalibrated one and one with our proposed EEFP-motivated confidence correction procedure. The results show that our procedure
+achieves the best cost-accuracy trade-off, and that calibration is insufficient to measure the quality of early-exit classifiers: higher
+EEFP score correctly reflects the quality of early exit models, while networks with lower ECE actually exhibit worse performance.
+
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+Inference FLOPs
+1e9
+
+Figure 3. Cost-accuracy, ECE and EEFP for ViT-Tiny on TinyImageNet (as in Figure 2). Despite changing the model architecture, the
+
+experimental results point to the same conclusions: our proposed EEFP score is way more reliable than calibration for analyzing EENNs.
+
+0.35
+
+0.65
+
+0.30
+
+0.25
+
+Accuracy
+
+0.20
+
+ECE
+
+0.15
+
+EEFP C.C. (ours)
+
+0.10
+
+0.50
+
+0.05
+
+0.45
+
+0.00
+
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+Inference FLOPs
+1e9
+
+0.4
+
+0.3
+
+Accuracy
+
+0.50
+
+ECE
+
+0.2
+
+0.45
+
+EEFP C.C. (ours)
+
+0.1
+
+0.40
+
+0.0
+
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+Inference FLOPs
+1e9
+
+5.1. Standard Benchmarks
+
+To evaluate the effectiveness of our confidence correction and the usefulness of EEFP for comparing EENNs,
+we consider three variants of EENNs: baseline networks,
+temperature-calibrated ones, and EENNs enhanced with our
+confidence correction. Specifically, we train EENNs on top
+of ResNet-34 and ViT-Tiny architectures on TinyImageNet,
+and show the obtained results in Figures 2 and 3.
+
+The results are consistent across both architectures, and the
+networks with our proposed correction obtain clearly better
+cost-accuracy characteristics, although calibrated networks
+also achieve slight improvements over the baseline. Temperature calibration reduces ECE and slightly improves the
+EEFP score. In contrast, our confidence correction increases
+ECE while improving EEFP. Importantly, the relative quality of the models is accurately reflected by the EEFP scores
+of the internal classifiers, whereas ECE does not reliably
+predict end-to-end early-exit performance, supporting the
+validity of our proposed metric and approach.
+
+We present additional results for MSDNet on CI-
+FAR100, EfficientNet-B2 on ImageNet-1k and ViT-Small
+on ImageNet-1k in Table 1 (standard deviations are reported
+in Table 7), reporting averaged accuracies at selected compute budgets alongside the EEFP score and ECE averaged
+across internal classifiers. Consistent with earlier experi-
+
+0.80
+
+EEFP Score
+
+0.72
+
+0.70
+
+1.0
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+4.5
+Inference FLOPs
+1e9
+
+0.90
+
+0.85
+
+EEFP Score
+
+0.80
+
+0.75
+
+0.70
+
+0.65
+
+0.2
+0.4
+0.6
+0.8
+1.0
+1.2
+Inference FLOPs
+1e9
+
+ments, our confidence correction method achieves superior
+compute–accuracy trade-offs, and EEFP again provides a
+reliable prediction of model performance.
+
+5.2. Impact of the Top-k Selection
+
+Our confidence correction procedure (Section 4.2) applies
+a top-k operator over class predictions to reduce computational overhead. Therefore, the choice of k naturally affects
+the performance of our method, with smaller k reducing
+computational overhead, but skipping information potentially relevant to learning a reliable correction function. To
+assess the impact of k and identify its most effective value,
+we perform an ablation study on ResNet34 trained on Tiny-
+ImageNet and report the accuracy at selected FLOPs budgets
+and the average EEFP score across all classifiers in Table 2
+(standard deviations are reported in Table 9).
+
+Our approach achieves robust performance across different
+k values. Interestingly, an EENN with a smaller k even
+slightly outperforms a variant which uses all predictions
+(k = 200), likely due to the reduced complexity of the
+correction module leading to a regularization effect, and
+a slightly lower FLOPs per threshold. This effect can be
+further explained by the closer investigation of the inputs
+to the correction module: since the module operates on
+probability distributions produced by softmax, which sum
+
+Table 1. Accuracy for selected FLOPs budgets, ECE, and EEFP
+
+scores over the classifiers for ImageNet experiments. Consistently
+with our previous results, EEFP score better correlates with the
+actual network performance, and our confidence correction procedure provides a better alternative to standard calibration.
+
+25%
+50%
+75%
+
+MSDNet - CIFAR-100
+
+71.38
+75.01
+75.48
+71.92
+75.30
+75.46
+0.02
+0.83
+73.27
+75.66
+75.58
+0.15
+0.86
+
+ViT Small - ImageNet1000
+
+39.67
+71.03
+80.19
+39.40
+72.04
+80.34
+0.02
+40.18
+72.45
+80.41
+0.15
+
+EfficientNet B2 - ImageNet1000
+
+33.99
+62.16
+76.88
+0.18
+33.70
+62.99
+77.49
+0.02
+34.50
+63.46
+77.57
+0.15
+
+Table 2. Accuracy and EEFP score depending on the top-k in our
+
+confidence correction for ResNet34 evaluated on TinyImagenet.
+
+25%
+50%
+75%
+
+top-1
+48.81
+62.82
+66.45
+top-2
+49.86
+63.79
+66.94
+top-5
+50.67
+64.06
+67.03
+top-10
+50.67
+63.91
+66.86
+top-200
+50.57
+63.36
+66.39
+
+to 1, only a few of the entries in the probability distribution
+are meaningfully larger than 0. Consequently, increasing
+k beyond the first few entries feeds the correction module
+with useless values from the distribution tail, which may
+even introduce noise. Consistently with the previous experiments, higher EEFP scores in this ablation also continue
+to correspond to better cost-accuracy trade-offs. Overall,
+these results support the use of the top-k operator in our
+correction approach.
+
+5.3. Confidence Correction with Previous Predictions
+
+We propose two variants of our confidence correction procedure, g and gh, defined in Equation (3) and Equation (4) respectively. The key difference between the two approaches
+is that the first one uses only the predictions of the corresponding classifier as input, while the second additionally
+leverages information specific to early-exit networks: the
+history of all previous predictions up to the current classi-
+
+fier. To evaluate the impact of incorporating this historical
+information, we perform an ablation study of these two
+approaches, and compare the results in Table 3.
+
+Table 3. Accuracy and EEFP score depending on the use of previ-
+
+ous predictions in our confidence correction (C.C.) procedure for
+ResNet34 evaluated on TinyImagenet, compared with the baseline
+model and standard temperature-based calibration.
+
+25%
+50%
+75%
+
+48.91
+62.98
+65.73
+W/o History
+50.82
+63.42
+66.23
+0.77
+With History
+50.67
+64.06
+67.03
+
+Confidence correction with history improves accuracy at
+middle-to-high compute budgets, where information from
+previous classifiers can be effectively leveraged. At lower
+compute budgets, the simpler, historyless correction performs slightly better, likely because early classifiers are
+weak and their predictions are less informative. Nevertheless, the historyless variant still outperforms standard calibration. The compute-accuracy behavior of the compared
+models is consistently well captured by the EEFP score, as
+observed in the previous experiments.
+
+5.4. Failure Cases of Calibrated EENNs
+
+Finally, to further demonstrate the usefulness of the EEFP
+score, we highlight empirical cases where deliberately miscalibrated EENNs outperform the calibrated ones, and
+where standard calibration metrics such as ECE fail to correctly rank model performance in contrast to our proposed
+EEFP score. We calibrate the intermediate classifiers of
+MSDNet models trained on CIFAR100 using temperature
+scaling (Guo et al., 2017), and subsequently create two deliberately decalibrated variants by multiplying the temperature
+in the intermediate classifiers by 3.0 or 0.3, resulting in
+underconfident and overconfident models, respectively. We
+then evaluate cost–accuracy curves, the expected calibration
+error (ECE) of the intermediate classifiers, and their EEFP
+scores and show the results in Figure 4. Overconfident models achieve a more favorable cost–accuracy trade-off despite
+substantially worse calibration scores; their performance,
+however, is accurately captured by the EEFP metric.
+
+5.5. Computational Cost of Confidence Correction
+
+One can easily estimate the cost of a single history variant
+confidence corrector. In our experiments, each corrector is
+a 2-layer MLP with hidden dim equal to 128. The size of
+the input for the n-th corrector is nk. Since we use k = 5
+for top-k by default, this gives 640n + 128 as an estimate of
+MAC operations, e.g. 6528 for the 10-th exit. In Table 4 we
+
+0
+1
+2
+3
+4
+Inference FLOPs
+1e8
+
+Figure 4. Cost-accuracy, ECE and EEFP for MSDNet on the CIFAR-100 for one calibrated model and two decalibrated models with
+
+modified temperature values. Calibration fails to capture the quality of the early-exit model, as an overconfident network with higher
+ECEs performs better than the calibrated one. On the other hand, our proposed EEFP score accurately reflects the quality of the EENNs.
+
+0.7
+
+0.6
+
+0.75
+
+0.5
+
+0.70
+
+Accuracy
+
+0.4
+
+ECE
+
+0.65
+
+0.3
+
+Overconfident
+Underconfident
+
+0.2
+
+0.1
+
+0.0
+
+0
+1
+2
+3
+4
+Inference FLOPs
+1e8
+
+report the FLOPs as measured for the early-exit ResNet-34
+models executed on 64x64 inputs. The computational cost
+of our confidence correctors is negligible.
+
+Table 4. FLOPs of a standard EENN and an EENN with our
+
+confidence correction. The confidence correction increases the
+computational cost of the main model by approximately 0.001%.
+
+Model
+FLOPs
+Baseline EENN
+4 653 372 423
+4 653 433 635
+
+6. Related Work
+
+Early-Exit Neural Networks
+Several works on EENNs
+have examined the calibration of intermediate classifiers
+as a way to improve performance (Pacheco et al., 2023;
+Mofakhami et al., 2024; Wójcik et al., 2023). Yet calibration failures have motivated alternative approaches for
+uncertainty quantification and consistency of the exiting
+policy, such as training a gating mechanism (Regol et al.,
+2024), post-hoc re-calibration for monotonicity (Jazbec
+et al., 2023), anytime-valid hypothesis testing (Jazbec et al.,
+2024a), distribution-free risk control (Schuster et al., 2022;
+Jazbec et al., 2024b), and Bayesian treatments of the classifiers (Meronen et al., 2024).
+
+Model Cascades
+Our analysis of calibration and EENNs
+equally applies to model cascades (Viola & Jones, 2001;
+Saberian & Vasconcelos, 2014; Marquez et al., 2018). Cascades, too, can be formulated as a sequence of models for
+which we expect later models to outperform earlier ones (to
+justify the additional computation). Thus, confidence calibration alone is not sufficient for a well-adaptive cascade,
+as has been pointed out by Jitkrittum et al. (2023) and Regol et al. (2025). However, our proposed remedy of failure
+prediction does not translate as well to cascades since the
+models in a cascade often have sizes that jump in orders of
+magnitude as the sequence progresses. In order to predict if
+the subsequent models will fail, the failure prediction model
+itself will need to be quite powerful.
+
+0.92
+
+0.90
+
+0.88
+
+EEFP Score
+
+0.86
+
+0.80
+
+0
+1
+2
+3
+4
+Inference FLOPs
+1e8
+
+7. Conclusion, Limitations, and Future Work
+
+In this work, we challenge the assumption that confidence
+calibration of an EENN’s intermediate classifiers improves
+performance. We highlight that calibration does not innately
+account for computational cost. To address these limitations,
+we propose an approach based on failure prediction (EEFP).
+Critically, EEFP considers both prediction correctness and
+the cost of continuing inference—factors ignored by traditional formulations of calibration. We propose a lightweight
+meta-classifier that models the stopping probability under
+failure prediction and show that it consistently improves the
+efficiency of EENNs across diverse benchmarks.
+
+The central limitation of our work is that we do not propose a method for better calibrating an EENN by imposing
+the structural ordering of the per-exit grouping functions
+required for anytime computation (Theorem 3.7). Furthermore, the grouping functions Φ used in our theoretical analysis remained abstract and measuring their granularity, in
+practice, would be challenging and nearly impossible for
+high-dimensional problems. Yet, we hope this work will
+improve the field’s understanding of EENNs and inspire
+future research that guarantees an EENN will have the interexit structure that enables adaptive computation and early
+recognition of hopelessly difficult instances. Moreover, we
+believe our insights can also be applied to adaptive computation with large langauge models, such as in chain-of-thought
+reasoning (Wei et al., 2022; Wang et al., 2026).
+
+## Technical Appendix (Sanitized Proofs & Extended Results)
+A. Proof of Proposition 4.1
+
+Proof. Decompose
+
+M
+Y
+
+P(⊗m = 1 | x) = P(ym = y|x) +
+
+P(ye̸ = y|x) = Am(x) + Bm(x)
+
+e=m
+
+with Am being the collision probability and Bm being the “all remaining exits fail” product.
+
+Step 1 (the B term, pointwise). Since each factor lies in [0, 1], Bm+1(x) = Bm(x) / P(ym̸ = y | x) ≥Bm(x) for every x,
+so E[Bm+1 | [x]Φm] ≥E[Bm | [x]Φm].
+
+y′ (x) = P(y = y′ | Φm(x)), so the tower
+property gives E[Am | Φm] = P
+
+Step 2 (the A term, via refinement and Jensen). By calibration of f m, f m
+
+y′ P(y = y′ | Φm)2. The same calculation at exit m+1, conditioned down to Φm using
+Φm ⪯Φm+1, yields E[Am+1 | Φm] = P
+
+P(y = y′ | Φm+1)2
+
+ Φm
+
+y′ P(y = y′ | Φm)2 = E[Am | Φm],
+where the inequality is Jensen on the convex map p 7→p2.
+
+y′ E
+
+
+
+
+
+≥P
+
+Adding Steps 1 and 2 proves the claim.
+
+B. Influence of Temperature Scaling
+
+B.1. Probability distribution after temperature scaling
+
+In a classification problem with K classes, suppose the model outputs logits z1, . . . , zK for a given data sample, and let r
+denote the index of the most probable class. Without temperature scaling, the softmax probabilities are
+
+pk =
+ezk
+PC
+
+l=1 ezl ,
+k = 1, . . . , K.
+
+By introducing
+
+C
+X
+
+!
+
+ezl
+
+d := log
+
+,
+
+l=1
+
+we can equivalently write
+
+pk = ezk−d,
+and hence
+zk = log(pk) + d.
+
+When scaling logits by a temperature parameter T > 0, the probabilities become
+
+l=1 ezl/T =
+p1/T
+
+k
+=
+ezk/T
+PC
+
+p(T )
+
+k
+PC
+
+,
+k = 1, . . . , C.
+
+l=1 p1/T
+
+l
+
+Therefore, the confidence changes from pr to
+
+r
+=
+p1/T
+
+r
+PC
+
+p(T )
+
+.
+
+l=1 p1/T
+
+l
+
+l=1 p1/T
+
+Since the denominator PC
+
+l
+depends on the entire probability distribution (and not only on pr), two samples with the
+same original confidence pr can yield different scaled confidences p(T )
+
+r
+after temperature scaling.
+
+B.2. Temperature scaling does not preserve the ranking of samples
+
+Consider a toy example with four classes. The j −th classifier’s logit outputs are shown in Table 5, while the corresponding
+softmax probabilities are reported in Table 6. Confidences of the predictions are as follows: cj(A) ≈0.450, cj(B) ≈0.400,
+
+Table 5. Classifier’s logits in a toy problem.
+
+Class 1
+Class 2
+Class 3
+Class 4
+
+Image A
+-0.7985
+-0.9163
+-2.3026
+-2.9957
+Image B
+-1.6094
+-1.6094
+-0.9163
+-1.6094
+Image C
+-1.2040
+-0.9676
+-1.3471
+-2.8134
+
+Table 6. Classes probability distribution (after softmax) in a toy problem.
+
+Class 1
+Class 2
+Class 3
+Class 4
+
+Image A
+0.450
+0.400
+0.100
+0.050
+Image B
+0.200
+0.200
+0.400
+0.200
+Image C
+0.300
+0.380
+0.260
+0.060
+
+cj(C) ≈0.380. Therefore the ranking of samples is A, B, C (from the most to the least confident ones). However,
+when temperature changes, the ranking does as well. For example for temperature 0.3, cj(A) ≈0.594, cj(B) ≈0.771,
+cj(C) ≈0.575, and the ranking changes to B, A, C. On the other hand, for temperature 3.0, cj(A) ≈0.328, cj(B) ≈0.296,
+cj(C) ≈0.299, and the ranking changes to A, C, B.
+
+C. Experimental Setup Details
+
+This section describes the experimental setup used throughout the experiments reported in the main paper.
+
+C.1. Training
+
+All models are trained using the AdamW optimizer (Loshchilov & Hutter, 2019). We employ a cosine annealing learning
+rate scheduler with warm restarts and a linear warm-up phase. Data augmentation includes random resizing, cropping,
+rotation, contrast adjustment, random erasing, Mixup (Zhang et al., 2018), and CutMix (Yun et al., 2019). Training is
+performed until convergence using an early-stopping criterion, with a maximum limit of 1000 epochs.
+
+C.2. Calibration
+
+The calibration of the early-exit network is performed using a gradient-based approach on a held-out validation set that is
+not used to optimize the EENN. During calibration, the EENN parameters are frozen, and temperature scaling modules
+are attached to each exit head. The calibration objective minimizes the negative log-likelihood (NLL). Each exit head is
+calibrated independently with its own temperature parameter. For each experimental configuration, three calibration models
+are trained, each with different initial random weights. No data augmentations are applied during calibration in order to
+match the test-time data distribution as closely as possible.
+
+C.3. Confidence Correction
+
+EEFP Confidence Correctors (C.C.) consist of two-layer MLPs with a hidden dimension of 128 and are trained on the same
+held-out dataset used for calibration. The EENN parameters remain frozen, and each C.C. head is optimized independently
+by minimizing the binary cross-entropy loss between the target confidence defined in Equation (2) and the predicted value.
+Each C.C. head has its own set of learnable parameters. As in calibration, three C.C. models are trained per experiment,
+each with different initial random weights. Confidence corrector training is performed without data augmentation to ensure
+consistency with the test-time data distribution.
+
+C.4. Evaluation in the Early-Exit Environment
+
+For each model and each exit head, the decision thresholds are determined using a validation set that is disjoint from the test
+set. Threshold selection follows the heuristic proposed by (Huang et al., 2018), which derives exit-specific thresholds based
+on the empirical distribution of confidence scores.
+
+Given a predefined FLOPs budget, the network is expected to terminate at each exit for a prescribed fraction of input samples.
+The allocation of samples across exits is controlled by a parameter q. Specifically, at the j-th exit, the required fraction of
+samples that terminate is defined as:
+
+exit-share(j) =
+qj
+PJ−1
+
+l=0 ql ,
+
+During inference on the test set, each model computes confidence scores for incoming samples and applies its corresponding
+set of thresholds to determine the exit point and, consequently, the final prediction.
+
+D. Full Results
+
+Due to space constraints, we presented only the averaged results in the main article. In Table 7 and Table 8 we present the
+full results including standard deviations for Table 1 and Table 3, respectively.
+
+Table 7. Accuracy, ECE, and EEFP scores for selected FLOPs budgets for basline EENN, calibrated EENN
+
+and after our EEFP confidence correction method.
+
+25%
+50%
+75%
+
+MSDNet - CIFAR-100
+
+71.38
+75.01
+75.48
+71.92 ± 0.00
+75.30 ± 0.00
+75.46 ± 0.00
+0.83 ± 0.00
+73.27 ± 0.05
+75.66 ± 0.05
+75.58 ± 0.03
+0.15 ± 0.00
+0.86 ± 0.00
+
+ViT Small - ImageNet1000
+
+Baseline EE
+39.67
+71.03
+80.19
+39.40 ± 0.00
+72.04 ± 0.00
+80.34 ± 0.00
+0.82 ± 0.00
+40.18 ± 0.01
+72.45 ± 0.04
+80.41 ± 0.01
+0.15 ± 0.00
+0.84 ± 0.00
+
+EfficientNet B2 - ImageNet1000
+
+Baseline EE
+33.99
+62.16
+76.88
+0.18
+33.70 ± 0.01
+62.99 ± 0.01
+77.49 ± 0.00
+34.50 ± 0.04
+63.46 ± 0.03
+77.57 ± 0.01
+0.15 ± 0.00
+
+Table 8. Accuracy and EEFP scores of two variants of our EEFP confidence correction procedure for ResNet34
+
+evaluated on TinyImagenet, compared with the baseline model and temperature scaling calibration.
+
+25%
+50%
+75%
+
+48.91 ± 0.01
+62.98 ± 0.01
+65.73 ± 0.00
+W/o History
+50.82 ± 0.03
+63.42 ± 0.07
+66.23 ± 0.01
+0.25 ± 0.00
+0.77 ± 0.00
+With History
+50.67 ± 0.01
+64.06 ± 0.06
+67.03 ± 0.03
+0.26 ±0.00
+
+E. Extended Comparison to Calibration Methods
+
+In the main paper, we compared our method only to temperature scaling, which is one of the most popular post-hoc calibration
+methods. In Table 9 we provide extended evaluation results that also include vector scaling and matrix scaling (Guo et al.,
+2017). Additionally, we test confidence correctors with confidence target (CCCT) – we use an MLP with the same
+architecture as for our method, but instead of using targets as defined in Equation (2), we use:
+
+(
+
+1,
+if ym = y
+0,
+if ym̸ = y
+
+⊗′
+
+m =
+
+which essentially calibrates the meta-classifier instead of aligning it with EEFP target. The results demonstrate that the
+improvements provided by our approach are not due to the larger number of parameters of MLP that we use in comparison
+to calibration methods. While the CCCT variant is effective in calibrating the exits, the overall performance of the model is
+inferior to that of the one where EEFP is optimized instead.
+
+Table 9. Accuracy, ECE, and EEFP score for calibration techniques, our confidence correction, and CCCT correction
+
+for ResNet34 evaluated on TinyImagenet.
+
+25%
+50%
+75%
+
+Temperature Scaling
+48.91 ± 0.01
+62.98 ± 0.01
+65.73 ± 0.00
+Vector Scaling
+48.94 ± 0.03
+62.81 ± 0.02
+66.04 ± 0.01
+Matrix Scaling
+37.06 ± 0.19
+54.79 ± 0.05
+62.31 ± 0.15
+0.19 ± 0.00
+0.70 ± 0.00
+Ours top-1
+48.81 ± 0.13
+62.82 ± 0.06
+66.45 ± 0.03
+0.26 ± 0.00
+Ours top-2
+49.86 ± 0.10
+63.79 ± 0.05
+66.94 ± 0.01
+0.26 ± 0.00
+Ours top-5
+50.67 ± 0.01
+64.06 ± 0.06
+67.03 ± 0.03
+0.26 ± 0.00
+Ours top-10
+50.67 ± 0.08
+63.91 ± 0.08
+66.86 ± 0.02
+0.26 ± 0.00
+Ours top-200
+50.57 ± 0.07
+63.36 ± 0.03
+66.39 ± 0.06
+0.26 ± 0.00
+CCCT top-1
+48.79 ± 0.01
+62.82 ± 0.03
+66.36 ± 0.02
+CCCT top-2
+49.12 ± 0.05
+63.45 ± 0.05
+66.52 ± 0.02
+CCCT top-5
+49.12 ± 0.04
+63.49 ± 0.06
+66.58 ± 0.02
+0.01 ± 0.00
+CCCT top-10
+49.18 ± 0.05
+63.46 ± 0.09
+66.56 ± 0.01
+CCCT top-200
+49.27 ± 0.02
+63.25 ± 0.08
+66.35 ± 0.04
+0.05 ± 0.00
+0.75 ± 0.00
+
+F. Robustness Analysis
+
+To assess the robustness of our approach, we evaluate the models on DomainNet (Peng et al., 2019), which contains the
+same set of classes across six different domains. We train the model on the real domain and evaluate it across each domain
+to assess in-distribution versus out-of-distribution performance. The results are presented in Table 10. Our approach
+is robust to distributional shifts and achieves better scores than calibration in 10 out of 15 cases. We also observe that:
+(1) temperature scaling actually decreases ECE on unseen domains, and (2) EEFP still correlates well with the overall
+cost-accuracy trade-off.
+
+Table 10. Accuracy, ECE, and EEFP scores on the DomainNet dataset of ResNet-34 EENN, evaluated on the
+
+in-domain (Real) and out-of-domain splits.
+
+25%
+50%
+75%
+
+Domain Real
+
+58.23
+76.25
+78.91
+59.01 ± 0.00
+76.91 ± 0.00
+78.90 ± 0.00
+0.84 ± 0.00
+59.54 ± 0.02
+77.48 ± 0.04
+78.96 ± 0.00
+0.16 ± 0.00
+0.85 ± 0.00
+
+Domain Clipart
+
+18.23
+28.90
+36.01
+0.04
+0.61
+17.86 ± 0.00
+29.35 ± 0.00
+36.35 ± 0.00
+0.18 ± 0.00
+0.62 ± 0.00
+18.97 ± 0.01
+30.27 ± 0.03
+36.47 ± 0.06
+0.51 ± 0.00
+0.66 ± 0.00
+
+Domain Infograph
+
+5.73
+10.72
+14.43
+0.11
+5.76 ± 0.00
+11.00 ± 0.00
+14.47 ± 0.00
+0.31 ± 0.00
+0.61 ± 0.00
+5.61 ± 0.01
+10.51 ± 0.06
+14.26 ± 0.03
+0.68 ± 0.00
+0.60 ± 0.00
+
+Domain Painting
+
+17.57
+26.80
+33.73
+0.04
+0.62
+17.30 ± 0.00
+26.65 ± 0.00
+33.89 ± 0.00
+0.20 ± 0.00
+0.64 ± 0.00
+18.16 ± 0.04
+27.61 ± 0.05
+33.73 ± 0.05
+0.53 ± 0.00
+0.66 ± 0.00
+
+Domain Quickdraw
+
+1.37
+1.84
+2.35
+1.39 ± 0.00
+1.88 ± 0.00
+2.42 ± 0.00
+0.34 ± 0.00
+0.55 ± 0.00
+1.48 ± 0.00
+2.00 ± 0.02
+2.38 ± 0.02
+0.54 ± 0.00
+
+Domain Sketch
+
+9.27
+17.33
+22.50
+0.04
+0.58
+9.32 ± 0.00
+17.54 ± 0.00
+22.68 ± 0.00
+0.23 ± 0.00
+0.59 ± 0.00
+9.58 ± 0.01
+18.08 ± 0.08
+23.09 ± 0.01
+0.61 ± 0.00
+0.62 ± 0.00
+
+G. Generalization to Other Early-Exit Methods
+
+[... middle section omitted due to uniform cohort character budget; record omitted material as unobservable rather than nonexistent ...]
+
+25%
+50%
+75%
+
+Gradient Equilibrium
+
+46.07
+59.59
+64.01
+0.12
+0.72
+46.39 ± 0.00
+60.33 ± 0.01
+64.28 ± 0.01
+0.73 ± 0.00
+47.70 ± 0.05
+61.31 ± 0.03
+64.87 ± 0.05
+0.07 ± 0.00
+0.77 ± 0.00
+
+Zero Time Waste
+
+45.80
+59.04
+62.22
+0.71
+46.34 ± 0.01
+59.45 ± 0.01
+62.38 ± 0.01
+0.01 ± 0.00
+0.72 ± 0.00
+48.00 ± 0.05
+60.03 ± 0.04
+63.24 ± 0.03
+0.08 ± 0.00
+0.75 ± 0.00
+
+Early-Exit Distillation
+
+47.35
+61.15
+63.84
+48.11 ± 0.00
+61.70 ± 0.00
+64.21 ± 0.00
+49.33 ± 0.02
+62.47 ± 0.04
+65.00 ± 0.01
+0.07 ± 0.00
+
+H. Contributions
+
+[AUTHOR] led the empirical investigation, conducting the majority of the experiments and generating the data visualizations. He conceptualized the architectural refinements for the meta-classifier, specifically the top-k selection mechanism. He
+also made significant contributions to the manuscript.
+
+[AUTHOR] served as the primary coordinator for the writing process. He managed the structural development of the
+manuscript across multiple versions and was responsible for ensuring narrative clarity and logical flow throughout the paper.
+
+Grzegorz Choczy´nski conducted the experimental evaluations demonstrating the generalization of the proposed approach
+to other early-exit frameworks (Table 11). He also performed several additional experiments that were not included in the
+final manuscript.
+
+[AUTHOR] developed the theoretical framework of the paper. He authored the formal analysis regarding the interplay
+between calibration, EENN triviality, and the conditional anytime property (Section 2.2 and Section 3) and provided crucial
+refinements to the final manuscript.
+
+[AUTHOR] conceptualized the core research direction and supervised the project. He identified the fundamental
+disconnect between local exit calibration and global EENN performance, explicitly drawing the connection to the failure
+prediction literature. He defined the optimal stopping decision for EENNs, formulated the Early-Exit Failure Prediction
+(EEFP) score, and proposed the meta-classifier approach that directly optimizes for this target.
+

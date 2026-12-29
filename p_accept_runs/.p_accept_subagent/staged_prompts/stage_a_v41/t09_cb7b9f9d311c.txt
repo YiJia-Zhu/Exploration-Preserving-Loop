@@ -1,0 +1,1321 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Language models with recurrent depth, also referred to as universal or looped when
+considering transformers, are defined by the capacity to increase their computation
+through the repetition of layers. Recent efforts in pretraining have demonstrated that
+these architectures can scale to modern language modeling tasks while exhibiting
+advantages in reasoning tasks. In this work, we examine the relationship between
+recurrent-depth models and diffusion language models. Building on their similarities, we develop a new diffusion forcing sampler for these models to accelerate
+generation. The sampler advances by decoding new tokens at every forward pass of
+the model, while the latent states of these tokens can be further refined in parallel
+through recurrence. Theoretically, generation with our sampler is strictly more
+expressive than the baseline autoregressive generation using the same time budget
+on modern hardware. Moreover, this sampler, based on principles from diffusion
+literature, can be directly applied to existing 3.5B recurrent-depth transformers
+without any tuning, leading to up to a 5x speedup. Consequently, our findings
+not only provide an efficient mechanism for parallelizing the extra computation
+in recurrent-depth models at inference, but also suggest that such models can be
+naturally viewed as strong continuous, though causal, diffusion language models.
+
+## Main Body
+1
+INTRODUCTION
+
+Conventional large language models (LLMs) are constructed as fixed-depth neural networks with a
+predetermined number of layers (often merely a two-digit count), a property that not only allows these
+models to be trained efficiently, but in practice appears sufficient for many tasks (Radford et al., 2019).
+However, more challenging tasks in mathematics and programming often require conceptual leaps
+over multiple steps in a logical chain that are hard for these models to learn robustly. More formally,
+fixed-depth transformers fall within the complexity class TC0 (Merrill and Sabharwal, 2023). To
+resolve this, recent efforts have focused on training models to “verbalize” their internal reasoning
+into chains-of-thought composed of small sub-steps, each of which the model is capable of learning.
+
+An alternative to fixed-depth are models with recurrent depth (Dehghani et al., 2019; Schwarzschild
+et al., 2021), which can repeat layers. Consequently, these models are also referred to as looped
+transformers (Giannou et al., 2023), or, as universal transformers, (Dehghani et al., 2019) when
+highlighting the motivation for these systems to represent universal Turing machines (Graves et al.,
+2014; Graves, 2017). Merrill and Sabharwal (2025) showcase that, in contrast to fixed-depth models,
+models with arbitrary recurrence are indeed capable of representing a larger complexity class.
+
+Recurrence Steps
+
+5
+
+5
+
+Recurrence Steps
+
+Legend
+
+4
+5
+
+4
+
+Prior Compute Steps
+
+Current Compute Step
+
+3
+4
+5
+
+3
+
+9
+
+2
+3
+4
+
+5
+
+2
+
+8
+
+1
+2
+3
+4
+5
+
+1
+
+7
+
+Token Position
+
+Token Position
+
+(b) Diffusion Forcing Sampler
+
+(a) Sequential Generation
+
+Figure 1: Different generation schemes for autoregressive, recurrent-depth models. Left: Standard sequential
+generation, which proceeds one token and step of the recurrence at a time (time steps denoted by integers). Right:
+A diffusion forcing sampler used for the same model can parallelize generation “diagonally”, by computing one
+step of the recurrence per token position, iteratively refining its estimate of the generated sequence.
+However, generation with autoregressive recurrent-depth models is typically slow, given that every
+repetition of the model layers must be executed sequentially before the next token can be produced. In
+this work, we discuss how generation from recurrent-depth models can be efficiently parallelized by
+connecting this architecture to diffusion model architectures. Both architectures “recur” in a related
+sense, and even though both are trained with different objectives, we show that samplers adapted
+from diffusion literature, namely, diffusion forcing (Chen et al., 2024a), can be directly applied to
+parallelize the generation of already existing recurrent-depth models from Geiping et al. (2025).
+
+We discuss how to adapt diffusion forcing sampling to recurrent-depth models, identifying the
+essential architectural components and strategies required to ensure both stability of the iterates and
+bounded memory usage. As illustrated in Figure 1, rather than waiting for the recurrence at sequence
+position n to fully converge before generating the next token, our sampler immediately produces
+token drafts from intermediate iterates. It then advances to position n + 1, where the subsequent
+forward pass simultaneously refines the drafts for steps n and n + 1, while also decoding an initial
+draft for n + 2. In this way, the sampler achieves parallelism along the sequence dimension, akin
+to speculative decoding. Importantly, because the underlying model is trained as a causal language
+model, information still propagates strictly from left to right, and the output sequence is iteratively
+refined across recurrences. While this approach does not reduce FLOPs, it effectively exploits modern
+GPU architectures by unlocking additional opportunities for parallelization. Overall, in this work, we
+
+• Clarify the connection between recurrent-depth models and diffusion models via diffusion forcing
+and block or wave-based inference strategies for sequence-based diffusion models.
+• Describe how to apply principles from diffusion forcing to efficiently parallelize the inference of
+models with recurrent depth.
+• Verify that recurrent-depth models equipped with diffusion-forcing samplers achieve the strongest
+balance between practical efficiency and theoretical expressiveness in both prefilling and decoding.
+• Show that diffusion forcing sampling outperforms even well-tuned speculative decoding baselines
+for the same model with speed gains that can be smoothly traded off against accuracy.
+
+2
+RELATED WORK
+
+We briefly introduce both recurrent models and diffusion models, focusing on language applications.
+
+Recurrent Models. Models with recurrent computations have long been central to machine learning
+(Amari, 1972; Hopfield, 1982; Braitenberg, 1986; Gers and Schmidhuber, 2000; Sutskever et al.,
+2008), not only due to significant inspiration from recurrent firing patterns found in neuroscience
+(Hopfield, 1982; Lamme and Roelfsema, 2000; Douglas and Martin, 2004), and early successes in
+language modeling centered on recurrent neural networks (Mikolov et al., 2010; Sutskever et al.,
+2011). With the advent of transformer models, these architectures were considered less scalable,
+yet recurrence, now as recurrence in depth, was swiftly re-introduced as universal transformers,
+Dehghani et al. (2019), motivating that these models could be capable of modeling universal Turing
+machines (Graves et al., 2014). Other work showed that recurrent models were capable of learning
+algorithms (Schwarzschild et al., 2021; Bansal et al., 2022; Bear et al., 2024). That recurrence was
+
+t=3
+To determine the number I
+
+t=4
+To determine how number of would
+
+t=5
+To determine how many of eggs-
+
+t=6
+To determine how many dozens dozens Claireto
+
+t=7
+To determine how many dozens of of willons
+
+t=8
+To determine how many dozens of eggs eggs be of
+
+t=9
+To determine how many dozens of eggs Claire Claire Claire a
+
+t=10
+To determine how many dozens of eggs Claire will will will day
+
+t=11
+To determine how many dozens of eggs Claire will eat eat eat in
+
+t=12
+To determine how many dozens of eggs Claire will eat in in in 4
+
+t=13
+To determine how many dozens of eggs Claire will eat in 4 4 4 weeks
+
+Frozen tokens, committed to KV cache
+Current Candidate Tokens
+Newly Sampled Token
+
+Figure 2: An example of a text sequence being generated with the proposed diffusion forcing sampler from
+a depth-recurrent model. While the original recurrent-depth model requires 32 recurrence steps to produce a
+single token (the default for this model), the diffusion sampler has already produced and committed 8 new tokens
+(green). As described, the sampler advances by at least one token per step of the recurrence. Decoded candidate
+tokens are initial spell out incoherent text, but map into the right concepts, and quickly improve with more steps.
+Note that the “freeze” decision is dynamic, based on distance to the previous state in latent space (not pictured).
+
+capable of representing universal computation was explicitly constructed for transformer models
+in Giannou et al. (2023), and following work on looped transformers has shown that these models
+are capable learners (Giannou et al., 2023; Gatmiry et al., 2024; Yang et al., 2024; McLeish et al.,
+2024; Fan et al., 2025). These findings have led to a wave of work training larger, general-purpose
+recurrent-depth models of language (Tan et al., 2023; Abnar et al., 2023; Mathur et al., 2024; Csordás
+et al., 2024; Geiping et al., 2025), as well as work retro-fitting recurrence into trained models (Li
+et al., 2020; Bae et al., 2024; Hay and Wolf, 2023; Liu et al., 2024b). Several of these works also
+highlight the possibility of implementing latent reasoning via recurrence, that is to complement or
+replace verbalized chains-of-thought, with recurrence. Examples for this line of thinking are Coconut
+(Hao et al., 2024), as well as Liu et al. (2024a); Cheng and Durme (2024).
+
+In this work, we propose a generic sampling algorithm for depth-recurrent models, which we test with
+the models developed in Geiping et al. (2025), which are trained for general language understanding
+and reasoning on 800B tokens, with 3.5B parameters, and openly accessible.
+
+Diffusion Language Models. Diffusion models are general-purpose generative models, with early
+applications focusing on continuous domains, such as images (Song and Ermon, 2019; Rombach et al.,
+2022; Peebles and Xie, 2023), which lead to substantial interest in extending diffusion also to discrete
+domains, such as text (Austin et al., 2021; Hoogeboom et al., 2021). Approaches to language diffusion
+are split on whether to incorporate diffusion processes on a continuous variable (that is then projected
+into discrete space) (Chen et al., 2022; Dieleman et al., 2022; Han et al., 2023; Karimi Mahabadi
+et al., 2024; Jo and Hwang, 2025; Graves et al., 2025), or diffusion processes that directly act on
+discrete variables.(Lou et al., 2024; Richemond et al., 2023). The latter though, especially using
+masking as the discrete forward diffusion step, is currently the most scalable approach, employed in
+large-scale efforts to train language diffusion models, competitive with autoregressive models (Gong
+et al., 2025a;b; DeepMind, 2025; Nie et al., 2025; Wang et al., 2025b; Xie et al., 2025; Ye et al., 2025).
+
+Inference Strategies for Diffusion Language Models. To make diffusion tractable for arbitrarily
+long sequences requires techniques such as block diffusion (Arriola et al., 2025), where chunks of
+text are being modified by the diffusion model, and then frozen and their KV entries cached, with the
+sampler moving to the next chunk. A more free-form approach to handle sequence-based diffusion is
+to use diffusion forcing (Chen et al., 2024a), a hybrid model, where noise is added to future tokens in
+a sequence relative to the position of the current token, allowing the sampler to move both on both
+the sequence dimension and the diffusion time dimension.
+
+Inference Acceleration for Fixed-Depth Transformers. Inference in transformers, in particular in
+small-batch settings is memory-bound, meaning that the transfer of data (or, in the default case, model
+parameters) to and from the L1 cache of the accelerator, is the dominating cost during inference,
+allowing algorithms such as speculative decoding (Leviathan et al., 2023) and follow-ups (Cai
+et al., 2024; Miao et al., 2024; Chen et al., 2024c) to improve inference speed through speculative
+
+parallelization. Using smaller draft models, these algorithms draft text several tokens in the future,
+which can then be verified using the original model, as verification of the entire text sequence is
+compute-bound and hence, fast.
+
+3
+APPLYING DIFFUSION FORCING TO RECURRENT-DEPTH MODELS
+
+In this section, we present our diffusion forcing sampler for recurrent-depth models, which accelerates
+text generation by advancing at least one token in each recurrence step, as illustrated in Figure 2.
+
+3.1
+BACKGROUND ON RECURRENT-DEPTH MODELS
+
+Before detailing the diffusion forcing sampler, we briefly describe the particular recurrent-depth architecture proposed by Geiping et al. (2025), emphasizing features of the model that are pertinent to the
+sampler’s functionality. We will use the checkpoint name Huginn-0125 when referring to the trained
+model. The architecture of this model contains three main blocks, each composed of multiple transformer layers: (i) a prelude block P, projecting the embedded input tokens into a latent space; (ii) a
+recurrent block R, iterating r times in this latent space by refining a state vector s, and (iii) a coda block
+C that processes the latent state and produces the model’s probabilities for the next token, formally
+
+e = P(x)
+
+s0 ∼N(0, σ2I)
+
+si = R(e, si−1)
+for
+i ∈{1, . . . , r}
+p = C(sr).
+
+Notably, while this architecture is derived from looping the middle layers of fixed-depth transformer
+models (Skean et al., 2024; Sun et al., 2024; Kaplan et al., 2024), with features such as input injection
+and random state initialization from the literature of recurrent-depth models (Bansal et al., 2022; Anil
+et al., 2022), it can also be interpreted as a latent-space diffusion model following the formulation
+of Rombach et al. (2022): Starting from an initial random state s0, the model iteratively refines this
+state conditioned on the embedded input sequence e, until we assume the state to be completely
+denoised at the end of the process, at which point it will be decoded into the next token using C.
+
+In Geiping et al. (2025), this model is trained using randomized unrolling with truncated backpropagation, i.e. a random number of iterates r is sampled (from a Poisson-lognormal distribution), and
+then the entire current batch of training sequences is iterated up to r, which is not directly related to
+diffusion language modeling, which most effectively trains by randomized masking and adaptation
+from autoregressive models (Nie et al., 2025; Xie et al., 2025; Ye et al., 2025; Gong et al., 2025a).
+
+3.2
+THE INGREDIENTS FOR DIFFUSION FORCING SAMPLING
+
+While we will describe experiments using this particular recurrent-depth model, the sampler can be
+applied to all recurrent-depth models that fulfill the following requirements.
+
+Input Injection. The first necessary component, aside from the recurrence over layers itself, is
+the input injection, i.e., the conditioning of the recurrence on e. This will allow the sampler to
+“course-correct” if conditioning changes without having to jettison a partially computed state s. The
+
+other component that may improve the connection to diffusion modeling is the initialization of
+random states, but while we speculate that this is beneficial, it is not architecturally necessary. As
+such, recurrent-depth models trained in Csordás et al. (2024); Schöne et al. (2025); Mohtashami et al.
+(2024) or Wang et al. (2025a) could also benefit from this sampler. However, looped architectures
+such as Coconut (Hao et al., 2024), which train to feed the outputs of a transformer back in as inputs,
+are not immediately supported and require retraining to incorporate input injection, separating their
+recurrent state from their input data.
+
+Robust Recurrence. The second necessary property is that the intermediate state at every step of the
+recurrence must be decodable to approximately correct solutions. While this property is generally
+satisfied, it may fail in models trained exclusively with a fixed number of recurrences r, where
+decoding from earlier steps can yield nonsensical outputs rather than approximate versions of the
+intended result.
+
+50%
+
+KV Cache Sharing. The third property, while
+not strictly required but highly beneficial for
+diffusion forcing samplers, is the ability of
+different recurrent depths to share their KV
+cache across iterations during generation.
+Without fungible KV states, all KV states
+from previous recurrences and tokens must be
+retained in memory, causing the cache to grow
+with both sequence length and recurrence depth.
+As shown in Figure 3, the trained Huginn-0125
+model inherently supports KV cache sharing,
+allowing us to store only the KV state of the
+most recent recurrence for each token position1.
+
+40%
+
+30%
+
+20%
+
+10%
+
+KV-Cache Sharing (KV size fix)
+Baseline (KV size prop. to r)
+
+0%
+
+3.3
+A SIMPLIFIED
+VERSION OF THE SAMPLING ALGORITHM
+
+0
+5
+10
+15
+20
+25
+30
+Recurrence Steps (r)
+
+Figure 3: The Huginn-0125 recurrent-depth model can
+match the baseline performance on the GSM8k dataset
+when enabling KV cache sharing (with a minimal cache
+size of 1), using r-times less memory for KV states.
+
+Next, we present the algorithm for our sampler.
+Given a prompt x, Algorithm 1 describes a simplified version that directly adapts diffusion forcing principles to parallelize generation across the sequence dimension. This approach yields improvements in tokens/second while maintaining equivalent total FLOP requirements. An example of the
+sampler’s behavior is illustrated in Figure 2.
+
+We emphasize several important aspects. First, the number of inner recurrences r′ may be chosen
+to exceed one. These additional iterations are relatively inexpensive, since the broader logic of
+the sampler is not yet invoked. More importantly, they serve to stabilize the recurrence. Because
+the conditioning on the input embedding e may vary across successive steps of the sampler, the
+model risks becoming trapped in oscillatory behavior unless sufficient steps are allowed to adapt the
+current state to the evolving conditioning. This mechanism closely parallels practices in the diffusion
+literature, such as the use of supplementary diffusion steps in Bansal et al. (2023) to incorporate
+complex guidance signals into image diffusion models.
+
+Second, we naturally employ this sampler only during the generation phase, as the prefill phase is
+already parallelizable in the sequence dimension, as the recurrence can be computed on all token
+positions of the prompt simultaneously.
+
+Further, in terms of efficiency, we note that we do not actually want to keep the state for all tokens
+changing indefinitely, as doing so would slow down generation again, as well as increase memory
+usage dramatically. As such, similar to block-diffusion samplers (Arriola et al., 2025), we look for
+rules that decide when each position is “finished”. In the simplified version of the sampler, we freeze
+the last token once we reach a predetermined number of recurrence steps at this position – which
+naturally happens r positions behind the current maximal extent of the sequence. Frozen tokens are
+removed from the state vector and their KV states are added to the cache, so that, as in block diffusion
+models (Arriola et al., 2025), at each point in time, only a small subset of tokens in being modified
+and the full generation runs like a wave over the generating sequence. Finally, note that with this
+simplified exit rule, r′ = r exactly recovers the original autoregressive sampler.
+
+3.4
+STABILIZING COMPONENTS BASED ON DIFFUSION PRINCIPLES
+
+Further, we also experiment with adding momentum to the input conditioning e, setting
+
+e = η eprev + (1 −η)P(ycurrent),
+(1)
+
+which we find can stabilize the recurrence in challenging sequences, providing a small, but robust
+gain on average.
+
+Secondly, surprisingly, we find that even though these models are never trained with noise injected
+into intermediate states, that artificially adding noise to the state in each step of the sampler, in
+
+1With this form of KV sharing, the cache requires no more memory than that of a parameter-matched
+fixed-depth transformer.
+
+Algorithm 1 Diffusion-forcing-style generation, simplified version (Full Version in Algorithm 2)
+
+Require: current text context x, max new tokens N, inner recurrence r′, total recurrences per token r, diffusion
+
+steps T, init scale α
+1: yfrozen ←x
+2: ycurrent ←x
+3: z ←InitState(1, α)
+4: for step t = 1, . . . , T do
+5:
+e ←P(ycurrent)
+6:
+znoise ←InitState(1, α)
+7:
+z ←(1 −βt)z + βt znoise
+8:
+for j = 1, . . . , r′ do
+9:
+z ←R(z, e)
+▷Inner recurrence
+10:
+end for
+11:
+p ←C(z)
+▷project latent states to logits
+12:
+ˆy ←Sample(p)
+13:
+ycurrent ←[yfrozen, ˆy]
+14:
+yfrozen ←Assign ycurrent up to the last ⌈r
+
+r′ ⌉entries
+▷Freeze completed tokens
+15:
+if |yfrozen| −|x| ≥N then break
+16:
+end if
+17:
+z ←[z, InitState(1, α)]
+▷Append a new latent state for the next position
+18: end for
+19: return yfrozen
+
+analogy to sampling from continuous diffusion models, i.e.
+
+z′ = (1 −βt)z + βt znoise
+where
+znoise = InitState(1, α),
+(2)
+
+can stabilize the iterative process, leading to gains in both accuracy and throughput if r′ is small. In
+practice, we schedule βt linearly as a function of steps t at each position, so that the latter steps are
+naturally less noisy (Chen et al., 2024b), which we find to outperform either scheduling βt scaled by
+the square root of the number of recurrences at each position or keeping it constant. However, the
+optimal value of βt depends on r′.
+
+3.5
+ADAPTIVE EXITS
+
+However, the fixed exit scheme of the simplified sampler can run into issues. The recurrent-depth
+model is causal and how quickly states converge depends on the complexity of the query. This can
+lead to situations where either, compute is wasted because the states at certain positions have already
+converged quicker than r, or, more problematically, states where, due to a late change in the conditioning of prior tokens, the states have not converged in time. Freezing these unfinished states would
+worsen generation, in the worst case leading to a spiral where each token that is frozen incorrectly
+slows down convergence further, leading to a response that becomes more incorrect with each token.
+
+However, we can remedy both cases through adaptive compute. We pick the simplest adaptive exit
+criterion, the normalized distance in latent space, and compute this quantity for each position and
+freeze up to all positions where this distance δi is smaller than a threshold ε.
+
+δi = ∥zi −zprev,i∥2
+
+,
+k∗= max{k : δj < ε for all j ≤k}
+(3)
+
+∥zi∥2
+
+We combine this with a limiter on the maximum length of the wavefront of the algorithm to guarantee
+that both 1) the number of states currently being modified, so the maximum memory footprint, is
+bounded and 2) only positions with converged states are frozen. The full algorithm is described in
+Appendix Algorithm 2. With these rules in place, we note that setting the wavefront to 1 token, we
+exactly recover the token-per-token adaptive compute sampler from (Geiping et al., 2025).
+
+We show the practical outcome of this sampler for a challenging input sequence from GSM8k in
+a series of heatmaps in the appendix, see Figure 12. The heatmap shows the development of the
+sequence as a function of generation steps and tokens. We see that the wave first advances quickly,
+but then halts for a short amount of steps, before resuming the advance.
+Remark 3.1 (Convergence of the Adaptive Diffusion Sampler). With this algorithm, we can, in
+principle guarantee convergence to the same solution as when sampling autoregressively, if we assume
+
+20
+
+20
+
+20
+
+40
+
+40
+
+40
+
+60
+
+60
+
+60
+
+Sampler Step
+
+Sampler Step
+
+Sampler Step
+
+80
+
+80
+
+80
+
+100
+
+100
+
+100
+
+120
+
+120
+
+120
+
+140
+
+140
+
+140
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+Figure 4: Examples of adaptive sampler behavior. Each color represents a token id in the vocabulary of the
+model, showing the development of the generated sequence (running left to right) as a function of sampler steps
+(running top to bottom) for different hyperparameter choices. The leftmost example is r′ = 4, and tokens are
+frozen quickly, whereas middle and right show sequences with r < 4 require more adaptive computation, and
+in both cases the sampler stalls after hitting the maximal length of the wavefront (here 32 to visualize), before
+resolving the sequence and advancing again.
+
+that the recurrent block R is a contraction. Then, convergence of iterates, i.e. Equation (3), implies
+convergence to the fixed point of the operator. Second, because the model is causal, convergence
+of the first token position does not depend others and will converge at some step t. At this step,
+the conditioning of the subsequent token is frozen, so it will also converge, proving convergence
+of the full sequence to the autoregressive solution by induction. However, in practice, large-scale
+recurrent-depth models are not easily proven to be contractive, even if models are approximately
+path-independent (Anil et al., 2022).
+
+Finally, we remark on practical back-of-the-envelope estimates of runtime cost.
+
+Remark 3.2 (Computational Cost). In comparison to the baseline autoregressive sampling algorithm
+where the recurrence is computed one token at a time, there are two additional sources of computational cost, the cost to encode and decode latent states using P and C, and the potential cost incurred
+if convergence is slower than in baseline due to cascading effects of tokens changing late, as seen
+in Figure 4 if the adaptive version is used. The first cost depends on the size of the recurrent block
+R, relative to prelude and coda. For the model we study in this work this is disadvantageous as the
+FLOP costs for prelude and coda equal one pass through the recurrent block. We define the FLOP
+
+costs of one pass through R as f, ignoring attention, so that the FLOP costs of one iteration of the
+sampler is roughly (r′ + 1)f. Then, the total FLOP costs of running the baseline algorithm for w
+tokens are (r + 1)fw, compared to (r + r
+
+r′ )fw for the non-adaptive diffusion sampler. However, as
+we will see, this FLOP inefficiency is counteracted in practice by the parallelization gains obtained
+from the sampler.
+
+4
+THEORETICAL ANALYSIS
+
+This section develops a theoretical framework to justify the optimality of our design in balancing
+efficiency and expressiveness with two research questions (RQs): (i) Why should models prioritize
+recurrence, i.e. depth scaling, during prefilling? and (ii) Why should models prioritize parallelizing
+decoding from a larger wavefront of tokens using the sampler described in the previous section, i.e.
+width scaling during decoding?
+
+4.1
+PROBLEM FORMULATION
+
+Before answering these RQs, we formalize the notions of depth and width within our framework,
+which limits our analysis to Transformer-based autoregressive LLMs. In particular, we focus exclusively on the comparison between depth and width, without considering length (i.e., CoT) scaling.
+
+Definition 4.1 (Depth and Width in Recurrent-Depth Models, informal). For recurrent-depth models,
+we define depth dt and width wt at each time step t ∈N, with initial conditions d0 = 0 and w0 = L0
+(where L0 denotes the input sequence length). The corresponding update rules are given as follows:
+
+1. Depth Update: At each step t, dt+1 = dt + 1 with d0 = 0, therefore dt = t for all t ∈N.
+
+2. Width Update: At each step t, width changes only through token exits and token entries:
+
+−1,
+if a hidden state decodes from the model (exit event),
++1,
+if a latest token encodes into the model (entry event).
+
+δ(t) =
+
+4.2
+LLMS SHOULD PRIORITIZE DEPTH SCALING DURING PREFILLING.
+
+To establish this, we first define a width scaling architecture without increasing model parameters
+following Wu et al. (2025). Concretely, we repeat each token along the sequence dimension. Note
+that during prefilling, increasing the number of such repeated tokens is equivalent to width scaling
+under our definition, since this expands the input sequence length. Here, we introduce two variants:
+
+• Width Scaling without KV Sharing (Width-NoShare): For the j-th copy of token i, attention is
+allowed to all copies of tokens 0, . . . , i −1, as well as the first j −1 copies of token i.
+• Width Scaling with KV Sharing (Width-KVShare): For the j-th copy of token i, attention is limited
+to (i) the last copy of tokens 0, . . . , i −1, and (ii) the first j −1 copies of token i.
+
+Based on the above definition, we state the importance of depth scaling during prefilling stage.
+Theorem 4.2 (Depth vs. Width Scaling in Prefilling, informal). Given the width-scaling architecture
+above and our recurrent-depth model with the same scaling factor s. Then the following hold:
+
+1. Expressiveness. Under equal scaling factors, depth scaling is more expressive than width scaling.
+
+2. Complexity. For asymptotic prefill cost (including both attention and linear layers), we have
+EDepth≤EWidth-KVShare<EWidth-NoShare.
+
+3. Parallelism. There exists a threshold L⋆such that for L < L⋆, width scaling provides s2 times
+the parallelism of depth scaling, while for L ≥L⋆both saturate with similar parallelism.
+Remark 4.3. Let L be a random variable for prompt length with distribution D. Then the probability
+that depth scaling is more efficient than width scaling equals PrL∼D[L ≥L⋆]. Since L⋆on modern
+GPUs typically lies between a few hundred and a few thousand tokens while empirical input length
+distributions place substantial mass above this range, the probability is indeed close to 1 in practice.
+
+4.3
+LLMS SHOULD PRIORITIZE WIDTH SCALING DURING DECODING.
+
+Next, we prove that recurrent-depth models should use diffusion forcing samplers during decoding.
+Theorem 4.4 (Depth vs. Width Scaling in Decoding, informal). For recurrent-depth models with r >
+1 inner recurrences, if diffusion forcing sampling and KV-cache sharing are employed with wavefront
+size W ≤L⋆, then diffusion forcing decoding achieves equal depth and strictly greater width
+compared to standard autoregressive decoding under the same runtime constraints. Mathematically,
+this relationship can be expressed as:
+
+dDF(T) = dAR(T)
+and
+wDF(T) > wAR(T),
+where T is the runtime budget, and DF and AR denote diffusion forcing and autoregressive decoding.
+Remark 4.5. Since model parameters and KV states are shared, the I/O cost of processing multiple
+tokens is asymptotically equivalent to processing a single token, enabling increased token generation
+within identical runtime constraints. At each decoding step, an expanded wavefront enables greater
+width scaling, providing superior expressiveness compared to autoregressive decoding. Empirically,
+since maximum recurrence depth rarely exceeds r ≈100, the condition W ≤L⋆typically holds.
+
+5
+EXPERIMENTAL EVALUATION
+
+To assess whether our method really accelerates generation, we compare our sampler against an
+equally optimized implementation of standard autoregressive sampling, both evaluated with a batch
+
+Sampler
+GSM8K
+MATH500
+HumanEval
+MBPP
+
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+
+Static AR (r = 32)
+41.77%
+36.1
+17.60%
+6.4
+22.56%
+13.5
+31.60%
+15.3
+
+Static AR (r = 4)
+1.59%
+312.9
+3.20%
+18.6
+0.61%
+244.1
+1.40%
+49.6
+Static AR (r = 8)
+31.61% 137.5 14.80%
+23.1
+21.34%
+61.7
+27.40%
+57.2
+Static AR (r = 64)
+42.15%
+18.2
+18.60%
+3.4
+22.56%
+7.3
+30.20%
+7.6
+
+Adaptive Compute AR
+42.23%
+66.9
+18.20%
+12.2
+21.95%
+26.1
+30.20%
+29.5
+Speculative Decoding AR
+42.76%
+69.5
+17.80%
+13.4
+20.12%
+27.5
+30.60%
+31.6
+
+Diff. Sampler (r′ = 2, βt = 0.5) 40.71% 182.2 17.60%
+35.9
+20.12%
+67.4
+27.80%
+92.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08% 157.3 18.00%
+30.3
+20.12%
+64.9
+31.00%
+70.2
+
+Relative Diff to AR (r = 32)
++0.31
+4.36x
++0.40
+4.73x
+-2.44
+4.81x
+-0.60
+4.59x
+
+Table 1: Performance comparison of autoregressive (AR) and diffusion samplers for the Huginn-0125 model
+using a comparable backend (batch size 1, transformers with dynamic KV caching, no further inference
+optimizations). For both samplers, we record the total evaluation time divided by the number of samples. “Acc”
+denotes task accuracy, and “t/s” denotes the median of tokens/second measurements for all samples in the task.
+
+size of 1. Extensions to larger batch sizes are conceivable but fall outside the scope of this study, see
+additional discussion in Section A.2
+
+We evaluate the 4 generative benchmarks (GSM8K, MATH500, HumanEval and MBPP) also evaluated in (Geiping et al., 2025), which we rerun using our sampler and compare against a number
+of baselines. Aside from the static, autoregressive baseline (static AR), at different recurrence
+steps, we also compare against the adaptive compute sampler of the original work, which still
+samples token-by-token, but exits the recurrence at every token, once the difference in latent space is
+small enough. We tune this sampler, finding that its hyperparameter, the threshold ε is similar to the
+diffusion sampler.
+
+Finally, we also compare against a heavily tuned self-speculative decoding baseline. It was observed
+in Geiping et al. (2025) that recurrent-depth models can be natively used as their own draft models,
+using fewer steps to draft. We find that drafting 4 tokens into the future, each with 4 draft steps is
+optimal for the Huginn-0125 checkpoint on GSM8k.
+
+We implement all samplers in comparable Hugging Face transformers implementations with
+dynamic KV caching and we measure mean accuracy and median tokens per second, computed
+over queries from each benchmark. All timings are obtained from CUDA event measurements on
+sandboxed A100-40GB GPUs. If not otherwise mentioned, we default to conservative settings for the
+sampler, always setting an exit threshold of ε = 0.03, βt = 0, η = 0.1 and r′ = 4, for a maximum
+wavefront size of 128.
+
+200
+
+200
+
+180
+
+175
+
+160
+
+150
+
+140
+
+125
+
+120
+
+100
+
+100
+
+80
+
+75
+
+60
+
+50
+
+40
+
+25
+
+20
+
+0
+5
+10
+15
+20
+25
+30
+Inner Recurrence (r′),
+
+0.03
+0.05
+0.08
+0.80
+Exit Threshold ( ),
+
+Figure 5: Trade-off between accuracy and speed on GSM8k under different hyperparameter choices. Left:
+Effect of increasing inner recurrence r′. Inner recurrence stabilizes the sampling, increasing accuracy at the cost
+of throughput. Right: Effect of varying the exit threshold ε. Modulating the exit threshold most directly trades
+off throughput and accuracy.
+
+Sampler
+GSM8K
+Minerva Math
+HumanEval
+MBPP
+
+Acc
+Time
+Acc
+Time
+Acc
+Time
+Acc
+Time
+
+Huginn-0125
+
+Static AR (r = 32)
+41.77%
+36.1
+12.98%
+21.0
+22.56%
+13.5
+31.60%
+15.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08%
+157.3
+13.06%
+96.0
+20.12%
+64.9
+31.00%
+70.2
+
+SWA Model Variant
+
+Static AR (r = 32)
+47.99%
+36.2
+14.86%
+22.1
+23.78%
+14.9
+31.20%
+11.8
+Diff. Sampler (r′ = 4, βt = 0)
+47.08%
+143.1
+14.52%
+101.4
+23.78%
+71.2
+29.20%
+59.7
+
+Math-Finetuned Model
+
+Static AR (r = 32)
+58.91%
+29.8
+22.20%
+7.9
+17.07%
+11.5
+28.80%
+11.2
+Diff. Sampler (r′ = 4, βt = 0)
+58.45%
+144.1
+21.40%
+39.8
+15.24%
+47.9
+27.60%
+57.1
+
+Table 2: Hyperparameters remain stable across different model variants. For example, both the weight-averaged
+checkpoint from the original work and the model finetuned on MetaMath for this study exhibit consistent speed
+gains in the range of 4–5× and accuracy deviations within 0.5–1%, even when baseline values change.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+Embedding EMA Value ( ),
+
+0.00
+0.75
+1.00
+1.25
+1.50
+1.75
+2.00
+Noise Coefficient (
+t) with linear schedule
+
+Figure 6: Left: Scaling the amount of momentum η in the conditioning., showing that small, but non-zero η
+values are optimal. Right: Scaling the amount of noise added during inference for r′ = 4, scheduled linearly in
+the number of recurrence steps, also measured on GSM8k. At r′ = 4, adding noise is not optimal. We plot the
+full spectrum of r′ to βt in Figure 7.
+
+5.1
+BENCHMARK RESULTS.
+
+We summarize our findings in Table 1. We find that on all benchmarks, executing the parallelized
+sampler leads to significant speedups of around 5x, with only minor trade-offs in generation quality
+of around 1%, depending on the task, owing to the trade-off set by our default hyperparameters. In
+Table 2 we repeat all benchmarks for two additional model checkpoints, the SWA model also released
+in Geiping et al. (2025), and a math variant, that we finetuned on the MetaMath dataset (Yu et al.,
+2023). Even though these model variants differ noticeably in their benchmark scores, they show
+similar gains and trade-offfs when using the diffusion sampler.
+
+5.2
+VARIANTS AND HYPERPARAMETERS
+
+Hyperparameter Choices. We show the trade-off curves arising when varying the inner recurrence
+r′ and the exit threshold ε in Figure 5 for two settings of noise βt, finding that we can effectively
+trade-off additional generation speed against minor losses in accuracy. We further vary the embedding
+EMA η and the noise schedule in Figure 6, showing that the sampler is robust to a broad range of
+settings for both options, although upsides are also limited.
+
+In Figure 7, we sweep a range of values for r′ and βt, showing that, on average, more noise is helpful
+if the model takes fewer inner recurrence steps. In Figure 8 (left), we confirm that larger maximum
+wavefront sizes (i.e. the number of tokens that is modified at once in the adaptive sampler) allow for
+better parallelization. For the tested A100 GPU, the optimal maximal wavefront size is between 64
+and 128, although this is likely accelerator-specific.
+
+Moving Forward Multiple Steps.
+In principle, there is no limitation of only advancing one token
+at a time, and so we can consider headways greater than 1, however, for these, we have no prior
+position to decode from, so we can only fill these positions with random tokens, or a particular
+padding token. And, given that the model is still causal, it will take several steps for sequential
+
+(32, 0)
+
+(32, 0.5)
+(6, 0.2)
+
+(4, 0.2)
+
+(4, 0.3)
+
+(2, 0.2)
+
+(2, 0.3)
+
+0.41
+
+(2, 0.5)
+
+(2, 0)
+
+t=0.0
+
+r=1
+r=2
+r=3
+r=4
+r=5
+r=6
+r=7
+r=8
+r=16
+r=32
+
+t=0.1
+
+t=0.2
+
+t=0.3
+
+t=0.5
+
+t=0.8
+
+0.39
+
+t=1.0
+
+t=2.0
+
+Pareto Frontier
+
+40
+60
+80
+100
+120
+140
+160
+180
+Throughput (Tokens/Second)
+
+Figure 7: The Pareto Curve of Accuracy and Throughput on GSM8k spanned by varying inner recurrence and
+noise hyperparameter pairs (r′, βt). Adding moderate amounts of noise, e.g. βt = 0.2 is dominating runs with
+no noise added. Note also the scale of y-axis, as even at the rightmost part of the frontier, we are observing
+accuracy losses of only 2%.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+1
+3
+5
+7
+16
+128
+Headway (h)
+
+4
+8
+32
+64
+256
+1024
+Maximum Wavefront Size
+
+Figure 8: Impact of Additional Hyperparameter Choices on GSM8k. Left: Size of the wavefront. Increasing
+wavefront size up to a value around 64-128 appears optimal. We note that the optimal wavefront size is also
+likely to be accelerator-specific. Right: Amount of headway. Larger amounts of headway than 1, i.e. advancing
+the sampler more than 1 token per step, do not seem to materialize practical speedups for the studied model.
+
+dependencies to be resolved, even if we sample a large headway in every step. We experiment with
+headways greater than one, but while interestingly stable, this accelerates the speed of the sampler
+only marginally at a cost to accuracy, see Figure 8, right.
+
+6
+CONCLUSIONS: ARE RECURRENT-DEPTH TRANSFORMERS SECRETLY
+CONTINUOUS LANGUAGE DIFFUSION MODELS?
+
+We have shown that, surprisingly, diffusion forcing samplers can be directly applied to parallelize the
+inference of existing recurrent-depth language models, which we justify theoretically, and implement
+in practice, leading to five times faster single-sequence inference, even on reasoning and coding
+benchmark questions. Interestingly, we could also interpret this relationship in the opposite direction,
+namely that the recurrent-depth models of Geiping et al. (2025) are effectively continuous latent
+language diffusion models, just trained with an unusual objective, namely truncated unrolling. This
+would imply that unrolling objectives could be competitive objectives for future language diffusion
+models. However, while this comparison is possible, the recurrent models like Huginn-0125 are still
+causal, at least without further training, and so this advantage of diffusion modeling remains elusive.
+

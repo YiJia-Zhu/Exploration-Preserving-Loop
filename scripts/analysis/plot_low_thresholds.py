@@ -21,6 +21,7 @@ PAPER = OUT.parents[1] / 'acl-style-files/figures/fig_low_thresholds.pdf'
 STEM = 'rad_low_thresholds'
 BLUE = '#24649a'
 GOLD = '#ab6b09'
+L0 = '#7a3e9d'
 
 
 def load_rows(path, n):
@@ -36,16 +37,26 @@ def load_rows(path, n):
         r['cost_k'] = r['generation_cost'] / 1000
     fixed, = (r for r in rows if r['name'] == 'Ouro Fixed-2')
     rad = sorted((r for r in rows if r['name'] == 'RAD-OPD Step 128'), key=lambda r: r['tau'])
-    assert len(rows) == 5 and fixed['tau'] is None and fixed['depth'] == 2
+    l0 = sorted((r for r in rows if r['name'] == 'L0-Refresh Step 128'), key=lambda r: r['tau'])
+    assert len(rows) == 7 and fixed['tau'] is None and fixed['depth'] == 2
     assert [r['tau'] for r in rad] == [1e-5, 1e-4, 1e-3, .005]
-    return rad, fixed
+    assert [r['tau'] for r in l0] == [.50, .60]
+    for r in l0:
+        r['series'] = 'L0'
+    for r in rad:
+        r['series'] = 'RAD'
+    fixed['series'] = 'Fixed'
+    return rad, l0, fixed
 
 
 def annotate(ax, row, field, dx, dy, english, paper=False):
     fixed = row['tau'] is None
-    color = GOLD if fixed else ps.BLUE_DARK
+    series = row.get('series', 'RAD')
+    color = GOLD if fixed else (L0 if series == 'L0' else ps.BLUE_DARK)
     if fixed:
         label = 'Fixed-2' if english else '固定两轮'
+    elif series == 'L0':
+        label = 'L0 τ=' + format(row['tau'], '.2f')
     else:
         label = 'τ=' + format(row['tau'], '.5f').rstrip('0')
     ha = 'center' if dx == 0 else ('right' if dx < 0 else 'left')
@@ -61,7 +72,7 @@ def annotate(ax, row, field, dx, dy, english, paper=False):
                     bbox=dict(facecolor='white', edgecolor='none', pad=.3, alpha=.95), zorder=5)
 
 
-def draw(rad, fixed, english, preview, paper=False):
+def draw(rad, l0, fixed, english, preview, paper=False):
     ps.apply_style(label_size=8 if paper else 11)
     plt.rcParams.update({'font.family': ['DejaVu Sans'] if english else ['DejaVu Sans', 'Droid Sans Fallback'],
                          'axes.unicode_minus': False, 'pdf.fonttype': 42, 'ps.fonttype': 42})
@@ -78,25 +89,26 @@ def draw(rad, fixed, english, preview, paper=False):
         title = 'PREVIEW  •  first 100 questions'
     handles = [Line2D([], [], linestyle='', marker=m, markersize=8.2, color=c, label=t)
                for m, c, t in [('o', BLUE, 'RAD-OPD  ·  Step 128'),
+                               ('D', L0, 'L0-Refresh  ·  Step 128'),
                                ('s', ps.YELLOW_LINE, 'Ouro  ·  Fixed-2' if english else '原始 Ouro  ·  固定两轮')]]
     if not paper:
         fig.text(.052, .916, title, fontsize=17, color=ps.INK, weight='bold', va='center')
         fig.legend(handles=handles, ncol=2, loc='center right', bbox_to_anchor=(.977, .914),
                    borderaxespad=0, frameon=False, fontsize=11, handlelength=.9, columnspacing=1.5)
-    rows = rad + [fixed]
+    rows = rad + l0 + [fixed]
     lo = 5 * math.floor((min(r['accuracy'] for r in rows) - 3) / 5)
     hi = 5 * math.ceil((max(r['accuracy'] for r in rows) + 3) / 5)
     cost = [r['cost_k'] for r in rows]
     xlo = math.floor((min(cost) - .055) * 10) / 10
     xhi = math.ceil((max(cost) + .055) * 10) / 10
-    offsets = [[(13, -3), (-10, 6), (-10, 11), (0, -22), (-10, 15)],
-               [(-11, 0), (11, 0), (11, -7), (-10, -1), (10, 15)]]
+    offsets = [[(13, -3), (-10, 6), (-10, 11), (0, -22), (-7, 6), (-7, 6), (-10, 15)],
+               [(-11, 0), (11, 0), (11, -7), (-10, -1), (-8, -3), (-8, 6), (10, 15)]]
     if preview:
-        offsets = [[(11, -5), (-10, 6), (-9, 14), (-10, 4), (-10, -10)],
-                   [(11, 0), (11, 0), (11, -7), (-10, 2), (-10, 9)]]
+        offsets = [[(11, -5), (-10, 6), (-9, 14), (-10, 4), (-7, 6), (-7, 6), (-10, -10)],
+                   [(11, 0), (11, 0), (11, -7), (-10, 2), (-8, -3), (-8, 6), (10, 9)]]
     if paper:
-        offsets = [[(9, -2), (-6, 2), (-7, 6), (0, -14), (-5, 7)],
-                   [(-6, 0), (6, -8), (-6, 0), (7, -4), (-4, 7)]]
+        offsets = [[(9, -2), (-6, 2), (-7, 6), (0, -14), (-7, -2), (-7, 6), (-5, 7)],
+                   [(-6, 0), (6, -8), (-6, 0), (7, -4), (-8, -3), (-8, 6), (-4, 7)]]
     for i, (ax, field) in enumerate(zip(axes, ['depth', 'cost_k'])):
         ax.set_ylim(lo, hi)
         ax.yaxis.set_major_locator(MultipleLocator(10 if paper else 5))
@@ -110,15 +122,17 @@ def draw(rad, fixed, english, preview, paper=False):
         for edge in ('left', 'bottom'):
             ax.spines[edge].set_color(ps.BORDER)
         if i == 0:
-            ax.set_xlim(1.3, 2.06)
-            ax.xaxis.set_major_locator(MultipleLocator(.1))
+            ax.set_xlim(1.3, 3.35)
+            ax.xaxis.set_major_locator(MultipleLocator(.5 if paper else .1))
             heading = '(a)  Decode depth' if english else 'A   平均解码轮数与准确率'
             xlabel = 'Mean loops per decode token' if english else '平均实际解码轮数'
             ax.plot([r[field] for r in rad], [r['accuracy'] for r in rad],
                     color=ps.BLUE_MID, lw=1.2 if paper else 1.9, zorder=2)
+            ax.plot([r[field] for r in l0], [r['accuracy'] for r in l0],
+                    color=L0, lw=1.0 if paper else 1.6, zorder=2)
         else:
             ax.set_xlim(xlo, xhi)
-            ax.xaxis.set_major_locator(MultipleLocator(.1 if xhi-xlo < .8 else .2))
+            ax.xaxis.set_major_locator(MultipleLocator(.1 if xhi-xlo < .8 else (.5 if paper else .2)))
             heading = '(b)  Generation cost' if english else 'B   每题生成成本与准确率'
             xlabel = 'Generation cost (K token-loops per answer)' if english else '每题生成成本（千 token-loop）'
         if paper:
@@ -130,9 +144,11 @@ def draw(rad, fixed, english, preview, paper=False):
                    ls=(0, (4, 3)), zorder=1)
         for row, (dx, dy) in zip(rows, offsets[i], strict=True):
             reference = row is fixed
+            marker = 's' if reference else ('D' if row.get('series') == 'L0' else 'o')
+            color = ps.YELLOW_LINE if reference else (L0 if row.get('series') == 'L0' else BLUE)
             ax.scatter(row[field], row['accuracy'], s=31 if paper else 85,
                        linewidths=.75 if paper else 1.2, edgecolors='white',
-                       marker='s' if reference else 'o', color=ps.YELLOW_LINE if reference else BLUE, zorder=4)
+                       marker=marker, color=color, zorder=4)
             annotate(ax, row, field, dx, dy, english, paper)
     note = ('Ouro-1.4B-Thinking    ·    One draw per problem    ·    8,192-token cap    ·    Cost = Avg Tok × Avg Loop, excluding the prompt'
             if english else 'Ouro-1.4B-Thinking    ·    每题采样一次，最多生成 8,192 个 token    ·    生成成本 = 平均生成长度 × 平均解码轮数，不计提示词')
@@ -149,14 +165,14 @@ def main():
     args = p.parse_args()
     if args.preview and args.paper:
         p.error('The paper figure requires full MATH-500 data.')
-    rad, fixed = load_rows(args.directory / (STEM + '.csv'), 100 if args.preview else 500)
+    rad, l0, fixed = load_rows(args.directory / (STEM + '.csv'), 100 if args.preview else 500)
     if args.paper:
-        fig = draw(rad, fixed, True, False, paper=True)
+        fig = draw(rad, l0, fixed, True, False, paper=True)
         fig.savefig(PAPER, facecolor='white')
         plt.close(fig)
         return
     for english in (False, True):
-        fig = draw(rad, fixed, english, args.preview)
+        fig = draw(rad, l0, fixed, english, args.preview)
         name = ('preview' if args.preview else STEM) + ('_en' if english else '')
         for ext in ['png', 'pdf']:
             if english and ext == 'png':

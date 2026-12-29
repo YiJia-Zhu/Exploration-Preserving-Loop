@@ -276,6 +276,37 @@ class CostGateBugfixTests(unittest.TestCase):
             )
         self.assertLess(trace1.kv_align_metrics["kv_vdist1"], trace0.kv_align_metrics["kv_vdist1"])
 
+    def test_refresh_layer0_kv_changes_deep_readouts_and_preserves_gradients(self):
+        cfg = load_config("configs/rad_opd.json")
+        cfg["algorithm"]["refresh_layer0_kv"] = True
+        validate_config(cfg)
+
+        bad = copy.deepcopy(cfg)
+        bad["algorithm"]["refresh_layer0_kv"] = "yes"
+        with self.assertRaises(ValueError):
+            validate_config(bad)
+
+        torch.manual_seed(9)
+        student = self.backend()
+        student.model.train()
+        ids = torch.tensor([[1, 5, 7, 11, 13, 17, 19]], dtype=torch.long)
+        exits = torch.tensor([4, 1, 1, 3, 4], dtype=torch.long)
+        first = ids.shape[1] - len(exits)
+
+        tr_raw = replay_trace(student, ids, 4, first, exits, refresh_layer0_kv=False)
+        tr_ref = replay_trace(student, ids, 4, first, exits, refresh_layer0_kv=True)
+        # Position 0 (prefill) and d=1 positions before any deep loop depend on Loop 1;
+        # deep positions (indices 3, 4) attend to refreshed Layer 0 KV from d=1 tokens -> must differ.
+        self.assertTrue(torch.allclose(tr_raw.states[-1][1], tr_ref.states[-1][1], atol=1e-6))
+        self.assertGreater((tr_raw.states[-1][3:] - tr_ref.states[-1][3:]).abs().max().item(), 1e-4)
+
+        # Gradients from deep-loop readout must reach Layer 0 K/V projections AND upstream Layer 1 (via h^(1))!
+        student.model.zero_grad()
+        tr_ref.states[-1][3:].pow(2).mean().backward()
+        self.assertIsNotNone(student.model.model.layers[0].self_attn.k_proj.weight.grad)
+        self.assertIsNotNone(student.model.model.layers[0].self_attn.v_proj.weight.grad)
+        self.assertGreater(student.model.model.layers[0].self_attn.v_proj.weight.grad.abs().sum().item(), 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

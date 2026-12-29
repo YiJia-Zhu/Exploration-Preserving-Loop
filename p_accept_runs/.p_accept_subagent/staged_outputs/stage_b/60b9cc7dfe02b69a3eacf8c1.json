@@ -1,0 +1,28 @@
+{
+  "ranking": [
+    "Paper_04",
+    "Paper_01",
+    "Paper_06",
+    "Paper_08",
+    "Paper_05",
+    "Paper_07",
+    "Paper_11",
+    "Paper_09",
+    "Paper_03",
+    "Paper_10",
+    "Paper_02"
+  ],
+  "brief_rationales": {
+    "Paper_04": "Top tier: sets the cohort's highest conceptual-to-empirical ceiling by reframing KV eviction as budget-agnostic offline Plackett-Luce ranking over static (K,V,pos) features that beats query-aware SnapKV/TOVA with 32x length extrapolation and large zero-shot retrieval gains, though missing end-to-end serving latency and single-head LTR ablations keep its lead over Paper_01 narrow.",
+    "Paper_01": "Top tier: delivers the cohort's broadest frontier-scale empirical validation—beating SFT, two-stage SFT+OPD averages without rollouts, and full-vocabulary AKL/ABKD in both quality and memory/speed across multiple model families—while sitting just below Paper_04 due to more incremental reweighted-NLL primitives, single-token baseline proxies on math/dialogue, and overstated SFT-like efficiency.",
+    "Paper_06": "Top tier: achieves standout cross-subfield surprise by decoding a causally pretrained recurrent-depth LLM zero-shot via diffusion forcing for 2.2x-2.5x verified wall-clock speedups over adaptive and self-speculative AR, ranking below Paper_04 and Paper_01 because its niche single-family batch-1 memory-bound regime and informal theory narrow overall scope.",
+    "Paper_08": "Top tier: earns its high placement through foundational unifying theory—Gamma order-statistic concentration, NNGP pruning cross-kernel recursions, and alignment-controlled early-exit power laws—trailing Paper_06 due to localized theorem-statement slips (Gaussian constant under finite-4th-moment weights, vacuous prefactor) and large quantitative slope discrepancies on real transformers.",
+    "Paper_05": "Upper-middle tier: pairs a sharp gradient-orthogonality diagnosis and decisive inverse-steering causal control with consistent multimodal OPD and GRPO+distillation gains across seven reasoning benchmarks, sitting below the top four due to single-family Qwen3-VL scope, missing VDS-reweighting and fluency controls, and an unspecified stop-gradient detail.",
+    "Paper_07": "Middle tier: cleanly overturns the per-exit calibration consensus in early-exit networks with a compelling overconfidence counterexample and capacity-matched CCCT causal ablation at negligible FLOPs cost, but ranks below Paper_05 because its classical vision-only scope, small mid/high-budget deltas, localized proof slips, and omitted non-calibration exiting rivals cap its impact.",
+    "Paper_11": "Middle tier: posts substantial empirical wins over DRAIL/GAIL and offline generative BC across six continuous-control benchmarks plus strong OOD noise resilience and MLP-speed deployment, yet sits below Paper_07 due to severe visible methodological flaws (inverted BCE Eq. 5, backwards temperature-scaling math, unspecified joint-to-conditional action sampling, and a reward-mismatched FM-RL foil).",
+    "Paper_09": "Lower-middle tier: contributes a clear synthetic dynamical-systems diagnosis of LoopLM normalization placement and mitigates 4-to-8-step math decay over SFT on Ouro-1.4B, but falls below Paper_11 because 1-step JVP collapses theoretically toward untested DEQ Frobenius regularization, Ouro-1.4B still degrades steeply past peak depth, and Random-Loop parity and training compute overhead go untabulated.",
+    "Paper_03": "Bottom tier: retains genuine vLLM wall-clock speedups over EAGLE3 on most benchmarks, placing it above Paper_10 and Paper_02, but sinks below Paper_09 due to low engineering-only novelty, peak-as-average abstract overclaiming, multiple internal formula/prose contradictions, unexplained AIME slowdown, and complete omission of training data and costs.",
+    "Paper_10": "Bottom tier: offers only a thin affine rescaling of bounded losses in LTT whose headline safety claim fails on harmful-only subgroups and mixture shifts, whose prose layer-saving figures contradict its own 50% layer floor without measuring latency, and which omits absolute test accuracy and its primary cited baseline, edging Paper_02 only via intact directional layer savings over clipped LTT.",
+    "Paper_02": "Bottom tier: despite commendable statistical rigor and a useful depth-length diagnostic insight, its proposed RAD-OPD method loses across all eight held-out benchmarks to simply raising the untrained model's threshold at matched compute, fails both core causal ablations (Detach null; single-threshold beats multi-threshold), and leaves blank placeholder rows in its main results table."
+  }
+}

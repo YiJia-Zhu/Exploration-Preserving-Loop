@@ -1,0 +1,275 @@
+\begin{thebibliography}{35}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Agarwal et~al.(2024)Agarwal, Vieillard, Zhou, Stanczyk, Ramos, Geist,
+  and Bachem]{agarwal2024gkd}
+Agarwal, R., Vieillard, N., Zhou, Y., Stanczyk, P., Ramos, S., Geist, M., and
+  Bachem, O.
+\newblock On-policy distillation of language models: Learning from
+  self-generated mistakes.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+\newblock URL \url{https://arxiv.org/abs/2306.13649}.
+
+\bibitem[Bae et~al.(2025)Bae, Kim, Bayat, Kim, Ha, Schuster, Fisch,
+  Harutyunyan, Ji, Courville, and Yun]{bae2025mor}
+Bae, S., Kim, Y., Bayat, R., Kim, S., Ha, J., Schuster, T., Fisch, A.,
+  Harutyunyan, H., Ji, Z., Courville, A., and Yun, S.-Y.
+\newblock Mixture-of-recursions: Learning dynamic recursive depths for adaptive
+  token-level computation.
+\newblock \emph{arXiv preprint arXiv:2507.10524}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2507.10524}.
+
+\bibitem[Banino et~al.(2021)Banino, Balaguer, and
+  Blundell]{banino2021pondernet}
+Banino, A., Balaguer, J., and Blundell, C.
+\newblock {PonderNet}: Learning to ponder.
+\newblock \emph{arXiv preprint arXiv:2107.05407}, 2021.
+\newblock URL \url{https://arxiv.org/abs/2107.05407}.
+
+\bibitem[{ByteDance Seed}(2025)]{bytedance2025beyondaime}
+{ByteDance Seed}.
+\newblock {BeyondAIME}: Advancing mathematical reasoning evaluation beyond
+  competition saturation.
+\newblock \url{https://huggingface.co/datasets/ByteDance-Seed/BeyondAIME},
+  2025.
+
+\bibitem[Chen et~al.(2021)Chen, Tworek, Jun, Yuan, Pinto,
+  et~al.]{chen2021humaneval}
+Chen, M., Tworek, J., Jun, H., Yuan, Q., Pinto, H. P. d.~O., et~al.
+\newblock Evaluating large language models trained on code.
+\newblock \emph{arXiv preprint arXiv:2107.03374}, 2021.
+
+\bibitem[Cho et~al.(2026)Cho, Kim, Moon, Choi, and Kwon]{cho2026loopserve}
+Cho, S., Kim, J., Moon, S., Choi, S., and Kwon, Y.
+\newblock {LoopServe}: Efficient serving of looped language models at loop-step
+  granularity.
+\newblock \emph{arXiv preprint arXiv:2612.20507}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.20507}.
+
+\bibitem[Cobbe et~al.(2021)Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser,
+  Plappert, Tworek, Hilton, Nakano, Hesse, and Schulman]{cobbe2021verifiers}
+Cobbe, K., Kosaraju, V., Bavarian, M., Chen, M., Jun, H., Kaiser, L., Plappert,
+  M., Tworek, J., Hilton, J., Nakano, R., Hesse, C., and Schulman, J.
+\newblock Training verifiers to solve math word problems.
+\newblock \emph{arXiv preprint arXiv:2110.14168}, 2021.
+
+\bibitem[Conchello~Vendrell et~al.(2026)Conchello~Vendrell,
+  Padr{\'e}s~Masdemont, Grillo, Ros-Giralt, Behboodi, and
+  Massoli]{conchello2026melt}
+Conchello~Vendrell, V., Padr{\'e}s~Masdemont, A., Grillo, N., Ros-Giralt, J.,
+  Behboodi, A., and Massoli, F.~V.
+\newblock Memory-efficient looped transformer: Decoupling compute from memory
+  in looped language models.
+\newblock \emph{arXiv preprint arXiv:2605.07721}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2605.07721}.
+
+\bibitem[Dehghani et~al.(2019)Dehghani, Gouws, Vinyals, Uszkoreit, and
+  Kaiser]{dehghani2019universal}
+Dehghani, M., Gouws, S., Vinyals, O., Uszkoreit, J., and Kaiser, {\L}.
+\newblock Universal transformers.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2019.
+\newblock URL \url{https://arxiv.org/abs/1807.03819}.
+
+\bibitem[Geiping et~al.(2025)Geiping, McLeish, Jain, Kirchenbauer, Singh,
+  Bartoldson, Kailkhura, Bhatele, and Goldstein]{geiping2025huginn}
+Geiping, J., McLeish, S., Jain, N., Kirchenbauer, J., Singh, S., Bartoldson,
+  B.~R., Kailkhura, B., Bhatele, A., and Goldstein, T.
+\newblock Scaling up test-time compute with latent reasoning: A recurrent depth
+  approach.
+\newblock \emph{arXiv preprint arXiv:2502.05171}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2502.05171}.
+
+\bibitem[Gu et~al.(2024)Gu, Dong, Wei, and Huang]{gu2024minillm}
+Gu, Y., Dong, L., Wei, F., and Huang, M.
+\newblock {MiniLLM}: Knowledge distillation of large language models.
+\newblock \emph{International Conference on Learning Representations (ICLR)},
+  2024.
+
+\bibitem[He et~al.(2024)He, Luo, Bai, Hu, Thai, Shen, Hu, Han, Huang, Zhang,
+  Liu, Qi, Liu, and Sun]{he2024olympiadbench}
+He, C., Luo, R., Bai, Y., Hu, S., Thai, Z.~L., Shen, J., Hu, J., Han, X.,
+  Huang, Y., Zhang, Y., Liu, J., Qi, L., Liu, Z., and Sun, M.
+\newblock {OlympiadBench}: A challenging benchmark for promoting {AGI} with
+  olympiad-level bilingual multimodal scientific problems.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association
+  for Computational Linguistics (ACL)}, pp.\  3828--3850, 2024.
+
+\bibitem[Hendrycks et~al.(2021)Hendrycks, Burns, Kadavath, Arora, Basart, Tang,
+  Song, and Steinhardt]{hendrycks2021math}
+Hendrycks, D., Burns, C., Kadavath, S., Arora, A., Basart, S., Tang, E., Song,
+  D., and Steinhardt, J.
+\newblock Measuring mathematical problem solving with the {MATH} dataset.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2021.
+
+\bibitem[Kwon et~al.(2023)Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang,
+  and Stoica]{kwon2023vllm}
+Kwon, W., Li, Z., Zhuang, S., Sheng, Y., Zheng, L., Yu, C.~H., Gonzalez, J.~E.,
+  Zhang, H., and Stoica, I.
+\newblock Efficient memory management for large language model serving with
+  {PagedAttention}.
+\newblock In \emph{Proceedings of the ACM SIGOPS Symposium on Operating Systems
+  Principles (SOSP)}, 2023.
+
+\bibitem[Licakova et~al.(2026)Licakova, Schmidinger, Hauzenberger, B{\"o}ck,
+  and Hochreiter]{licakova2026kvreplay}
+Licakova, L., Schmidinger, N., Hauzenberger, L., B{\"o}ck, S., and Hochreiter,
+  S.
+\newblock Architectures and {KV} replay for depth-recurrent language models.
+\newblock \emph{arXiv preprint arXiv:2611.19446}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.19446}.
+
+\bibitem[Lightman et~al.(2024)Lightman, Kosaraju, Burda, Edwards, Baker, Lee,
+  Leike, Schulman, Sutskever, and Cobbe]{lightman2024verify}
+Lightman, H., Kosaraju, V., Burda, Y., Edwards, H., Baker, B., Lee, T., Leike,
+  J., Schulman, J., Sutskever, I., and Cobbe, K.
+\newblock Let's verify step by step.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\bibitem[Mishra et~al.(2026)Mishra, Padr{\'e}s~Masdemont, Conchello~Vendrell,
+  Ros-Giralt, Behboodi, and Massoli]{mishra2026ragged}
+Mishra, A., Padr{\'e}s~Masdemont, A., Conchello~Vendrell, V., Ros-Giralt, J.,
+  Behboodi, A., and Massoli, F.~V.
+\newblock Enabling dynamic computation in looped {LMs}.
+\newblock \emph{arXiv preprint arXiv:2610.09013}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.09013}.
+
+\bibitem[Monea et~al.(2026)Monea, Ramji, El-Kurdi, Lastras, Artzi, Godey, and
+  Fernandez~Astudillo]{monea2026shared}
+Monea, G., Ramji, K., El-Kurdi, Y., Lastras, L.~A., Artzi, Y., Godey, N., and
+  Fernandez~Astudillo, R.
+\newblock The surprising effectiveness of shared memory in looped transformers.
+\newblock \emph{arXiv preprint arXiv:2610.02383}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.02383}.
+
+\bibitem[O'Neill \& Reid(2026)O'Neill and Reid]{oneill2026lla}
+O'Neill, J. and Reid, F.
+\newblock Looped latent attention: Cross-loop {KV} compression for looped
+  transformers.
+\newblock \emph{arXiv preprint arXiv:2607.15456}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2607.15456}.
+
+\bibitem[Rein et~al.(2024)Rein, Hou, Stickland, Petty, Pang, Dirani, Michael,
+  and Bowman]{rein2024gpqa}
+Rein, D., Hou, B.~L., Stickland, A.~C., Petty, J., Pang, R.~Y., Dirani, J.,
+  Michael, J., and Bowman, S.~R.
+\newblock {GPQA}: A graduate-level {Google}-proof {Q\&A} benchmark.
+\newblock In \emph{Conference on Language Modeling (COLM)}, 2024.
+
+\bibitem[Ross et~al.(2011)Ross, Gordon, and Bagnell]{ross2011dagger}
+Ross, S., Gordon, G.~J., and Bagnell, J.~A.
+\newblock A reduction of imitation learning and structured prediction to
+  no-regret online learning.
+\newblock \emph{Proceedings of the 14th International Conference on Artificial
+  Intelligence and Statistics (AISTATS)}, pp.\  627--635, 2011.
+
+\bibitem[Schuster et~al.(2022)Schuster, Fisch, Gupta, Dehghani, Bahri, Tran,
+  Tay, and Metzler]{schuster2022calm}
+Schuster, T., Fisch, A., Gupta, J., Dehghani, M., Bahri, D., Tran, V.~Q., Tay,
+  Y., and Metzler, D.
+\newblock Confident adaptive language modeling.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, volume~35, pp.\  17456--17472, 2022.
+\newblock URL \url{https://arxiv.org/abs/2207.07061}.
+
+\bibitem[Schwethelm et~al.(2026)Schwethelm, Rueckert, and
+  Kaissis]{schwethelm2026cdb}
+Schwethelm, K., Rueckert, D., and Kaissis, G.
+\newblock Depth-adaptive inference of looped language models via continuous
+  depth batching.
+\newblock \emph{arXiv preprint arXiv:2608.09444}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2608.09444}.
+
+\bibitem[Seo et~al.(2026)Seo, Kim, and Kim]{seo2026fluent}
+Seo, M., Kim, H.-S., and Kim, C.
+\newblock Practice makes fluent: Learning to use earlier predictions in looped
+  models.
+\newblock \emph{arXiv preprint arXiv:2611.33722}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.33722}.
+
+\bibitem[Sheng et~al.(2025)Sheng, Zhang, Ye, Wu, Zhang, Zhang, Peng, Lin, and
+  Wu]{sheng2025verl}
+Sheng, G., Zhang, C., Ye, Z., Wu, X., Zhang, W., Zhang, R., Peng, Y., Lin, H.,
+  and Wu, C.
+\newblock {HybridFlow}: A flexible and efficient {RLHF} framework.
+\newblock In \emph{Proceedings of the European Conference on Computer Systems
+  (EuroSys)}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2409.19256}.
+
+\bibitem[Song et~al.(2026)Song, Li, Wang, Zeng, Song, Wang, Xu, He, and
+  Lin]{song2026adaponder}
+Song, S., Li, H., Wang, Z., Zeng, B., Song, F., Wang, Y., Xu, Z.~J., He, Z.,
+  and Lin, Z.
+\newblock {AdaPonderLM}: Gated pondering language models with token-wise
+  adaptive depth.
+\newblock \emph{arXiv preprint arXiv:2603.01914}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2603.01914}.
+
+\bibitem[Suzgun et~al.(2023)Suzgun, Scales, Sch{\"a}rli, Gehrmann, Tay, Chung,
+  Chowdhery, Le, Chi, Zhou, and Wei]{suzgun2023bbh}
+Suzgun, M., Scales, N., Sch{\"a}rli, N., Gehrmann, S., Tay, Y., Chung, H.~W.,
+  Chowdhery, A., Le, Q.~V., Chi, E.~H., Zhou, D., and Wei, J.
+\newblock Challenging {BIG-Bench} tasks and whether chain-of-thought can solve
+  them.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2023}, pp.\  13003--13051, 2023.
+
+\bibitem[Wang et~al.(2026)Wang, Qian, Li, Yao, and Wang]{wang2026loopopd}
+Wang, Y., Qian, R., Li, Y., Yao, H., and Wang, W.
+\newblock Recurrent self-improvement: Dynamic cross-loop on-policy distillation
+  for looped language models.
+\newblock \emph{arXiv preprint arXiv:2610.10623}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.10623}.
+
+\bibitem[Wei et~al.(2026)Wei, Huang, Sheng, Wu, Wu, and Wang]{wei2026dmo}
+Wei, Z., Huang, K., Sheng, L., Wu, J., Wu, J., and Wang, X.
+\newblock Direct mixture optimization: Your looped language model is secretly a
+  finite mixture model.
+\newblock \emph{arXiv preprint arXiv:2612.14712}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2612.14712}.
+
+\bibitem[Wu et~al.(2026)Wu, Heo, and Tan]{wu2026halting}
+Wu, T.-H., Heo, M., and Tan, K.
+\newblock Do halting heads really save compute in looped language models?
+\newblock \emph{arXiv preprint arXiv:2610.32246}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2610.32246}.
+
+\bibitem[Yang \& Liu(2026)Yang and Liu]{yang2026flashloop}
+Yang, W. and Liu, S.
+\newblock {FlashLoop}: Fast and memory-efficient looped transformers via lazy
+  updates.
+\newblock \emph{arXiv preprint arXiv:2609.29812}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2609.29812}.
+
+\bibitem[You et~al.(2026)You, Fu, Feng, Lv, Ning, Ding, and Wang]{you2026tah2}
+You, Y., Fu, T., Feng, A., Lv, X., Ning, X., Ding, N., and Wang, Y.
+\newblock Improving test-time scaling with adaptive looped transformers.
+\newblock \emph{arXiv preprint arXiv:2609.35748}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2609.35748}.
+
+\bibitem[Yu et~al.(2025)Yu, Zhang, Zhu, Yuan, Zuo, et~al.]{yu2025dapo}
+Yu, Q., Zhang, Z., Zhu, R., Yuan, Y., Zuo, X., et~al.
+\newblock {DAPO}: An open-source {LLM} reinforcement learning system at scale.
+\newblock \emph{arXiv preprint arXiv:2503.14476}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2503.14476}.
+
+\bibitem[Zhao et~al.(2026)Zhao, Wan, and Chen]{zhao2026swiftloop}
+Zhao, T., Wan, K., and Chen, C.
+\newblock {SwiftLoop}: Selective refinement for adaptive implicit reasoning in
+  looped transformers.
+\newblock \emph{arXiv preprint arXiv:2611.31481}, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.31481}.
+
+\bibitem[Zhu et~al.(2025)Zhu, Wang, Hua, Zhang, Li, et~al.]{zhu2025ouro}
+Zhu, R.-J., Wang, Z., Hua, K., Zhang, T., Li, Z., et~al.
+\newblock Ouro: Scaling latent reasoning via looped language models.
+\newblock \emph{arXiv preprint arXiv:2510.25741}, 2025.
+\newblock URL \url{https://arxiv.org/abs/2510.25741}.
+
+\end{thebibliography}

@@ -1,0 +1,495 @@
+{
+  "research_area": "Dynamic Early-Exit Looped Language Models",
+  "paper_core_claim": "The manuscript proposes Ragged-Aware Dynamic On-Policy Distillation (RAD-OPD), a post-training framework for looped language models that samples multi-threshold on-policy rollouts under last-exited key-value reuse (Ragged KV), replays recorded exit trajectories with differentiable KV indexing, and aligns student exit-depth distributions to a frozen four-loop teacher via response-balanced reverse KL divergence while freezing exit-gate parameters. Evaluated on Ouro-1.4B-Thinking across MATH-500 and eight held-out math, science, and coding benchmarks, RAD-OPD raises low-threshold (tau=0.10) Pass@1 relative to untrained Ouro and LoopOPD at the same threshold, reduces fixed-prefix KV-substitution KL divergence roughly fourfold, and characterizes how executed depth, response length, and higher-threshold baselines jointly determine the accuracy-compute trade-off.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "empirical",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript introduces a post-training distillation method (RAD-OPD) and evaluates it empirically across existing math, science, and coding benchmarks without formal theorems or new benchmark releases. Post-training runs 48-192 updates (5.08M-13.88M rollout tokens across 603 filtered prompts) on a 1.4B-parameter backbone, placing it in the light-or-medium compute regime.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior looped language models (e.g., Ouro, Huginn) and adaptive-depth serving methods (Ragged KV / last-exited KV reuse, CDB, FlashLoop, LoopServe) established that realizing decode compute savings from early exit requires reusing exited tokens' last-computed KV entries, yet applying Ragged KV directly to pretrained Ouro degrades accuracy sharply at low exit thresholds; prior post-training distillation (LoopOPD) supervised fixed shallow depths under uniform complete per-loop KV caches rather than mixed-depth caches, while prior ragged-aware training (Mishra et al., AdaPonderLM) targeted pretraining from scratch.",
+    "claimed_breakthrough_delta": "RAD-OPD targets post-training adaptation of a pretrained reasoning looped LM to Ragged KV while keeping exit-gate weights frozen, reporting +11.0 to +47.5 pp Pass@1 gains at tau=0.10 across eight held-out benchmarks (nine-task macro average 43.6% vs. 13.8% for original Ouro and LoopOPD at tau=0.10), a ~4x reduction in fixed-prefix KV-substitution KL divergence, and empirical characterization of how depth shifts and response length jointly govern the token-loop Pareto frontier."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Applying Ragged KV (last-exited KV reuse) directly to untrained Ouro models causes severe low-threshold accuracy degradation due to cache mismatch and trajectory mismatch rather than mere length truncation.",
+      "scope": "Ouro-1.4B-Thinking across MATH-500 and eight held-out math/science/coding tasks (1,766 questions, 2,156 responses; 8K-to-16K budget extension on 809 responses at tau=0.10 and 713 at tau=0.40) and non-Thinking Ouro-1.4B on BBH (27 tasks x 5 items x 4 draws).",
+      "assumptions": [
+        "Maximum recurrence depth D=4 with full 4-loop prefill and native cumulative-probability halting rule (Eq. 1).",
+        "Ragged KV reuse follows c_eff_{i,d} = c^{(min(d, e_i))}_i (Eq. 2) in FP32 vLLM-RLT 0.2.0 while Fixed-d runs in BF16 vLLM 0.26."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 1",
+        "Fig. 1",
+        "Sec. 3.1",
+        "Sec. 5.2",
+        "Table 1"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "At tau=0.10, RAD-OPD (update 128) raises Pass@1 on Ouro-1.4B-Thinking across MATH-500 (+37.6 pp [33.2, 42.0], from 42.0% to 79.6%) and all eight held-out benchmarks (+11.0 pp on BeyondAIME to +47.5 pp on AMC23; nine-task macro average 43.6% vs. 13.8% for original Ouro and LoopOPD), while increasing executed depth (2.40 vs. 2.00 loops) and token-loop cost (21.1K vs. 17.3K) and remaining 3.0-15.8 pp below original Ouro at tau=0.40 across all eight held-out tasks.",
+      "scope": "Ouro-1.4B-Thinking post-trained for 128 updates on 603 filtered DAPO-Math-17k prompts (checkpoint selected on MATH-500 from {96, 128, 160, 192}) and evaluated on MATH-500 plus 8 held-out benchmarks (AIME 2024-2026, AMC23, BeyondAIME, GPQA-Diamond, OlympiadBench, HumanEval).",
+      "assumptions": [
+        "Frozen four-loop teacher initialized from the same Ouro-1.4B-Thinking checkpoint; all 2,049 native exit-gate parameters frozen.",
+        "Sampling at temperature 1.0, top-p 0.7, repetition stopping (8 consecutive copies of a 1-64 token span), 8K cap on MATH-500/HumanEval and 16K cap on the other seven tasks."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4",
+        "Sec. 5.1",
+        "Sec. 5.2",
+        "Table 1",
+        "Fig. 3"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "At tau=0.40, RAD-OPD (update 128) achieves 53.7% nine-task macro Pass@1 at 2.97 loops and 23.5K token-loops (MATH-500 87.0% at 8,327 total token-loops), cutting token-loops by 21.4-28.3% vs. Original Fixed-4 (with 7/8 held-out accuracy CIs spanning zero and a -14.0 pp [-23.0, -5.0] drop on BeyondAIME), matching Original Fixed-3 accuracy (+1.2 pp [-1.3, 3.6]) at -3.5% ([0.9, 6.1]) generation cost, and showing mixed 4-win/4-loss held-out accuracy vs. Original Ouro at tau=0.40 at +0.33-0.48 loops and +9.5-15.2% more token-loops.",
+      "scope": "Ouro-1.4B-Thinking at update 128 across MATH-500 and 8 held-out reasoning/coding benchmarks.",
+      "assumptions": [
+        "Compute cost is estimated as Avg Tok x Avg Loop (Eq. 3), omitting backend copy overhead and wall-clock latency.",
+        "Static Fixed-d baselines use BF16 vLLM 0.26 whereas dynamic policies use FP32 vLLM-RLT 0.2.0."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 3.2",
+        "Sec. 5.2",
+        "Table 1",
+        "Fig. 3",
+        "Sec. 6"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "With all 2,049 native exit-gate parameters frozen, RAD-OPD recovers dynamic decoding through two mechanisms: reducing fixed-prefix KV-substitution divergence D_KL(p_ragged || p_full) roughly fourfold across 512-token position bins (from 0.182-0.248 nats to 0.048-0.060 nats) and reshaping gate inputs to suppress premature Loop-1 exits (50.0% to 28.4% in tokens 0-1K; 64.2% to 35.5% in tokens 7K-8K) and repetition stops (904 to 118 of 1,656 held-out responses at tau=0.10).",
+      "scope": "Fixed-prefix test on 24 SHA-256-sorted original MATH-500 traces at tau=0.10 (1,371 positions sampled every 32 tokens through 2,048); exit-depth stratification on MATH-500 and 8 held-out benchmarks at tau=0.10.",
+      "assumptions": [
+        "Fixed-prefix replay evaluates FP32 forwards with FP64 log-probabilities under identical recorded text and exit depths; shorter traces drop out of later bins.",
+        "The fixed-prefix test isolates KV-substitution sensitivity from text divergence but does not separate reuse gradients from forward exposure."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 5.3",
+        "Fig. 4"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "Executed decode depth and response length jointly determine the accuracy-compute Pareto frontier: below two loops on MATH-500, lowering tau from 10^-4 to 10^-5 cuts depth from 1.56 to 1.40 loops but increases mean length from 3,733 to 4,544 tokens (+8.6% generation cost), RAD-OPD at tau=0.005 (75.0% at 1.975 loops) trails Fixed-2 (77.4%), and among tested RAD-OPD thresholds only tau=0.40 lies on the joint token-loop frontier.",
+      "scope": "Ouro-1.4B-Thinking evaluated across seven thresholds (tau in [10^-5, 0.40]) on MATH-500 (8K cap) and compared against Original Fixed-2/3/4, LoopOPD Fixed-2/4, and Original Ragged (tau in [0.05, 0.90]).",
+      "assumptions": [
+        "Cost is measured in token-loops (Eq. 3), where longer answers offset reduced per-token depth."
+      ],
+      "dependencies": [
+        "C2",
+        "C3"
+      ],
+      "source_spans": [
+        "Sec. 3.2",
+        "Sec. 5.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "id": "C6",
+      "statement": "RAD-OPD's differentiable KV-reuse path changes layer gradients (key-projection l2 diff 0.06356; update-1 grad norm 3.563 vs. 2.261) while its independent accuracy gain over Detach remains unresolved at 48 updates (+0.4 pp [-3.0, 4.0]), single-threshold training (tau=0.05) outperforms four-threshold training by +6.0 pp [2.4, 9.6] at update 48, 4K vs. 8K rollout caps and 8- vs. 4-threshold coverage show differences spanning zero at update 96, and accuracy peaks at update 128 before depth drift degrades accuracy and cost through update 192.",
+      "scope": "MATH-500 (8K cap) ablations at updates 48 and 96, and training trajectory across updates {0, 96, 128, 160, 192}.",
+      "assumptions": [
+        "Ablations evaluate single training runs on ordered prefixes of the 603-prompt pool (192 prompts for 48 updates, 384 prompts for 96 updates).",
+        "Single-threshold (tau=0.05) differs in both threshold count and threshold value and lacks per-response logs; eight-threshold doubles rollout volume (7.36M to 13.88M tokens)."
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 5.4",
+        "Table 2",
+        "Fig. 5"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Targets a real exogenous serving/modeling bottleneck in adaptive-depth looped LMs: translating shallow early-exit readouts into actual decode compute savings requires reusing exited tokens' KV states (Ragged KV), which severely breaks pretrained Ouro models at low exit thresholds (-35.4 pp vs. Fixed-2 on MATH-500; -25.0 pp vs. Native KV on BBH). However, under compute-matched evaluation, raising the untrained model's exit threshold to tau=0.40 already bypasses much of the low-threshold failure mode.",
+    "paradigm_and_structural_coupling": "Combines two established primitives—on-policy reverse-KL self-distillation (as in GKD/LoopOPD) and differentiable last-exited KV indexing (Ragged KV replay)—into a post-training loop with frozen exit gates. Causal ablation reveals weak structural coupling for the differentiable KV-reuse branch (Detach matches accuracy within +0.4 pp [-3.0, 4.0] at update 48) and for multi-threshold sampling (single-threshold tau=0.05 beats four-threshold by +6.0 pp at update 48).",
+    "pre_paper_insight_and_cross_synthesis": "Within a single lineage (looped LM early-exit distillation), the clearest counter-intuitive empirical finding is that depth-only comparisons mislead because response length and threshold-induced depth drift jointly govern token-loop cost—causing untrained Ouro at tau=0.40 to strictly beat the distilled tau=0.10 student at lower average cost, and causing RAD-OPD at tau<0.01 to lengthen responses enough to raise total cost.",
+    "stress_frontier_vs_sandbox": "Evaluates across nine realistic math, science, and coding benchmarks (including long-horizon 16K reasoning tasks like AIME 2024-2026 and BeyondAIME) plus a non-Thinking BBH/auxiliary check, rather than a toy sandbox. However, all main results use a single 1.4B model (Ouro-1.4B-Thinking), evaluate cost solely in proxy token-loops without wall-clock latency or memory measurements, mix BF16 (static) and FP32 (dynamic) backends, and omit non-Thinking breakdown tables from the main body."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Untrained Original Ouro-1.4B-Thinking under Ragged KV at higher exit threshold (tau=0.40), operating in the same average token-loop budget (~21K).",
+      "matched_constraints": "Same model architecture/init, same 9 benchmarks (2,156 responses), same FP32 vLLM-RLT 0.2.0 backend, same decoding hyperparameters and seeds; compared directly at matched ~21K average token-loop cost (direct same-budget rival).",
+      "metric": "9-benchmark macro Pass@1 (%), 8 held-out paired Pass@1 deltas, mean decode loops, and generation cost (K token-loops)",
+      "baseline_value": "52.6% macro Pass@1 (84.2% MATH-500), 2.55 loops, 20.9K cost (7,578 total token-loops on MATH-500)",
+      "proposed_value": "43.6% macro Pass@1 (79.6% MATH-500), 2.40 loops, 21.1K cost (7,685 total token-loops on MATH-500)",
+      "net_delta_summary": "RAD-OPD (tau=0.10) trails untrained Original Ouro (tau=0.40) by -9.0 pp macro Pass@1 (-3.0 to -15.8 pp across all 8 held-out tasks, 7/8 CIs excluding zero; -4.6 pp on MATH-500) while using +0.2K higher macro token-loop cost (+107 token-loops on MATH-500; -796 on HumanEval [78, 1497], other 7/8 tasks span zero).",
+      "pareto_axes": {
+        "quality_delta": "-9.0 pp macro Pass@1 (-3.0 to -15.8 pp on all 8 held-out tasks)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+0.2K macro generation token-loops (21.1K vs. 20.9K; -0.15 decode loops)",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Sec. 5.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Fixed-2 LoopOPD (Wang et al., 2026) evaluated under Ragged KV at tau=0.10 (and tau=0.40).",
+      "matched_constraints": "Same 1.4B init, same 512 training prompts and 128 updates, same 9 benchmarks, same FP32 vLLM-RLT backend and decoding seeds (direct same-training-budget external prior; note executed depth shifts differ at matched tau).",
+      "metric": "9-benchmark macro Pass@1 (%), mean decode loops, generation cost (K token-loops)",
+      "baseline_value": "tau=0.10: 13.8% Acc, 1.65 loops, 13.7K cost; tau=0.40: 49.5% Acc, 2.38 loops, 20.3K cost",
+      "proposed_value": "tau=0.10: 43.6% Acc, 2.40 loops, 21.1K cost; tau=0.40: 53.7% Acc, 2.97 loops, 23.5K cost",
+      "net_delta_summary": "At tau=0.10, RAD-OPD outperforms LoopOPD by +29.8 pp macro Pass@1 while executing +0.75 more loops and +7.4K (+54.0%) more token-loops; at tau=0.40, +4.2 pp macro Pass@1 at +0.59 loops and +3.2K (+15.8%) more token-loops.",
+      "pareto_axes": {
+        "quality_delta": "+29.8 pp macro Pass@1 at tau=0.10; +4.2 pp at tau=0.40",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+7.4K token-loops (+0.75 loops) at tau=0.10; +3.2K token-loops (+0.59 loops) at tau=0.40",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5.1",
+        "Table 1",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Untrained Original Ouro-1.4B-Thinking under Ragged KV at identical raw threshold tau=0.10.",
+      "matched_constraints": "Same model init, same 9 benchmarks, same FP32 vLLM-RLT backend and decoding seeds; matched raw threshold tau=0.10 (note RAD-OPD shifts exit distribution deeper, so compute is not matched).",
+      "metric": "9-benchmark macro Pass@1 (%), per-task Pass@1, mean decode loops, generation cost (K token-loops)",
+      "baseline_value": "13.8% macro Pass@1 (42.0% MATH-500), 2.00 loops, 17.3K cost",
+      "proposed_value": "43.6% macro Pass@1 (79.6% MATH-500), 2.40 loops, 21.1K cost",
+      "net_delta_summary": "+29.8 pp macro Pass@1 (+37.6 pp [33.2, 42.0] on MATH-500; +11.0 pp BeyondAIME to +47.5 pp AMC23 across all 8 held-out tasks, all CIs excluding zero) at +0.40 loops (+0.24-0.51 on held-out) and +3.8K (+22.0%) macro token-loops.",
+      "pareto_axes": {
+        "quality_delta": "+29.8 pp macro Pass@1 (+11.0 to +47.5 pp on held-out tasks)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+3.8K macro generation token-loops (+0.40 decode loops)",
+        "memory_delta": "N/A",
+        "robustness_delta": "Repetition stops on 8 held-out tasks reduced from 904 to 118 of 1,656 responses",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Sec. 5.2",
+        "Sec. 5.3"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Untrained Original Ouro-1.4B-Thinking at Fixed-3 static depth (and Fixed-4 full depth) vs. RAD-OPD at tau=0.40.",
+      "matched_constraints": "Same 9 benchmarks, prompts, sampling temperature/top-p, and seeds; precision/backend mismatch exists (Fixed-3/4 run BF16 in vLLM 0.26 vs. RAD-OPD FP32 in vLLM-RLT 0.2.0).",
+      "metric": "9-benchmark macro Pass@1 (%), 8 held-out Pass@1 delta, mean decode loops, generation cost (K token-loops)",
+      "baseline_value": "Fixed-3: 52.4% macro Acc, 3.00 loops, 24.3K cost; Fixed-4: 56.4% macro Acc, 4.00 loops, 31.5K cost",
+      "proposed_value": "RAD-OPD (tau=0.40): 53.7% macro Acc, 2.97 loops, 23.5K cost",
+      "net_delta_summary": "Vs. Fixed-3: +1.3 pp macro (+1.2 pp [-1.3, 3.6] on 8 held-out tasks) at -3.5% ([0.9, 6.1]) held-out generation cost (-0.8K macro). Vs. Fixed-4: -2.7 pp macro (7/8 held-out CIs span zero; BeyondAIME drops -14.0 pp [-23.0, -5.0] from 30.0% to 16.0%) at -21.4% to -28.3% fewer token-loops across all 8 held-out tasks (-8.0K macro).",
+      "pareto_axes": {
+        "quality_delta": "+1.2 pp [-1.3, 3.6] vs. Fixed-3 (8 held-out); -2.7 pp macro vs. Fixed-4 (-14.0 pp on BeyondAIME)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "-3.5% [0.9, 6.1] token-loops vs. Fixed-3; -21.4% to -28.3% token-loops vs. Fixed-4",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Sec. 5.1",
+        "Sec. 5.2",
+        "Sec. 6"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Untrained Original Ouro-1.4B-Thinking under Ragged KV at tau=0.40 (and tau=0.60 on MATH-500) vs. RAD-OPD at tau=0.40.",
+      "matched_constraints": "Same model init, same FP32 vLLM-RLT 0.2.0 backend, same decoding seeds and benchmarks; note Original Ouro at tau=0.60 is only compared on MATH-500 and omitted from the 8 held-out benchmarks in Table 1.",
+      "metric": "Pass@1 (%), mean decode loops, generation/total token-loops",
+      "baseline_value": "Original tau=0.40: 52.6% macro Acc (84.2% MATH-500), 2.55 loops, 20.9K cost; Original tau=0.60 (MATH-500 only): ~87.6% Acc (~9,294 total token-loops)",
+      "proposed_value": "RAD-OPD tau=0.40: 53.7% macro Acc (87.0% MATH-500), 2.97 loops, 23.5K cost (8,327 total token-loops on MATH-500)",
+      "net_delta_summary": "Vs. Original tau=0.40: +1.1 pp macro (+2.8 pp on MATH-500; 4 wins / 4 losses on 8 held-out tasks, only AIME 2025 +9.2 pp [0.8, 17.5] and OlympiadBench +3.9 pp [1.0, 6.7] exclude zero) at +0.33-0.48 more loops and +9.5-15.2% more token-loops. Vs. Original tau=0.60 on MATH-500: 3 fewer correct answers (~-0.6 pp) for 10.4% lower total token-loop cost.",
+      "pareto_axes": {
+        "quality_delta": "+1.1 pp macro vs. Original tau=0.40 (4/8 held-out wins); -0.6 pp (3 answers) vs. Original tau=0.60 on MATH-500",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+9.5% to +15.2% token-loops vs. Original tau=0.40; -10.4% total token-loops vs. Original tau=0.60 on MATH-500",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Sec. 5.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "same_budget",
+      "baseline_description": "Original Fixed-2 and LoopOPD Fixed-2 static baselines vs. low-threshold RAD-OPD (tau=0.005 to 0.10) on MATH-500; and Ragged-Aware training at tau=0.40 vs. RAD-OPD at tau=0.10 on MATH-500.",
+      "matched_constraints": "Same MATH-500 benchmark (500 questions, 8K cap); Fixed-2 runs BF16 vLLM 0.26 while RAD-OPD and Ragged-Aware run FP32 vLLM-RLT. Ragged-Aware baseline is only reported on MATH-500, not held-out tasks.",
+      "metric": "MATH-500 Pass@1 (%), mean decode loops, generation/total token-loops",
+      "baseline_value": "Original Fixed-2: 77.4% (2.00 loops, 6.2K gen cost); LoopOPD Fixed-2: 78.0% (2.00 loops, 6.4K gen cost); Ragged-Aware (tau=0.40): 81.6% (7,547 total token-loops)",
+      "proposed_value": "RAD-OPD tau=0.005: 75.0% (1.975 loops); RAD-OPD tau=0.10: 79.6% (2.357 loops, 7.2K gen / 7,685 total token-loops)",
+      "net_delta_summary": "At matched ~2.0 loops, RAD-OPD (tau=0.005) trails Original Fixed-2 by -2.4 pp [-6.0, 1.4] at higher cost (Fig. 3b). At ~7.6K total token-loops, RAD-OPD (tau=0.10) trails Ragged-Aware training (tau=0.40) by -2.0 pp [-5.4, 1.2].",
+      "pareto_axes": {
+        "quality_delta": "-2.4 pp [-6.0, 1.4] vs. Fixed-2 at ~2 loops; -2.0 pp [-5.4, 1.2] vs. Ragged-Aware (tau=0.40)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+1.0K gen cost (tau=0.10 vs. Fixed-2); +138 total token-loops vs. Ragged-Aware",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5.2",
+        "Table 1",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C6",
+      "baseline_type": "stripped_core",
+      "baseline_description": "RAD-OPD w/ Detach (stop-gradient applied to reused Ragged KV branch, forward activations identical).",
+      "matched_constraints": "Identical initial weights, first 192 ordered prompts (48 updates), four seeds per prompt, 8K rollout cap, frozen teacher, repetition mask, and optimizer on MATH-500 (eval tau=0.10); direct same-budget ablation.",
+      "metric": "MATH-500 Pass@1 (%), mean decode loops, mean token-loops per answer",
+      "baseline_value": "67.8% Pass@1 (339/500), 2.051 loops, 7,933 token-loops",
+      "proposed_value": "68.2% Pass@1 (341/500), 2.137 loops, 8,240 token-loops",
+      "net_delta_summary": "+0.4 pp [-3.0, 4.0] (41 gains, 39 losses; spans zero) while adding +0.087 decode loops and +308 token-loops; independent accuracy benefit of reused-KV gradients is unresolved at 48 updates and untested at update 128.",
+      "pareto_axes": {
+        "quality_delta": "+0.4 pp [-3.0, 4.0]",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+308 token-loops (+0.087 loops)",
+        "memory_delta": "N/A",
+        "robustness_delta": "Limit stops identical (24.0%); repeat stops 3.2% vs. 4.2%",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 5.4",
+        "Table 2"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Holding native exit-gate weights frozen while comparing methods at matched raw exit threshold tau rather than matched compute (token-loops).",
+      "Proxy compute accounting via Avg Tok x Avg Loop (Eq. 3), omitting vLLM-RLT KV-copy overhead, physical memory allocation, and wall-clock latency, while comparing BF16 static baselines against FP32 dynamic runs."
+    ],
+    "origin": "exogenous_reality",
+    "relaxation_delta_vs_baseline": "Relaxing the raw-threshold comparison to allow the baseline to adjust its own exit threshold (Original Ouro from tau=0.10 to tau=0.40) reverses the headline ranking: untrained Original Ouro at tau=0.40 achieves 52.6% macro Pass@1 at 20.9K token-loops vs. RAD-OPD (tau=0.10)'s 43.6% at 21.1K token-loops (-9.0 pp; trailing on all 8 held-out tasks by 3.0-15.8 pp). Similarly, evaluating RAD-OPD on token-loop cost rather than raw decode loops removes all tau<=0.10 operating points from the MATH-500 Pareto frontier (Fig. 3b), leaving only tau=0.40 near Fixed-3 and Original tau=0.60.",
+    "boundary_scientific_value": "Exposes a genuine operating-regime boundary in adaptive-depth reasoning models: because post-training shifts gate inputs deeper and low-depth halting lengthens reasoning traces, raw threshold matching overstates low-depth gains and the true accuracy-compute frontier requires jointly accounting for depth and response length."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C6",
+      "target": "Differentiable Ragged KV replay (backpropagating through indexed reused KV entries)",
+      "replacement_baseline": "Detach (stop-gradient on reused KV branch with identical forward activations)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "+0.4 pp [-3.0, 4.0] Pass@1 on MATH-500 at update 48 (68.2% vs. 67.8%; 341 vs. 339 solved), +0.087 loops (2.137 vs. 2.051), +308 token-loops (8,240 vs. 7,933); untested at update 128 or tau=0.40.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 5.4",
+        "Table 2",
+        "Sec. 7"
+      ]
+    },
+    {
+      "claim_id": "C6",
+      "target": "Multi-threshold on-policy rollouts (tau in {0.10, 0.20, 0.30, 0.40})",
+      "replacement_baseline": "Single-threshold on-policy rollouts at tau=0.05 (at update 48, eval tau=0.10)",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Four-threshold trails Single-threshold by -6.0 pp [-9.6, -2.4] Pass@1 (68.2% vs. 74.2%) with cost within 0.5% (8,240 vs. 8,277 token-loops) and lower depth (2.137 vs. 2.310); note threshold value also differs, per-response logs are unavailable, and eval at tau=0.40 is omitted.",
+      "status": "contradicted",
+      "source_spans": [
+        "Sec. 5.4",
+        "Table 2"
+      ]
+    },
+    {
+      "claim_id": "C6",
+      "target": "Four-threshold vs. eight-threshold rollout coverage ({0.10..0.40} vs. {0.10..1.00})",
+      "replacement_baseline": "Eight-threshold rollout sampling at update 96",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "Eight-threshold changes MATH-500 Pass@1 by +0.4 pp [-3.0, 3.8] at tau=0.10 (74.2% vs. 73.8%) and +0.4 pp [-2.2, 3.0] at tau=0.40 (85.0% vs. 84.6%) while doubling rollouts (1,536 to 3,072) and training tokens (7.36M to 13.88M).",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 5.4",
+        "Table 2"
+      ]
+    },
+    {
+      "claim_id": "C6",
+      "target": "8K training rollout length cap",
+      "replacement_baseline": "4K training rollout length cap over the same 384 prompts (96 updates)",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "8K cap (7.36M tokens) vs. 4K cap (5.08M tokens) changes MATH-500 Pass@1 by -0.4 pp [-3.8, 3.0] at tau=0.10 (73.8% vs. 74.2%; cost 7,983 vs. 7,861) and -1.2 pp [-3.8, 1.4] at tau=0.40 (84.6% vs. 85.8%; cost 8,685 vs. 8,338).",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 5.4",
+        "Table 2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "target": "Ragged-aware dynamic distillation (RAD-OPD) vs. fixed-depth on-policy distillation",
+      "replacement_baseline": "Fixed-2 LoopOPD trained on the identical 512 prompts for 128 updates",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "At tau=0.10, RAD-OPD improves 9-task macro Pass@1 by +29.8 pp (43.6% vs. 13.8%) at +0.75 loops and +7.4K cost; at tau=0.40, +4.2 pp (53.7% vs. 49.5%) at +0.59 loops and +3.2K cost.",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 5.1",
+        "Table 1",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "KV-substitution compatibility independent of text divergence and exit depth shifts",
+      "replacement_baseline": "Original Ouro replayed on identical fixed prefixes and fixed exit depths (24 MATH-500 traces)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Mean D_KL(p_ragged || p_full) drops ~4x across all four 512-token bins: 0.223->0.052, 0.239->0.060, 0.248->0.054, 0.182->0.048 nats (all 95% CIs strictly negative; improving on 23/24, 24/24, 21/21, 16/19 questions).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 5.3",
+        "Fig. 4"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "RAD-OPD substantially improves low-threshold early-exit accuracy across mathematical, scientific, and coding benchmarks.",
+      "supported_scope": "Ouro-1.4B-Thinking at raw threshold tau=0.10 improves Pass@1 by +11.0 to +47.5 pp across all 8 held-out benchmarks (macro 43.6% vs. 13.8%).",
+      "gap_evidence": "Gains hold at fixed raw tau=0.10 (where depth increases from 2.00 to 2.40 loops and cost from 17.3K to 21.1K), but reverse completely when compared at matched compute against untrained Original Ouro at tau=0.40 (52.6% at 20.9K cost), and non-Thinking Ouro shows inconsistent gains (+10.4 pp on HumanEval to -4.0 pp on GPQA-Diamond, Table 14 omitted).",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Replays the recorded exit paths with differentiable key-value reuse to address cache mismatch.",
+      "supported_scope": "Forward KV-substitution sensitivity drops ~4x on 24 fixed MATH-500 traces, and the backward path measurably alters gradients.",
+      "gap_evidence": "Differentiable KV reuse shows no statistically supported accuracy gain over stop-gradient Detach at 48 updates (+0.4 pp [-3.0, 4.0], +308 token-loops) and is never tested at the selected update-128 checkpoint; the fixed-prefix KL test does not separate reuse gradients from forward exposure.",
+      "status": "unsupported"
+    },
+    {
+      "claim_in_abstract": "Samples on-policy rollouts across multiple exit thresholds under Ragged KV to counter trajectory mismatch.",
+      "supported_scope": "Four-threshold rollouts (tau in {0.10, 0.20, 0.30, 0.40}) train a single checkpoint evaluated across multiple thresholds.",
+      "gap_evidence": "At update 48 (eval tau=0.10), single-threshold training (tau=0.05) outperforms four-threshold training by +6.0 pp [2.4, 9.6] at equal cost (within 0.5%), while eight-threshold training adds +0.4 pp (spanning zero) at 2x rollout tokens; multi-threshold superiority over single-threshold across thresholds is not established.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Clarifies how executed depth and response length jointly govern the accuracy-compute trade-off.",
+      "supported_scope": "MATH-500 sweeps down to tau=10^-5 (Fig. 3) and 9-benchmark tables (Table 1) quantitatively demonstrate depth-length interaction and frontier reversals.",
+      "gap_evidence": "Compute is measured only via proxy token-loops (Avg Tok x Avg Loop), omitting real wall-clock latency, throughput, physical KV memory, and backend copy overhead (acknowledged in Sec. 6).",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "Purely empirical manuscript with no formal theorems. Internal arithmetic and statistical reporting are rigorous and transparent (10,000 question-level paired bootstrap 95% CIs, explicit distinction between MATH-500 selection set and 8 held-out tasks, exact win/loss decompositions). Two minor structural/manuscript issues appear: Table 1 contains two blank placeholder rows labeled 'RAD-OPD (refresh)' reserving space for an uncompleted Layer-0 KV refresh experiment (observed directly in page_m2.jpg), and several referenced tables/figures/appendices (Tables 4-15, Fig. 8, Appendices A-J) are omitted from the visible text.",
+    "baseline_fairness_status": "Mixed parity. Positive: the authors commendably report the compute-matched comparison showing untrained Original Ouro at tau=0.40 outperforming RAD-OPD at tau=0.10 across all eight held-out tasks, and train Fixed-2 LoopOPD on the exact same 512 prompts and 128 updates. Caveats: (1) static Fixed-2/3/4 baselines run in BF16 under vLLM 0.26 while dynamic Ragged KV runs use FP32 under vLLM-RLT 0.2.0, confounding small static-vs-dynamic margins (e.g., RAD-OPD tau=0.40 vs. Fixed-3 at +1.2 pp [-1.3, 3.6]); (2) Original Ouro at tau=0.60 and the Ragged-Aware training baseline are only evaluated on MATH-500 and omitted from the 8 held-out benchmarks in Table 1; (3) LoopOPD and RAD-OPD shift depth distributions differently, so fixed-tau comparisons are not compute-matched.",
+    "leakage_or_circularity_check": "Training prompts come from filtered DAPO-Math-17k (disjoint from evaluation sets), and MATH-500 is explicitly flagged with an asterisk as the checkpoint selection set among {96, 128, 160, 192}, with held-out statistics reported separately over the other 8 benchmarks. No test-set leakage detected; minor selection bias on MATH-500 (which is included in Table 1's 9-task macro average) and unadjusted multiple comparisons are transparently disclosed in Sec. 6.",
+    "compute_and_artifact_status": "Added burden lands on post-training compute (128 updates x 16 on-policy long rollouts up to 8K tokens plus 4-loop teacher scoring, ~7.36M tokens per 96 updates) and slightly higher executed depth/token-loops at fixed tau, while practical inference gains over strong baselines (Original tau=0.40, Fixed-3) are marginal or negative on 8 held-out benchmarks and end-to-end latency/memory savings are unmeasured (vLLM-RLT copies exit KV into deeper pages). Code availability: 'insufficient_spec' in the visible main body—no repository URL is provided, and essential training hyperparameters (optimizer type, learning rate, LR schedule, weight decay, batch/grad-accum details) are omitted from the main text (likely deferred to omitted Appendices A/E).",
+    "clarity_and_spec_status": "Writing, notation (Eqs. 1-4), diagrams (Figs. 1-5), and empirical candidness are clear and well-structured; visual plots (page_m1.jpg, page_m2.jpg) cleanly illustrate both the depth-vs-cost divergence (Fig. 3) and training trajectory peak/drift (Fig. 5). However, two blank placeholder rows remain in Table 1, core optimization hyperparameters are absent from the main text, and per-response logs are reported missing for the Single-Threshold (tau=0.05) ablation.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "RAD-OPD shifts exit distribution deeper at tau=0.10 (2.40 loops, 21.1K cost) -> Untrained Original Ouro at tau=0.40 achieves higher Pass@1 (52.6% vs. 43.6%) at lower average cost (20.9K) -> Low-threshold RAD-OPD does not improve the accuracy-compute Pareto frontier over simply raising tau on the untrained model.",
+        "detail": "At matched ~21K token-loop cost, untrained Original Ouro (tau=0.40) beats RAD-OPD (tau=0.10) by 3.0-15.8 pp across all eight held-out tasks (7/8 CIs exclude zero) and by 4.6 pp on MATH-500 (Table 1, Sec. 5.2, Fig. 3b).",
+        "source_spans": [
+          "Table 1",
+          "Sec. 5.2",
+          "Fig. 3"
+        ]
+      },
+      {
+        "claim_id": "C6",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Detach ablation removes gradient through reused KV -> MATH-500 Pass@1 changes by only +0.4 pp [-3.0, 4.0] at +308 token-loops at update 48 -> Core differentiable KV-reuse mechanism lacks demonstrated accuracy advantage over stop-gradient replay.",
+        "detail": "Differentiable Ragged KV replay fails to show a statistically significant accuracy gain over Detach at 48 updates (68.2% vs. 67.8%, +0.4 pp [-3.0, 4.0], +0.087 loops) and is never evaluated at update 128 or tau=0.40 (Table 2, Sec. 5.4).",
+        "source_spans": [
+          "Sec. 4.2",
+          "Sec. 5.4",
+          "Table 2",
+          "Sec. 7"
+        ]
+      },
+      {
+        "claim_id": "C6",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Single-threshold training (tau=0.05) beats four-threshold training by +6.0 pp [2.4, 9.6] at update 48 (eval tau=0.10) -> Multi-threshold rollout sampling is not shown to outperform single-threshold distillation at low threshold.",
+        "detail": "At update 48 (eval tau=0.10), Single-Threshold (tau=0.05) reaches 74.2% Pass@1 vs. 68.2% for Four-Threshold (+6.0 pp [2.4, 9.6]) at within-0.5% token-loop cost, while 4K cap also matches/edges out 8K cap at update 96 (Table 2, Sec. 5.4).",
+        "source_spans": [
+          "Sec. 5.4",
+          "Table 2"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Fixed-d baselines run BF16 vLLM 0.26 while dynamic policies run FP32 vLLM-RLT 0.2.0 and cost omits latency/memory -> Small accuracy/cost margins vs. Fixed-3 (+1.2 pp [-1.3, 3.6], -3.5% token-loops) and real deployment speedups remain unverified.",
+        "detail": "Static vs. dynamic comparisons confound precision/backend (BF16 vLLM 0.26 vs. FP32 vLLM-RLT 0.2.0), omit wall-clock latency and KV-copy memory overhead, and omit Original tau=0.60 and Ragged-Aware baselines from held-out benchmarks (Sec. 5.1, Sec. 5.2, Sec. 6).",
+        "source_spans": [
+          "Sec. 5.1",
+          "Sec. 5.2",
+          "Sec. 6",
+          "Table 1"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Main experiments cover only a single 1.4B Thinking model (with single training seed) while non-Thinking Ouro gains are inconsistent (+10.4 to -4.0 pp) and Table 1 has blank placeholder rows -> Cross-model and cross-regime generality is limited and one planned variant ('RAD-OPD (refresh)') is incomplete.",
+        "detail": "Table 1 contains two blank placeholder rows for 'RAD-OPD (refresh)', main results rely on a single 1.4B Thinking model and single training seed, and non-Thinking Ouro yields mixed gains (+10.4 pp HumanEval to -4.0 pp GPQA-Diamond) (Table 1, Sec. 5.2, Sec. 6).",
+        "source_spans": [
+          "Table 1",
+          "Sec. 5.2",
+          "Sec. 6"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Appendices A-J (Algorithm 1, paired CIs, LoopOPD details, non-Thinking Table 14, entropy stopping, threshold sweeps) are omitted from the staged manuscript text -> Secondary details and optimizer hyperparameters cannot be directly verified.",
+        "detail": "Appendices A-J and Tables 4-15 referenced in the main body are not included in the provided text, leaving optimizer hyperparameters, full per-task CIs, and non-Thinking breakdowns unobservable.",
+        "source_spans": [
+          "Sec. 4.2",
+          "Sec. 5.1",
+          "Sec. 5.2",
+          "Sec. 5.4"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": false
+  }
+}

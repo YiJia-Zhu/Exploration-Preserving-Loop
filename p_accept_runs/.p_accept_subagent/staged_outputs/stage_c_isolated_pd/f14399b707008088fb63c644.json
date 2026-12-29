@@ -1,0 +1,80 @@
+{
+  "resolutions": [
+    {
+      "charge_id": "Q1",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 2.2: 'max_D E_{(s,a)~rho_E}[log D(s, a)] + E_{(s,a)~rho_pi}[log(1 - D(s, a))]'; Sec. 3.2 Eq. (5): 'min_theta L_FM = E_{(s,a)~rho_E}[log(1 - D_{FM,theta}(s, a))] + E_{(s,a)~rho_pi}[log(D_{FM,theta}(s, a))]'; Sec. 3.2 Eq. (6): 'r_theta(s, a) = log(D_{FM,theta}(s, a)) - log(1 - D_{FM,theta}(s, a))'",
+      "affected_claims": [
+        "C1"
+      ],
+      "resolution_note": "Eq. (5) directly contradicts Sec. 2.2, Eq. (6), and Eq. (10): minimizing positive log terms is strictly concave and unbounded below (-inf) rather than standard BCE minimization (-E_E[log D] - E_pi[log(1-D)]). Because Sec. 2.2 states the standard AIL objective and the implemented empirical method converges across six benchmarks, this is a localized notation/sign error in Eq. (5) rather than a fatal failure of the empirical results."
+    },
+    {
+      "charge_id": "Q2",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 3.3 Eq. (10): 'D_{FM,theta}(s,a) = exp(-Dist_theta(s,a|c=1)/tau) / (exp(-Dist_theta(s,a|c=1)/tau) + exp(-Dist_theta(s,a|c=0)/tau))'; Sec. 3.3 prose: 'Without scaling, this would push the Softmax into hard {0, 1} regimes and destabilize the AIRL log-ratio reward (Eq. 6). We adopt a single fixed tau = 0.1 for all environments'",
+      "affected_claims": [
+        "C1"
+      ],
+      "resolution_note": "Dividing logits by tau = 0.1 multiplies distance gaps by 10x and intensifies Softmax saturation rather than preventing it, directly contradicting the Sec. 3.3 justification; moreover, substituting Eq. (10) into Eq. (6) cancels the Softmax identically to (Dist(c=0) - Dist(c=1)) / tau. This is a localized mathematical/prose error in the heuristic motivation, while the resulting conditional FM distance-difference reward and empirical benchmark gains remain non-trivial and intact."
+    },
+    {
+      "charge_id": "Q3",
+      "verification_status": "unobservable",
+      "impact": "none",
+      "evidence_span": "Sec. 3.3 Eq. (7)-(9) & prose ('(the reason for such design will be explained in Appendix A)'); Sec. 3.4 Eq. (11) ('a_G ~ G_theta(. | s, c=1)'); Truncated/Omitted at '[... technical appendix omitted for Stage C budget ...]'",
+      "affected_claims": [
+        "C1"
+      ],
+      "resolution_note": "While Sec. 3 does not specify how conditional actions a_G are sampled from the joint vector field v_theta((s_t, a_t), t | c) or how CFM loss (Eq. 7) is combined with Eq. (5), the manuscript defers joint-(s,a) design, formalization, and implementation details to Appendices A, D, and E. Because the entire technical appendix is omitted due to Stage C truncation, whether the full paper specifies these procedures is unobservable."
+    },
+    {
+      "charge_id": "Q4",
+      "verification_status": "unsupported",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 4.4: 'we conduct the experiments of these three baselines (FPO, FM-A2C and FM-PPO) with access to true reward... For fair comparison, we conducted additional experiments with the unified learned reward in Appendix F.4.'; Sec. 5 citing DPPO (Ren et al., 2024) and ReinFlow (Zhang et al., 2025b)",
+      "affected_claims": [
+        "C5"
+      ],
+      "resolution_note": "Fig. 4a visibly compares demonstration-supervised FA-OPD against scratch true-reward RL baselines (FM-A2C, FM-PPO, FPO) and genuinely omits demonstration-pretrained online-RL fine-tuning baselines cited in Sec. 5 (DPPO, ReinFlow). The authors' unified learned-reward control in Appendix F.4 is unobservable due to Stage C truncation, while the Fig. 4b wall-clock inference speedup of single-pass MLP deployment over iterative FM actors remains intact."
+    },
+    {
+      "charge_id": "Q5",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 4.3: 'evaluating the robustness of FA-OPD, FP, and DP to sub-optimal expert data in the Walker2d environment... FA-OPD significantly surpasses both DP and FP (IDs: 2-5), and even achieves beyond-expert performance in some cases (IDs: 2-3)'; Table 1 ID 3: 'Expert Return 2662.14', FA-OPD '2618.49 (±356.9)'",
+      "affected_claims": [
+        "C4"
+      ],
+      "resolution_note": "Sec. 4.3's claim of beyond-expert performance for IDs 2-3 directly contradicts Table 1 at ID 3, where FA-OPD's mean return (2618.49) is below the Expert Return (2662.14), and Table 1 genuinely omits all online IRL baselines (DRAIL, GAIL, VAIL, WAIL, AIRL) evaluated in RQ1-RQ2. This is a localized caveat because ID 2 does exceed expert return (2093.14 vs 1965.58) and FA-OPD still outperforms offline DP and FP across IDs 2-5."
+    },
+    {
+      "charge_id": "Q6",
+      "verification_status": "unsupported",
+      "impact": "localized_caveat",
+      "evidence_span": "Abstract: 'much stronger robustness under noisy or limited demonstrations'; Sec. 1: 'much more robust to noisy or limited supervision'; Sec. 5: 'DiffAIL... and DRAIL... are computationally inefficient... FA-OPD overcomes these issues by using an optimal-transport Flow Matching discriminator that is significantly more efficient'; Sec. 4.4 Fig. 4b (timing only for FM-PPO, FPO, FM-A2C, FM-IRL)",
+      "affected_claims": [
+        "C1"
+      ],
+      "resolution_note": "Neither Sec. 4 nor any referenced Appendix F.1-F.4 subsection includes a demonstration-quantity sweep (testing only initial/goal noise in RQ2 and degraded expert return in RQ3), and Fig. 4b benchmarks timing solely against online FM-actor RL rather than DRAIL, DiffAIL, or MLP-AIL. These are localized overclaims that do not invalidate the main six-benchmark learning curves or state-noise generalization results."
+    },
+    {
+      "charge_id": "Q7",
+      "verification_status": "unobservable",
+      "impact": "none",
+      "evidence_span": "Sec. 3.4: 'our ablations (Appendix F.2) show that neither beta = 0 (reward only) nor overly large beta (action-dominated training) matches the dual setting; the best beta is in the middle.'; Truncated/Omitted at '[... technical appendix omitted for Stage C budget ...]'",
+      "affected_claims": [
+        "C2"
+      ],
+      "resolution_note": "All quantitative ablations isolating beta = 0, large beta, and a frozen pre-trained FM teacher are explicitly placed in Appendix F.2, which is omitted in this truncated Stage C excerpt. Accordingly, verification of C2 is unobservable rather than unsupported."
+    }
+  ],
+  "routing_override": {
+    "override": false,
+    "new_contribution_type": null,
+    "new_evidence_paradigm": null,
+    "evidence_reason": "None"
+  }
+}

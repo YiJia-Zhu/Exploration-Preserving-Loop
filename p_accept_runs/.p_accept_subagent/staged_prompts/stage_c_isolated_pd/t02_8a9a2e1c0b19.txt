@@ -1,0 +1,1240 @@
+=== SYSTEM INSTRUCTIONS ===
+You are an independent **Blind Evidence Prosecutor** auditing ONE anonymized manuscript (with its factual skeleton). Your job is to identify **verifiable contradictions, trivial heuristic equivalence, artificial non-impact micro-puzzles, broken math/leakage, or scope overreach** without inventing spurious nitpicks.
+
+STRICT RULES:
+- Cite ONLY verbatim formulas, table/figure metrics, assumptions, or missing primary controls directly observable in the provided manuscript excerpt (`manuscript_span`).
+- Distinguish two failure modes cleanly:
+  1. **Substantive Core Defect or Integrity Breach (`broken_proof_or_leakage`, `unablated_confounder`, `hype_overreach`)**: refuted central proof with no surviving empirical contribution, test-set leakage, core executed mechanism collapsing to a trivial baseline across the main realistic regime, headline confounder, evading cited same-constraint rivals via mismatched foils or relaxed win constraints, or disproportionate overhead yielding mild gains masked by optimistic-only cost reporting.
+  2. **Trivial Value / Closed Micro-Puzzle (`trivial_vs_naive_baseline`, `artificial_non_impact`)**: complex solver achieving tiny net improvement over a simple 1-line heuristic (`naive_one_line`), static post-hoc bookkeeping over frozen archives without capability/decision consequence, bespoke closed rules dissolving under slight relaxation, or core gains relying on artificially forbidding standard operations that reverse against a simple baseline once unrestricted (absent external hard constraints).
+- **Anti-Nitpick Discipline**: Do NOT manufacture `thesis_fatal`-style indictments out of prose/convexity slips in motivation sections, dropped scalar constants in heuristic approximations when the implemented algorithm runs cleanly, caption-vs-text ambiguities, isolated extreme-scale corner cases, `pure_theory` proofs or tightly coupled mechanisms (`Anti-Decomposition Bias`), externally mandated operational constraints, exempt diagnostic controls (no SOTA claim), novel-setting baselines with stated limits, non-real-time/one-off/high-assurance or early capability-unlocking proof-of-concept cost profiles, missing secondary ablations, single-seed `heavy_compute` checks, or truncated middle/appendix sections (`unobservable_omission` must note truncation cleanly). If no genuine substantive defect exists, emit `{"charges": []}`.
+- Emit ZERO numeric paper scores, grades, or accept/reject verdicts.
+
+Return ONLY a single valid JSON object:
+{
+ "charges": [
+  {
+   "charge_id": "Q1",
+   "claim_id": "C1",
+   "charge_type": "<'trivial_vs_naive_baseline' | 'artificial_non_impact' | 'unablated_confounder' | 'broken_proof_or_leakage' | 'hype_overreach' | 'unobservable_omission'>",
+   "manuscript_span": "Exact section/table/eq coordinate",
+   "challenge": "1-2 crisp sentences explaining the concrete defect or triviality."
+  }
+ ]
+}
+
+
+=== USER PROMPT ===
+FACTUAL SKELETON DIGEST:
+Soft Routing: SoftRoute=strict_novelty_ruler, Paradigm=hybrid, Compute=light_or_medium_compute (overridable_with_evidence=true)
+[Conditional Value Facts (V | H=1)]
+- **Prior Baseline Consensus:** Prior inference for pretrained recurrent-depth transformers (Huginn-0125, Geiping et al., 2025) executed layer recurrence sequentially one token at a time (default 32 steps), with existing acceleration limited to token-level adaptive early exit (~1.85x-1.93x speedup) or self-speculative drafting (~1.92x-2.10x speedup), while diffusion forcing (Chen et al., 2024a) and block diffusion (Arriola et al., 2025) were applied to models trained with diffusion objectives rather than causal truncated-unrolling models.
+- **Claimed Knowledge/Pareto Shift:** Demonstrates that causally pretrained recurrent-depth transformers with input injection and fungible KV states can be decoded zero-shot as continuous latent diffusion models via diagonal diffusion-forcing wavefronts, achieving 4.36x-4.81x speedup over 32-step static AR (and 2.22x-2.49x over adaptive-compute and self-speculative AR) at batch size 1 with roughly +0.40 pp to -2.44 pp task accuracy changes, paired with an informal theoretical argument that diffusion forcing strictly increases decoding width at equal depth under fixed hardware runtime.
+- **Human Multi-Angle Novelty Lenses (Assuming H=1):**
+  - Problem Necessity & Consequence: Addresses a genuine exogenous inference bottleneck of recurrent-depth LLMs: sequential multi-step layer recurrence (32 iterations/token in Huginn-0125) makes small-batch autoregressive decoding severely memory-bandwidth-bound (~6-36 t/s). Pre-paper consensus mitigated this only via token-wise early exiting or self-speculative drafting (~2x speedup).
+  - Paradigm, Coupling & Amortization vs Concept: Couples diagonal diffusion-forcing wavefront parallelism with KV-cache sharing, adaptive latent-distance freezing, conditioning momentum, and noise injection into a training-free inference loop where removing KV sharing explodes memory O(r) and removing adaptive freezing/inner recurrence risks cascading drift (Fig. 4). However, the accompanying Sec. 4 theory is informal (formal proofs absent from visible text) and abstracts away prelude/coda FLOP overhead and wavefront convergence stalls noted in Sec. 3.5/Rem. 3.2.
+  - Pre-Paper Surprise & Cross-Subfield Synthesis: Cross-subfield synthesis connecting sequence diffusion inference (diffusion forcing, Chen et al., 2024a; block diffusion, Arriola et al., 2025) to causally pretrained recurrent-depth transformers (Geiping et al., 2025). Contrary to pre-paper intuition that models trained solely with causal truncated unrolling require finalized prefixes and clean latent trajectories, Huginn-0125 supports zero-shot parallel diagonal refinement and exhibits Pareto gains from injecting intermediate Gaussian state noise at low inner recurrence r'.
+  - Frontier Stress-Test vs Sandbox: Evaluated only in a sanitized batch-size-1, unoptimized Hugging Face transformers environment on a single A100-40GB GPU across 3 checkpoints of one 3.5B model family. Added burden falls on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive stall iterations) and GPU parallel headroom, so gains rely on staying strictly memory-bandwidth-bound (batch_size * W <= L*) and remain untested under batched serving or compiled engines (deferred to omitted App. A.2).
+- **Scoped Claims (Assuming H=1):**
+  - `C1` [Pretrained 3.5B Huginn-0125 evaluated in Hugging Face transformers with dynamic KV caching, batch size 1, single sandboxed A100-40GB GPU, across GSM8K, MATH500, HumanEval, and MBPP.]: Applying the adaptive diffusion forcing sampler (default r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) with KV-cache sharing to pretrained 3.5B Huginn-0125 accelerates batch-1 decoding by 4.36x-4.81x over Static AR (r=32) and by 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR across GSM8K, MATH500, HumanEval, and MBPP, with accuracy deltas of +0.31 pp, +0.40 pp, -2.44 pp, and -0.60 pp relative to Static AR (r=32) (and 4.99x-6.03x speedup at r'=2, beta_t=0.5 with -1.06 pp to -3.80 pp vs. Static AR r=32, 0.00 pp on MATH500).
+  - `C2` [KV-cache sharing parity empirically plotted on Huginn-0125 for GSM8K across recurrence depths r=0..32; applicability to other recurrent-depth architectures (Csordas et al., Schone et al., Mohtashami et al., Wang et al.) stated as architectural criteria.]: Recurrent-depth architectures featuring input injection and decodable intermediate states (robust recurrence) support diffusion forcing sampling without retraining, and Huginn-0125 natively supports KV-cache sharing across recurrence depths (storing only the latest recurrence KV per token, reducing KV memory by factor r) while matching non-shared baseline GSM8K accuracy across r=0 to 32.
+  - `C3` [Three 3.5B Huginn-0125 checkpoints on GSM8K, Minerva Math, HumanEval, and MBPP (Table 2); hyperparameter sweeps (r', epsilon, eta, beta_t, W_max, h) measured on GSM8K with Huginn-0125 (Figs. 5-8).]: Default diffusion forcing hyperparameters (r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) transfer without re-tuning to two additional 3.5B Huginn-0125 variants (SWA checkpoint and MetaMath-finetuned checkpoint), delivering 3.95x-5.10x speedups over Static AR (r=32) across GSM8K, Minerva Math, HumanEval, and MBPP; on GSM8K, injecting linearly scheduled state noise (beta_t > 0) improves the accuracy-throughput Pareto frontier at small inner recurrences (r' <= 6), small conditioning EMA (eta=0.1) yields a slight accuracy gain, optimal wavefront size is 64-128 on A100-40GB, and headway h > 1 gives negligible speedup at lower accuracy.
+  - `C4` [Transformer-based autoregressive LLMs without CoT length scaling; presented as informal Definitions/Theorems 4.1, 4.2, and 4.4 with remarks 4.3 and 4.5.]: Under matched parameter count and scaling factor s (excluding CoT length scaling), (i) during prefilling, depth scaling via recurrence is more expressive than token-repetition width scaling, achieves asymptotic cost E_Depth <= E_Width-KVShare < E_Width-NoShare, and matches width-scaling parallelism once prompt length L >= L*; and (ii) during decoding with r > 1, KV-cache sharing, and wavefront W <= L*, diffusion forcing attains equal depth d_DF(T) = d_AR(T) and strictly greater width w_DF(T) > w_AR(T) than autoregressive decoding within the same hardware runtime budget T.
+  - `C5` [Informal inductive convergence argument for causal recurrent-depth models; authors note that practical large-scale models are not easily proven contractive.]: With causal attention and adaptive latent-distance freezing (delta_i = ||z_i - z_{prev,i}||_2 / ||z_i||_2 < epsilon), the adaptive diffusion forcing sampler converges inductively from left to right to the same sequence as autoregressive sampling if the recurrent operator R is a contraction mapping.
+- **Internal Counterfactual Deltas vs B* (Quality / Speedup / Cost / VOI):**
+  - `C1` vs `strong_prior` (Static autoregressive decoding at default recurrence depth (Static AR, r=32) for Huginn-0125. | Regime=Direct same-constraint rival: identical 3.5B Huginn-0125 checkpoint, batch size 1, Hugging Face transformers with dynamic KV cache, sandboxed A100-40GB GPU, 4 benchmarks (GSM8K, MATH500, HumanEval, MBPP).): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 41.77% (36.1 t/s); MATH500: 17.60% (6.4 t/s); HumanEval: 22.56% (13.5 t/s); MBPP: 31.60% (15.3 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s). Diff. Sampler (r'=2, beta_t=0.5): GSM8K 40.71% (182.2 t/s); MATH500 17.60% (35.9 t/s); HumanEval 20.12% (67.4 t/s); MBPP 27.80% (92.3 t/s) (For r'=4, beta_t=0: GSM8K +0.31 pp (4.36x faster), MATH500 +0.40 pp (4.73x faster), HumanEval -2.44 pp (4.81x faster), MBPP -0.60 pp (4.59x faster). For r'=2, beta_t=0.5: GSM8K -1.06 pp (5.05x), MATH500 0.00 pp (5.61x), HumanEval -2.44 pp (4.99x), MBPP -3.80 pp (6.03x).) [quality_delta=+0.31 pp GSM8K, +0.40 pp MATH500, -2.44 pp HumanEval, -0.60 pp MBPP (r'=4, beta_t=0), latency_log_ratio=4.36x-4.81x faster median t/s (4.99x-6.03x at r'=2, beta_t=0.5), compute_delta=Higher FLOPs: non-attention FLOP ratio ~(r + r/r')/(r + 1) = 40/33 (~1.21x) for non-adaptive r'=4, plus adaptive stall overhead (Rem. 3.2); exact FLOPs not measured, memory_delta=KV cache shrunk ~r-fold via KV sharing (Fig. 3) to fixed-depth size; active wavefront adds up to W_max=128 latent states, robustness_delta=Across SWA and MetaMath-finetuned variants (Table 2, using Minerva Math instead of MATH500): 3.95x-5.10x faster with accuracy deltas from -2.00 pp to +0.08 pp] (Table 1, Table 2, Rem. 3.2, Fig. 3)
+  - `C1` vs `same_budget` (Static AR with reduced recurrence depth (r=8), operating in a comparable throughput range. | Regime=Direct same-constraint baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 31.61% (137.5 t/s); MATH500: 14.80% (23.1 t/s); HumanEval: 21.34% (61.7 t/s); MBPP: 27.40% (57.2 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K +10.47 pp (1.14x faster), MATH500 +3.20 pp (1.31x faster), HumanEval -1.22 pp (1.05x faster), MBPP +3.60 pp (1.23x faster).) [quality_delta=+10.47 pp GSM8K, +3.20 pp MATH500, -1.22 pp HumanEval, +3.60 pp MBPP, latency_log_ratio=1.05x-1.31x faster median t/s, compute_delta=Higher total recurrence FLOPs than Static AR r=8, amortized via parallel wavefront, memory_delta=Active wavefront up to W_max=128] (Table 1)
+  - `C4` vs `analytical_bound` (Token-repetition width scaling (Width-KVShare, Width-NoShare) for prefill and standard AR decoding for decode. | Regime=Theoretical comparison at equal parameter count and scaling factor s (prefill), and equal runtime budget T with W <= L* and KV-cache sharing (decode); excludes CoT length scaling and batched serving.): Asymptotic prefill cost E, decoding depth d(T), and decoding width w(T): Prefill: E_Width-KVShare < E_Width-NoShare; Decode: d_AR(T), w_AR(T) -> Prefill: E_Depth <= E_Width-KVShare < E_Width-NoShare (higher expressiveness); Decode: d_DF(T) = d_AR(T), w_DF(T) > w_AR(T) (Informally claims lower/equal prefill cost with greater expressiveness when L >= L*, and strictly greater decode width at equal depth when W <= L* (formal proofs omitted from visible body).) [quality_delta=Claimed strictly higher theoretical expressiveness, latency_log_ratio=Equal runtime budget T assumed, compute_delta=Prefill E_Depth <= E_Width-KVShare < E_Width-NoShare, memory_delta=Assumes KV-cache sharing] (Sec. 4.1-4.3, Thm. 4.2, Thm. 4.4)
+  - `C1` vs `naive_one_line` (Static AR truncated to r=4 recurrence steps (matching the sampler's inner recurrence r'=4). | Regime=Direct same-constraint naive baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 1.59% (312.9 t/s); MATH500: 3.20% (18.6 t/s); HumanEval: 0.61% (244.1 t/s); MBPP: 1.40% (49.6 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K +40.49 pp (0.50x speed), MATH500 +14.80 pp (1.63x faster), HumanEval +19.51 pp (0.27x speed), MBPP +29.60 pp (1.42x faster).) [quality_delta=+40.49 pp GSM8K, +14.80 pp MATH500, +19.51 pp HumanEval, +29.60 pp MBPP, latency_log_ratio=0.27x-0.50x on GSM8K/HumanEval; 1.42x-1.63x faster on MBPP/MATH500, compute_delta=Substantially higher FLOPs than Static AR r=4, memory_delta=Active wavefront up to W_max=128] (Table 1)
+  - `C1` vs `strong_prior` (Adaptive Compute AR (token-by-token latent-distance early exit from Geiping et al., 2025, with tuned threshold epsilon). | Regime=Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU, tuned exit threshold epsilon comparable to diffusion sampler.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 42.23% (66.9 t/s); MATH500: 18.20% (12.2 t/s); HumanEval: 21.95% (26.1 t/s); MBPP: 30.20% (29.5 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K -0.15 pp (2.35x faster), MATH500 -0.20 pp (2.48x faster), HumanEval -1.83 pp (2.49x faster), MBPP +0.80 pp (2.38x faster).) [quality_delta=-0.15 pp GSM8K, -0.20 pp MATH500, -1.83 pp HumanEval, +0.80 pp MBPP, latency_log_ratio=2.35x-2.49x faster median t/s, compute_delta=Higher per-token prelude/coda FLOPs and potential wavefront stall steps vs. token-wise early exit; exact FLOPs unreported, memory_delta=Adds active wavefront states up to W_max=128, robustness_delta=Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)] (Sec. 5, Table 1)
+  - `C1` vs `strong_prior` (Self-Speculative Decoding AR using Huginn-0125 as its own draft model (drafting 4 tokens ahead with 4 draft recurrence steps each, tuned on GSM8K). | Regime=Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU (draft configuration tuned on GSM8K).): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 42.76% (69.5 t/s); MATH500: 17.80% (13.4 t/s); HumanEval: 20.12% (27.5 t/s); MBPP: 30.60% (31.6 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K -0.68 pp (2.26x faster), MATH500 +0.20 pp (2.26x faster), HumanEval 0.00 pp (2.36x faster), MBPP +0.40 pp (2.22x faster).) [quality_delta=-0.68 pp GSM8K, +0.20 pp MATH500, 0.00 pp HumanEval, +0.40 pp MBPP, latency_log_ratio=2.22x-2.36x faster median t/s, compute_delta=Both trade extra parallel FLOPs for lower latency; exact FLOP comparison unreported, memory_delta=Active wavefront up to W_max=128 vs. 4 draft tokens, robustness_delta=Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)] (Sec. 5, Table 1)
+- **Empirical/Theoretical Evaluation Scope:** Batch-size-1 decoding of 3.5B Huginn-0125 variants in unoptimized HF transformers on A100-40GB yields 4.36x-4.81x (r'=4, beta_t=0) and 4.99x-6.03x (r'=2, beta_t=0.5) speedup over Static AR (r=32), and 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR.; Stated as informal Theorem 4.4 under W <= L*, KV-cache sharing, and equal asymptotic I/O latency for W tokens vs. 1 token, claiming d_DF(T) = d_AR(T) and w_DF(T) > w_AR(T).; Zero-shot weight-free application verified on three checkpoints of a single 3.5B model family (Huginn-0125, SWA, and MetaMath-finetuned).; In Table 1 (batch size 1, Huginn-0125), Diff. Sampler (r'=4, beta_t=0) is 2.22x-2.36x faster than Self-Speculative Decoding AR across all 4 tasks with +0.20 pp (MATH500), 0.00 pp (HumanEval), +0.40 pp (MBPP), and -0.68 pp (GSM8K); smooth GSM8K trade-off curves appear in Figs. 5 and 7.
+- **Natural-Regime Relaxation Behavior (P2b):** As batch size B increases past B * W > L* (shifting from memory-bound to compute-bound), diffusion forcing loses parallelization speedup while still incurring higher non-attention FLOPs (~(r + r/r')/(r + 1) from repeated prelude/coda passes in Rem. 3.2) plus adaptive stall overhead, causing throughput to converge toward or drop below Adaptive Compute AR and Static AR (r=32), which execute fewer FLOPs per token (batch > 1 is not measured in the visible text, deferred to App. A.2). If input injection or KV-cache sharing is absent (e.g., Coconut-style feedback loops), diffusion forcing cannot be applied zero-shot or incurs O(r) KV memory blowup, whereas standard AR decoding still functions.
+- **Boundary / Rate Insight (P2a=exogenous_reality):** Reflects a genuine GPU roofline phase transition at the memory-to-compute saturation threshold L* (manifested empirically as throughput saturating at wavefront W=64-128 on A100-40GB in Fig. 8 left), delimiting latency-critical low-batch inference as the true operating regime.
+- **V-Channel Rule:** Weigh field consequence, conceptual/coupling depth, and net leverage over B*; simplicity removes unfair penalties only.
+[Claim Verification Facts (H)]
+- **Manuscript Visibility:** body_truncated=False, appendix_available=False, appendix_included=False
+- **Formal Proof & Logic:** Section 4 states Definition 4.1, Theorem 4.2, and Theorem 4.4 exclusively as informal statements with all formal proofs absent from the visible main body (presumably deferred to an unincluded appendix). Theorem 4.4's claim that d_DF(T) = d_AR(T) under equal runtime budget T relies on neglecting the extra prelude/coda passes executed every r' inner steps (~(r + r/r')/(r + 1) non-attention FLOP overhead noted in Rem. 3.2) and adaptive convergence stalls (Fig. 4). Remark 3.1's fixed-point convergence argument assumes R is a contraction mapping, which the authors candidly note is not established for large-scale recurrent transformers. Simplified Algorithm 1 omits pruning frozen tokens from latent state z and contains a shape slip on line 6 (InitState(1, alpha) added to full wavefront z), deferring the full procedure to omitted Appendix Algorithm 2.
+- **Baseline & Budget Fairness:** Table 1 includes strong, direct same-constraint baselines on identical hardware and backend (batch size 1, HF transformers dynamic KV cache, A100-40GB): Static AR (r=4, 8, 32, 64), tuned Adaptive Compute AR, and tuned Self-Speculative Decoding AR (4 draft tokens x 4 draft steps). Fairness/reporting caveats: (1) Table 1's bottom summary row and abstract emphasize 4.36x-4.81x speedups vs. Static AR (r=32) rather than 2.22x-2.49x vs. Adaptive/Speculative AR; (2) Table 2 omits Adaptive Compute AR and Self-Speculative AR altogether and switches MATH500 to Minerva Math without explanation; (3) the text does not clarify whether KV-cache sharing is also enabled for AR baselines in Table 1; (4) on HumanEval in Table 1, Static AR (r=8) slightly outperforms Diff. Sampler (r'=4, beta_t=0) on accuracy (21.34% vs. 20.12%) at comparable throughput (61.7 vs. 64.9 t/s), which is not discussed.
+- **Leakage / Circularity:** No test-set or label leakage observed; the sampler requires no training. Minor tuning overlap: sampler defaults (r', epsilon, eta, W_max) and self-speculative drafting parameters were selected via GSM8K sweeps (Figs. 5-8) while GSM8K is included in Tables 1-2, though the chosen hyperparameters transfer unchanged to MATH500, Minerva Math, HumanEval, MBPP, and two additional checkpoints.
+- **Compute & Artifacts:** Added burden lands on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive wavefront stall iterations) and GPU parallel utilization headroom, while KV-cache memory drops ~r-fold via KV sharing (offset slightly by up to W_max=128 active latent states). Gain-per-cost is strong for latency-sensitive single-sequence (batch_size=1) serving, but cost reporting is optimistic-only because compute-bound batched serving (batch_size > 1, deferred to omitted App. A.2) and optimized serving engines (e.g., vLLM, torch.compile, CUDA graphs) are not evaluated. Code availability: 'reconstructible_without_url' (no repo URL in anonymized draft; core rules appear in Sec. 3 and Eqs. 1-3, but missing specs include full Algorithm 2, Sample(p) decoding strategy/temperature, prompt/few-shot templates, run counts/CI definitions for Tables 1-2 and Fig. 7 error bars, and MetaMath finetuning hyperparameters).
+- **Assumption Relaxation Check (P2b):** As batch size B increases past B * W > L* (shifting from memory-bound to compute-bound), diffusion forcing loses parallelization speedup while still incurring higher non-attention FLOPs (~(r + r/r')/(r + 1) from repeated prelude/coda passes in Rem. 3.2) plus adaptive stall overhead, causing throughput to converge toward or drop below Adaptive Compute AR and Static AR (r=32), which execute fewer FLOPs per token (batch > 1 is not measured in the visible text, deferred to App. A.2). If input injection or KV-cache sharing is absent (e.g., Coconut-style feedback loops), diffusion forcing cannot be applied zero-shot or incurs O(r) KV memory blowup, whereas standard AR decoding still functions.
+- **Causal Replacement Ablations (P3):**
+  - [SCOPE_LIMITED] `C1` Adaptive latent-distance exit criterion (Eq. 3, threshold epsilon) vs. simplified fixed-step exit (Alg. 1) vs `Sweep of epsilon in [0.03, 0.80] (Fig. 5 right); fixed-step exit (Alg. 1) not quantitatively benchmarked against adaptive exit (Alg. 2)` (eq_budget=unknown): On GSM8K (Fig. 5 right), accuracy stays ~42% for epsilon in [0.03, 0.10] as throughput rises from ~157 to ~190 t/s, then drops to ~38% at 0.25 and ~31% at 0.80; direct quantitative comparison against non-adaptive fixed exit is omitted.
+  - [SCOPE_LIMITED] `C3` Linearly scheduled intermediate state noise injection (beta_t in Eq. 2) vs `No noise (beta_t=0); prose also mentions sqrt-scaled and constant beta_t schedules without visible data` (eq_budget=yes): At r'=4 on GSM8K (Fig. 6 right), noise gives no accuracy or speed gain; across the (r', beta_t) Pareto frontier on GSM8K (Fig. 7), moderate noise (beta_t=0.2-0.5) dominates beta_t=0 at small r' (e.g., (2, 0.2) ~41.2% vs (2, 0) ~40.5% at ~180-185 t/s; (6, 0.2) ~42.4% at ~125 t/s). Schedule comparisons (linear vs. sqrt/constant) have no visible measurements.
+  - [UNOBSERVABLE] `C1` Batched inference (batch_size > 1) and optimized serving backends vs `Autoregressive baselines at batch_size > 1` (eq_budget=unknown): Not evaluated in visible text; batch size > 1 discussion is deferred to Appendix Section A.2 (not included).
+  - [SUPPORTED] `C2` KV-cache sharing across recurrence depths (cache size 1 per token) vs `Per-recurrence KV cache (cache size proportional to r)` (eq_budget=no): Visually matches baseline GSM8K accuracy across r=0..32 (both curves reach ~44-45% by r=32 in Fig. 3) while reducing KV-cache memory by factor r; exact tabular deltas and non-GSM8K tasks not reported.
+  - [SUPPORTED] `C3` Inner recurrence steps r' per outer diffusion forcing step vs `Sweep of r' from 1 to 32 (with r'=32 matching full sequential inner steps)` (eq_budget=no): On GSM8K (beta_t=0, Fig. 5 left), accuracy rises from ~31% at r'=1 (~185 t/s) to ~40.5% at r'=2 (~180 t/s), ~42.1% at r'=4 (~157 t/s), and ~42.7% at r'=32 (~36 t/s); across Table 1, lowering r'=4 (beta_t=0) to r'=2 (beta_t=0.5) increases speed by 1.04x-1.31x while changing accuracy by -1.37 pp GSM8K, -0.40 pp MATH500, 0.00 pp HumanEval, and -3.20 pp MBPP.
+  - [SUPPORTED] `C3` Conditioning embedding momentum / EMA (eta in Eq. 1) vs `Zero momentum (eta=0.0) and larger momentum (eta in [0.2, 0.5]) at beta_t=0` (eq_budget=yes): On GSM8K (Fig. 6 left), eta=0.1 yields a small visual accuracy increase (~42.1% vs ~41.5% at eta=0.0) at ~157 t/s, whereas eta=0.5 degrades accuracy to ~36% and throughput to ~140 t/s.
+  - [SUPPORTED] `C3` Maximum wavefront size W_max and multi-token headway h vs `Sweeps of W_max in [4, 1024] and headway h in [1, 128] on GSM8K` (eq_budget=no): Increasing W_max from 4 to 64-128 raises throughput from ~40 t/s to ~160 t/s at stable ~42% accuracy before slight decline at 256-1024 (Fig. 8 left); increasing headway h > 1 yields minimal throughput change (~155-165 t/s) while degrading accuracy from ~42% to ~38.5-40% (Fig. 8 right).
+- **Tracked Evidence Gaps (6-State + Impact; unobservable != contradicted):**
+  - [UNSUPPORTED | localized_caveat | `C1`] No quantitative ablation compares adaptive exit (Alg. 2) against fixed exit (Alg. 1) or linear vs. sqrt/constant noise schedules, and minor reporting slips occur (Table 2 'Time' headers and 'within 0.5-1%' caption vs. -2.44 pp/-2.00 pp drops, Fig. 5 omitting a second beta_t curve, missing decoding/temperature specs). (Causal path: Missing fixed-exit vs. adaptive-exit ablation and noise-schedule data + minor caption/table discrepancies -> Incomplete causal isolation of individual sampler components)
+  - [SCOPE_LIMITED | localized_caveat | `C1`] All runtime experiments use batch size 1 in unoptimized Hugging Face transformers on A100-40GB, leaving performance under batched serving (deferred to omitted Sec. A.2) and kernel-optimized inference engines unverified. (Causal path: Batch-size-1 unoptimized HF transformers evaluation -> Unverified throughput when batch_size * W > L* or under compiled serving -> Practical generality of ~5x speedup claim)
+  - [SCOPE_LIMITED | localized_caveat | `C4`] Informal Theorem 4.4 ignores the extra per-outer-step prelude/coda cost acknowledged in Remark 3.2 and adaptive wavefront stalls seen in Fig. 4, while empirical accuracy on HumanEval (-2.44 pp) and MBPP (-0.60 pp) slightly trails Static AR (r=32). (Causal path: Idealized I/O model neglecting prelude/coda passes and adaptive stalls -> d_DF(T) = d_AR(T) assumption -> Strict expressiveness dominance at equal time budget)
+  - [SCOPE_LIMITED | localized_caveat | `C2`] Empirical results cover only three checkpoints of Huginn-0125 (3.5B), and KV-cache sharing parity is verified only on GSM8K, leaving other recurrent-depth architectures and larger scales untested. (Causal path: Single 3.5B model family tested -> Unverified transfer to other recurrent architectures/scales and non-GSM8K KV-sharing parity -> Broad architectural generality claim)
+  - [SCOPE_LIMITED | localized_caveat | `C1`] Table 2 omits Adaptive Compute AR and Self-Speculative Decoding AR and substitutes Minerva Math for MATH500, while on Table 1 HumanEval Static AR (r=8) edges out Diff. Sampler (r'=4, beta_t=0) in accuracy (21.34% vs. 20.12%) at similar speed (61.7 vs. 64.9 t/s). (Causal path: Omitted strong AR accelerators in Table 2 and HumanEval Static AR (r=8) parity -> Narrower multi-checkpoint baseline verification)
+  - [UNOBSERVABLE | none | `C4`] Formal proofs of informal Theorems 4.2 and 4.4, full adaptive Algorithm 2, Appendix Fig. 12, and the batch-size discussion in Sec. A.2 are absent because the appendix is not included. (Causal path: Omitted appendix -> Formal proofs of Thm. 4.2/4.4, full Algorithm 2, Fig. 12, and Sec. A.2 unseen -> Theoretical and implementation completeness unverified)
+- **Scope / Framing Misalignments:**
+  - [scope_limited] Leading to up to a 5x speedup (and in Sec. 5.1/Table 2: around 5x speedups with minor quality trade-offs of around 1% / within 0.5-1%). -> Accuracy drops exceed 1% on coding benchmarks (-2.44 pp on Huginn-0125 HumanEval, -2.00 pp on SWA MBPP, -1.83 pp on Math-Finetuned HumanEval, and -3.80 pp on MBPP at r'=2, beta_t=0.5), and the ~5x figure holds only against unaccelerated Static AR (r=32) at batch size 1 rather than stronger AR accelerators (~2.2x-2.5x) or batched serving.
+  - [scope_limited] Theoretically, generation with our sampler is strictly more expressive than the baseline autoregressive generation using the same time budget on modern hardware. -> No formal proofs appear in the visible body; the idealized I/O model omits extra prelude/coda FLOPs executed every r' steps (Rem. 3.2) and adaptive stall iterations (Fig. 4), and empirical coding accuracy on HumanEval/MBPP is slightly below Static AR (r=32) rather than higher.
+  - [scope_limited] Can be directly applied to existing 3.5B recurrent-depth transformers without any tuning (and in Sec. 3.2: applicable to all recurrent-depth models fulfilling input injection and robust recurrence). -> No other recurrent-depth architectures or model scales are empirically tested, and while model weights are untuned, sampler hyperparameters (r', epsilon, eta, beta_t, W_max) were swept on GSM8K before being held fixed.
+
+MANUSCRIPT EXCERPT:
+## Abstract
+Language models with recurrent depth, also referred to as universal or looped when
+considering transformers, are defined by the capacity to increase their computation
+through the repetition of layers. Recent efforts in pretraining have demonstrated that
+these architectures can scale to modern language modeling tasks while exhibiting
+advantages in reasoning tasks. In this work, we examine the relationship between
+recurrent-depth models and diffusion language models. Building on their similarities, we develop a new diffusion forcing sampler for these models to accelerate
+generation. The sampler advances by decoding new tokens at every forward pass of
+the model, while the latent states of these tokens can be further refined in parallel
+through recurrence. Theoretically, generation with our sampler is strictly more
+expressive than the baseline autoregressive generation using the same time budget
+on modern hardware. Moreover, this sampler, based on principles from diffusion
+literature, can be directly applied to existing 3.5B recurrent-depth transformers
+without any tuning, leading to up to a 5x speedup. Consequently, our findings
+not only provide an efficient mechanism for parallelizing the extra computation
+in recurrent-depth models at inference, but also suggest that such models can be
+naturally viewed as strong continuous, though causal, diffusion language models.
+
+## Main Body
+1
+INTRODUCTION
+
+Conventional large language models (LLMs) are constructed as fixed-depth neural networks with a
+predetermined number of layers (often merely a two-digit count), a property that not only allows these
+models to be trained efficiently, but in practice appears sufficient for many tasks (Radford et al., 2019).
+However, more challenging tasks in mathematics and programming often require conceptual leaps
+over multiple steps in a logical chain that are hard for these models to learn robustly. More formally,
+fixed-depth transformers fall within the complexity class TC0 (Merrill and Sabharwal, 2023). To
+resolve this, recent efforts have focused on training models to “verbalize” their internal reasoning
+into chains-of-thought composed of small sub-steps, each of which the model is capable of learning.
+
+An alternative to fixed-depth are models with recurrent depth (Dehghani et al., 2019; Schwarzschild
+et al., 2021), which can repeat layers. Consequently, these models are also referred to as looped
+transformers (Giannou et al., 2023), or, as universal transformers, (Dehghani et al., 2019) when
+highlighting the motivation for these systems to represent universal Turing machines (Graves et al.,
+2014; Graves, 2017). Merrill and Sabharwal (2025) showcase that, in contrast to fixed-depth models,
+models with arbitrary recurrence are indeed capable of representing a larger complexity class.
+
+Recurrence Steps
+
+5
+
+5
+
+Recurrence Steps
+
+Legend
+
+4
+5
+
+4
+
+Prior Compute Steps
+
+Current Compute Step
+
+3
+4
+5
+
+3
+
+9
+
+2
+3
+4
+
+5
+
+2
+
+8
+
+1
+2
+3
+4
+5
+
+1
+
+7
+
+Token Position
+
+Token Position
+
+(b) Diffusion Forcing Sampler
+
+(a) Sequential Generation
+
+Figure 1: Different generation schemes for autoregressive, recurrent-depth models. Left: Standard sequential
+generation, which proceeds one token and step of the recurrence at a time (time steps denoted by integers). Right:
+A diffusion forcing sampler used for the same model can parallelize generation “diagonally”, by computing one
+step of the recurrence per token position, iteratively refining its estimate of the generated sequence.
+However, generation with autoregressive recurrent-depth models is typically slow, given that every
+repetition of the model layers must be executed sequentially before the next token can be produced. In
+this work, we discuss how generation from recurrent-depth models can be efficiently parallelized by
+connecting this architecture to diffusion model architectures. Both architectures “recur” in a related
+sense, and even though both are trained with different objectives, we show that samplers adapted
+from diffusion literature, namely, diffusion forcing (Chen et al., 2024a), can be directly applied to
+parallelize the generation of already existing recurrent-depth models from Geiping et al. (2025).
+
+We discuss how to adapt diffusion forcing sampling to recurrent-depth models, identifying the
+essential architectural components and strategies required to ensure both stability of the iterates and
+bounded memory usage. As illustrated in Figure 1, rather than waiting for the recurrence at sequence
+position n to fully converge before generating the next token, our sampler immediately produces
+token drafts from intermediate iterates. It then advances to position n + 1, where the subsequent
+forward pass simultaneously refines the drafts for steps n and n + 1, while also decoding an initial
+draft for n + 2. In this way, the sampler achieves parallelism along the sequence dimension, akin
+to speculative decoding. Importantly, because the underlying model is trained as a causal language
+model, information still propagates strictly from left to right, and the output sequence is iteratively
+refined across recurrences. While this approach does not reduce FLOPs, it effectively exploits modern
+GPU architectures by unlocking additional opportunities for parallelization. Overall, in this work, we
+
+• Clarify the connection between recurrent-depth models and diffusion models via diffusion forcing
+and block or wave-based inference strategies for sequence-based diffusion models.
+• Describe how to apply principles from diffusion forcing to efficiently parallelize the inference of
+models with recurrent depth.
+• Verify that recurrent-depth models equipped with diffusion-forcing samplers achieve the strongest
+balance between practical efficiency and theoretical expressiveness in both prefilling and decoding.
+• Show that diffusion forcing sampling outperforms even well-tuned speculative decoding baselines
+for the same model with speed gains that can be smoothly traded off against accuracy.
+
+2
+RELATED WORK
+
+We briefly introduce both recurrent models and diffusion models, focusing on language applications.
+
+Recurrent Models. Models with recurrent computations have long been central to machine learning
+(Amari, 1972; Hopfield, 1982; Braitenberg, 1986; Gers and Schmidhuber, 2000; Sutskever et al.,
+2008), not only due to significant inspiration from recurrent firing patterns found in neuroscience
+(Hopfield, 1982; Lamme and Roelfsema, 2000; Douglas and Martin, 2004), and early successes in
+language modeling centered on recurrent neural networks (Mikolov et al., 2010; Sutskever et al.,
+2011). With the advent of transformer models, these architectures were considered less scalable,
+yet recurrence, now as recurrence in depth, was swiftly re-introduced as universal transformers,
+Dehghani et al. (2019), motivating that these models could be capable of modeling universal Turing
+machines (Graves et al., 2014). Other work showed that recurrent models were capable of learning
+algorithms (Schwarzschild et al., 2021; Bansal et al., 2022; Bear et al., 2024). That recurrence was
+
+t=3
+To determine the number I
+
+t=4
+To determine how number of would
+
+t=5
+To determine how many of eggs-
+
+t=6
+To determine how many dozens dozens Claireto
+
+t=7
+To determine how many dozens of of willons
+
+t=8
+To determine how many dozens of eggs eggs be of
+
+t=9
+To determine how many dozens of eggs Claire Claire Claire a
+
+t=10
+To determine how many dozens of eggs Claire will will will day
+
+t=11
+To determine how many dozens of eggs Claire will eat eat eat in
+
+t=12
+To determine how many dozens of eggs Claire will eat in in in 4
+
+t=13
+To determine how many dozens of eggs Claire will eat in 4 4 4 weeks
+
+Frozen tokens, committed to KV cache
+Current Candidate Tokens
+Newly Sampled Token
+
+Figure 2: An example of a text sequence being generated with the proposed diffusion forcing sampler from
+a depth-recurrent model. While the original recurrent-depth model requires 32 recurrence steps to produce a
+single token (the default for this model), the diffusion sampler has already produced and committed 8 new tokens
+(green). As described, the sampler advances by at least one token per step of the recurrence. Decoded candidate
+tokens are initial spell out incoherent text, but map into the right concepts, and quickly improve with more steps.
+Note that the “freeze” decision is dynamic, based on distance to the previous state in latent space (not pictured).
+
+capable of representing universal computation was explicitly constructed for transformer models
+in Giannou et al. (2023), and following work on looped transformers has shown that these models
+are capable learners (Giannou et al., 2023; Gatmiry et al., 2024; Yang et al., 2024; McLeish et al.,
+2024; Fan et al., 2025). These findings have led to a wave of work training larger, general-purpose
+recurrent-depth models of language (Tan et al., 2023; Abnar et al., 2023; Mathur et al., 2024; Csordás
+et al., 2024; Geiping et al., 2025), as well as work retro-fitting recurrence into trained models (Li
+et al., 2020; Bae et al., 2024; Hay and Wolf, 2023; Liu et al., 2024b). Several of these works also
+highlight the possibility of implementing latent reasoning via recurrence, that is to complement or
+replace verbalized chains-of-thought, with recurrence. Examples for this line of thinking are Coconut
+(Hao et al., 2024), as well as Liu et al. (2024a); Cheng and Durme (2024).
+
+In this work, we propose a generic sampling algorithm for depth-recurrent models, which we test with
+the models developed in Geiping et al. (2025), which are trained for general language understanding
+and reasoning on 800B tokens, with 3.5B parameters, and openly accessible.
+
+Diffusion Language Models. Diffusion models are general-purpose generative models, with early
+applications focusing on continuous domains, such as images (Song and Ermon, 2019; Rombach et al.,
+2022; Peebles and Xie, 2023), which lead to substantial interest in extending diffusion also to discrete
+domains, such as text (Austin et al., 2021; Hoogeboom et al., 2021). Approaches to language diffusion
+are split on whether to incorporate diffusion processes on a continuous variable (that is then projected
+into discrete space) (Chen et al., 2022; Dieleman et al., 2022; Han et al., 2023; Karimi Mahabadi
+et al., 2024; Jo and Hwang, 2025; Graves et al., 2025), or diffusion processes that directly act on
+discrete variables.(Lou et al., 2024; Richemond et al., 2023). The latter though, especially using
+masking as the discrete forward diffusion step, is currently the most scalable approach, employed in
+large-scale efforts to train language diffusion models, competitive with autoregressive models (Gong
+et al., 2025a;b; DeepMind, 2025; Nie et al., 2025; Wang et al., 2025b; Xie et al., 2025; Ye et al., 2025).
+
+Inference Strategies for Diffusion Language Models. To make diffusion tractable for arbitrarily
+long sequences requires techniques such as block diffusion (Arriola et al., 2025), where chunks of
+text are being modified by the diffusion model, and then frozen and their KV entries cached, with the
+sampler moving to the next chunk. A more free-form approach to handle sequence-based diffusion is
+to use diffusion forcing (Chen et al., 2024a), a hybrid model, where noise is added to future tokens in
+a sequence relative to the position of the current token, allowing the sampler to move both on both
+the sequence dimension and the diffusion time dimension.
+
+Inference Acceleration for Fixed-Depth Transformers. Inference in transformers, in particular in
+small-batch settings is memory-bound, meaning that the transfer of data (or, in the default case, model
+parameters) to and from the L1 cache of the accelerator, is the dominating cost during inference,
+allowing algorithms such as speculative decoding (Leviathan et al., 2023) and follow-ups (Cai
+et al., 2024; Miao et al., 2024; Chen et al., 2024c) to improve inference speed through speculative
+
+parallelization. Using smaller draft models, these algorithms draft text several tokens in the future,
+which can then be verified using the original model, as verification of the entire text sequence is
+compute-bound and hence, fast.
+
+3
+APPLYING DIFFUSION FORCING TO RECURRENT-DEPTH MODELS
+
+In this section, we present our diffusion forcing sampler for recurrent-depth models, which accelerates
+text generation by advancing at least one token in each recurrence step, as illustrated in Figure 2.
+
+3.1
+BACKGROUND ON RECURRENT-DEPTH MODELS
+
+Before detailing the diffusion forcing sampler, we briefly describe the particular recurrent-depth architecture proposed by Geiping et al. (2025), emphasizing features of the model that are pertinent to the
+sampler’s functionality. We will use the checkpoint name Huginn-0125 when referring to the trained
+model. The architecture of this model contains three main blocks, each composed of multiple transformer layers: (i) a prelude block P, projecting the embedded input tokens into a latent space; (ii) a
+recurrent block R, iterating r times in this latent space by refining a state vector s, and (iii) a coda block
+C that processes the latent state and produces the model’s probabilities for the next token, formally
+
+e = P(x)
+
+s0 ∼N(0, σ2I)
+
+si = R(e, si−1)
+for
+i ∈{1, . . . , r}
+p = C(sr).
+
+Notably, while this architecture is derived from looping the middle layers of fixed-depth transformer
+models (Skean et al., 2024; Sun et al., 2024; Kaplan et al., 2024), with features such as input injection
+and random state initialization from the literature of recurrent-depth models (Bansal et al., 2022; Anil
+et al., 2022), it can also be interpreted as a latent-space diffusion model following the formulation
+of Rombach et al. (2022): Starting from an initial random state s0, the model iteratively refines this
+state conditioned on the embedded input sequence e, until we assume the state to be completely
+denoised at the end of the process, at which point it will be decoded into the next token using C.
+
+In Geiping et al. (2025), this model is trained using randomized unrolling with truncated backpropagation, i.e. a random number of iterates r is sampled (from a Poisson-lognormal distribution), and
+then the entire current batch of training sequences is iterated up to r, which is not directly related to
+diffusion language modeling, which most effectively trains by randomized masking and adaptation
+from autoregressive models (Nie et al., 2025; Xie et al., 2025; Ye et al., 2025; Gong et al., 2025a).
+
+3.2
+THE INGREDIENTS FOR DIFFUSION FORCING SAMPLING
+
+While we will describe experiments using this particular recurrent-depth model, the sampler can be
+applied to all recurrent-depth models that fulfill the following requirements.
+
+Input Injection. The first necessary component, aside from the recurrence over layers itself, is
+the input injection, i.e., the conditioning of the recurrence on e. This will allow the sampler to
+“course-correct” if conditioning changes without having to jettison a partially computed state s. The
+
+other component that may improve the connection to diffusion modeling is the initialization of
+random states, but while we speculate that this is beneficial, it is not architecturally necessary. As
+such, recurrent-depth models trained in Csordás et al. (2024); Schöne et al. (2025); Mohtashami et al.
+(2024) or Wang et al. (2025a) could also benefit from this sampler. However, looped architectures
+such as Coconut (Hao et al., 2024), which train to feed the outputs of a transformer back in as inputs,
+are not immediately supported and require retraining to incorporate input injection, separating their
+recurrent state from their input data.
+
+Robust Recurrence. The second necessary property is that the intermediate state at every step of the
+recurrence must be decodable to approximately correct solutions. While this property is generally
+satisfied, it may fail in models trained exclusively with a fixed number of recurrences r, where
+decoding from earlier steps can yield nonsensical outputs rather than approximate versions of the
+intended result.
+
+50%
+
+KV Cache Sharing. The third property, while
+not strictly required but highly beneficial for
+diffusion forcing samplers, is the ability of
+different recurrent depths to share their KV
+cache across iterations during generation.
+Without fungible KV states, all KV states
+from previous recurrences and tokens must be
+retained in memory, causing the cache to grow
+with both sequence length and recurrence depth.
+As shown in Figure 3, the trained Huginn-0125
+model inherently supports KV cache sharing,
+allowing us to store only the KV state of the
+most recent recurrence for each token position1.
+
+40%
+
+30%
+
+20%
+
+10%
+
+KV-Cache Sharing (KV size fix)
+Baseline (KV size prop. to r)
+
+0%
+
+3.3
+A SIMPLIFIED
+VERSION OF THE SAMPLING ALGORITHM
+
+0
+5
+10
+15
+20
+25
+30
+Recurrence Steps (r)
+
+Figure 3: The Huginn-0125 recurrent-depth model can
+match the baseline performance on the GSM8k dataset
+when enabling KV cache sharing (with a minimal cache
+size of 1), using r-times less memory for KV states.
+
+Next, we present the algorithm for our sampler.
+Given a prompt x, Algorithm 1 describes a simplified version that directly adapts diffusion forcing principles to parallelize generation across the sequence dimension. This approach yields improvements in tokens/second while maintaining equivalent total FLOP requirements. An example of the
+sampler’s behavior is illustrated in Figure 2.
+
+We emphasize several important aspects. First, the number of inner recurrences r′ may be chosen
+to exceed one. These additional iterations are relatively inexpensive, since the broader logic of
+the sampler is not yet invoked. More importantly, they serve to stabilize the recurrence. Because
+the conditioning on the input embedding e may vary across successive steps of the sampler, the
+model risks becoming trapped in oscillatory behavior unless sufficient steps are allowed to adapt the
+current state to the evolving conditioning. This mechanism closely parallels practices in the diffusion
+literature, such as the use of supplementary diffusion steps in Bansal et al. (2023) to incorporate
+complex guidance signals into image diffusion models.
+
+Second, we naturally employ this sampler only during the generation phase, as the prefill phase is
+already parallelizable in the sequence dimension, as the recurrence can be computed on all token
+positions of the prompt simultaneously.
+
+Further, in terms of efficiency, we note that we do not actually want to keep the state for all tokens
+changing indefinitely, as doing so would slow down generation again, as well as increase memory
+usage dramatically. As such, similar to block-diffusion samplers (Arriola et al., 2025), we look for
+rules that decide when each position is “finished”. In the simplified version of the sampler, we freeze
+the last token once we reach a predetermined number of recurrence steps at this position – which
+naturally happens r positions behind the current maximal extent of the sequence. Frozen tokens are
+removed from the state vector and their KV states are added to the cache, so that, as in block diffusion
+models (Arriola et al., 2025), at each point in time, only a small subset of tokens in being modified
+and the full generation runs like a wave over the generating sequence. Finally, note that with this
+simplified exit rule, r′ = r exactly recovers the original autoregressive sampler.
+
+3.4
+STABILIZING COMPONENTS BASED ON DIFFUSION PRINCIPLES
+
+Further, we also experiment with adding momentum to the input conditioning e, setting
+
+e = η eprev + (1 −η)P(ycurrent),
+(1)
+
+which we find can stabilize the recurrence in challenging sequences, providing a small, but robust
+gain on average.
+
+Secondly, surprisingly, we find that even though these models are never trained with noise injected
+into intermediate states, that artificially adding noise to the state in each step of the sampler, in
+
+1With this form of KV sharing, the cache requires no more memory than that of a parameter-matched
+fixed-depth transformer.
+
+Algorithm 1 Diffusion-forcing-style generation, simplified version (Full Version in Algorithm 2)
+
+Require: current text context x, max new tokens N, inner recurrence r′, total recurrences per token r, diffusion
+
+steps T, init scale α
+1: yfrozen ←x
+2: ycurrent ←x
+3: z ←InitState(1, α)
+4: for step t = 1, . . . , T do
+5:
+e ←P(ycurrent)
+6:
+znoise ←InitState(1, α)
+7:
+z ←(1 −βt)z + βt znoise
+8:
+for j = 1, . . . , r′ do
+9:
+z ←R(z, e)
+▷Inner recurrence
+10:
+end for
+11:
+p ←C(z)
+▷project latent states to logits
+12:
+ˆy ←Sample(p)
+13:
+ycurrent ←[yfrozen, ˆy]
+14:
+yfrozen ←Assign ycurrent up to the last ⌈r
+
+r′ ⌉entries
+▷Freeze completed tokens
+15:
+if |yfrozen| −|x| ≥N then break
+16:
+end if
+17:
+z ←[z, InitState(1, α)]
+▷Append a new latent state for the next position
+18: end for
+19: return yfrozen
+
+analogy to sampling from continuous diffusion models, i.e.
+
+z′ = (1 −βt)z + βt znoise
+where
+znoise = InitState(1, α),
+(2)
+
+can stabilize the iterative process, leading to gains in both accuracy and throughput if r′ is small. In
+practice, we schedule βt linearly as a function of steps t at each position, so that the latter steps are
+naturally less noisy (Chen et al., 2024b), which we find to outperform either scheduling βt scaled by
+the square root of the number of recurrences at each position or keeping it constant. However, the
+optimal value of βt depends on r′.
+
+3.5
+ADAPTIVE EXITS
+
+However, the fixed exit scheme of the simplified sampler can run into issues. The recurrent-depth
+model is causal and how quickly states converge depends on the complexity of the query. This can
+lead to situations where either, compute is wasted because the states at certain positions have already
+converged quicker than r, or, more problematically, states where, due to a late change in the conditioning of prior tokens, the states have not converged in time. Freezing these unfinished states would
+worsen generation, in the worst case leading to a spiral where each token that is frozen incorrectly
+slows down convergence further, leading to a response that becomes more incorrect with each token.
+
+However, we can remedy both cases through adaptive compute. We pick the simplest adaptive exit
+criterion, the normalized distance in latent space, and compute this quantity for each position and
+freeze up to all positions where this distance δi is smaller than a threshold ε.
+
+δi = ∥zi −zprev,i∥2
+
+,
+k∗= max{k : δj < ε for all j ≤k}
+(3)
+
+∥zi∥2
+
+We combine this with a limiter on the maximum length of the wavefront of the algorithm to guarantee
+that both 1) the number of states currently being modified, so the maximum memory footprint, is
+bounded and 2) only positions with converged states are frozen. The full algorithm is described in
+Appendix Algorithm 2. With these rules in place, we note that setting the wavefront to 1 token, we
+exactly recover the token-per-token adaptive compute sampler from (Geiping et al., 2025).
+
+We show the practical outcome of this sampler for a challenging input sequence from GSM8k in
+a series of heatmaps in the appendix, see Figure 12. The heatmap shows the development of the
+sequence as a function of generation steps and tokens. We see that the wave first advances quickly,
+but then halts for a short amount of steps, before resuming the advance.
+Remark 3.1 (Convergence of the Adaptive Diffusion Sampler). With this algorithm, we can, in
+principle guarantee convergence to the same solution as when sampling autoregressively, if we assume
+
+20
+
+20
+
+20
+
+40
+
+40
+
+40
+
+60
+
+60
+
+60
+
+Sampler Step
+
+Sampler Step
+
+Sampler Step
+
+80
+
+80
+
+80
+
+100
+
+100
+
+100
+
+120
+
+120
+
+120
+
+140
+
+140
+
+140
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+Figure 4: Examples of adaptive sampler behavior. Each color represents a token id in the vocabulary of the
+model, showing the development of the generated sequence (running left to right) as a function of sampler steps
+(running top to bottom) for different hyperparameter choices. The leftmost example is r′ = 4, and tokens are
+frozen quickly, whereas middle and right show sequences with r < 4 require more adaptive computation, and
+in both cases the sampler stalls after hitting the maximal length of the wavefront (here 32 to visualize), before
+resolving the sequence and advancing again.
+
+that the recurrent block R is a contraction. Then, convergence of iterates, i.e. Equation (3), implies
+convergence to the fixed point of the operator. Second, because the model is causal, convergence
+of the first token position does not depend others and will converge at some step t. At this step,
+the conditioning of the subsequent token is frozen, so it will also converge, proving convergence
+of the full sequence to the autoregressive solution by induction. However, in practice, large-scale
+recurrent-depth models are not easily proven to be contractive, even if models are approximately
+path-independent (Anil et al., 2022).
+
+Finally, we remark on practical back-of-the-envelope estimates of runtime cost.
+
+Remark 3.2 (Computational Cost). In comparison to the baseline autoregressive sampling algorithm
+where the recurrence is computed one token at a time, there are two additional sources of computational cost, the cost to encode and decode latent states using P and C, and the potential cost incurred
+if convergence is slower than in baseline due to cascading effects of tokens changing late, as seen
+in Figure 4 if the adaptive version is used. The first cost depends on the size of the recurrent block
+R, relative to prelude and coda. For the model we study in this work this is disadvantageous as the
+FLOP costs for prelude and coda equal one pass through the recurrent block. We define the FLOP
+
+costs of one pass through R as f, ignoring attention, so that the FLOP costs of one iteration of the
+sampler is roughly (r′ + 1)f. Then, the total FLOP costs of running the baseline algorithm for w
+tokens are (r + 1)fw, compared to (r + r
+
+r′ )fw for the non-adaptive diffusion sampler. However, as
+we will see, this FLOP inefficiency is counteracted in practice by the parallelization gains obtained
+from the sampler.
+
+4
+THEORETICAL ANALYSIS
+
+This section develops a theoretical framework to justify the optimality of our design in balancing
+efficiency and expressiveness with two research questions (RQs): (i) Why should models prioritize
+recurrence, i.e. depth scaling, during prefilling? and (ii) Why should models prioritize parallelizing
+decoding from a larger wavefront of tokens using the sampler described in the previous section, i.e.
+width scaling during decoding?
+
+4.1
+PROBLEM FORMULATION
+
+Before answering these RQs, we formalize the notions of depth and width within our framework,
+which limits our analysis to Transformer-based autoregressive LLMs. In particular, we focus exclusively on the comparison between depth and width, without considering length (i.e., CoT) scaling.
+
+Definition 4.1 (Depth and Width in Recurrent-Depth Models, informal). For recurrent-depth models,
+we define depth dt and width wt at each time step t ∈N, with initial conditions d0 = 0 and w0 = L0
+(where L0 denotes the input sequence length). The corresponding update rules are given as follows:
+
+1. Depth Update: At each step t, dt+1 = dt + 1 with d0 = 0, therefore dt = t for all t ∈N.
+
+2. Width Update: At each step t, width changes only through token exits and token entries:
+
+−1,
+if a hidden state decodes from the model (exit event),
++1,
+if a latest token encodes into the model (entry event).
+
+δ(t) =
+
+4.2
+LLMS SHOULD PRIORITIZE DEPTH SCALING DURING PREFILLING.
+
+To establish this, we first define a width scaling architecture without increasing model parameters
+following Wu et al. (2025). Concretely, we repeat each token along the sequence dimension. Note
+that during prefilling, increasing the number of such repeated tokens is equivalent to width scaling
+under our definition, since this expands the input sequence length. Here, we introduce two variants:
+
+• Width Scaling without KV Sharing (Width-NoShare): For the j-th copy of token i, attention is
+allowed to all copies of tokens 0, . . . , i −1, as well as the first j −1 copies of token i.
+• Width Scaling with KV Sharing (Width-KVShare): For the j-th copy of token i, attention is limited
+to (i) the last copy of tokens 0, . . . , i −1, and (ii) the first j −1 copies of token i.
+
+Based on the above definition, we state the importance of depth scaling during prefilling stage.
+Theorem 4.2 (Depth vs. Width Scaling in Prefilling, informal). Given the width-scaling architecture
+above and our recurrent-depth model with the same scaling factor s. Then the following hold:
+
+1. Expressiveness. Under equal scaling factors, depth scaling is more expressive than width scaling.
+
+2. Complexity. For asymptotic prefill cost (including both attention and linear layers), we have
+EDepth≤EWidth-KVShare<EWidth-NoShare.
+
+3. Parallelism. There exists a threshold L⋆such that for L < L⋆, width scaling provides s2 times
+the parallelism of depth scaling, while for L ≥L⋆both saturate with similar parallelism.
+Remark 4.3. Let L be a random variable for prompt length with distribution D. Then the probability
+that depth scaling is more efficient than width scaling equals PrL∼D[L ≥L⋆]. Since L⋆on modern
+GPUs typically lies between a few hundred and a few thousand tokens while empirical input length
+distributions place substantial mass above this range, the probability is indeed close to 1 in practice.
+
+4.3
+LLMS SHOULD PRIORITIZE WIDTH SCALING DURING DECODING.
+
+Next, we prove that recurrent-depth models should use diffusion forcing samplers during decoding.
+Theorem 4.4 (Depth vs. Width Scaling in Decoding, informal). For recurrent-depth models with r >
+1 inner recurrences, if diffusion forcing sampling and KV-cache sharing are employed with wavefront
+size W ≤L⋆, then diffusion forcing decoding achieves equal depth and strictly greater width
+compared to standard autoregressive decoding under the same runtime constraints. Mathematically,
+this relationship can be expressed as:
+
+dDF(T) = dAR(T)
+and
+wDF(T) > wAR(T),
+where T is the runtime budget, and DF and AR denote diffusion forcing and autoregressive decoding.
+Remark 4.5. Since model parameters and KV states are shared, the I/O cost of processing multiple
+tokens is asymptotically equivalent to processing a single token, enabling increased token generation
+within identical runtime constraints. At each decoding step, an expanded wavefront enables greater
+width scaling, providing superior expressiveness compared to autoregressive decoding. Empirically,
+since maximum recurrence depth rarely exceeds r ≈100, the condition W ≤L⋆typically holds.
+
+5
+EXPERIMENTAL EVALUATION
+
+To assess whether our method really accelerates generation, we compare our sampler against an
+equally optimized implementation of standard autoregressive sampling, both evaluated with a batch
+
+Sampler
+GSM8K
+MATH500
+HumanEval
+MBPP
+
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+
+Static AR (r = 32)
+41.77%
+36.1
+17.60%
+6.4
+22.56%
+13.5
+31.60%
+15.3
+
+Static AR (r = 4)
+1.59%
+312.9
+3.20%
+18.6
+0.61%
+244.1
+1.40%
+49.6
+Static AR (r = 8)
+31.61% 137.5 14.80%
+23.1
+21.34%
+61.7
+27.40%
+57.2
+Static AR (r = 64)
+42.15%
+18.2
+18.60%
+3.4
+22.56%
+7.3
+30.20%
+7.6
+
+Adaptive Compute AR
+42.23%
+66.9
+18.20%
+12.2
+21.95%
+26.1
+30.20%
+29.5
+Speculative Decoding AR
+42.76%
+69.5
+17.80%
+13.4
+20.12%
+27.5
+30.60%
+31.6
+
+Diff. Sampler (r′ = 2, βt = 0.5) 40.71% 182.2 17.60%
+35.9
+20.12%
+67.4
+27.80%
+92.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08% 157.3 18.00%
+30.3
+20.12%
+64.9
+31.00%
+70.2
+
+Relative Diff to AR (r = 32)
++0.31
+4.36x
++0.40
+4.73x
+-2.44
+4.81x
+-0.60
+4.59x
+
+Table 1: Performance comparison of autoregressive (AR) and diffusion samplers for the Huginn-0125 model
+using a comparable backend (batch size 1, transformers with dynamic KV caching, no further inference
+optimizations). For both samplers, we record the total evaluation time divided by the number of samples. “Acc”
+denotes task accuracy, and “t/s” denotes the median of tokens/second measurements for all samples in the task.
+
+size of 1. Extensions to larger batch sizes are conceivable but fall outside the scope of this study, see
+additional discussion in Section A.2
+
+We evaluate the 4 generative benchmarks (GSM8K, MATH500, HumanEval and MBPP) also evaluated in (Geiping et al., 2025), which we rerun using our sampler and compare against a number
+of baselines. Aside from the static, autoregressive baseline (static AR), at different recurrence
+steps, we also compare against the adaptive compute sampler of the original work, which still
+samples token-by-token, but exits the recurrence at every token, once the difference in latent space is
+small enough. We tune this sampler, finding that its hyperparameter, the threshold ε is similar to the
+diffusion sampler.
+
+Finally, we also compare against a heavily tuned self-speculative decoding baseline. It was observed
+in Geiping et al. (2025) that recurrent-depth models can be natively used as their own draft models,
+using fewer steps to draft. We find that drafting 4 tokens into the future, each with 4 draft steps is
+optimal for the Huginn-0125 checkpoint on GSM8k.
+
+We implement all samplers in comparable Hugging Face transformers implementations with
+dynamic KV caching and we measure mean accuracy and median tokens per second, computed
+over queries from each benchmark. All timings are obtained from CUDA event measurements on
+sandboxed A100-40GB GPUs. If not otherwise mentioned, we default to conservative settings for the
+sampler, always setting an exit threshold of ε = 0.03, βt = 0, η = 0.1 and r′ = 4, for a maximum
+wavefront size of 128.
+
+200
+
+200
+
+180
+
+175
+
+160
+
+150
+
+140
+
+125
+
+120
+
+100
+
+100
+
+80
+
+75
+
+60
+
+50
+
+40
+
+25
+
+20
+
+0
+5
+10
+15
+20
+25
+30
+Inner Recurrence (r′),
+
+0.03
+0.05
+0.08
+0.80
+Exit Threshold ( ),
+
+Figure 5: Trade-off between accuracy and speed on GSM8k under different hyperparameter choices. Left:
+Effect of increasing inner recurrence r′. Inner recurrence stabilizes the sampling, increasing accuracy at the cost
+of throughput. Right: Effect of varying the exit threshold ε. Modulating the exit threshold most directly trades
+off throughput and accuracy.
+
+Sampler
+GSM8K
+Minerva Math
+HumanEval
+MBPP
+
+Acc
+Time
+Acc
+Time
+Acc
+Time
+Acc
+Time
+
+Huginn-0125
+
+Static AR (r = 32)
+41.77%
+36.1
+12.98%
+21.0
+22.56%
+13.5
+31.60%
+15.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08%
+157.3
+13.06%
+96.0
+20.12%
+64.9
+31.00%
+70.2
+
+SWA Model Variant
+
+Static AR (r = 32)
+47.99%
+36.2
+14.86%
+22.1
+23.78%
+14.9
+31.20%
+11.8
+Diff. Sampler (r′ = 4, βt = 0)
+47.08%
+143.1
+14.52%
+101.4
+23.78%
+71.2
+29.20%
+59.7
+
+Math-Finetuned Model
+
+Static AR (r = 32)
+58.91%
+29.8
+22.20%
+7.9
+17.07%
+11.5
+28.80%
+11.2
+Diff. Sampler (r′ = 4, βt = 0)
+58.45%
+144.1
+21.40%
+39.8
+15.24%
+47.9
+27.60%
+57.1
+
+Table 2: Hyperparameters remain stable across different model variants. For example, both the weight-averaged
+checkpoint from the original work and the model finetuned on MetaMath for this study exhibit consistent speed
+gains in the range of 4–5× and accuracy deviations within 0.5–1%, even when baseline values change.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+Embedding EMA Value ( ),
+
+0.00
+0.75
+1.00
+1.25
+1.50
+1.75
+2.00
+Noise Coefficient (
+t) with linear schedule
+
+Figure 6: Left: Scaling the amount of momentum η in the conditioning., showing that small, but non-zero η
+values are optimal. Right: Scaling the amount of noise added during inference for r′ = 4, scheduled linearly in
+the number of recurrence steps, also measured on GSM8k. At r′ = 4, adding noise is not optimal. We plot the
+full spectrum of r′ to βt in Figure 7.
+
+5.1
+BENCHMARK RESULTS.
+
+We summarize our findings in Table 1. We find that on all benchmarks, executing the parallelized
+sampler leads to significant speedups of around 5x, with only minor trade-offs in generation quality
+of around 1%, depending on the task, owing to the trade-off set by our default hyperparameters. In
+Table 2 we repeat all benchmarks for two additional model checkpoints, the SWA model also released
+in Geiping et al. (2025), and a math variant, that we finetuned on the MetaMath dataset (Yu et al.,
+2023). Even though these model variants differ noticeably in their benchmark scores, they show
+similar gains and trade-offfs when using the diffusion sampler.
+
+5.2
+VARIANTS AND HYPERPARAMETERS
+
+Hyperparameter Choices. We show the trade-off curves arising when varying the inner recurrence
+r′ and the exit threshold ε in Figure 5 for two settings of noise βt, finding that we can effectively
+trade-off additional generation speed against minor losses in accuracy. We further vary the embedding
+EMA η and the noise schedule in Figure 6, showing that the sampler is robust to a broad range of
+settings for both options, although upsides are also limited.
+
+In Figure 7, we sweep a range of values for r′ and βt, showing that, on average, more noise is helpful
+if the model takes fewer inner recurrence steps. In Figure 8 (left), we confirm that larger maximum
+wavefront sizes (i.e. the number of tokens that is modified at once in the adaptive sampler) allow for
+better parallelization. For the tested A100 GPU, the optimal maximal wavefront size is between 64
+and 128, although this is likely accelerator-specific.
+
+Moving Forward Multiple Steps.
+In principle, there is no limitation of only advancing one token
+at a time, and so we can consider headways greater than 1, however, for these, we have no prior
+position to decode from, so we can only fill these positions with random tokens, or a particular
+padding token. And, given that the model is still causal, it will take several steps for sequential
+
+(32, 0)
+
+(32, 0.5)
+(6, 0.2)
+
+(4, 0.2)
+
+(4, 0.3)
+
+(2, 0.2)
+
+(2, 0.3)
+
+0.41
+
+(2, 0.5)
+
+(2, 0)
+
+t=0.0
+
+r=1
+r=2
+r=3
+r=4
+r=5
+r=6
+r=7
+r=8
+r=16
+r=32
+
+t=0.1
+
+t=0.2
+
+t=0.3
+
+t=0.5
+
+t=0.8
+
+0.39
+
+t=1.0
+
+t=2.0
+
+Pareto Frontier
+
+40
+60
+80
+100
+120
+140
+160
+180
+Throughput (Tokens/Second)
+
+Figure 7: The Pareto Curve of Accuracy and Throughput on GSM8k spanned by varying inner recurrence and
+noise hyperparameter pairs (r′, βt). Adding moderate amounts of noise, e.g. βt = 0.2 is dominating runs with
+no noise added. Note also the scale of y-axis, as even at the rightmost part of the frontier, we are observing
+accuracy losses of only 2%.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+1
+3
+5
+7
+16
+128
+Headway (h)
+
+4
+8
+32
+64
+256
+1024
+Maximum Wavefront Size
+
+Figure 8: Impact of Additional Hyperparameter Choices on GSM8k. Left: Size of the wavefront. Increasing
+wavefront size up to a value around 64-128 appears optimal. We note that the optimal wavefront size is also
+likely to be accelerator-specific. Right: Amount of headway. Larger amounts of headway than 1, i.e. advancing
+the sampler more than 1 token per step, do not seem to materialize practical speedups for the studied model.
+
+dependencies to be resolved, even if we sample a large headway in every step. We experiment with
+headways greater than one, but while interestingly stable, this accelerates the speed of the sampler
+only marginally at a cost to accuracy, see Figure 8, right.
+
+6
+CONCLUSIONS: ARE RECURRENT-DEPTH TRANSFORMERS SECRETLY
+CONTINUOUS LANGUAGE DIFFUSION MODELS?
+
+We have shown that, surprisingly, diffusion forcing samplers can be directly applied to parallelize the
+inference of existing recurrent-depth language models, which we justify theoretically, and implement
+in practice, leading to five times faster single-sequence inference, even on reasoning and coding
+benchmark questions. Interestingly, we could also interpret this relationship in the opposite direction,
+namely that the recurrent-depth models of Geiping et al. (2025) are effectively continuous latent
+language diffusion models, just trained with an unusual objective, namely truncated unrolling. This
+would imply that unrolling objectives could be competitive objectives for future language diffusion
+models. However, while this comparison is possible, the recurrent models like Huginn-0125 are still
+causal, at least without further training, and so this advantage of diffusion modeling remains elusive.

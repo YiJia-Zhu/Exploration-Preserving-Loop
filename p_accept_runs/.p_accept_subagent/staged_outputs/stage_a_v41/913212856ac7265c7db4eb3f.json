@@ -1,0 +1,436 @@
+{
+  "research_area": "Speculative decoding early-exit reasoning",
+  "paper_core_claim": "SpecExit augments a lightweight speculative-decoding draft model (MTP/EAGLE3) with three auxiliary linear heads predicting confidence, reasoning progress, and remaining reasoning length from target hidden states in a single forward pass, enabling smoothed early termination of chain-of-thought reasoning at paragraph delimiters without modifying the target LRM backbone. Evaluated across six math, coding, science, and logic benchmarks on Qwen3-4B-Thinking-2507 and DeepSeek-R1-Distill-Llama-8B in vLLM, it shortens generation length by 10.2%-68.2% and achieves 0.91x-2.93x end-to-end latency speedup relative to EAGLE3 with benchmark-level accuracy deltas between -8.9pp and +10.0pp.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "empirical",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript proposes an empirical inference-acceleration method that adds auxiliary early-exit prediction heads to an EAGLE3-style draft model for frozen 4B and 8B reasoning backbones, evaluated on six existing public benchmarks without releasing a new dataset or presenting formal proofs.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior inference-time early-exit methods for LRMs (e.g., DEER) rely on injecting task-specific probing prompts or monitoring intermediate answers/logits, which shortens token counts but adds probing latency overhead and generalizes poorly across domains such as coding; separately, speculative decoding (e.g., EAGLE3) uses hidden states to accelerate per-token decoding losslessly but leaves chain-of-thought overthinking intact, while RL/SFT length-control methods require full-model retraining that can shift output distributions.",
+    "claimed_breakthrough_delta": "Jointly predicting speculative draft tokens and three continuous reasoning-sufficiency signals (confidence, progress, remaining length) from the same draft-model linear projection over target hidden states removes explicit probing overhead and combines speculative decoding with dynamic CoT termination, claiming up to 66% token reduction and 2.5x end-to-end latency speedup over EAGLE3 without altering the target model or degrading accuracy."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Extending a speculative-decoding draft model's linear projection with three auxiliary heads (confidence, reasoning progress, and remaining reasoning length) trained via multi-task learning enables simultaneous draft token prediction and early-exit signal estimation in a single forward pass without modifying the target LRM or incurring probing overhead.",
+      "scope": "Implemented in PyTorch and vLLM on top of EAGLE3 draft models for Qwen3-4B-Thinking-2507 and DeepSeek-R1-Distill-Llama-8B; training curves shown over 100,000 steps.",
+      "assumptions": [
+        "Target LRM generates structured reasoning delimited by <think> and </think> tokens.",
+        "Target model final hidden states of the last accepted token encode sufficient information to regress confidence, progress, and remaining length across domains.",
+        "Adding auxiliary linear dimensions to the draft head does not degrade speculative token acceptance rates."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Abstract",
+        "Sec. 1",
+        "Sec. 3.1",
+        "Sec. 3.2",
+        "Sec. 3.3",
+        "Fig. 2",
+        "Fig. 3",
+        "Fig. 4",
+        "Alg. 1"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "SpecExit substantially reduces generated token counts (headline claim: 66% average reduction; Sec. 4.2: up to 54%/53% on Qwen3-4B and up to 66%/64% on DeepSeek-8B) and end-to-end inference latency (up to 1.9x on Qwen3-4B and 2.5x on DeepSeek-8B GSM8K vs. EAGLE3) across math, coding, science, and logic benchmarks while preserving accuracy comparable to Vanilla and EAGLE3.",
+      "scope": "Six benchmarks (GSM8K, MATH500, AIME, HumanEval+, GPQA-Diamond, ARC-Challenge) on Qwen3-4B-Thinking-2507 and DeepSeek-R1-Distill-Llama-8B executed in vLLM on an 8xH20 GPU cluster.",
+      "assumptions": [
+        "Fixed multi-signal thresholds (App. A.1: confidence > 0.8, progress > 0.3, remaining < 200) and EWMA alpha = 0.1 generalize across all six benchmarks and both backbones.",
+        "SpecExit and EAGLE3 draft models are trained on the same underlying dataset."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Abstract",
+        "Sec. 4.1",
+        "Sec. 4.2",
+        "Table 1",
+        "Fig. 1a"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Integrating all three predicted signals (confidence, progress, and remaining reasoning length) in SpecExit* achieves a better accuracy-efficiency trade-off than relying on any single signal alone, mitigating single-signal premature exits or instability.",
+      "scope": "Ablation on Qwen3-4B-Thinking-2507 across MATH500, AIME, HumanEval+, and GPQA-D using thresholds conf > 0.9, prog > 0.8, remain < 100 (single) vs. conf > 0.8, prog > 0.3, remain < 200 (combined).",
+      "assumptions": [
+        "Single-signal thresholds represent well-calibrated operating points for each individual signal."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.3",
+        "Fig. 5",
+        "App. A.1",
+        "App. A.2",
+        "Fig. 8",
+        "Fig. 9"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "Exponentially Weighted Moving Average (EWMA, alpha = 0.1) smoothing stabilizes raw hidden-state signals and delivers a superior balance of accuracy and token reduction compared to NoSmooth, Momentum, Sliding Window (N = 10), and Paragraph Mean.",
+      "scope": "Ablation on Qwen3-4B-Thinking-2507 across MATH500, AIME, HumanEval+, and GPQA-D.",
+      "assumptions": [
+        "Same stopping thresholds are applied across smoothing variants."
+      ],
+      "dependencies": [
+        "C1",
+        "C3"
+      ],
+      "source_spans": [
+        "Sec. 3.3",
+        "Sec. 4.3",
+        "Table 2",
+        "App. A.1"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "Triggering early-exit checks at general paragraph delimiters (e.g., '\\n\\n', '.\\n\\n') maintains competitive accuracy and token reduction relative to all discourse markers or contrastive discourse markers while generalizing across models and datasets.",
+      "scope": "Ablation on Qwen3-4B-Thinking-2507 across MATH500, AIME, HumanEval+, and GPQA-D; discourse marker distribution illustrated on MATH500.",
+      "assumptions": [
+        "Reasoning traces naturally segment into coherent units separated by double newlines."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 3.3",
+        "Sec. 4.3",
+        "Fig. 6",
+        "App. A.1",
+        "Fig. 7"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses an externally grounded systems bottleneck in LRM deployment: overthinking produces long chains of thought with high end-to-end latency, and prior probing-based early-exit methods can increase wall-clock latency despite cutting tokens. Pre-paper consensus treated speculative decoding and reasoning early-exit largely as separate axes, with probing overhead limiting practical early-exit speedups.",
+    "paradigm_and_structural_coupling": "Couples speculative-decoding draft heads (EAGLE3/MTP) with auxiliary hidden-state regression heads for early-exit control so both token proposals and stopping signals amortize a single draft forward pass with minimal added compute. Conceptually, this is an engineering-and-systems integration of two existing ideas (EAGLE3 hidden-state drafting and hidden-state reasoning probing) rather than a new theoretical or algorithmic paradigm.",
+    "pre_paper_insight_and_cross_synthesis": "Synthesizes hidden-state speculative decoding with dynamic CoT early stopping within one lineage (efficient LLM/LRM inference), building directly on prior findings cited in Sec. 5 that hidden states encode correctness and remaining response length. Does not establish a counter-intuitive governing law beyond empirically demonstrating that amortizing early-exit detection into the draft head avoids probing latency penalties.",
+    "stress_frontier_vs_sandbox": "Evaluates six benchmarks spanning math, coding, science, and logic on 4B and 8B LRMs in vLLM, including hard datasets (AIME, GPQA-D) where token savings shrink markedly on Qwen3-4B (10.2% on AIME with 0.91x latency vs. EAGLE3) and accuracy drops appear on DeepSeek-8B GSM8K/ARC-Challenge vs. EAGLE3. Offline draft-model data construction (iterative paragraph-wise </think> insertion and verification) and 100k-step draft training costs are omitted from cost accounting, and headline claims report peak single-dataset numbers rather than averages."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "EAGLE3 speculative decoding baseline without early exit, trained on the same dataset as SpecExit (Qwen3-4B-Thinking-2507).",
+      "matched_constraints": "Direct same-constraint speculative-decoding rival on identical vLLM 8xH20 setup and training dataset; however, single-run stochastic variance is evident (EAGLE3 differs from Think by -6.7pp on AIME and -3.7pp on HumanEval+) and draft acceptance rate is not reported.",
+      "metric": "Accuracy (%), Token count, End-to-end Latency across 6 benchmarks (Qwen3-4B-Thinking-2507)",
+      "baseline_value": "GSM8K: 94.8% / 1408 tok / 140.3 lat; MATH500: 96.6% / 6670 / 395.7; AIME: 80.0% / 19792 / 187.3; HumanEval+: 87.2% / 5178 / 81.7; GPQA-D: 67.7% / 8975 / 212.2; ARC-C: 95.7% / 1822 / 164.2 (Macro Acc 87.00%, Sum Lat 1181.4)",
+      "proposed_value": "GSM8K: 93.8% / 649 tok / 75.8 lat; MATH500: 96.8% / 4777 / 367.9; AIME: 90.0% / 17769 / 206.1; HumanEval+: 89.6% / 4319 / 58.4; GPQA-D: 68.7% / 7011 / 137.0; ARC-C: 94.5% / 588 / 71.4 (Macro Acc 88.90%, Sum Lat 916.6)",
+      "net_delta_summary": "Acc delta: -1.0pp (GSM8K), +0.2pp (MATH500), +10.0pp (AIME), +2.4pp (HumanEval+), +1.0pp (GPQA-D), -1.2pp (ARC-C), macro +1.90pp. Token delta: -53.9%, -28.4%, -10.2%, -16.6%, -21.9%, -67.7% (macro -33.1%, weighted -19.9%). Latency ratio: 1.85x, 1.08x, 0.91x (slower on AIME), 1.40x, 1.55x, 2.30x (total sum 1.29x faster).",
+      "pareto_axes": {
+        "quality_delta": "+1.90pp macro-avg Acc vs EAGLE3 (-0.07pp vs Think); per-task range -1.2pp to +10.0pp vs EAGLE3",
+        "latency_log_ratio": "0.91x to 2.30x faster vs EAGLE3 (1.29x total latency sum across 6 benchmarks; 1.73x vs Think)",
+        "compute_delta": "Token count reduced by 10.2%-67.7% (33.1% macro avg, 19.9% weighted); training FLOPs/GPU-hours unreported",
+        "memory_delta": "N/A (3 extra output scalars in draft linear head; VRAM not measured)",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Sec. 4.2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "EAGLE3 speculative decoding baseline without early exit, trained on the same dataset as SpecExit (DeepSeek-R1-Distill-Llama-8B).",
+      "matched_constraints": "Direct same-constraint speculative-decoding rival on identical vLLM 8xH20 setup; however, EAGLE3 deviates strongly from Vanilla on ARC-Challenge (+9.3pp: 59.2 vs 49.9) and AIME (-6.7pp: 30.0 vs 36.7), indicating non-deterministic sampling or implementation divergence without multi-seed error bars.",
+      "metric": "Accuracy (%), Token count, End-to-end Latency across 6 benchmarks (DeepSeek-R1-Distill-Llama-8B)",
+      "baseline_value": "GSM8K: 79.3% / 976 tok / 276.9 lat; MATH500: 80.8% / 6172 / 593.6; AIME: 30.0% / 25686 / 228.1; HumanEval+: 78.7% / 5312 / 346.5; GPQA-D: 43.9% / 8749 / 420.1; ARC-C: 59.2% / 1378 / 496.4 (Macro Acc 61.98%, Sum Lat 2361.6)",
+      "proposed_value": "GSM8K: 75.3% / 333 tok / 112.6 lat; MATH500: 80.6% / 1968 / 348.3; AIME: 36.7% / 8160 / 176.0; HumanEval+: 81.7% / 3105 / 118.1; GPQA-D: 46.0% / 6849 / 307.5; ARC-C: 50.3% / 500 / 253.7 (Macro Acc 61.77%, Sum Lat 1316.2)",
+      "net_delta_summary": "Acc delta: -4.0pp (GSM8K), -0.2pp (MATH500), +6.7pp (AIME), +3.0pp (HumanEval+), +2.1pp (GPQA-D), -8.9pp (ARC-C), macro -0.22pp (+1.30pp vs Vanilla). Token delta: -65.9%, -68.1%, -68.2%, -41.5%, -21.7%, -63.7% (macro -54.9%, weighted -56.7%). Latency ratio: 2.46x, 1.70x, 1.30x, 2.93x, 1.37x, 1.96x (total sum 1.79x faster).",
+      "pareto_axes": {
+        "quality_delta": "-0.22pp macro-avg Acc vs EAGLE3 (+1.30pp vs Vanilla), with notable drops on GSM8K (-4.0pp) and ARC-C (-8.9pp) vs EAGLE3",
+        "latency_log_ratio": "1.30x to 2.93x faster vs EAGLE3 (1.79x total latency sum across 6 benchmarks; 2.61x vs Vanilla)",
+        "compute_delta": "Token count reduced by 21.7%-68.2% (54.9% macro avg, 56.7% weighted); training cost unreported",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Sec. 4.2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "DEER probing-based dynamic early-exit method (Yang et al., 2025) without speculative decoding.",
+      "matched_constraints": "Mismatched-constraint foil on latency: SpecExit combines both EAGLE3 speculative decoding and early exit (requiring a trained draft model), whereas DEER runs on standard autoregressive decoding without speculative drafting and requires no draft-model training. DEER+EAGLE3 is not evaluated.",
+      "metric": "Accuracy (%), Token count, End-to-end Latency across 6 benchmarks (both models)",
+      "baseline_value": "Qwen3-4B Macro Acc 84.52%, Sum Lat 1916.4 (e.g., GSM8K 94.3%/960/230.3; AIME 70.0%/17838/218.6; GPQA-D 67.2%/9053/505.2). DeepSeek-8B Macro Acc 60.53%, Sum Lat 3052.4 (e.g., GSM8K 74.7%/710/484.8; MATH500 80.8%/3533/973.3).",
+      "proposed_value": "Qwen3-4B Macro Acc 88.90%, Sum Lat 916.6 (GSM8K 93.8%/649/75.8; AIME 90.0%/17769/206.1; GPQA-D 68.7%/7011/137.0). DeepSeek-8B Macro Acc 61.77%, Sum Lat 1316.2 (GSM8K 75.3%/333/112.6; MATH500 80.6%/1968/348.3).",
+      "net_delta_summary": "Qwen3-4B: +4.38pp macro Acc (+20.0pp on AIME), 2.09x lower total latency (3.04x on GSM8K, 3.69x on GPQA-D), fewer tokens on all 6 benchmarks. DeepSeek-8B: +1.24pp macro Acc (-3.3pp on AIME), 2.32x lower total latency (4.31x on GSM8K, 2.79x on MATH500), fewer tokens on all 6 benchmarks.",
+      "pareto_axes": {
+        "quality_delta": "+4.38pp macro Acc (Qwen3-4B), +1.24pp macro Acc (DeepSeek-8B)",
+        "latency_log_ratio": "2.09x faster total latency (Qwen3-4B), 2.32x faster (DeepSeek-8B) [confounded with EAGLE3 speculative speedup]",
+        "compute_delta": "Fewer tokens on all 12 model-dataset pairs; however, SpecExit requires offline draft-model training unlike zero-training DEER",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Fig. 1a",
+        "Sec. 2",
+        "Sec. 4.2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "NoThink (Ma et al., 2025a) forcing immediate </think> insertion to skip reasoning.",
+      "matched_constraints": "Same-model zero-training control without speculative decoding; fails to suppress reasoning on Qwen3-4B-Thinking-2507 (NoThink*).",
+      "metric": "Accuracy (%), Token count, End-to-end Latency across 6 benchmarks",
+      "baseline_value": "Qwen3-4B: GSM8K 95.2%/1631/204.2, AIME 86.7%/19816/243.2, Macro Acc 88.20%. DeepSeek-8B: GSM8K 54.6%/233/22.2, MATH500 55.2%/1643/262.8, AIME 10.0%/8744/184.1, HumanEval+ 46.3%/472/7.3, GPQA-D 26.8%/1200/166.6, ARC-C 12.6%/135/13.6 (Macro Acc 34.25%).",
+      "proposed_value": "Qwen3-4B Macro Acc 88.90%, Sum Lat 916.6 vs NoThink* 1504.0. DeepSeek-8B Macro Acc 61.77%, Sum Lat 1316.2 vs NoThink 656.6.",
+      "net_delta_summary": "On Qwen3-4B, NoThink* fails to exit early so SpecExit is 1.64x faster with +0.70pp macro Acc. On DeepSeek-8B, NoThink is 2.00x faster overall but collapses accuracy by -27.52pp macro Acc relative to SpecExit (e.g., -37.7pp on ARC-C, -26.7pp on AIME).",
+      "pareto_axes": {
+        "quality_delta": "+0.70pp macro Acc (Qwen3-4B), +27.52pp macro Acc (DeepSeek-8B)",
+        "latency_log_ratio": "1.64x faster (Qwen3-4B), 0.50x slower than collapsed NoThink (DeepSeek-8B)",
+        "compute_delta": "N/A",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Sec. 4.2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "stripped_core",
+      "baseline_description": "DEER + EAGLE3 (existing probing early exit paired with EAGLE3) or simple threshold-free / fixed-budget / target-logit-entropy early exit on top of EAGLE3.",
+      "matched_constraints": "Unexecuted counterfactual baseline needed to separate hidden-state draft-head early exit from simpler or existing early-exit rules running on top of EAGLE3.",
+      "metric": "Accuracy (%), Token count, End-to-end Latency",
+      "baseline_value": "unknown",
+      "proposed_value": "Qwen3-4B Macro Acc 88.90%, Sum Lat 916.6; DeepSeek-8B Macro Acc 61.77%, Sum Lat 1316.2",
+      "net_delta_summary": "unknown (not executed in manuscript)",
+      "pareto_axes": {
+        "quality_delta": "N/A",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Table 1"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Target LRM generates explicit <think>...</think> reasoning blocks separated into paragraph units ('\\n\\n') where truncating at a paragraph delimiter and injecting '</think>' preserves answer coherence.",
+      "A single fixed set of heuristic thresholds (confidence > 0.8, progress > 0.3, remaining < 200; EWMA alpha = 0.1) calibrated on an undisclosed training distribution transfers without per-task retuning across math, coding, science, and logic."
+    ],
+    "origin": "exogenous_reality",
+    "relaxation_delta_vs_baseline": "Relaxing the structured-delimiter assumption to discourse markers (Fig. 6) reduces accuracy on Qwen3-4B MATH500 (-1.8pp to -2.0pp), AIME (-10.0pp to -13.3pp), and GPQA (-2.5pp to -4.0pp) while increasing output length on AIME/GPQA for Discourse Markers-All (108%/103%). Relaxing the model family from Qwen3-4B to DeepSeek-R1-Distill-Llama-8B shows larger token cuts (21.7%-68.2%) but introduces accuracy drops vs. EAGLE3 on GSM8K (-4.0pp) and ARC-Challenge (-8.9pp), whereas EAGLE3 itself maintains full CoT length without early-exit failure modes.",
+    "boundary_scientific_value": "Highlights a real practical sensitivity in reasoning early-exit: threshold calibration and multi-signal gating behave very differently across easy vs. hard tasks (e.g., AIME vs. GSM8K) and across model families, though threshold-sensitivity Pareto curves (sweeping thresholds for SpecExit vs. single signals or baselines) are never plotted."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C3",
+      "target": "Multi-signal combination (SpecExit*: Confidence + Progress + Remaining)",
+      "replacement_baseline": "Individual single-signal heads (SpecExit-Confidence > 0.9, SpecExit-Progress > 0.8, SpecExit-Remain < 100) on Qwen3-4B-Thinking-2507",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Across MATH500/AIME/HumanEval+/GPQA: SpecExit* achieves 96.8/90.0/89.6/68.7% Acc at 71%/91%/84%/78% length; SpecExit-Confidence drops to 95.4/76.7/86.0/64.1% at 74%/79%/64%/44% length; SpecExit-Progress gets 95.4/86.7/89.0/63.1% at 92%/105%/89%/81% length; SpecExit-Remain drops to 92.2/70.0/81.1/61.6% at 56%/44%/46%/75% length.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 4.3",
+        "Fig. 5",
+        "App. A.1"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "EWMA signal smoothing (alpha = 0.1)",
+      "replacement_baseline": "NoSmooth, Momentum (N=10), Sliding Window (N=10), and Paragraph Mean on Qwen3-4B-Thinking-2507",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "4-benchmark average (MATH500, AIME, HumanEval+, GPQA-D): SpecExit*(EWMA) 86.27% Acc / 8469 tok vs. Vanilla 85.09% / 10118 tok, NoSmooth 80.44% / 7074 tok (-5.83pp Acc, -1395 fewer tok), Momentum 74.99% / 5071 tok (-11.28pp Acc, -3398 fewer tok), Sliding Window 80.98% / 8177 tok (-5.29pp Acc, -292 fewer tok), Paragraph Mean 80.63% / 7953 tok (-5.64pp Acc, -516 fewer tok).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 4.3",
+        "Table 2",
+        "App. A.1"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "target": "Paragraph delimiters ('\\n\\n', '.\\n\\n') as step split tokens",
+      "replacement_baseline": "Discourse Markers - All and Discourse Markers - Contrast ('Wait', 'But', 'Alternatively') on Qwen3-4B-Thinking-2507",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Across MATH500/AIME/HumanEval+/GPQA: Paragraph Delimiters gets 96.8/90.0/89.6/68.7% Acc (71%/91%/84%/78% length) vs. DM-All 95.0/80.0/90.2/64.7% (91%/108%/86%/103% length) and DM-Contrast 94.8/76.7/90.2/66.2% (73%/92%/83%/64% length).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 4.3",
+        "Fig. 6",
+        "App. A.1"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Dynamic gradient-magnitude loss weighting (Eq. 6)",
+      "replacement_baseline": "Fixed / uniform multi-task loss weights",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Not ablated; Eq. 6 formula assigns weight proportional to gradient norm rather than inverse gradient norm as stated in text.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 3.2",
+        "Eq. 6",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Joint multi-task draft head vs. separate EAGLE3 draft head (non-interference with speculative acceptance rate)",
+      "replacement_baseline": "Standard EAGLE3 draft head without auxiliary signal regression heads",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Draft token acceptance length/rate is not reported; on Qwen3-4B AIME, SpecExit latency (206.1) is 10.0% slower than EAGLE3 (187.3) despite 10.2% fewer tokens (17769 vs. 19792), leaving non-interference unverified.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 3.2",
+        "Table 1",
+        "Fig. 3"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "Reducing average generation length by 66% and achieving a 2.5x speedup in end-to-end latency compared to the speculative decoding baseline, without compromising accuracy.",
+      "supported_scope": "In Table 1, 66% token reduction (65.9%: 333 vs 976) and 2.5x latency speedup (2.46x: 112.6 vs 276.9) occur on a single benchmark/model pair (DeepSeek-R1-Distill-Llama-8B on GSM8K, where accuracy drops -4.0pp vs EAGLE3 and -1.1pp vs Vanilla); DeepSeek-8B achieves 54.9% macro-average token reduction and 1.79x total latency speedup (with -8.9pp vs EAGLE3 on ARC-C), while Qwen3-4B achieves 33.1% macro-average (19.9% weighted) token reduction and 1.29x total latency speedup (0.91x slower than EAGLE3 on AIME).",
+      "gap_evidence": "Abstract characterizes a peak single-benchmark result (DeepSeek-8B GSM8K) as 'average generation length by 66%' and '2.5x speedup ... without compromising accuracy', whereas Table 1 macro averages across benchmarks are substantially lower and individual benchmarks exhibit accuracy drops (up to -4.0pp GSM8K and -8.9pp ARC-C vs EAGLE3 on DeepSeek-8B) and a latency regression on Qwen3-4B AIME (206.1 vs 187.3).",
+      "status": "contradicted"
+    },
+    {
+      "claim_in_abstract": "Predicts both future tokens and an early-exit signal directly from a lightweight draft model without probing overhead, eliminating detection overhead and generalizing across diverse problems.",
+      "supported_scope": "Demonstrated on two open-weight 4B/8B LRMs across 6 benchmarks (math, code, science, logic) when a trained draft model is available and reasoning follows <think>...</think> paragraph formatting; latency beats Vanilla and DEER on all 12 pairs and beats EAGLE3 on 11 of 12 pairs.",
+      "gap_evidence": "Generalization is tested on only two small/medium models (4B, 8B) with undisclosed training data (preventing verification of domain overlap/OOD generalization), excludes latency comparison against DEER+EAGLE3, and shows slower latency than EAGLE3 on Qwen3-4B AIME despite fewer tokens.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Signal regression dimensions are orthogonal to vocabulary classification weights, ensuring no interference with speculative decoding convergence.",
+      "supported_scope": "Fig. 3 shows SpecExit token loss decreasing smoothly over 100k steps alongside signal loss.",
+      "gap_evidence": "No orthogonality constraint exists in Eqs. (1)-(6) (the heads share hidden representation h), no EAGLE3-only loss curve or draft token acceptance length comparison is reported, and Qwen3-4B AIME latency is slower than EAGLE3 despite 10.2% fewer tokens.",
+      "status": "unsupported"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "No formal theorems or proofs (empirical paper). Three internal mathematical/prose inconsistencies are present: (1) Sec. 3.2 Eq. (6) defines dynamic task weights as lambda_j = ||grad L_j|| / sum_k ||grad L_k||, which assigns higher weight to tasks with LARGER gradients, directly contradicting the preceding prose ('assigns higher weights to tasks with smaller gradient magnitudes'); (2) Sec. 3.2 defines REMAINING reasoning length as tokens 'from the initial <think> marker to the earliest valid insertion point of </think>' (a constant total minimal length rather than remaining tokens from the current step, contradicting Figs. 2, 4, 8, 9); (3) Sec. 4.3 prose states that removing smoothing (NoSmooth) leads to 'increased token consumption' and that SpecExit-Confidence yields 'the largest token reduction', contradicting Table 2 (NoSmooth avg 7074 tok < SpecExit* 8469 tok, with -5.83pp lower Acc) and Fig. 5b (SpecExit-Remain is shorter than Confidence on 3 of 4 datasets: 56%/44%/46% vs 74%/79%/64%).",
+    "baseline_fairness_status": "EAGLE3 is trained on the same dataset and provides a direct same-constraint baseline for isolating early exit on top of speculative decoding, though two fairness issues remain: (1) DEER is evaluated without speculative decoding, conflating EAGLE3's drafting speedup with early-exit gains when comparing SpecExit vs. DEER (no DEER+EAGLE3 or simple EAGLE3+heuristic-exit baseline is included); (2) supposedly lossless speculative decoding (EAGLE3) diverges markedly in accuracy from Vanilla/Think on several tasks (e.g., +9.3pp on DeepSeek-8B ARC-Challenge 59.2 vs 49.9; -6.7pp on AIME for both models; -3.7pp on Qwen3-4B HumanEval+), and Vanilla HumanEval+ differs between Table 1 (90.9%, 5079 tok) and Table 2/Figs. 5-6 (88.40%, 5133 tok), suggesting unquantified single-run stochastic variance or evaluation inconsistencies.",
+    "leakage_or_circularity_check": "Unverifiable due to omission of the training dataset: the manuscript never names or describes the dataset used to train SpecExit (and EAGLE3) or whether a separate validation set was used to tune the stopping thresholds (0.8, 0.3, 200) and EWMA alpha (0.1), leaving potential train-test domain overlap or test-set threshold tuning unverified.",
+    "compute_and_artifact_status": "Inference adds negligible per-step compute (three scalar linear projections + EWMA update), which fits real-time LRM serving well, but offline data construction (iteratively inserting </think> after every paragraph and re-generating/verifying final answers across traces) and 100,000-step draft-model training costs are completely omitted from reporting. Code availability: 'insufficient_spec' (anonymized repository URL provided, but paper omits training dataset, sample count, optimizer/LR/batch size, draft architecture details, vLLM batch size/TP/latency units, decoding temperature/top-p, AIME year, and evaluation seed counts).",
+    "clarity_and_spec_status": "High-level intuition and visual diagrams (Figs. 1-4) are clear, but technical specification and editorial rigor have multiple lapses: missing training/decoding/hardware specs, unexplained 'NoThink*' footnote in Table 1, omitted latency units in Table 1, missing formal definition of progress target p_i and confidence span, prose-vs-equation/table contradictions (Eq. 6, Table 2, Fig. 5), and a copy-paste error in Appendix Fig. 10 where the prompt asks Ram's pens problem while both SpecExit and Vanilla outputs solve Katerina's necklace-beads problem under a caption copied from Fig. 7 ('Discourse marker distribution... on MATH500').",
+    "evidence_gaps": [
+      {
+        "claim_id": "C2",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Table 1 per-benchmark metrics -> Abstract claims 'average generation length by 66%' and '2.5x speedup ... without compromising accuracy' -> Overstates actual cross-benchmark averages (Qwen3-4B: 33.1% macro tok, 1.29x total lat; DeepSeek-8B: 54.9% macro tok, 1.79x total lat) and omits Qwen3 AIME slowdown (0.91x) and DeepSeek GSM8K/ARC-C accuracy drops vs EAGLE3 (-4.0pp/-8.9pp).",
+        "detail": "Abstract presents DeepSeek-8B GSM8K peak numbers (65.9% token reduction, 2.46x speedup) as overall average gains without accuracy compromise, whereas Table 1 shows lower averages, a latency slowdown vs. EAGLE3 on Qwen3-4B AIME (206.1 vs 187.3), and -4.0pp/-8.9pp accuracy drops vs. EAGLE3 on DeepSeek-8B GSM8K/ARC-C.",
+        "source_spans": [
+          "Abstract",
+          "Sec. 4.2",
+          "Table 1"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Undisclosed training dataset, training hyperparameters, draft architecture, and decoding/vLLM serving settings -> Cannot verify data contamination, training cost, or reproducibility -> Weakens empirical substantiation of C1 and C2.",
+        "detail": "Neither the main text nor Appendix specifies the training dataset, sample size, domain coverage, draft model architecture, optimizer/hyperparameters, training cost, decoding temperature, batch size, or Table 1 latency units.",
+        "source_spans": [
+          "Sec. 3.2",
+          "Sec. 4.1",
+          "Table 1",
+          "App. A.1"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "No draft acceptance rate reported + Qwen3-4B AIME latency slower than EAGLE3 despite fewer tokens -> Unverified non-interference of auxiliary heads with speculative decoding -> Weakens C1's zero-overhead/non-interference claim.",
+        "detail": "Draft token acceptance length/rate is never compared between SpecExit and EAGLE3, leaving unexplained why Qwen3-4B AIME latency increases (206.1 vs 187.3) when tokens decrease by 10.2%.",
+        "source_spans": [
+          "Sec. 3.2",
+          "Table 1",
+          "Fig. 3"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "DEER evaluated without speculative decoding and no EAGLE3+early-exit rival tested -> Conflates speculative drafting speedup with early-exit gains against DEER -> Leaves incremental benefit over DEER+EAGLE3 or simpler EAGLE3 exit heuristics unmeasured.",
+        "detail": "Table 1 omits DEER+EAGLE3 and simple EAGLE3 early-exit baselines, so latency comparisons against DEER (and Fig. 1a against Vanilla/DEER) conflate EAGLE3 speculative speedup with SpecExit's early-exit mechanism.",
+        "source_spans": [
+          "Fig. 1a",
+          "Sec. 4.1",
+          "Table 1"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Single-run evaluation with unexplained Vanilla vs EAGLE3 accuracy shifts and Table 1 vs Table 2 Vanilla mismatch -> High variance on small benchmarks like 30-question AIME -> Accuracy parity and +3.3pp/+10.0pp AIME gains lack statistical error bars.",
+        "detail": "No multi-seed variance or CIs are reported despite large unexplained accuracy gaps between supposedly lossless EAGLE3 and Vanilla (e.g., +9.3pp on DeepSeek ARC-C, -6.7pp on AIME) and a Table 1 vs Table 2 mismatch on Qwen3 HumanEval+ Vanilla (90.9%/5079 vs 88.40%/5133).",
+        "source_spans": [
+          "Table 1",
+          "Table 2",
+          "Fig. 5"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Eq. (6) gradient-norm weighting formula vs Sec. 3.2 text, plus Sec. 3.2 remaining-length definition and Sec. 4.3 prose vs Table 2/Fig. 5b -> Internal technical and reporting inaccuracies -> Undermines specification fidelity without invalidating Table 1 measurements.",
+        "detail": "Eq. (6) weights tasks proportionally rather than inversely to gradient norms as claimed in text, Sec. 3.2 defines remaining length from <think> to </think>, Sec. 4.3 falsely states NoSmooth increases tokens relative to Table 2 (7074 vs 8469) and Confidence gives largest reduction relative to Fig. 5b, and Appendix Fig. 10 pairs a pen-refill question with bead-necklace outputs under a MATH500 discourse-marker caption.",
+        "source_spans": [
+          "Sec. 3.2",
+          "Eq. 6",
+          "Sec. 4.3",
+          "Table 2",
+          "Fig. 5",
+          "App. A.3",
+          "Fig. 10"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Single fixed threshold per signal in Fig. 5 without Pareto sweep + ablations restricted to Qwen3-4B on 4 of 6 datasets -> Cannot rule out threshold miscalibration in single-signal baselines or verify ablation transfer to DeepSeek-8B -> Limits generality of C3, C4, C5.",
+        "detail": "All ablations (Figs. 5-6, Table 2) are conducted only on Qwen3-4B-Thinking-2507 over 4 benchmarks at single fixed thresholds without threshold-sweep Pareto curves or DeepSeek-8B verification.",
+        "source_spans": [
+          "Sec. 4.3",
+          "Fig. 5",
+          "Table 2",
+          "Fig. 6",
+          "App. A.1"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": true
+  }
+}

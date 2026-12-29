@@ -1,0 +1,916 @@
+%%%%%%%% ICML 2026 SUBMISSION FILE %%%%%%%%%%%%%%%%%
+% Venue: ICML 2026 (submission limit: 8 pages main text; Impact Statement required before References; single PDF with \onecolumn appendix)
+% epithet: cache-consistent and trajectory-matched
+% concept: Ragged KV | core | borrowed: mishra2026ragged "Ragged KV: the best-available cache at each loop iteration" | last-exited KV reuse for early-exited tokens
+% concept: cache mismatch | core | composed: KV cache (mishra2026ragged "KV cache mismatch") + mismatch (plain) | discrepancy between full-depth training caches and reused shallow KV at inference
+% concept: trajectory mismatch | core | composed: trajectory (agarwal2024gkd "student-generated") + mismatch (plain) | shift between fixed-depth training prefixes and dynamic early-exit rollouts
+% concept: Native Ouro KV | framing | borrowed: zhu2025ouro "each recurrent step requires maintaining its own KV cache" | full four-loop execution with shallow readout selection
+% term: token-loops | plain | total executed shared-stack forward passes across prompt and decode positions
+% term: KV perturbation test | plain | fixed-prefix replay comparing Ragged KV with full per-loop KV
+
+\documentclass{article}
+\ifdefined\pdfminorversion\pdfminorversion=7\relax\fi
+\PassOptionsToPackage{table}{xcolor}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Blind submission for review:
+\usepackage{icml2026}
+% For preprint, use: \usepackage[preprint]{icml2026}
+% For camera-ready, use: \usepackage[accepted]{icml2026}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+
+\definecolor{oursrow}{HTML}{EEF5FB}
+\definecolor{modelrow}{HTML}{F2F2F2}
+\setlength{\textfloatsep}{11pt plus 2pt minus 3pt}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 3pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\input{observations}
+
+\newcommand{\shrinktofit}[2]{\resizebox{\ifdim\width>#1#1\else\width\fi}{!}{#2}}
+\newcommand{\fitwidth}[1]{\shrinktofit{\textwidth}{#1}}
+\newcommand{\ie}{\emph{i.e.,}\ }
+\newcommand{\eg}{\emph{e.g.,}\ }
+\newcommand{\cf}{\emph{cf.}\ }
+
+\icmltitlerunning{Making Ragged KV Work: Cache-Consistent On-Policy Distillation for Looped LMs}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Making Ragged KV Work: Cache-Consistent On-Policy \texorpdfstring{\\}{ }Distillation for Looped Language Models}
+
+  \icmlsetsymbol{equal}{*}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Author}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Author}{anonymous@example.com}
+  \icmlkeywords{Looped Language Models, Ragged KV, KV Cache Consistency, On-Policy Distillation, ICML}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Looped language models run a shared stack of Transformer layers repeatedly at each token position, and learned exit gates allow adaptive depth during generation.
+To save real decode compute, early-exited tokens must stop immediately so deeper loops at later positions reuse their last-computed keys and values (Ragged KV).
+Applying Ragged KV directly to a pretrained looped model causes two problems: cache mismatch, because deeper loops read shallow key-value entries never seen during full-depth training, and trajectory mismatch, because early halting shifts both generated prefixes and downstream gate inputs.
+To address both issues, we propose Ragged-Aware Dynamic On-Policy Distillation (RAD-OPD) and its extension RAD-OPD-L0, a cache-consistent and trajectory-matched post-training framework that keeps the native exit gate fixed.
+Specifically, RAD-OPD samples multi-threshold on-policy rollouts under Ragged KV, replays each trajectory under the exact mixed-depth cache, and aligns exit-depth predictions with a frozen full-depth teacher via reverse KL divergence.
+Building on our finding that Layer 0 accounts for most of the Ragged KV discrepancy due to the gap between Loop-1 token embeddings and deeper recurrent states, RAD-OPD-L0 adds a zero-parameter Layer-0 boundary KV refresh that projects the post-Loop-1 hidden state into deeper Layer-0 cache slots at negligible compute overhead.
+Across mathematical, scientific, and coding benchmarks, RAD-OPD recovers low-threshold early-exit accuracy, while RAD-OPD-L0 further improves accuracy at lower compute and surpasses fixed two-loop execution at matched decode depth.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_motivation_math.pdf}
+    \caption{MATH-500.}
+    \label{fig:motivation_math}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_motivation_bbh.pdf}
+    \caption{BBH.}
+    \label{fig:motivation_bbh}
+  \end{subfigure}
+  \caption{Accuracy collapse of untrained Ouro under Ragged KV. (a) On MATH-500 (\texttt{Ouro-1.4B-Thinking}), Ragged KV at $\tau=0.10$ averages 1.99 loops yet trails Fixed-2 by 35.4 points. (b) On BBH (\texttt{Ouro-1.4B}), Native Ouro KV executes all four loops at each threshold, whereas Ragged KV averages 1.45--4.00 loops across ten thresholds and degrades sharply at low $\tau$.}
+  \label{fig:motivation}
+\end{figure}
+
+Looped language models (LMs) reuse a shared stack of Transformer layers at each token position, increasing computation depth without adding parameters \citep{dehghani2019universal,geiping2025huginn,zhu2025ouro}.
+With a learned exit gate, these models can spend fewer loops on easy tokens and more loops on harder steps.
+However, turning shallow readout into real decode speedup is not straightforward.
+Under native execution such as Native Ouro KV \citep{zhu2025ouro}, the engine still runs all four loops at every token so later positions never miss deeper key-value (KV) entries, which saves no decode compute.
+To skip remaining loops in practice, recent systems use Ragged KV, halting an exited token immediately and letting deeper loops at later positions reuse its last-computed KV entry \citep{geiping2025huginn,mishra2026ragged}.
+
+Directly running Ragged KV on untrained Ouro leads to a sharp accuracy drop (Figure~\ref{fig:motivation}).
+On MATH-500 (Figure~\ref{fig:motivation_math}), Ragged KV at $\tau=0.10$ averages 1.99 decode loops, almost matching Fixed-2, yet loses 35.4 points in Pass@1.
+On BIG-Bench Hard (BBH, Figure~\ref{fig:motivation_bbh}), keeping the threshold fixed at $\tau=0.20$ gives 65.93\% accuracy under Native Ouro KV but only 40.93\% under Ragged KV.
+Existing pretraining and cross-loop distillation methods \citep{zhu2025ouro,wang2026loopopd} supervise predictions under complete per-loop caches or a single fixed depth, never exposing the model to mixed-depth caches and dynamic early-exit rollouts.
+
+Effective post-training for dynamic early exit should be both cache-consistent, aligning representations under the reused KV states seen at inference, and trajectory-matched, supervising the student on its own early-exit rollouts across thresholds.
+Running pretrained or fixed-depth weights under Ragged KV breaks both properties in two ways.
+First, cache mismatch occurs because pretrained models expect each loop $d$ to attend over depth-$d$ KV states; substituting shallow KV entries distorts later attention outputs across long reasoning traces.
+Second, trajectory mismatch occurs because those distorted states shift both sampled tokens and exit-gate inputs, pushing aggressive early-exit rollouts into premature Loop-1 exits, repetition, and length truncation.
+
+To address both issues, we propose two paired post-training methods: Ragged-Aware Dynamic On-Policy Distillation (RAD-OPD) and its extension RAD-OPD-L0 (Figure~\ref{fig:framework}).
+The core idea of RAD-OPD is to train the student on its own multi-threshold Ragged KV rollouts while replaying the exact mixed-depth cache and aligning each exit-depth prediction to a frozen four-loop teacher via reverse KL divergence, with all exit-gate parameters kept fixed.
+Multi-threshold rollouts counter trajectory mismatch across operating depths, while cache-consistent replay counters cache mismatch.
+Additionally, our layer-level analysis reveals a clear structural bottleneck: because Layer 0 takes raw token embeddings on Loop 1 but normalized recurrent hidden states on Loops 2 to 4, Layer 0 alone causes most of the Ragged KV prediction shift.
+Motivated by this finding, RAD-OPD-L0 adds a zero-parameter Layer-0 boundary KV refresh during both training and inference.
+When a token exits at Loop 1, RAD-OPD-L0 projects its already-computed post-Loop-1 hidden state through Layer 0's existing normalization, key-value projections, and rotary embedding to fill the deeper Layer-0 cache slots, adding no parameters, no extra KV memory, and only about 0.15\% extra decode FLOPs.
+
+We evaluate RAD-OPD and RAD-OPD-L0 on \texttt{Ouro-1.4B-\allowbreak Thinking} across MATH-500 and eight held-out math, science, and coding benchmarks.
+First, RAD-OPD recovers low-threshold early exit across all eight held-out tasks, while RAD-OPD-L0 pushes the low-compute trade-off further, surpassing Fixed-2 across nine benchmarks near two average decode loops (see Section~\ref{sec:exp-main}).
+Second, a fixed-prefix KV perturbation test shows that Layer-0 refresh alone cuts KL divergence roughly fivefold without training, and combining it with RAD-OPD-L0 reaches the lowest cache sensitivity across all decode positions (see Section~\ref{sec:exp-mech}).
+Third, controlled ablations isolate reused-KV gradients, threshold coverage, and rollout length (see Section~\ref{sec:exp-ablation}).
+Together, RAD-OPD and RAD-OPD-L0 provide a simple, cache-consistent, and trajectory-matched recipe for dynamic early exit in looped LMs.
+
+\section{Related Work}
+\label{sec:related}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figures/fig_framework_kv.pdf}
+  \caption{Overview of RAD-OPD. Top: across four decode positions with depths $(2,3,2,4)$, Native Ouro computes 16 KV states, whereas Ragged KV computes 11 states and copies exit states into the five deeper slots. Bottom: the student samples rollouts at four thresholds, replays exits under cache-consistent Ragged KV reuse, and aligns predictions with a frozen four-loop teacher reading complete per-loop KV.}
+  \label{fig:framework}
+\end{figure*}
+
+Weight-shared depth recurrence lets a single Transformer stack vary computation per token \citep{dehghani2019universal,banino2021pondernet,geiping2025huginn,bae2025mor,zhu2025ouro}.
+When a token halts early during autoregressive decoding, deeper loops at later positions lack matching KV entries.
+Unlike non-looped early-exit models such as CALM \citep{schuster2022calm}, which project exited states through skipped layers, looped models share weights across loops and can directly reuse an exited token's last-computed KV entry, $c_i^{(\min(d,e_i))}$.
+This Ragged KV rule has been adopted in serving engines to turn early exits into real speedup, including Huginn \citep{geiping2025huginn}, Continuous Depth Batching \citep{schwethelm2026cdb}, FlashLoop \citep{yang2026flashloop}, SwiftLoop \citep{zhao2026swiftloop}, and LoopServe \citep{cho2026loopserve}.
+On the learning side, \citet{mishra2026ragged} formalize Ragged KV for Ouro and study ragged-aware pretraining from scratch, while \citet{wu2026halting} compare cache-handling rules and confirm that direct exit-KV reuse degrades pretrained Ouro at low thresholds.
+Related pretraining and evaluation studies include AdaPonderLM \citep{song2026adaponder}, DMO \citep{wei2026dmo}, and FLUENT \citep{seo2026fluent}, whereas other designs modify cache topology through shared memory, KV replay, or duo-causal attention \citep{bae2025mor,conchello2026melt,monea2026shared,licakova2026kvreplay,you2026tah2}.
+While these methods target serving or pretraining from scratch, post-training a pretrained reasoning looped LM to handle cache mismatch and trajectory mismatch under aggressive Ragged KV decoding remains underexplored.
+
+Because autoregressive models generate their own conditioning prefixes \citep{ross2011dagger}, on-policy distillation supervises a student on its own rollouts \citep{agarwal2024gkd}, often with reverse KL divergence \citep{gu2024minillm}.
+In looped LMs, Looped Latent Attention \citep{oneill2026lla} uses student-prefix distillation to recover accuracy under compressed cross-loop caches.
+Closest to our setting, LoopOPD \citep{wang2026loopopd} introduces both fixed-depth and dynamic variants that distill full-depth predictions on student prefixes; however, fixed-depth distillation never exposes the student to mixed-depth Ragged KV caches or dynamic halting trajectories.
+To bridge this gap, we propose RAD-OPD and RAD-OPD-L0, combining multi-threshold on-policy rollouts, cache-consistent Ragged KV replay, and zero-parameter Layer-0 boundary KV refresh.
+
+\section{Preliminaries}
+\label{sec:prelim}
+We first review the adaptive halting rule and cache policies in Section~\ref{sec:prelim-cache}, and then define compute accounting in Section~\ref{sec:prelim-cost}.
+
+\subsection{Adaptive Halting and Cache Policies}
+\label{sec:prelim-cache}
+Consider a looped LM with maximum depth $D=4$, where $h_j^{(d)}$ denotes the hidden state at position $j$ after loop $d\in\{1,\dots,D\}$ and the native exit gate predicts conditional halting probability $g_{j,d}$ from $h_j^{(d)}$.
+With cumulative halting probability $F_j(d)=1-\prod_{k=1}^d(1-g_{j,k})$, the readout depth $r_j$ at threshold $\tau\in(0,1]$ is:
+\begin{equation}
+  r_j=\min\big(\{d<D:F_j(d)\geq\tau\}\cup\{D\}\big),
+  \label{eq:exit_rule}
+\end{equation}
+where logits are computed from $h_j^{(r_j)}$.
+Under both dynamic policies, the prompt is prefilled for all four loops, and the first answer token is sampled from the final prompt position at loop four.
+
+Fixed-$d$ runs $d\in\{2,3,4\}$ loops for both prefill and decode, with each loop reading its own KV history.
+Native Ouro KV selects a shallow readout via Equation~\ref{eq:exit_rule} but still computes all four loops at every decode step.
+Under Ragged KV, execution stops at depth $e_i=r_i$, and at each layer and loop $d$ the effective KV pair from earlier position $i$ is:
+\begin{equation}
+  c^{\mathrm{eff}}_{i,d}=c_i^{(\min(d,e_i))},\qquad
+  c_i^{(k)}=(K_i^{(k)},V_i^{(k)}),
+  \label{eq:ragged_kv}
+\end{equation}
+where $c_i^{(k)}$ is position $i$'s KV pair at loop $k$.
+In practice, vLLM-RLT copies exited entries into deeper cache pages, while PyTorch replay selects the same tensors by index, yielding identical attention inputs.
+
+\subsection{Compute Accounting}
+\label{sec:prelim-cost}
+For each benchmark, we measure generation cost in token-loops per answer from the mean generated length (Avg Tok) and the mean executed decode loops (Avg Loop):
+\begin{equation}
+  \mathrm{Cost} = \mathrm{Avg\,Tok} \times \mathrm{Avg\,Loop}.
+  \label{eq:cost}
+\end{equation}
+Fixed-$d$ executes $d$ loops per token and Native Ouro KV executes four, while Ragged KV averages actual exit depths across all decode positions.
+Tables~\ref{tab:main_results} and~\ref{tab:plain} report generation cost in thousands (K) from unrounded values and average equally across benchmarks; Tables~\ref{tab:compute} and~\ref{tab:plaincosts} report total counts including prefill.
+Because Equations~\ref{eq:exit_rule} and~\ref{eq:ragged_kv} couple halting depth with downstream KV states and answer length, untrained Ragged KV suffers from both cache mismatch and trajectory mismatch.
+
+\section{Methodology}
+\label{sec:method}
+This section presents RAD-OPD and RAD-OPD-L0, a cache-consistent and trajectory-matched post-training framework for dynamic early exit.
+We first describe multi-threshold on-policy rollout collection in Section~\ref{sec:method-rollout}, then detail cache-consistent Ragged KV replay and teacher alignment in Section~\ref{sec:method-replay}, and finally introduce Layer-0 boundary KV refresh for RAD-OPD-L0 in Section~\ref{sec:method-l0}.
+
+\subsection{Multi-Threshold On-Policy Rollouts}
+\label{sec:method-rollout}
+To counter trajectory mismatch across operating depths, RAD-OPD samples training rollouts directly from the current student under Ragged KV.
+Both student and teacher are initialized from \texttt{Ouro-1.4B-Thinking}, with the teacher and all exit-gate parameters kept frozen.
+
+We filter DAPO-Math-17k \citep{yu2025dapo} with the frozen four-loop teacher, keeping prompts where at least two of four teacher samples are correct and terminate normally within 8,192 new tokens (603 prompts for RAD-OPD, later expanded to 823 prompts with an identical prefix for RAD-OPD-L0).
+At each update, we take four consecutive prompts and sample one Ragged KV rollout per prompt across four thresholds ($\tau\in\{0.10,0.20,0.30,0.40\}$ for RAD-OPD) with seeds $\{42,43,44,45\}$, producing 16 rollouts with recorded tokens and exit depths.
+Sampling uses temperature $1.0$, top-$p$ $0.7$, and an 8,192-token limit.
+Any suffix repeating a 1--64 token span eight consecutive times triggers repetition stopping; we mask repeated suffixes from their first copy and drop empty responses.
+
+\subsection{Cache-Consistent Replay and Teacher Alignment}
+\label{sec:method-replay}
+To counter cache mismatch, RAD-OPD replays each recorded rollout under the exact mixed-depth cache used during generation.
+Holding tokens and exit depths fixed, each layer and loop $d$ uses fresh KV for active positions ($e_i\geq d$) and indexes the preceding effective KV for exited positions ($e_i<d$), implementing Equation~\ref{eq:ragged_kv}.
+Tensor indexing preserves gradients through the reused branch by default; our Detach ablation adds a stop-gradient only to the reused branch while keeping forward activations identical to test whether backward reuse gradients help beyond forward cache exposure.
+Sampling and discrete exit choices remain outside the gradient graph.
+
+For each valid response $b\in\mathcal{B}$ and position $t\in\{1,\dots,L_b\}$, let $p_{b,t}$ be the student's full-vocabulary distribution at its recorded readout depth under Ragged KV replay.
+The frozen teacher scores the same prefix $(x,y_{<t})$ at full depth four with complete per-loop KV, providing its fourth-loop distribution $q_{b,t}$ directly ($w=0$).
+We minimize the response-balanced reverse KL loss:
+\begin{equation}
+  \mathcal{L}=\frac{1}{|\mathcal{B}|}\sum_{b\in\mathcal{B}}
+  \frac{1}{L_b}\sum_{t=1}^{L_b}
+  D_{\mathrm{KL}}(p_{b,t}\Vert q_{b,t}),
+  \label{eq:loss}
+\end{equation}
+where $\mathcal{B}$ is the set of nonempty responses and $L_b$ is the valid length after masking.
+Equal response weighting prevents long trajectories from dominating updates, and both streams predict the first answer token from the final prompt position at loop four (see Figure~\ref{fig:framework} and Algorithm~\ref{alg:training} in Appendix~\ref{sec:training_checks}).
+
+\subsection{Layer-0 Boundary KV Refresh (RAD-OPD-L0)}
+\label{sec:method-l0}
+Even after RAD-OPD training, a structural cache mismatch remains at the first layer of a looped LM.
+During Loop 1, Layer 0 receives raw token embeddings $h_i^{(0)}$, whereas during Loops 2 to 4 it receives normalized recurrent hidden states $h_i^{(1)}, h_i^{(2)}, h_i^{(3)}$ from the end of the previous loop.
+Because raw token embeddings and post-loop recurrent states follow very different distributions, directly copying a Loop-1 token's Layer-0 KV entry into deeper cache planes injects a large distribution shift into subsequent deep-loop attention steps.
+
+RAD-OPD-L0 fixes this boundary mismatch with zero new parameters and zero extra KV cache memory.
+When token $i$ exits at Loop 1 ($e_i=1$), its post-Loop-1 hidden state $h_i^{(1)}$ has already been computed in the recurrent hidden space.
+Before halting, we project $h_i^{(1)}$ once through Layer 0's existing input normalization, key-value projections, and rotary embedding:
+\begin{equation}
+  \tilde{c}_{i,0} = \big(\mathrm{RoPE}(W_{K,0}\,\mathrm{LN}_0(h_i^{(1)})),\; W_{V,0}\,\mathrm{LN}_0(h_i^{(1)})\big),
+  \label{eq:l0_refresh}
+\end{equation}
+and write $\tilde{c}_{i,0}$ into the deeper Layer-0 cache slots ($d\geq 2$) while keeping the original Loop-1 slot $c_{i,0}^{(1)}$ unchanged for future Loop-1 attention.
+Layers 1 to 23 follow standard Ragged KV (Equation~\ref{eq:ragged_kv}).
+Because this refresh runs only one layer's key-value projection on Loop-1 exits, it adds roughly 0.15\% to total decode FLOPs.
+RAD-OPD-L0 applies Equation~\ref{eq:l0_refresh} identically during rollout sampling, replay training, and inference, keeping the exact same frozen-gate reverse KL objective (Equation~\ref{eq:loss}) with rollout thresholds $\tau\in\{0.10,0.15,0.20,0.40\}$ to cover the sub-two-loop operating range.
+
+\begin{table*}[t]
+\caption{Main Thinking results on \texttt{Ouro-1.4B-Thinking} across nine benchmarks (update 128 for students). Each task reports Pass@1 (\textbf{Acc}, \%) and generation cost (\textbf{Cost}, K token-loops, Equation~\ref{eq:cost}), with macro-averaged \textbf{Acc}, mean decode loops (\textbf{Loop}), and \textbf{Cost}. \texttt{Original Fixed-4} serves as the full-depth upper bound, while \texttt{Fixed-3} and \texttt{Fixed-2} anchor the $\sim$3-loop and $\sim$2-loop budget groups alongside dynamic Ragged KV policies aligned by target depth (ours shaded; best Pass@1 per group bold). Daggers mark four draws/question, the star marks selection, blanks reserve pending runs, and full breakdowns appear in Tables~\ref{tab:static_ref}, \ref{tab:ci}, \ref{tab:compute}, \ref{tab:loopci}, and~\ref{tab:plain}.}
+\label{tab:main_results}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\setlength{\aboverulesep}{1.5pt}
+\setlength{\belowrulesep}{1.5pt}
+\renewcommand{\arraystretch}{0.93}
+\fitwidth{\MainResults}
+\end{table*}
+
+\section{Experiments}
+\label{sec:experiments}
+We evaluate RAD-OPD and RAD-OPD-L0 through three research questions: accuracy and compute trade-offs (RQ1), the mechanisms of Layer-0 KV mismatch and stopping behavior (RQ2), and sensitivity to training choices (RQ3).
+
+\subsection{Experiment Setup}
+\label{sec:exp-setup}
+We evaluate \texttt{Ouro-1.4B-\allowbreak Thinking} before and after post-training across fixed depths (Fixed-2, Fixed-3, Fixed-4) and dynamic Ragged KV thresholds.
+For RAD-OPD, update 128 achieves the highest MATH-500 Pass@1 and lowest dynamic token-loop cost among updates 96, 128, 160, and 192 \citep{hendrycks2021math,lightman2024verify}; we therefore evaluate update 128 for both RAD-OPD and RAD-OPD-L0, reserving eight other tasks strictly for held-out testing.
+Because training and KV refresh shift the exit-gate distribution, identical $\tau$ values do not yield matched depth; we therefore align dynamic evaluations around two target budgets on MATH-500: near 2 loops (comparable to Fixed-2) and near 3 loops (comparable to Fixed-3).
+On MATH-500, Original Ouro averages 1.99 decode loops at $\tau=0.10$ (2.00 across nine benchmarks) and 2.49 loops at $\tau=0.40$; we use $\tau\in\{0.10,0.40\}$ for Original, LoopOPD, and RAD-OPD.
+Because RAD-OPD-L0 exits much shallower at $\tau=0.10$ (1.49 loops on MATH-500), we calibrate $\tau=0.254$ on MATH-500 to match the near-2-loop target (1.996 loops on MATH-500, 2.04 macro) and keep that threshold fixed across all eight held-out benchmarks; the near-3-loop RAD-OPD-L0 setting remains pending.
+As baselines, we train Fixed-2 LoopOPD \citep{wang2026loopopd} for 128 updates on the same 512 prompts (Appendix~\ref{sec:controls}) and reserve a training-free CDB baseline \citep{schwethelm2026cdb} that enforces the $r_{\min}=2$ early-exit floor on Original Ouro under Ragged KV in the near-2-loop tier (pending in Table~\ref{tab:main_results}; at $\tau=0.40$, Original Ouro already has 0\% Loop-1 exits on MATH-500).
+
+Our evaluation spans nine Thinking benchmarks: MATH-500 (500), AIME 2024--2026 (30 each), AMC23 (40), BeyondAIME (100) \citep{bytedance2025beyondaime}, GPQA-Diamond (198) \citep{rein2024gpqa}, English text-only OlympiadBench math (674) \citep{he2024olympiadbench}, and HumanEval (164) \citep{chen2021humaneval}.
+We draw four responses per question on AIME 2024--2026 and AMC23 and one on the remaining five tasks (2,156 responses per complete setting, totaling \MainResponses{} responses across the 14 complete settings in Tables~\ref{tab:main_results} and~\ref{tab:static_ref}).
+The BBH motivation test (Figure~\ref{fig:motivation_bbh}) uses non-Thinking \texttt{Ouro-1.4B} across 27 tasks \citep{suzgun2023bbh}.
+All runs share prompts, temperature $1.0$, top-$p$ $0.7$, repetition stopping, and hash-fixed seeds, with an 8,192-token cap on MATH-500 and HumanEval and 16,384 on the other seven tasks (Appendix~\ref{sec:scoring}).
+Fixed-depth runs use BF16 in vLLM 0.26 \citep{kwon2023vllm}, whereas dynamic Ragged KV runs use FP32 in vLLM-RLT 0.2.0.
+We report Pass@1 (mean per-question accuracy) and Pass@4 (Table~\ref{tab:multi}), including truncated and repetition-stopped outputs, with 95\% bootstrap intervals from 10,000 question-level resamples.
+
+\begin{table*}[t]
+\caption{Cross-scale Thinking results on \texttt{Ouro-2.6B-Thinking} across nine benchmarks (update 128 for \texttt{RAD-OPD-L0}), comparing the full-depth upper bound (\texttt{Fixed-4}) against static references (\texttt{Fixed-3}/\texttt{Fixed-2}), untrained \texttt{Original} Ragged KV, and \texttt{RAD-OPD-L0} under target $\sim$3-loop and $\sim$2-loop budgets. Formatting follows Table~\ref{tab:main_results}; blank cells reserve pending evaluations.}
+\label{tab:main_results_26b}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\setlength{\aboverulesep}{1.4pt}
+\setlength{\belowrulesep}{1.4pt}
+\renewcommand{\arraystretch}{0.92}
+\fitwidth{\MainResultsTwoSixB}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.77\textwidth]{figures/fig_main_pareto.pdf}
+  \caption{Accuracy--compute frontier comparison of \texttt{RAD-OPD-L0} and \texttt{RAD-OPD} against static (\texttt{Fixed-2/3/4}) and dynamic Ragged KV baselines on MATH-500 (\texttt{Ouro-1.4B-Thinking}, update 128) across decode loops (a) and generation cost (b). Curves sweep \texttt{Original} ($\tau\in[0.05,0.90]$), \texttt{LoopOPD} ($\{0.10,0.40\}$), \texttt{RAD-OPD} (seven $\tau\in[10^{-5},0.40]$), and \texttt{RAD-OPD-L0} ($\{0.10,0.25,0.254,0.26,0.40,0.50,0.60\}$); cost excludes prefill (Equation~\ref{eq:cost}).}
+  \label{fig:main_pareto}
+\end{figure*}
+
+\subsection{(RQ1) Accuracy and Compute Trade-offs}
+\label{sec:exp-main}
+Table~\ref{tab:main_results} reports nine-benchmark Pass@1 and generation cost, while Figure~\ref{fig:main_pareto} plots the full MATH-500 accuracy--compute trade-off across thresholds.
+Following the target-depth alignment in Section~\ref{sec:exp-setup}, Table~\ref{tab:main_results} groups dynamic policies into near-3-loop and near-2-loop tiers rather than raw $\tau$, while Figure~\ref{fig:main_pareto} compares all settings directly on decode-loop and generation-cost axes.
+Full paired confidence intervals and total execution counts appear in Appendix~\ref{sec:scoring} and Table~\ref{tab:compute}.
+
+Untrained Ragged KV collapses at low thresholds and does not recover simply from longer token budgets.
+At $\tau=0.10$, Original Ouro drops to 13.8\% macro Pass@1, trailing Fixed-2 on every benchmark with its largest gap on AMC23 (16.9\% vs.\ 63.1\%).
+Extending the token cap from 8K to 16K recovers only 16 of 809 responses at $\tau=0.10$ (compared with 130 of 713 at $\tau=0.40$), confirming that low-threshold failure comes from degraded generation rather than truncation.
+
+RAD-OPD restores low-threshold dynamic decoding, yet still faces a depth-versus-length limit below two loops.
+At $\tau=0.10$, RAD-OPD raises macro Pass@1 from 13.8\% to 43.6\% and improves all eight held-out tasks by 11.0 to 47.5 points (Table~\ref{tab:ci}).
+However, this recovery shifts average depth up to 2.40 loops and raises average generation cost to 21.1K token-loops, allowing untrained Original Ouro at $\tau=0.40$ to score higher (52.6\%) at similar cost (20.9K; Table~\ref{tab:policyci}).
+Pushing RAD-OPD below two loops on MATH-500 (Figure~\ref{fig:main_pareto}) causes longer responses that offset shallow exits: $\tau=0.005$ reaches 75.0\% at 1.975 loops, still trailing Original Fixed-2 (77.4\%).
+
+RAD-OPD-L0 removes this low-compute bottleneck and outperforms both Fixed-2 and RAD-OPD at lower cost.
+On MATH-500 (Figure~\ref{fig:main_pareto}), RAD-OPD-L0 at $\tau=0.254$ reaches 80.0\% Pass@1 at 1.996 loops and 5.78K cost, beating BF16 Original Fixed-2 by 2.6 points at 7.3\% lower cost and matched FP32 Fixed-2 by $+3.8$ points $[+0.6,+7.2]$ at 10.2\% lower cost without degrading Fixed-2/4 (Table~\ref{tab:fp32_checks}).
+Across all nine benchmarks (Table~\ref{tab:main_results}), the same fixed threshold achieves 44.0\% macro Pass@1 at 2.04 mean loops and 17.8K cost, outperforming Original Fixed-2 by 4.3 points at nearly matched cost (17.5K) and beating RAD-OPD at $\tau=0.10$ by 0.4 points while reducing average depth by 0.36 loops and generation cost by 15.6\%.
+On \texttt{Ouro-2.6B-Thinking} (Table~\ref{tab:main_results_26b}), RAD-OPD-L0 ($\tau=0.267$) reaches 86.0\% Pass@1 on MATH-500 at 2.06 loops and 5.76K cost (remaining 2.6B runs pending).
+
+In the near-3-loop group, RAD-OPD at $\tau=0.40$ reaches 53.7\% macro Pass@1 at 23.5K cost, cutting average cost below Original Fixed-3 (24.3K; Table~\ref{tab:static_ref}) and reducing total token-loops by 21.4\% to 28.3\% relative to Original Fixed-4 (31.5K).
+Its accuracy stays close to Fixed-4 on seven of eight held-out tasks, though BeyondAIME drops from 30.0\% to 16.0\%.
+On MATH-500, it reaches 87.0\% at 7.86K cost (8,327 total token-loops), on the joint frontier with Original $\tau=0.60$.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_analysis_probe.pdf}
+    \caption{KV perturbation.}
+    \label{fig:analysis_probe}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\columnwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_analysis_loop1.pdf}
+    \caption{Loop-1 exits ($\tau=0.10$).}
+    \label{fig:analysis_loop1}
+  \end{subfigure}
+  \caption{Mechanisms behind RAD-OPD and RAD-OPD-L0. (a) Fixed-prefix KV perturbation test on 24 MATH-500 traces (1,371 positions): refreshing Layer 0 alone cuts KL roughly fivefold without training (far outperforming a Layer-1 refresh control), and RAD-OPD-L0 reaches the lowest KL across all bins. (b) On MATH-500 ($\tau=0.10$), RAD-OPD suppresses premature Loop-1 exits across all 1,024-token bins despite frozen gate weights.}
+  \label{fig:analysis}
+\end{figure}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.74\textwidth]{figures/fig_ablation_components.pdf}
+  \caption{Component ablation on MATH-500 (update 128) across executed decode loops (a) and generation cost (b). Starting from \texttt{Full} (RAD-OPD-L0, with both OPD and train/inference Layer-0 refresh), we ablate distillation (\texttt{w/o OPD}), Layer-0 refresh (\texttt{w/o L0}), and train-time refresh (\texttt{w/o Train L0}). Only \texttt{Full} pushes the frontier into the $\leq 2$-loop, sub-6K range, beating Fixed-2 at $\tau=0.254$.}
+  \label{fig:ablation_components}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{MATH-500 training ablations at update 48 on \texttt{Ouro-1.4B-Thinking} (8K cap), aligned by target depth ($\sim$2 and $\sim$3 loops) with each row's evaluated $\tau$ shown explicitly. \texttt{Full} denotes RAD-OPD-L0 (shaded) and \texttt{w/o L0} removes Layer-0 refresh; indented rows vary one training choice from their parent (\texttt{Wide-$\tau$} trains on $\{10^{-5}, 0.10, 0.40, 0.70\}$). Best Pass@1 per group is bolded; blank cells mark pending runs, dashes (\texttt{--}) mark unevaluated sweeps, and update-96 checks appear in Table~\ref{tab:ablation_legacy}.}
+\label{tab:ablation}
+\centering
+\small
+\setlength{\tabcolsep}{5.0pt}
+\renewcommand{\arraystretch}{0.95}
+\fitwidth{\Ablations}
+\end{table*}
+
+Fixed-depth distillation offers limited gains and fails to transfer to Ragged KV.
+Compared with Original Ouro, LoopOPD changes macro Pass@1 by $+1.54$ points $[-0.40,3.49]$ at Fixed-2 and $-3.28$ points $[-5.22,-1.39]$ at Fixed-4 (Table~\ref{tab:loopci}).
+At those same fixed depths, LoopOPD generates longer answers on seven of nine tasks, raising average generation cost by 2.8\% at both two loops (17.5K to 18.0K) and four loops (31.5K to 32.3K; Table~\ref{tab:static_ref}).
+Under Ragged KV at $\tau=0.10$, LoopOPD collapses to 13.8\%, whereas RAD-OPD-L0 ($\tau=0.254$) reaches 44.0\% at lower cost than LoopOPD Fixed-2 (17.8K vs.\ 18.0K).
+Enforcing CDB's $r_{\min}=2$ floor \citep{schwethelm2026cdb} avoids Loop-1 KV mismatch without training (matching Original at $\tau=0.40$ where Loop-1 exits are already 0\% on MATH-500), but forbidding Loop-1 exits constrains dynamic reallocation to Loop 3/4 under a near-2-loop budget (full evaluation pending in Table~\ref{tab:main_results}).
+Ragged-Aware and non-Thinking results appear in Appendix~\ref{sec:budget} and Table~\ref{tab:plain}.
+Thus, both cache-consistent training and Layer-0 refresh are required to beat Fixed-2 at low compute.
+
+\subsection{(RQ2) Mechanism Analysis}
+\label{sec:exp-mech}
+To understand why RAD-OPD and RAD-OPD-L0 recover dynamic early exit with frozen gate weights, we isolate KV-substitution sensitivity from stopping shifts.
+
+We test KV-substitution sensitivity by replaying 24 SHA-256-sorted original MATH-500 traces ($\tau=0.10$) under fixed prefixes and fixed exit depths, measuring $D_{\mathrm{KL}}(p_{\mathrm{ragged}}\Vert p_{\mathrm{full}})$ every 32 positions up to 2,048 (1,371 positions in FP32 with FP64 log-probabilities).
+As shown in Figure~\ref{fig:analysis_probe}, Original Ouro suffers high KL divergence across all four 512-token bins (0.223, 0.239, 0.248, and 0.182 nats).
+Refreshing Layer 1 alone as a negative control reduces KL only slightly (to 0.157--0.216 nats), confirming that the gain is not an artifact of refreshing an arbitrary layer.
+In contrast, refreshing Layer 0 alone on untrained Ouro cuts KL by roughly 80\% across every bin (to 0.038--0.045 nats, lower on 24/24 questions in the first two bins), even beating 128-step RAD-OPD without refresh (0.048--0.060 nats).
+Combining Layer-0 refresh with on-policy training in RAD-OPD-L0 lowers KL further to 0.030--0.037 nats across all four bins, while the Layer-0 projection adds only 0.14\%--0.15\% to total decode FLOPs ($\approx 0.003$ loops).
+In a controlled single-H100 FP32 vLLM-RLT benchmark on 64 MATH-500 prompts (Table~\ref{tab:latency}), Ragged KV + L0 ($\tau=0.254$) reaches 219.5 tok/s ($1.50\times$ Fixed-4 throughput), cutting batch wall-clock time by 29.4\% vs.\ Fixed-4 and 62.9\% vs.\ plain Ragged KV with identical physical KV memory (61.05 GiB).
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}[b]{0.22\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_steps_acc.pdf}
+    \caption{MATH-500 Pass@1.}
+    \label{fig:steps_acc}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.22\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_steps_depth.pdf}
+    \caption{Mean decode loops.}
+    \label{fig:steps_depth}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.22\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/fig_steps_cost.pdf}
+    \caption{Token-loops per answer.}
+    \label{fig:steps_cost}
+  \end{subfigure}
+  \caption{MATH-500 trajectory across updates (0: original Ouro; fixed-depth checks omitted at update 160). Accuracy peaks and dynamic token-loop cost reaches its minimum around update 128 at both thresholds.}
+  \label{fig:steps}
+\end{figure*}
+
+Even with all 2,049 exit-gate parameters frozen (verified bit-for-bit in FP32; Appendix~\ref{sec:training_checks}), representation alignment also reshapes gate inputs and suppresses premature shallow exits.
+On MATH-500 ($\tau=0.10$), RAD-OPD reduces Loop-1 exits from 50.0\% to 28.4\% in the first 1,024 tokens and from 64.2\% to 35.5\% in the last bin (Figure~\ref{fig:analysis_loop1}; Appendix~\ref{sec:depth_length}).
+Across the eight held-out tasks at $\tau=0.10$, repetition stops fall from 904 to 118 of 1,656 responses, and rescuing originally repeated or truncated answers accounts for 83.7\% of the net accuracy gain.
+Together, these results show that dynamic early-exit recovery relies on both removing KV mismatch (dominated by Layer 0) and suppressing premature Loop-1 collapse.
+
+\subsection{(RQ3) Ablation Study and Training Trajectory}
+\label{sec:exp-ablation}
+To separate Layer-0 refresh from distillation and evaluate individual training choices, Figure~\ref{fig:ablation_components} traces the component-decomposition frontier at update 128 and Table~\ref{tab:ablation} compares unified update-48 training ablations aligned by target decode depth (with teacher extrapolation in Table~\ref{tab:steering}, where all four paired intervals span zero).
+In Figure~\ref{fig:ablation_components}, zero-shot Layer-0 refresh (\texttt{w/o OPD}) already lifts shallow decoding from 42.0\% to 70.6\% at 1.64 loops (5.63K cost), and inference-only refresh (\texttt{w/o Train L0}) improves accuracy above 2.2 loops (81.6\% at 2.26 loops) over distillation alone (\texttt{w/o L0}).
+However, only joint training with Layer-0 refresh (\texttt{Full}) shifts the frontier below two loops and 6K cost, reaching 80.0\% at 2.00 loops and 5.78K cost.
+The same gap holds at update 48 (Table~\ref{tab:ablation}): near two loops, RAD-OPD-L0 reaches 80.8\% at 2.08 loops and 6.56K cost, outperforming RAD-OPD (68.2\% at 2.14 loops) by 12.6 points while cutting cost by 15.7\%, and at $\tau=0.10$ (1.52 loops) it beats Wide-$\tau$ (1.53 loops) by 13.8 points (65.2\% vs.\ 51.4\%) at 18.3\% lower cost.
+
+To test reused-KV gradients beyond forward exposure, we compare RAD-OPD with Detach over 48 matched updates.
+Detaching leaves forward logits identical and lowers update-1 gradient norm (3.563 to 2.261), yet update-48 Pass@1 ($\tau=0.10$) differs by only $+0.4$ points $[-3.0,4.0]$ (68.2\% vs.\ 67.8\%) with equal truncations, showing forward cache exposure drives most recovery and stop-gradient replay is a viable memory-saving option.
+
+For threshold coverage, single-threshold training ($\tau=0.05$) reaches 74.2\% at update 48 ($\tau=0.10$), beating four-threshold RAD-OPD (68.2\%) by 6.0 points $[2.4,9.6]$ by concentrating all four rollouts at one low threshold.
+However, this specialization harms upward scaling: raising evaluation $\tau$ to 0.20 drops Pass@1 to 73.4\% while increasing depth (2.525 loops) and cost (+10.2\%), whereas multi-threshold training covers the full sweep with one checkpoint.
+At update 96 (Table~\ref{tab:ablation_legacy}), doubling to eight thresholds adds only 0.4 points, and cutting the rollout cap from 8K to 4K saves 31.0\% training tokens with paired differences spanning zero.
+
+Figure~\ref{fig:steps} tracks RAD-OPD over 192 updates (Appendix~\ref{sec:dynamics}): Pass@1 peaks at update 128 (79.6\% at $\tau=0.10$, 87.0\% at $\tau=0.40$) at minimum dynamic cost, whereas updates 160--192 drift deeper without accuracy gains.
+
+\section{Limitations}
+\label{sec:limitations}
+Checkpoints and near-2-loop RAD-OPD-L0 thresholds are selected on MATH-500, and bootstrap intervals condition on observed runs without multiple-comparison adjustment.
+Pending cells remain in Tables~\ref{tab:main_results} (near-3-loop RAD-OPD-L0, near-2-loop CDB), \ref{tab:main_results_26b} (remaining 2.6B runs), and \ref{tab:ablation} ($\tau=0.20$).
+Nine-benchmark fixed-depth runs use BF16 in vLLM whereas dynamic runs use FP32 in vLLM-RLT; matched FP32 MATH-500 controls (Table~\ref{tab:fp32_checks}) and 64-prompt H100 wall-clock timing (Table~\ref{tab:latency}) corroborate our results, leaving full nine-benchmark FP32 parity and transfer to architectures like Huginn (Appendix~\ref{sec:huginn}) for future work.
+
+\section{Conclusion}
+\label{sec:conclusion}
+This paper studied dynamic Ragged KV inference in looped language models, where pretrained weights suffer from cache mismatch and trajectory mismatch.
+We proposed RAD-OPD, a cache-consistent and trajectory-matched on-policy distillation method with a frozen teacher and exit gate, and RAD-OPD-L0, which added a zero-parameter Layer-0 boundary KV refresh to fix the Loop-1 input-space gap.
+On \texttt{Ouro-1.4B-Thinking}, RAD-OPD restored low-threshold accuracy across eight held-out benchmarks, while RAD-OPD-L0 reached the lowest fixed-prefix KV divergence and outperformed Fixed-2 across nine benchmarks near two decode loops at lower cost than RAD-OPD.
+Ablations further show that forward cache exposure drives most recovery, while multi-threshold training preserves upward threshold scaling.\label{main-text-end}
+
+\clearpage
+\section*{Impact Statement}
+This paper presents work whose goal is to advance the field of machine learning by improving the efficiency and reliability of dynamic early-exit inference in looped language models.
+There are many potential societal consequences of our work, none of which we feel must be specifically highlighted here.
+
+\bibliography{example_paper}
+\bibliographystyle{icml2026}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% APPENDIX
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\appendix
+\onecolumn
+
+\section{Training and Data Checks}
+\label{sec:training_checks}
+Algorithm~\ref{alg:training} summarizes the RAD-OPD training loop.
+We train with verl \citep{sheng2025verl} and AdamW in FP32, using a constant learning rate of $10^{-6}$ without warmup, weight decay $0.01$, $\beta_1=0.9$, $\beta_2=0.999$, $\epsilon=10^{-8}$, and global gradient-norm clipping at 10.
+Each microbatch contains one response, and we apply gradient checkpointing while evaluating the vocabulary projection in chunks of 128 prediction positions.
+
+\begin{algorithm}[ht]
+\caption{Training with RAD-OPD}
+\label{alg:training}
+\begin{algorithmic}[1]
+\REQUIRE Initial weights, ordered prompt pool, number of updates $U$, and four threshold--seed pairs.
+\STATE Copy initial weights to student and teacher; freeze teacher and student exit gate.
+\FOR{$u=1$ to $U$}
+  \STATE Read the next four prompts, cycling if needed.
+  \STATE Generate 16 Ragged KV student responses and record executed exit depths.
+  \STATE Mask repetitive suffixes from the loss.
+  \STATE Score valid prefixes with the frozen four-loop teacher.
+  \STATE Replay the student with recorded exits and differentiable Ragged KV reuse.
+  \STATE Apply an AdamW update minimizing Equation~\ref{eq:loss}.
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Frozen gate verification.}
+We compare all 2,049 exit-gate parameters with their initial values in FP32.
+They match bit-for-bit at updates 48, 96, 128, 160, and 192 of the main run and at updates 16, 32, and 48 of the Detach run.
+
+\textbf{Prompt order and contamination check.}
+We verify prompt visitation order against recorded problem fingerprints.
+Across 192 updates (768 prompt visits) over 603 distinct prompts, 438 prompts appear once and 165 appear twice.
+The three contiguous training segments contribute 1,536, 512, and 1,024 responses, respectively, totaling 14,081,556 generated tokens.
+The eight-threshold ablation uses a 524-prompt snapshot and the 4K rollout ablation uses a 390-prompt snapshot; both begin with the identical 384 prompts used in the first 96 updates of the main run.
+After Unicode NFKC normalization and stripping whitespace plus \verb|\left|/\verb|\right| LaTeX delimiters, none of the 1,766 evaluation benchmark texts matches any of the 603 training prompts.
+This retrospective string check cannot rule out paraphrases, related problems, or pretraining overlap.
+
+\clearpage
+\section{Scoring and Sampling}
+\label{sec:scoring}
+For MATH-500 and OlympiadBench, we compare the last boxed answer with the reference using Math-Verify.
+AIME 2024--2026, AMC23, and BeyondAIME use the integer verifier; GPQA-Diamond extracts the final boxed multiple-choice option; and HumanEval executes the extracted function against unit tests in an isolated process.
+The BBH comparison in Figure~\ref{fig:motivation_bbh} extracts the last answer phrase preceding the first new question marker while charging the full generated sequence to compute cost.
+
+\textbf{Scoring sensitivity.}
+We retain automated grades throughout all main tables.
+On OlympiadBench, Math-Verify rejects equivalent functions with renamed arguments (\eg $f(x)=x$ for $f(z)=z$). Crediting two such Fixed-3 answers raises its score from 57.57\% to 57.86\%.
+Crediting one such LoopOPD answer at $\tau=0.40$ raises its OlympiadBench score from 54.45\% to 54.60\%.
+Crediting two verified cases for original Ouro at $\tau=0.40$ and one under Fixed-4 shifts their paired difference from $-3.12$ points $[-6.08,-0.15]$ to $-2.97$ $[-5.93,0.00]$.
+Crediting one such case for RAD-OPD at $\tau=0.40$ and two for original Ouro at $\tau=0.40$ shifts their difference from $+3.86$ points $[1.04,6.68]$ to $+3.71$ $[0.89,6.53]$.
+
+\textbf{Generation limits and continuation.}
+Under the initial 8,192-token cap, original Fixed-4 reached the limit in 218 of 360 AIME responses, 36 of 160 AMC23 responses, 78 of 100 BeyondAIME responses, 101 of 198 GPQA-Diamond responses, and 219 of 674 OlympiadBench responses, compared with 53 of 500 on MATH-500 and 13 of 164 on HumanEval.
+Final caps (8,192 for MATH-500 and HumanEval; 16,384 for the other seven tasks) apply uniformly across all execution modes within each benchmark.
+We regenerated Fixed-2 and Fixed-4 responses for original Ouro and RAD-OPD on the seven extended tasks. For original Fixed-3, we reused the 500 MATH-500 samples from Figure~\ref{fig:motivation_math} and drew 1,656 at the final caps.
+All LoopOPD runs at update 128 used the final caps from the outset.
+For Ouro and RAD-OPD under Ragged KV, we kept completed 8K answers and resumed truncated ones by replaying tokens and exit depths. We verified exact prefix, depth, and seed agreement. Equation~\ref{eq:cost} counts each final answer once and excludes cache reconstruction.
+
+Table~\ref{tab:uniform} reports uniform-cap scores. Tables~\ref{tab:ci}, \ref{tab:multi}, \ref{tab:compute}, and~\ref{tab:policyci} give paired differences, Pass@4, compute breakdowns, and cross-policy intervals. We pair by question and sample index.
+
+\begin{table}[ht]
+\caption{Historical Thinking evaluation with a uniform 8,192-token cap. Entries are Pass@1 (\%). F2 and F4 denote fixed depths. Both students here use update 96. Table~\ref{tab:main_results} uses update 128 and extends the cap on seven tasks. Some original Ouro samples appear in both tables.}
+\label{tab:uniform}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\UniformCap}
+\end{table}
+
+\begin{table}[ht]
+\caption{Paired Pass@1 differences (percentage points) with 95\% bootstrap confidence intervals. Each column subtracts the original Ouro score from the RAD-OPD score in the same execution mode.}
+\label{tab:ci}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\Intervals}
+\end{table}
+
+\begin{table}[ht]
+\caption{Pass@4 (\%) over four draws. Both students use update 128. Decimals give the threshold.}
+\label{tab:multi}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\MultiSample}
+\end{table}
+
+\begin{table}[ht]
+\caption{Compute for Table~\ref{tab:main_results} and Ouro Fixed-3. Depth is weighted by decode positions. Lengths include the first generated token.}
+\label{tab:compute}
+\centering
+\small
+\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{0.91}
+\textbf{Mean executed decode loops}\\[2pt]
+\shrinktofit{\linewidth}{\Depths}\\[5pt]
+\textbf{Mean new tokens per answer}\\[2pt]
+\shrinktofit{\linewidth}{\Lengths}\\[5pt]
+\textbf{Mean token-loops per answer including prefill}\\[2pt]
+\shrinktofit{\linewidth}{\Costs}
+\end{table}
+
+\begin{table}[ht]
+\caption{The top panel reports RAD-OPD minus Ouro (F2 and F4 denote fixed depths). The bottom panel gives nine-task mean Pass@1 (\%) at matched thresholds. Differences are in points with paired 95\% bootstrap intervals.}
+\label{tab:policyci}
+\centering
+\small
+\setlength{\tabcolsep}{6pt}
+\shrinktofit{\linewidth}{\PolicyIntervals}\\[5pt]
+\shrinktofit{\linewidth}{\ThresholdComparison}
+\end{table}
+
+\clearpage
+\section{Depth and Answer Length}
+\label{sec:depth_length}
+Figure~\ref{fig:difficulty} stratifies MATH-500 exit behavior by problem difficulty level and generation position.
+At $\tau=0.10$, the Loop-1 exit fraction in the first 1,024 decode tokens decreases from 50.0\% for original Ouro to 28.4\% for update 128; in the final position bin it decreases from 64.2\% to 35.5\%, while the number of questions still generating tokens in that bin decreases from 186 to 90.
+At $\tau=0.40$, neither model exits at Loop 1 in these traces.
+
+We also evaluate accuracy on truncated prefixes of the same sampled MATH-500 responses at 2K, 4K, and 8K token budgets.
+At $\tau=0.10$, original Ouro scores 29.2\%, 37.6\%, and 42.0\%, whereas update 128 scores 56.2\%, 71.2\%, and 79.6\%.
+At $\tau=0.40$, original Ouro scores 60.8\%, 76.6\%, and 84.2\%, compared with 63.6\%, 76.8\%, and 87.0\% for update 128.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_difficulty.pdf}
+  \caption{MATH-500 exit-depth stratification by problem difficulty level and generation position. Each paired bar shows original Ouro on the left and RAD-OPD (update 128) on the right. Counts below difficulty levels indicate problem totals; colored counts below position bins indicate questions still generating tokens in each bin.}
+  \label{fig:difficulty}
+\end{figure}
+
+\clearpage
+\section{Training and Execution Diagnostics}
+\label{sec:dynamics}
+Figure~\ref{fig:dynamics} traces the 192-update main training run.
+Mean training loss decreases from 0.0727 over updates 1--16 to 0.0163 over updates 177--192, while the mean per-update decode depth increases from 2.241 to 2.735 loops across the same windows.
+Simultaneously, length-limit stops decrease from 86 to 39 out of 256 sampled rollouts, and repetition stops decrease from 22 to 1 (note that prompt batches also differ across windows).
+
+An earlier series of Fixed-2 diagnostic evaluations on MATH-500 recorded Pass@1 scores of 75.6\%, 76.2\%, 76.2\%, 76.2\%, and 75.8\% at updates 16, 32, 48, 64, and 80, respectively.
+We report these checks separately from the main dynamic evaluations.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_training_dynamics.pdf}
+  \caption{Training dynamics over 192 updates. Top: per-update metrics and trailing seven-update means; markers on the depth panel indicate MATH-500 evaluation depths at $\tau\in\{0.10,0.40\}$. Bottom: checkpoint Pass@1 trajectories on MATH-500.}
+  \label{fig:dynamics}
+\end{figure}
+
+\textbf{Native readout and actual computation.}
+Table~\ref{tab:bbh-native} separates the readout loop of untrained non-Thinking Ouro from the depth executed by Ragged KV in Figure~\ref{fig:motivation_bbh}. Both policies use four-loop prefill. Under the same scoring rule, the Fixed-2 and Fixed-4 baselines score 31.7\% and 67.2\% Pass@1.
+At $\tau=0.40$, Ragged KV loses 5.56 points $[-9.81,-1.30]$ relative to Native Ouro KV. At $0.50$, it gains 2.04 points $[-1.48,5.56]$. At $0.90$ both execute four loops on average. Appendix~\ref{sec:plain} evaluates a separate stopping protocol.
+
+\begin{table}[ht]
+\caption{BBH with Native Ouro KV (N) and Ragged KV (R). Scores give Pass@1 and Pass@4 in percent. Native executes four loops irrespective of its readout. Ragged executes up to the reported exit loop.}
+\label{tab:bbh-native}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\NativeBBH}
+\end{table}
+
+\textbf{Single-GPU wall-clock latency and physical KV memory.}
+To verify real execution speedup and memory footprint under identical engine and precision settings, we benchmark original \texttt{Ouro-1.4B-Thinking} on the first 64 MATH-500 prompts on a single idle H100 (80\,GiB) in FP32 vLLM-RLT 0.2.0 (\texttt{max\_num\_seqs}=16, \texttt{max\_num\_batched\_tokens}=2,048, \texttt{prefill\_chunk\_size}=128, \texttt{kv\_block\_size}=64, CUDA graphs enabled, 8,192-token cap, identical prompts and seeds).
+Table~\ref{tab:latency} reports end-to-end batch wall-clock time (excluding 4.0--5.4\,s engine startup), throughput, mean executed decode loops, engine preemptions, peak GPU memory (250\,ms \texttt{nvidia-smi} polling), and physical KV allocation.
+At $\tau=0.254$, Ragged KV + L0 achieves 219.5 tok/s ($1.50\times$ Fixed-4 throughput), reducing batch wall-clock time by 29.4\% relative to Fixed-4 (789.8\,s vs.\ 1,118.9\,s) and by 62.9\% relative to plain Ragged KV (2,128.0\,s; $-41.8\%$ per-token time) with identical physical KV memory (61.05\,GiB) and peak memory (71.62\,GiB).
+Because generated lengths, exit depths, and engine preemptions (21 vs.\ 110) vary across policies on the same prompts, this end-to-end benchmark captures the joint effect of trajectory recovery and execution cost rather than isolating the Layer-0 projection kernel alone.
+
+\begin{table}[ht]
+\caption{Controlled single-H100 FP32 vLLM-RLT latency and memory benchmark on 64 MATH-500 prompts (\texttt{Ouro-1.4B-Thinking}, 16 concurrent slots). Wall time excludes 4.0--5.4\,s engine startup; \textbf{Preempt} counts engine KV preemptions; \textbf{Peak} and \textbf{KV} report peak GPU memory and allocated physical KV cache.}
+\label{tab:latency}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\LatencyChecks}
+\end{table}
+
+\clearpage
+\section{Fixed-Depth and Training Controls}
+\label{sec:controls}
+
+\begin{table}[ht]
+\caption{Full static-depth reference baselines on \texttt{Ouro-1.4B-Thinking} across nine benchmarks (update 128 for students), supplementing the \texttt{Original Fixed-4/3/2} rows retained in Table~\ref{tab:main_results}. Formatting and compute accounting follow Table~\ref{tab:main_results}.}
+\label{tab:static_ref}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\renewcommand{\arraystretch}{0.98}
+\shrinktofit{\linewidth}{\StaticResults}
+\end{table}
+
+\begin{table}[ht]
+\caption{Thinking checkpoint selection on MATH-500. Decimal headings give Ragged KV thresholds. P@1 and the fixed-depth columns give percentages. Cost includes prefill and decoding in token-loops per answer. Update 160 was evaluated only with dynamic depth.}
+\label{tab:checkpoints}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\StepResults}
+\end{table}
+
+\begin{table}[ht]
+\caption{Teacher extrapolation at update 48 on MATH-500. Columns headed by $w$ give Pass@1 (\%). The last column gives paired differences in percentage points for $w=0.25$ relative to $w=0$. Only the latter was evaluated at $\tau=0.05$.}
+\label{tab:steering}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\Steering}
+\end{table}
+
+\begin{table}[ht]
+\caption{Additional MATH-500 training sensitivity at update 96 (8K eval cap; Cost includes prefill as in Table~\ref{tab:compute}). Best P@1 per block is bolded.}
+\label{tab:ablation_legacy}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\shrinktofit{\linewidth}{\AblationsLegacy}
+\end{table}
+
+\textbf{Fixed-depth distillation.}
+Our implementation of LoopOPD \citep{wang2026loopopd} uses the first 512 prompts from the Thinking pool in the same order as RAD-OPD.
+A two-loop student generates four answers per prompt for a frozen four-loop teacher to score. We use 16 responses per update, top-$p$ 0.7, and an 8,192-token cap. Of 2,048 responses, 572 hit the cap.
+The published recipe uses a larger training batch and longer generations. Our AIME evaluation uses four samples per question, compared with 16 in that work.
+For Fixed-4 inference we change only the loop count and verify all 269 parameter tensors against the two-loop export.
+
+Moving from two to four loops increases mean accuracy by 11.89 points for LoopOPD and 16.71 for Ouro. Jointly resampling all four conditions puts the difference in gains (LoopOPD minus Ouro) at $-4.82$ points $[-7.56,-2.10]$ (Table~\ref{tab:loopci}).
+Across the three AIME years, Fixed-4 yields 131 correct answers in 360 draws for LoopOPD and 151 for Ouro ($-5.56$ points $[-9.44,-1.94]$).
+Crediting verified argument renamings on OlympiadBench changes the nine-task difference at two loops to $+1.53$ points and leaves it unchanged at four.
+Across 360 AIME draws, raising $\tau$ from 0.10 to 0.40 increases correct answers from 6 to 126 for LoopOPD and from 92 to 145 for RAD-OPD, while LoopOPD repetition stops fall from 249 to 16.
+
+\textbf{Teacher targets.}
+We train two students for 48 updates at a single rollout threshold of 0.05, using the same first 192 prompts, 8K cap, seeds, and suffix mask. Only the teacher logits change, from $z_4$ to $z_4+w(z_4-z_1)$, where $z_d$ denotes the teacher's logits at loop $d$.
+The two dynamic differences are positive and the two fixed-depth differences negative; all four intervals include zero (Table~\ref{tab:steering}).
+
+\begin{table}[ht]
+\caption{Fixed-depth Pass@1, LoopOPD minus Ouro (points, 95\% intervals). We resample questions within tasks and weight tasks equally.}
+\label{tab:loopci}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\LoopIntervals}
+\end{table}
+
+\begin{table}[ht]
+\caption{Fixed-depth MATH-500 Pass@1 (\%) and token-loops. At update 96 the variants change rollout length or threshold count and sampling volume. At 192, FP32 minus BF16 gives $-2.8$ points $[-6.6,0.8]$ and $-0.2$ $[-2.6,2.2]$. Hardware and model loading also varied.}
+\label{tab:fixedchecks}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\FixedChecks}
+\end{table}
+
+\textbf{Matched-precision FP32 controls.}
+To rule out BF16-versus-FP32 and vLLM-versus-vLLM-RLT confounds on MATH-500, we evaluate Original and update-128 RAD-OPD-L0 at Fixed-2 and Fixed-4 directly in FP32 vLLM-RLT 0.2.0 using the identical 500 questions, seeds, and 8,192-token cap (Table~\ref{tab:fp32_checks}).
+Under matched FP32 execution, RAD-OPD-L0 at $\tau=0.254$ outperforms Original Fixed-2 by $+3.8$ points $[+0.6,+7.2]$ (46 wins vs.\ 27 losses) while reducing generation cost by 10.2\% (5.78K vs.\ 6.43K; Equation~\ref{eq:cost}), and retains fixed-depth performance at both Fixed-2 ($+1.4$ points $[-2.2,+5.0]$) and Fixed-4 ($+0.2$ points $[-2.2,+2.8]$).
+
+\begin{table}[ht]
+\caption{Matched-precision FP32 MATH-500 controls in vLLM-RLT 0.2.0 (500 paired questions, 8K cap, generation cost per Equation~\ref{eq:cost}). Paired differences compare each student row against the matched-depth Original FP32 baseline (with RAD-OPD-L0 at $\tau=0.254$ compared against Original Fixed-2 FP32; 95\% bootstrap CIs from 10,000 resamples).}
+\label{tab:fp32_checks}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\shrinktofit{\linewidth}{\FPChecks}
+\end{table}
+
+\clearpage
+\section{Compute Budgets and Alternative Exit Policies}
+\label{sec:budget}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.93\linewidth]{figures/fig_budget.pdf}
+  \caption{MATH-500 on the Thinking model. Each staircase gives the highest observed Pass@1 within the indicated budget for one set of weights. Circles mark Ragged KV thresholds and squares mark fixed depths. We label selected operating points. No intermediate policies are assumed.}
+  \label{fig:budget}
+\end{figure}
+
+\begin{table}[ht]
+\caption{MATH-500 measurements for Figure~\ref{fig:budget} and alternative policies. Rule gives fixed depth (F) or gate threshold $\tau$. We report Pass@1 (\%), decode loops, generated tokens, and token-loops per answer. RAD and RA both use 128 updates.}
+\label{tab:budget}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\BudgetSweep}
+\end{table}
+
+\textbf{Budget comparisons.}
+We use unrounded estimates. On the depth axis, RAD-OPD at 0.10 and 0.40 both lie on the joint frontier in Figure~\ref{fig:budget}. They gain $+2.2$ points $[-1.4,5.6]$ and $+1.4$ $[-1.4,4.2]$ over the strongest affordable Ouro settings (Fixed-2 and 0.50).
+On the token-loop axis, Ouro at 0.40 dominates both lower student thresholds. The student at 0.40 gains $+2.8$ points $[-0.2,5.8]$ over Ouro at 0.40 and scores $-0.6$ points $[-3.0,1.8]$ relative to Ouro at 0.60.
+
+\textbf{Ragged-Aware training (RA).}
+We adapt the pretraining objective of \citet{mishra2026ragged} to post-training on the same initial Thinking weights. Both runs use the same 512 ordered prompts, 128 updates, 16 responses per update, learning-rate schedule, and 8K cap.
+RA uses stored four-loop teacher responses. Odd updates use exit-weighted cross-entropy with a depth prior and update the gate. Even updates sample Ragged KV trajectories for cross-entropy.
+RA and RAD-OPD use 9.19M and 9.59M valid tokens, respectively. The answers and objectives therefore differ.
+At both shared thresholds RAD-OPD uses more loops. Relative to RA at 0.40, RAD-OPD at 0.10 spends 138 more token-loops $[-242,503]$ and scores $-2.0$ points $[-5.4,1.2]$.
+
+\clearpage
+\section{Non-Thinking Ouro}
+\label{sec:plain}
+
+\begin{table}[ht]
+\caption{Non-Thinking \texttt{Ouro-1.4B} and its RAD-OPD student at the prespecified update 128. The evaluation follows Table~\ref{tab:main_results}. Cost (K) is Avg Tok $\times$ Avg Loop in thousands of token-loops per answer (Equation~\ref{eq:cost}). Daggers mark four draws per question. Bold marks the higher Pass@1 in each pair, including ties. BBH is reported separately.}
+\label{tab:plain}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{0.94}
+\shrinktofit{\linewidth}{\PlainResults}
+\end{table}
+
+\begin{table}[ht]
+\caption{Mean token-loops per answer for the non-Thinking evaluation, including prefill. RAD denotes RAD-OPD at update 128. BBH uses five sampled items per task (27 tasks, seed 1234) and four draws per item.}
+\label{tab:plaincosts}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\PlainCosts}
+\end{table}
+
+\textbf{Training and evaluation.}
+We initialize the teacher and student from the non-Thinking release. We take the first 512 GSM8K training problems \citep{cobbe2021verifiers} with at least two correct, normally terminated teacher answers in four draws. We keep the four thresholds and cap rollouts at 2,048 tokens. The 2,048 rollouts yield 184,514 generated and 177,577 valid tokens. The exit gate remains frozen.
+Math prompts use three plain-text examples, GPQA requests a boxed letter, and HumanEval requests a complete Python function.
+Both inference engines use BF16 and stop at the next question marker. BBH uses a 1,024-token cap. Figure~\ref{fig:motivation_bbh} counts the entire BBH generation, including tokens after the next question marker.
+The two model variants differ in data, prompts, and rollout budget.
+
+\textbf{Mixed transfer.}
+At $\tau=0.10$, HumanEval improves from 47 to 64 passing solutions out of 164 ($+10.37$ points $[3.05,17.68]$). Cost changes by $+417$ token-loops $[-221,1047]$.
+On GPQA, valid option extractions fall from 158 to 147 and correct answers from 44 to 36 out of 198.
+Across 360 AIME samples per setting, even Fixed-4 gives only seven correct draws before training and nine after training.
+On OlympiadBench at 0.40, the $+2.82$ point gain $[0.30,5.34]$ falls to $+2.52$ $[0.00,5.04]$ if we credit two equivalent functions with renamed arguments for original Ouro. We retain automated scores.
+
+\clearpage
+\section{Non-Thinking Trajectories and BBH}
+\label{sec:plainsteps}
+
+\begin{table}[ht]
+\caption{MATH-500 along the 128-update run. Step 0 denotes initial weights. F4, F2, .10, and .40 give Pass@1 (\%) under the indicated policies. Each cost measures token-loops per answer. Loops counts executed decode depth. Each row uses the same 500 questions and generation seeds.}
+\label{tab:plainsteps}
+\centering
+\small
+\setlength{\tabcolsep}{4.1pt}
+\renewcommand{\arraystretch}{0.93}
+\shrinktofit{\linewidth}{\PlainSteps}
+\end{table}
+
+\begin{table}[ht]
+\caption{Independent 48-update run. Ouro and RAD 48 report Pass@1 (\%). We pair question identifiers, sample indices, and seeds. The last column reports the student gain in percentage points. BBH-270 uses ten new questions per task. For MATH-500 at 0.30 we use the same-device baseline.}
+\label{tab:plainshort}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\PlainShort}
+\end{table}
+
+\begin{table}[ht]
+\caption{Non-Thinking Pass@4 (\%) for AIME, AMC23, and BBH at update 128 and initialization. The last two columns give BBH Pass@1 (\%) and mean decode depth.}
+\label{tab:plainmulti}
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\shrinktofit{\linewidth}{\PlainMulti}
+\end{table}
+
+\textbf{BBH.}
+At $\tau=0.10$, accuracy increases by 4.07 points $[0.19,7.96]$ at update 128. We bootstrap questions within each of the 27 tasks, retaining all four samples per question.
+In the short run, the gain at $\tau=0.20$ is 2.96 points on 135 questions and 1.57 points on a disjoint set of 270. Both intervals include zero.
+
+\textbf{Two trajectories.}
+Both runs start at the released weights and share the first 192 training prompts. Of 768 paired rollouts, 677 have identical generated tokens and 597 have identical exit traces.
+Tables~\ref{tab:plainsteps} and~\ref{tab:plainshort} report these two trajectories separately.
+The original MATH-500 score at 0.30 was 42.0\% on a different device and 41.6\% when repeated on the student's device.
+
+\textbf{Checkpoint variation.}
+In the longer run, Fixed-4 peaks at 51.8\% at update 64. At the prespecified update 128 it gains 5.0 points $[1.4,8.6]$ over original Ouro. The differences at 0.10 and 0.40 are $+2.2$ $[-1.6,6.0]$ and $+1.6$ $[-1.8,5.0]$.
+
+\clearpage
+\section{Wider Rollout Thresholds on MATH-500}
+\label{sec:threshold-range}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_threshold_range.pdf}
+  \caption{MATH-500 on \texttt{Ouro-1.4B-Thinking} with wider RAD-OPD rollout thresholds. Lines connect updates 96 and 128. All four policies use the same weights at each update and one paired draw per question. Cost is in thousands of token-loops per answer, excluding prefill (Equation~\ref{eq:cost}).}
+  \label{fig:threshold-range}
+\end{figure}
+
+In Figure~\ref{fig:threshold-range}, we replace the training thresholds 0.20 and 0.30 with $10^{-5}$ and 0.70, retaining 0.10 and 0.40. We keep the prompt order, four seeds per prompt, and 8,192-token cap.
+At update 128, $\tau=0.10$ yields 2.36 loops and 79.6\% accuracy in the main run (Table~\ref{tab:checkpoints}) versus 1.60 loops and 62.6\% with the wider range.
+
+\textbf{Gains concentrate at $\tau=0.10$.}
+From update 96 to 128, Pass@1 rises by 6.2 points (65 gains and 34 losses, paired 95\% interval $[2.2,10.0]$). Answers shorten by 214 tokens on average despite a small increase in depth. Estimated cost falls by 3.7\%, though the interval includes zero ($[-8.2,1.1]\%$). Pass@1 changes by at most 0.8 points for each other policy.
+
+\textbf{Answer length offsets depth savings.}
+At update 128, $\tau=0.10$ uses 0.40 fewer loops per token than Fixed-2 but generates 840 more tokens per answer. Its estimated cost is 0.8\% higher ($[-4.6,6.9]\%$) and accuracy is 13.6 points lower. At $\tau=0.40$, the student gains 6.8 points over Fixed-2 at 8.6\% higher cost. At $\tau=10^{-5}$, half the answers reach the length limit and accuracy falls to 27.4\%.
+
+\clearpage
+\section{Exploratory Huginn Comparison}
+\label{sec:huginn}
+Before attempting distillation on a second architecture, we tested whether native adaptive depth alters answer quality on released \texttt{Huginn-0125} weights \citep{geiping2025huginn} using the first 32 MATH-500 problems sorted by hash.
+Both fixed-depth and adaptive policies used identical prompts and seeds, BF16 PyTorch inference, temperature $1.0$, top-$p$ $0.7$, and a 2,048-token cap.
+Adaptive inference applied the native KL stopping criterion with threshold $0.0005$, the \texttt{latest-m4} cache policy, and a maximum of 32 loops.
+
+Huginn's recurrent block comprises four layers, and its native lookup retrieves each layer's last available KV entry at or before the current loop, matching Equation~\ref{eq:ragged_kv}.
+Replaying all dynamic traces with `(position, loop, layer)` identifiers in place of KV tensors confirmed exact cache indexing across all 616,500 recurrent layer calls (including prefill).
+
+\begin{table}[ht]
+\caption{Exploratory comparison of \texttt{Huginn-0125} on 32 paired MATH-500 problems. Boxed counts answers with an extractable final box (unextractable answers count as incorrect); Loops excludes the first generated token, whereas Length includes it.}
+\label{tab:huginn}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Huginn & Boxed & Correct & Loops & Length \\
+\midrule
+Fixed 32 & 29/32 & 3/32 & 32.000 & 419.94 \\
+Adaptive & 24/32 & 2/32 & 10.063 & 477.03 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under adaptive inference, execution depth varied within each answer, with only 19 of 15,233 decode positions reaching 32 loops.
+Two questions flipped from correct to incorrect and one flipped from incorrect to correct (Table~\ref{tab:huginn}), yielding a paired difference of $-3.1$ points ($[-15.6, 6.3]$).
+Manual inspection of all 11 unboxed outputs identified one correct adaptive answer written in plain text; counting it would equalize both policies at 3/32, though we retain the automated boxed rule.
+Given the small sample size and low baseline accuracy, the accuracy impact on Huginn remains uncertain, and transferring RAD-OPD across architectures with different per-loop costs remains open for future study.
+
+\clearpage
+\section{Changing One Rollout Threshold After Update 128}
+\label{sec:late-threshold}
+
+\begin{table}[ht]
+\caption{Two-stage ablation on MATH-500 with \texttt{Ouro-1.4B-Thinking}. The two-stage run replaces the training threshold 0.20 with 0.001 for 32 updates. We pair one draw per question by seed and cap each answer at 8,192 new tokens. Cost is in thousands of token-loops per answer and excludes prefill (Equation~\ref{eq:cost}). We evaluated the main run at update 160 only with dynamic depth.}
+\label{tab:late-threshold}
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrrrr}
+\toprule
+Inference & Training & Update & Correct & Pass@1 (\%) & Avg Loop & Avg Tok & Cost (K) \\
+\midrule
+$\tau=0.10$ & Main & 128 & 398 & 79.6 & 2.357 & 3,065 & 7.222 \\
+            & Main & 160 & 389 & 77.8 & 2.392 & 3,144 & 7.519 \\
+            & Two-stage & 160 & 357 & 71.4 & 1.904 & 3,408 & 6.488 \\
+\midrule
+$\tau=0.40$ & Main & 128 & 435 & 87.0 & 2.936 & 2,679 & 7.865 \\
+            & Main & 160 & 428 & 85.6 & 2.964 & 2,797 & 8.292 \\
+            & Two-stage & 160 & 419 & 83.8 & 2.612 & 2,796 & 7.304 \\
+\midrule
+Fixed-2 & Original Ouro & 0 & 387 & 77.4 & 2.000 & 3,116 & 6.232 \\
+        & Main & 128 & 372 & 74.4 & 2.000 & 3,171 & 6.341 \\
+        & Two-stage & 160 & 396 & 79.2 & 2.000 & 3,176 & 6.352 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Training intervention.}
+Can a brief exposure to shallower rollouts bring the student below two decode loops while preserving accuracy?
+We resume the student and optimizer at update 128. The main run keeps the four training thresholds $(0.10,0.20,0.30,0.40)$. The second run changes only the threshold assigned to seed 43.
+Both use the same 128 prompt positions in the same order, four seeds per prompt, and the same frozen four-loop teacher.
+We chose this schedule after observing very early exits in two pilot runs with multiple low thresholds.
+
+\textbf{Equal numbers of updates.}
+At update 160, the change reduces generation cost by 13.7\% at $\tau=0.10$ and 11.9\% at $\tau=0.40$ relative to the main run (Table~\ref{tab:late-threshold}).
+The corresponding Pass@1 differences are $-6.4$ points (paired 95\% interval $[-10.0,-2.8]$) and $-1.8$ points $[-4.6,1.0]$.
+The intervals capture variation across questions within these runs.
+
+\textbf{Comparison with original Fixed-2.}
+At $\tau=0.10$, the two-stage student uses 4.8\% fewer loops per decode position, yet generates 9.4\% more tokens per answer. Estimated generation cost rises by 4.1\%, and the student solves 30 fewer problems.
+Of the 62 problems that original Fixed-2 solves and the student misses, 38 student answers reach the length cap and six stop for repetition.
+At $\tau=0.40$, the student solves 32 more problems at 17.2\% higher cost.
+With both models fixed at two loops, the student gains 37 answers and loses 28, a difference of $+1.8$ points $[-1.4,5.0]$ at 1.9\% higher estimated cost.
+None of the three tested policies improves on original Fixed-2 in accuracy while reducing either mean depth or generation cost.
+
+\end{document}

@@ -1,4 +1,5 @@
 """Generate one RAD-OPD update from a snapshot of the current student."""
+import os
 from pathlib import Path
 import time
 
@@ -9,7 +10,24 @@ from ep_loop.gpu_resources import record_gpu_memory
 from ep_loop.inference import GeneratedResponse
 from ep_loop.ragged import sample_training_threshold
 from ep_loop.repetition import REPETITION_FINISH_REASON
-from .rlt_actor import RltActor
+from .rlt_actor import (
+    RLT_DEFAULT_PREFILL_CHUNK_SIZE,
+    default_rlt_scheduler_options,
+    RltActor,
+)
+
+
+def _rollout_scheduler_options(model=None):
+    """Return the lossless dynamic scheduler defaults, with an explicit seq override."""
+    defaults = default_rlt_scheduler_options(model)
+    value = os.environ.get('EP_LOOP_RLT_DYNAMIC_SEQS', str(defaults['max_num_seqs']))
+    if not value.isdecimal() or int(value) < 1:
+        raise ValueError('EP_LOOP_RLT_DYNAMIC_SEQS must be a positive integer')
+    seqs = int(value)
+    budget = defaults['max_num_batched_tokens'] if seqs == defaults['max_num_seqs'] else (
+        RLT_DEFAULT_PREFILL_CHUNK_SIZE * seqs)
+    return dict(max_num_seqs=seqs, max_num_batched_tokens=budget,
+                prefill_chunk_size=RLT_DEFAULT_PREFILL_CHUNK_SIZE, enable_preemption=True)
 
 
 def generate_rlt_rollouts(student, snapshot, config, records, update, generator, output, gpu, observer):
@@ -42,8 +60,9 @@ def generate_rlt_rollouts(student, snapshot, config, records, update, generator,
         actor = RltActor.from_release(
             snapshot, gpu, Path(output) / 'rlt_rollout.log', loops=loops,
             max_model_len=max(len(request['input_ids']) for request in requests) + cap,
-            max_num_batched_tokens=4096, prefill_chunk_size=128, kv_block_size=64,
-            dtype=student_rlt_dtype(config))
+            kv_block_size=64, dtype=student_rlt_dtype(config),
+            refresh_layer0_kv=bool(config['algorithm'].get('refresh_layer0_kv', False)),
+            **_rollout_scheduler_options(snapshot))
     with actor:
         if actor.runtime['kv_layout'] != 'last_exited' or actor.runtime['executed_loops'] != loops:
             raise RuntimeError('Unexpected RAD-OPD rollout KV layout or prefill depth')

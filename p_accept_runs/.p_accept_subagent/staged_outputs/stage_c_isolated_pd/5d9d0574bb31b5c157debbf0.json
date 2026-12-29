@@ -1,0 +1,67 @@
+{
+  "resolutions": [
+    {
+      "charge_id": "Q1",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Table 1 caption & rows; Sec. 5.2: 'Dynamic policies are grouped by compute regime rather than raw τ, with our methods shaded and the best Pass@1 per dynamic regime in bold.' Table 1 places RAD-OPD (τ = 0.10: 43.6% Acc, 2.40 Loop, 21.1K Cost) in 'Low-Compute Regime' above Original Ouro (τ = 0.40: 52.6%, 2.55, 20.9K) and LoopOPD (τ = 0.40: 49.5%, 2.38, 20.3K) in 'Balanced / High-Accuracy Regime'. Sec. 5.2: 'raising original Ouro's threshold to τ = 0.40 reverses the ranking: original Ouro at τ = 0.40 outperforms the τ = 0.10 student by 3.0–15.8 points across all eight held-out tasks'.",
+      "affected_claims": [
+        "C2"
+      ],
+      "resolution_note": "Table 1 and Sec. 5.2 directly contradict their own claim of grouping 'by compute regime rather than raw τ' by grouping strictly on raw τ and bolding RAD-OPD (τ = 0.10, 21.1K cost) as best in Low-Compute despite its cost exceeding both τ = 0.40 baselines (20.3K–20.9K), which also beat it by 5.9–9.0 pp macro Pass@1. Impact is localized_caveat because Table 1's underlying numbers are internally consistent, Sec. 5.2 explicitly reports the τ = 0.40 reversal, and independent contributions (C1 diagnostics, C4 fixed-prefix 4x KL reduction, C5 frontier analysis, and the τ = 0.40 MATH-500/Fixed-4 tradeoff) survive."
+    },
+    {
+      "charge_id": "Q2",
+      "verification_status": "unsupported",
+      "impact": "localized_caveat",
+      "evidence_span": "Table 2; Sec. 5.3 ('though it does not separate reuse gradients from forward exposure'); Sec. 5.4 ('At update 48 (τ = 0.10), default solves 341 questions vs. 339 for Detach ... +0.4 [−3.0, 4.0] ... its independent accuracy benefit remains unresolved at 48 updates'; 'single-threshold training (τ = 0.05) reaches 74.2%, exceeding four-threshold training (68.2%) by 6.0 points ([2.4, 9.6])'; 'extending the rollout cap from 4K to 8K increases training tokens from 5.08 to 7.36M with paired differences of −0.4 [−3.8, 3.0] (τ = 0.10) and −1.2 [−3.8, 1.4] (τ = 0.40)'); Sec. 7 ('the independent benefit of gradients through reused KV remains uncertain').",
+      "affected_claims": [
+        "C6",
+        "C4"
+      ],
+      "resolution_note": "In the visible experimental setup, Detach is never evaluated at update 128, at τ = 0.40, or in the Sec. 5.3 fixed-prefix KL test, and the authors explicitly acknowledge that the independent accuracy benefit of reused-KV gradients remains unresolved at update 48 (+0.4 pp [-3.0, 4.0] at +308 token-loops). Likewise, the visible Table 2 ablations show single-threshold training (τ = 0.05) beating four-threshold training by +6.0 pp [2.4, 9.6] at matched cost and 4K rollouts matching or edging out 8K rollouts with 31% fewer tokens (while Appendix I on rollout threshold ranges is omitted)."
+    },
+    {
+      "charge_id": "Q3",
+      "verification_status": "scope_limited",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 5.2 & Table 1 ('Against original Ouro at τ = 0.40, RAD-OPD gains on four held-out tasks and loses on four ... It uses 0.33–0.48 more loops and 9.5–15.2% more token-loops. Relative to original Fixed-3, mean generation cost across the eight held-out tasks falls by 3.5% ([0.9, 6.1]), with a Pass@1 difference of +1.2 points ([−1.3, 3.6]). ... BeyondAIME drops from 30.0% to 16.0% (−14.0 [−23.0, −5.0])'; 'three fewer correct answers than original Ouro at τ = 0.60'; 'Ragged-Aware training at τ = 0.40 reaches 81.6% at 7,547 token-loops'); Sec. 6 ('token-loops omit backend overhead and physical KV allocation, and end-to-end latency ... remain open questions').",
+      "affected_claims": [
+        "C3"
+      ],
+      "resolution_note": "RAD-OPD's τ = 0.40 empirical benefit holds only within a narrow proxy-metric subset—reducing estimated token-loops by 21.4–28.3% vs. Fixed-4 (with 7/8 held-out accuracy CIs spanning zero and a -14.0 pp BeyondAIME drop) and by 3.5% vs. Fixed-3 at statistically indistinguishable accuracy—while showing mixed 4-win/4-loss accuracy at +9.5–15.2% cost vs. Original Ouro (τ = 0.40). Real wall-clock latency, physical KV-copy memory overhead, and held-out evaluations of Original Ouro (τ = 0.60) and Ragged-Aware training (τ = 0.40) are absent from Table 1, limiting practical compute-efficiency value to the unmeasured-latency proxy token-loop regime."
+    },
+    {
+      "charge_id": "Q4",
+      "verification_status": "unsupported",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 5.1: 'Fixed-depth runs use BF16 in vLLM 0.26 (Kwon et al., 2023), whereas Ragged KV uses FP32 in vLLM-RLT 0.2.0.' Sec. 6: 'the main Thinking comparison uses BF16 in vLLM for fixed depths and FP32 in vLLM-RLT for dynamic policies'. Sec. 5.2: '+1.2 points ([−1.3, 3.6])' and '−3.5% ([0.9, 6.1])' vs. Fixed-3; '−2.4 points [−6.0, 1.4]' for τ = 0.005 vs. Fixed-2.",
+      "affected_claims": [
+        "C1",
+        "C3",
+        "C5"
+      ],
+      "resolution_note": "No matched-precision or matched-backend control is present anywhere in the visible experimental setup, and Sec. 6 explicitly acknowledges the BF16 vLLM 0.26 vs. FP32 vLLM-RLT 0.2.0 discrepancy across all static-vs-dynamic comparisons. This unablated confounder clouds narrow static-vs-dynamic margins (such as RAD-OPD τ = 0.40 vs. Fixed-3 and τ = 0.005 vs. Fixed-2), though dynamic-vs-dynamic comparisons share FP32 vLLM-RLT 0.2.0."
+    },
+    {
+      "charge_id": "Q5",
+      "verification_status": "unobservable",
+      "impact": "none",
+      "evidence_span": "Truncated/Omitted (appendix_included=False; main body cites Algorithm 1 in Appendix A, Appendices B–F/I–J, and Tables 4–15 across Sec. 3.2, 4.2, 5.1–5.4, and 6).",
+      "affected_claims": [
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C6"
+      ],
+      "resolution_note": "Because appendix_included=False in the provided manuscript excerpt, Appendices A–J and Tables 4–15 (containing Algorithm 1, training hyperparameters, full paired bootstrap intervals, student fixed-depth checks, and non-Thinking per-task results) cannot be directly inspected and must be classified as unobservable with zero penalty impact."
+    }
+  ],
+  "routing_override": {
+    "override": false,
+    "new_contribution_type": null,
+    "new_evidence_paradigm": null,
+    "evidence_reason": "None"
+  }
+}

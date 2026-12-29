@@ -1,0 +1,487 @@
+{
+  "research_area": "Adversarial Imitation Learning and Control",
+  "paper_core_claim": "FA-OPD is an adversarial dual on-policy distillation method for learning from demonstrations in continuous control that co-trains a conditional Optimal-Transport Flow Matching (FM) teacher with a diagonal-Gaussian MLP student optimized by PPO. On student rollouts, the shared FM teacher provides both an AIRL log-ratio reward derived from label-conditioned FM distances and a DAgger-style MSE action-distillation target, outperforming offline generative BC (DP, FP), AIL/IRL (GAIL, VAIL, WAIL, AIRL, DRAIL), and online FM-RL baselines across six robotics benchmarks while deploying a single-pass MLP policy.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "empirical",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript proposes an algorithmic method (FA-OPD) for continuous-control learning from demonstrations and evaluates it empirically across six standard MuJoCo/robotics benchmarks (4 seeds each), with auxiliary theoretical justifications deferred to omitted appendices.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Offline behavioral cloning with Diffusion Policy (DP) and Flow Matching Policy (FP) captures multi-modal expert action distributions but lacks corrective online interaction on policy-visited states, leading to compounding exposure bias under distribution shift or sub-optimal demonstrations. Adversarial imitation learning (GAIL, VAIL, WAIL, AIRL) enables online exploration with MLP discriminators modeling point-wise similarity, while diffusion-discriminator AIL (DiffAIL, DRAIL) improves distribution matching at higher computational and calibration cost; meanwhile, existing on-policy distillation assumes a fixed pre-trained teacher, and directly applying online RL to FM actors (FM-PPO, FM-A2C, FPO) incurs multi-step ODE inference and unstable BPTT or density/ratio estimation overhead.",
+    "claimed_breakthrough_delta": "FA-OPD removes the requirement of a fixed pre-trained teacher by adversarially co-training a conditional OT-FM teacher that simultaneously supplies a distribution-aware AIRL reward signal and dense DAgger-style action targets to a lightweight MLP student, claiming superior final performance on 5 of 6 robotics benchmarks, stronger resilience to up to 2.25x initial/goal state perturbations and sub-optimal Walker2d demonstrations (IDs 2-5), and ~15x faster deployment inference than online FM-actor RL baselines."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Co-training a conditional OT Flow Matching teacher with a diagonal-Gaussian MLP student via dual reward distillation (Eq. 6, 10) and action distillation (Eq. 11) achieves the highest final performance across 5 of 6 robotics benchmarks (Hand-rotate, Fetch-pick, Hopper, Maze2d, Walker2d; matching DP/FP on Ant-goal), reaching near-100% success in Hand-rotate and Fetch-pick with faster convergence and lower variance than IRL baselines (GAIL, VAIL, WAIL, AIRL, DRAIL).",
+      "scope": "Six state-based continuous-control LfD benchmarks (Ant-goal 5M steps, Hand-rotate 3M steps, Fetch-pick 10M steps, Hopper 25M steps, Maze2d 5M steps, Walker2d 8M steps) with static expert demonstrations, no true environment reward at training time, 4 random seeds per run, shared PPO/critic hyperparameters across IRL baselines, and fixed tau=0.1.",
+      "assumptions": [
+        "Online simulator interaction is available during training.",
+        "Static expert demonstrations are above near-novice quality.",
+        "Shared PPO/critic hyperparameters and fixed discriminator temperature tau=0.1 transfer across all six environments."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 3.2-3.4",
+        "Sec. 4.1",
+        "Fig. 1",
+        "Fig. 2",
+        "App. E.1-E.2"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "The reward-distillation channel (online exploration/improvement) and action-distillation channel (local exploitation stabilization) are complementary under an adversarially co-trained teacher: neither beta=0 (reward only), overly large beta (action-dominated), nor a frozen pre-trained teacher matches the dual co-trained configuration.",
+      "scope": "Conceptual motivation in main text (Sec. 1, Sec. 2.3, Sec. 3.4, Sec. 5) with quantitative ablations deferred to Appendix F.2.",
+      "assumptions": [
+        "An intermediate trade-off coefficient beta > 0 balances PPO reward optimization and MSE action regression.",
+        "Conditioning on c in {0, 1} during adversarial co-training maintains calibration on the shifting student state-action distribution."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 2.3",
+        "Sec. 3.4",
+        "Sec. 5"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Under perturbed initial and goal states scaled from 1.0x to 2.25x the demonstration noise level, FA-OPD generalizes better to unseen states than DP, FP, GAIL, VAIL, WAIL, AIRL, and DRAIL, maintaining >0.95 success rate up to 1.5x noise in Hand-rotate and minimal degradation (~0.99 down to ~0.95) across 1.0x-2.25x noise in Fetch-pick.",
+      "scope": "Manipulation benchmarks Fetch-pick (after 10^7 training steps, Fig. 3) and Hand-rotate (Fig. 7, deferred to appendix) across 6 noise scales (1.0x, 1.25x, 1.5x, 1.75x, 2.0x, 2.25x); Navigation/Locomotion generalization deferred to Appendix F.3.",
+      "assumptions": [
+        "Distribution shift occurs via widened initial and goal state perturbations while transition dynamics remain fixed."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "When trained on sub-optimal Walker2d expert demonstrations across five quality tiers (IDs 1-5, expert returns 265.36 to 5357.37), FA-OPD substantially outperforms offline DP and FP once expert quality exceeds the novice tier (IDs 2-5: 2093.14-4287.24 vs DP 1270.25-2091.17 and FP 1342.47-2014.28), while trailing DP/FP at near-novice quality (ID 1: 99.05 vs DP 247.24, FP 218.33).",
+      "scope": "Walker2d locomotion benchmark across 5 demonstration return tiers (IDs 1-5), 4 random seeds (mean +- std), compared against offline DP and FP.",
+      "assumptions": [
+        "Expert demonstrations surpass a novice quality threshold (ID >= 2, expert return >= 1965.58) so the FM discriminator recovers an informative density-ratio reward."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.3",
+        "Table 1"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "Distilling an FM teacher into a diagonal-Gaussian MLP student avoids the BPTT instability and density/ratio estimation overhead of direct online RL with FM policies (FM-A2C, FM-PPO, FPO) in Maze2d, reaching ~0.85-0.90 success rate where FM-PPO peaks near ~0.33 and collapses and FM-A2C/FPO fail near 0, while cutting 8192-epoch training time to 7.63s (vs 78.08s FM-PPO, 66.28s FPO; 6.02s FM-A2C) and 40k-step inference time to 36.56s (vs 549.42-552.47s, ~15x faster).",
+      "scope": "Maze2d benchmark (5M training steps for learning curves; 8192 epochs for training wall-clock; 40k transitions for inference wall-clock). In Fig. 4, FM-A2C, FM-PPO, and FPO use true environment reward; unified learned-reward comparison is deferred to Appendix F.4.",
+      "assumptions": [
+        "A single-pass diagonal-Gaussian MLP actor is sufficient to express the target control policy at deployment without iterative ODE integration."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 4.4",
+        "Fig. 4"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses a real exogenous bottleneck in embodied learning from demonstrations: offline generative BC (DP/FP) suffers compounding exposure bias under distribution shift or sub-optimal demos, while direct online RL on multi-step FM actors faces BPTT instability and slow iterative deployment, and no fixed pre-trained OPD teacher exists. Pre-paper consensus either kept diffusion/FM policies offline, fine-tuned pre-trained generative actors online with heavy gradient/inference cost, or used MLP/diffusion AIL discriminators without dual action distillation.",
+    "paradigm_and_structural_coupling": "Recasts generative-discriminator AIL (replacing DRAIL's diffusion discriminator with an OT-FM distance discriminator, Eq. 9-10) as co-trained on-policy distillation and couples it with DAgger-style MSE action targets from the same FM teacher onto a single-pass MLP student. However, the structural interface coupling the joint (s,a) discriminator flow field v_theta((s_t,a_t),t|c) to conditional action generation G_theta(.|s,c=1) is underspecified in the visible text, and the ablations isolating dual-channel synergy are deferred to omitted Appendix F.2.",
+    "pre_paper_insight_and_cross_synthesis": "Synthesizes three established mechanisms—FM loss as a density/similarity proxy (from FPO), generative-model AIL discriminators (from DiffAIL/DRAIL), and LLM-inspired on-policy distillation / DAgger action regression—into a training-only FM teacher paired with an MLP actor. The primary empirical advance relative to prior generative-BC and diffusion-AIL consensus is combining MLP-speed deployment with strong OOD state-perturbation resilience while bypassing BPTT through ODE solvers.",
+    "stress_frontier_vs_sandbox": "Probes harsher regimes beyond nominal imitation via 1.0x-2.25x initial/goal perturbations in Fetch-pick (Fig. 3) and five degraded demonstration tiers in Walker2d (Table 1, candidly revealing failure on novice demos at ID 1), though all tasks remain low-dimensional state-based simulators rather than visuomotor or real-robot settings. Added cost lands at training time (Monte Carlo FM distance evaluation and ODE sampling for action targets) while deployment drops ~15x to one MLP pass; however, training wall-clock cost is reported only against FM-actor RL (Fig. 4b) and omitted against AIL baselines (GAIL, DRAIL)."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C1",
+      "baseline_type": "strong_prior",
+      "baseline_description": "DRAIL (diffusion-based adversarial imitation learning discriminator with PPO MLP policy).",
+      "matched_constraints": "Direct same-constraint LfD rival: identical 6 benchmarks, static expert demos, online environment step budgets, 4 random seeds, and identical shared PPO/critic hyperparameters (App. E.2).",
+      "metric": "Final Success Rate (Ant-goal, Hand-rotate, Fetch-pick, Maze2d) and Average Return (Hopper, Walker2d) from Fig. 2 curves (exact Table 3 values in omitted App. F.1).",
+      "baseline_value": "Visual Fig. 2: Ant-goal ~0.82, Hand-rotate ~0.91-0.92, Fetch-pick ~0.83-0.88, Hopper ~3000, Maze2d ~0.80-0.82, Walker2d ~3200-3400",
+      "proposed_value": "Visual Fig. 2 (and Table 1 ID 5): Ant-goal ~0.88, Hand-rotate ~0.98, Fetch-pick ~0.98-1.00, Hopper ~3150, Maze2d ~0.88, Walker2d 4287.24 (+-434.4)",
+      "net_delta_summary": "FA-OPD outperforms DRAIL across all 6 benchmarks: approx. +6 pp Ant-goal, +6-7 pp Hand-rotate, +10-15 pp Fetch-pick, +150 return Hopper, +6-8 pp Maze2d, and +900-1100 return Walker2d, with faster convergence and visibly narrower variance bands on Hand-rotate, Fetch-pick, Hopper, and Walker2d.",
+      "pareto_axes": {
+        "quality_delta": "+6 to +15 pp on success-rate tasks; +150 to ~+1000 return on Hopper/Walker2d (Fig. 2)",
+        "latency_log_ratio": "N/A (both deploy MLP student)",
+        "compute_delta": "unknown (training wall-clock vs DRAIL not reported despite efficiency claim in Sec. 5)",
+        "memory_delta": "unknown",
+        "robustness_delta": "+76 pp at 2.25x noise in Fetch-pick (~0.95 vs ~0.19, Fig. 3)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 2",
+        "Sec. 4.2",
+        "Fig. 3",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Offline generative Behavioral Cloning: Flow-Matching Policy (FP) and Diffusion Policy (DP).",
+      "matched_constraints": "Same static expert demonstrations and 6 benchmarks, 4 seeds; differs inherently in supervision regime (offline BC without online environment interaction vs online AIL/OPD interaction).",
+      "metric": "Final Success Rate / Average Return across 6 benchmarks (Fig. 2; Walker2d exact in Table 1 ID 5).",
+      "baseline_value": "Visual Fig. 2 (and Table 1 ID 5): Ant-goal DP ~0.87 / FP ~0.90; Hand-rotate DP ~0.91 / FP ~0.90; Fetch-pick DP ~0.45 / FP ~0.58; Hopper DP ~1750 / FP ~1850; Maze2d DP/FP ~0.65; Walker2d DP 2091.17 (+-168.6) / FP 2014.28 (+-199.7)",
+      "proposed_value": "Visual Fig. 2 (and Table 1 ID 5): Ant-goal ~0.88; Hand-rotate ~0.98; Fetch-pick ~0.98-1.00; Hopper ~3150; Maze2d ~0.88; Walker2d 4287.24 (+-434.4)",
+      "net_delta_summary": "FA-OPD surpasses FP and DP on 5 of 6 tasks (+7-8 pp Hand-rotate, +40-55 pp Fetch-pick, ~+1300 return Hopper, +23 pp Maze2d, +2196.07/+2272.96 return Walker2d [~2.1x]), and matches DP while slightly trailing FP on Ant-goal (~0.88 vs ~0.90).",
+      "pareto_axes": {
+        "quality_delta": "+7 to +55 pp on 4 tasks and ~+1300 to +2273 return on Hopper/Walker2d; ~-2 pp vs FP on Ant-goal",
+        "latency_log_ratio": "Faster single-pass MLP vs iterative ODE/diffusion sampling (direct DP/FP latency not timed; FM actor is ~15x slower in Fig. 4b)",
+        "compute_delta": "Higher training cost (requires 3M-25M online simulator steps vs offline BC)",
+        "memory_delta": "unknown",
+        "robustness_delta": "+68 pp over FP and +77 pp over DP at 2.25x noise in Fetch-pick (Fig. 3)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 2",
+        "Sec. 4.2",
+        "Fig. 3",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "baseline_type": "strong_prior",
+      "baseline_description": "MLP-discriminator Adversarial Imitation Learning family: GAIL, VAIL, WAIL, and AIRL.",
+      "matched_constraints": "Direct same-constraint LfD rivals: identical 6 benchmarks, static demos, online step budgets, 4 seeds, and shared PPO/critic hyperparameters (App. E.2).",
+      "metric": "Final Success Rate / Average Return across 6 benchmarks (Fig. 2).",
+      "baseline_value": "Best MLP-AIL rival per task in Fig. 2: Ant-goal GAIL ~0.78; Hand-rotate GAIL ~0.91 (AIRL ~0.08); Fetch-pick VAIL ~0.78 (GAIL/WAIL/AIRL ~0.0); Hopper GAIL/VAIL ~3000; Maze2d GAIL ~0.79; Walker2d VAIL/GAIL ~2500",
+      "proposed_value": "Ant-goal ~0.88, Hand-rotate ~0.98, Fetch-pick ~0.99, Hopper ~3150, Maze2d ~0.88, Walker2d 4287.24 (+-434.4)",
+      "net_delta_summary": "FA-OPD outperforms the strongest MLP-AIL baseline on all 6 benchmarks: approx. +10 pp Ant-goal, +7 pp Hand-rotate, +21 pp Fetch-pick (where GAIL/WAIL/AIRL fail near 0), +150 return Hopper, +9 pp Maze2d, and ~+1700-1800 return Walker2d.",
+      "pareto_axes": {
+        "quality_delta": "+7 to +21 pp on success tasks; +150 to ~+1800 return on Hopper/Walker2d",
+        "latency_log_ratio": "N/A (same MLP actor at deployment)",
+        "compute_delta": "unknown (training overhead of FM teacher vs MLP discriminator not reported)",
+        "memory_delta": "unknown",
+        "robustness_delta": "+80 pp over VAIL (~0.95 vs ~0.15) and +95 pp over GAIL/WAIL/AIRL (~0.0) at 2.25x noise in Fetch-pick (Fig. 3)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.1",
+        "Fig. 2",
+        "Sec. 4.2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Offline DP and FP under sub-optimal expert demonstrations in Walker2d (5 quality tiers).",
+      "matched_constraints": "Same Walker2d environment, same 5 sub-optimal demonstration datasets (IDs 1-5), 4 seeds; offline BC vs online FA-OPD.",
+      "metric": "Converged Average Return (+- std over 4 seeds) across Expert Return IDs 1-5 (Table 1).",
+      "baseline_value": "DP: ID1 247.24 (+-19.3), ID2 1270.25 (+-143.7), ID3 1710.47 (+-154.5), ID4 1814.64 (+-150.1), ID5 2091.17 (+-168.6) | FP: ID1 218.33 (+-20.2), ID2 1342.47 (+-168.1), ID3 1578.91 (+-175.6), ID4 1746.66 (+-173.3), ID5 2014.28 (+-199.7)",
+      "proposed_value": "FA-OPD: ID1 99.05 (+-5.1), ID2 2093.14 (+-311.7), ID3 2618.49 (+-356.9), ID4 4061.33 (+-421.1), ID5 4287.24 (+-434.4)",
+      "net_delta_summary": "ID1 (novice expert 265.36): -148.19 vs DP, -119.28 vs FP; ID2 (expert 1965.58): +822.89 vs DP, +750.67 vs FP (and +127.56 above expert); ID3 (expert 2662.14): +908.02 vs DP, +1039.58 vs FP (-43.65 below expert mean); ID4 (expert 4653.69): +2246.69 vs DP, +2314.67 vs FP; ID5 (expert 5357.37): +2196.07 vs DP, +2272.96 vs FP.",
+      "pareto_axes": {
+        "quality_delta": "-148.19/-119.28 at ID1; +750.67 to +2314.67 across IDs 2-5",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "unknown",
+        "memory_delta": "unknown",
+        "robustness_delta": "Strong positive gain over DP/FP for IDs 2-5; reversal below DP/FP at novice tier ID 1",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.3",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Online IRL/AIL baselines (DRAIL, GAIL, VAIL, WAIL, AIRL) under sub-optimal expert demonstrations in Walker2d.",
+      "matched_constraints": "Same-constraint online LfD comparison on Walker2d sub-optimal demo tiers IDs 1-5; omitted from Table 1.",
+      "metric": "Converged Average Return (+- std over 4 seeds) across IDs 1-5.",
+      "baseline_value": "unknown",
+      "proposed_value": "ID1 99.05 (+-5.1) to ID5 4287.24 (+-434.4)",
+      "net_delta_summary": "unknown (no online IRL baseline was evaluated in Table 1).",
+      "pareto_axes": {
+        "quality_delta": "N/A",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "N/A",
+        "robustness_delta": "unknown",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.3",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "same_budget",
+      "baseline_description": "Direct online RL with FM policies: FM-PPO (reparameterized PPO + Hutchinson trace density), FM-A2C (reparameterized actor-critic), and FPO (FM-loss proxy ratio PPO).",
+      "matched_constraints": "Mismatched reward/information foil in Fig. 4a: baselines are trained with true (sparse) Maze2d environment reward without demonstrations, whereas FA-OPD learns from dense imitation reward + action distillation from expert demonstrations (unified learned-reward parity test deferred to omitted App. F.4); same 5M env steps, 8192 training epochs, and 40k inference transitions for wall-clock timing (Fig. 4b). Stronger cited BC+online-RL baselines (DPPO, ReinFlow) are omitted.",
+      "metric": "Maze2d Success Rate (5M steps), Training Time (8192 epochs, s), Inference Time (40k steps, s).",
+      "baseline_value": "Success rate (Fig. 4a): FM-PPO peak ~0.33 (collapses to ~0.05-0.10), FM-A2C ~0.05, FPO ~0.03 | Train time (Fig. 4b): FM-PPO 78.08s, FPO 66.28s, FM-A2C 6.02s | Infer time (Fig. 4b): FM-PPO 552.47s, FPO 550.47s, FM-A2C 549.42s",
+      "proposed_value": "Success rate (Fig. 4a): FA-OPD ~0.85-0.90 | Train time (Fig. 4b, labeled 'FM-IRL'): 7.63s | Infer time (Fig. 4b, labeled 'FM-IRL'): 36.56s",
+      "net_delta_summary": "+55 to +85 pp higher Maze2d success rate (under asymmetric reward/demo supervision); training time 10.2x faster than FM-PPO (7.63s vs 78.08s), 8.7x faster than FPO (7.63s vs 66.28s), and 1.27x slower than FM-A2C (7.63s vs 6.02s); inference time 15.0-15.1x faster than all three FM-policy baselines (36.56s vs 549.42-552.47s).",
+      "pareto_axes": {
+        "quality_delta": "+55 to +85 pp in Maze2d (confounded by dense demo reward vs true env reward in Fig. 4a)",
+        "latency_log_ratio": "15.0x-15.1x faster inference (36.56s vs 549.42-552.47s over 40k steps)",
+        "compute_delta": "10.2x faster training vs FM-PPO, 8.7x faster vs FPO, 1.27x slower vs FM-A2C (8192 epochs)",
+        "memory_delta": "unknown",
+        "robustness_delta": "Avoids BPTT collapse seen in FM-PPO after ~0.7M steps",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.4",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Single-channel ablations of FA-OPD: reward-distillation only (beta=0), action-distillation-dominated (large beta), and frozen pre-trained FM teacher.",
+      "matched_constraints": "Same-budget internal ablations referenced in Sec. 1, Sec. 3.4, and Sec. 5, deferred to omitted Appendix F.2.",
+      "metric": "Task Success Rate / Average Return across beta values and teacher co-training settings.",
+      "baseline_value": "unknown",
+      "proposed_value": "unknown",
+      "net_delta_summary": "unknown (deferred to omitted Appendix F.2).",
+      "pareto_axes": {
+        "quality_delta": "N/A",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "N/A",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 2.3",
+        "Sec. 3.4",
+        "Sec. 5"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Online simulator interaction is available during training and static demonstrations exceed a near-novice quality threshold (Walker2d ID >= 2, expert return >= 1965.58).",
+      "A unimodal diagonal-Gaussian MLP student (with state-independent learnable global log-std) can represent the required task behavior at deployment without multi-step flow sampling."
+    ],
+    "origin": "canonical_testbed",
+    "relaxation_delta_vs_baseline": "When demonstration quality is degraded to near-novice (Walker2d ID 1, return 265.36, Table 1), FA-OPD collapses to 99.05 (+-5.1), underperforming offline BC baselines DP (247.24 +-19.3) and FP (218.33 +-20.2) because the adversarial density-ratio reward becomes uninformative; once demonstrations exceed this threshold (ID >= 2), FA-OPD strongly beats DP and FP by +751 to +2315 return. When initial/goal state noise increases up to 2.25x in Fetch-pick (Fig. 3), FA-OPD drops minimally (~0.99 to ~0.95) whereas the strongest IRL rival DRAIL collapses (~0.88 to ~0.19) and FP drops (~0.58 to ~0.27). If online simulator access were removed, FA-OPD cannot operate while DP/FP remain viable; conversely, if a task strictly required multi-modal execution at deployment (untested here), a unimodal Gaussian MLP student would face an expressivity ceiling relative to DP/FP.",
+    "boundary_scientific_value": "Exposes a genuine IRL crossover threshold in demonstration quality (between ID 1 and ID 2 in Walker2d) where adversarial density-ratio supervision shifts from uninformative to outperforming direct cloning, alongside genuine resilience to initial/goal state-distribution shift."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C2",
+      "target": "Action-distillation MSE channel (beta in Eq. 11)",
+      "replacement_baseline": "Reward-only distillation (beta=0) and action-dominated training (large beta)",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Unobservable in the provided excerpt: Sec. 1 and Sec. 3.4 report qualitatively that neither beta=0 nor overly large beta matches intermediate beta, deferring quantitative evidence to omitted Appendix F.2.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 3.4"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "target": "Adversarial co-training of FM teacher (c in {0, 1})",
+      "replacement_baseline": "Frozen pre-trained FM teacher",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Unobservable in the provided excerpt: Sec. 2.3 and Sec. 5 state that a frozen pre-trained teacher produces uncalibrated scores on shifting student rollouts, with no quantitative table/curve visible in the main body.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 2.3",
+        "Sec. 5"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "OT Flow Matching discriminator D_{FM,theta} (Eq. 9-10)",
+      "replacement_baseline": "MLP discriminators (GAIL, VAIL, WAIL, AIRL) and diffusion discriminator (DRAIL)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "FA-OPD surpasses DRAIL and MLP-AIL across all 6 benchmarks in Fig. 2 (e.g., Fetch-pick ~0.99 vs DRAIL ~0.85; Walker2d ~4287 vs DRAIL ~3300) and under Fetch-pick OOD noise in Fig. 3 (~0.95 vs DRAIL ~0.19 at 2.25x); however, because FA-OPD simultaneously adds action distillation (beta > 0) and the beta=0 ablation is omitted (App. F.2), the main body does not isolate the FM discriminator gain from action distillation.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 4.1",
+        "Sec. 4.2",
+        "Fig. 2",
+        "Fig. 3",
+        "App. E.2"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "target": "MLP student distillation avoiding BPTT through ODE solver",
+      "replacement_baseline": "Online RL updates directly on FM actors (FM-PPO, FM-A2C, FPO)",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "In Maze2d (Fig. 4a), FA-OPD reaches ~0.85-0.90 success rate vs FM-PPO peaking at ~0.33 then collapsing and FM-A2C/FPO near 0, with ~15x faster inference (Fig. 4b); however, Fig. 4a gives baselines true environment reward without demonstrations while FA-OPD uses dense demo-learned rewards, and the matched learned-reward control is deferred to omitted Appendix F.4.",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 4.4",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C1",
+      "target": "Joint (s,a) FM teacher design, fixed temperature tau=0.1, and Monte Carlo sample count S",
+      "replacement_baseline": "Action-only conditional FM teacher; alternative tau or S settings",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Unobservable in the provided excerpt: joint (s,a) design justification is deferred to omitted App. A, exact Table 2 values (including S and beta) are truncated after App. E.2.1, and no tau/S sweep appears in the visible text.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 3.3",
+        "App. E.1.2",
+        "App. E.2.1"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "Our ablations show neither channel alone achieves comparable performance; their complementarity under a co-trained teacher is the core architectural contribution.",
+      "supported_scope": "Full dual-channel FA-OPD outperforms external offline BC and AIL baselines across 5-6 robotics benchmarks in Fig. 2-3.",
+      "gap_evidence": "All quantitative ablations isolating reward-only (beta=0), action-dominated (large beta), and frozen pre-trained teacher are deferred to omitted Appendix F.2 and are not visible in the main body.",
+      "status": "unobservable"
+    },
+    {
+      "claim_in_abstract": "Across six robot navigation, manipulation, and locomotion benchmarks, FA-OPD beats strong baselines and shows much stronger robustness under noisy or limited demonstrations (and OOD states, running at MLP-policy speed).",
+      "supported_scope": "Beats DP/FP/GAIL/VAIL/WAIL/AIRL/DRAIL on 5 of 6 benchmarks (matching DP/FP on Ant-goal, Fig. 2), maintains ~0.95 success rate up to 2.25x initial/goal noise in Fetch-pick (Fig. 3), beats DP/FP on Walker2d sub-optimal demos for IDs 2-5 while failing at novice ID 1 (Table 1), and achieves ~15x faster inference than FM actors (Fig. 4b).",
+      "gap_evidence": "Four scope mismatches appear in the visible text: (1) 'limited demonstrations' (reduced demonstration count) is not evaluated in the visible main body—only sub-optimal demo return quality in Walker2d (Table 1) and state noise in Fetch-pick (Fig. 3); (2) sub-optimal demo robustness (Table 1) is tested only on Walker2d against offline DP/FP, omitting all online IRL rivals (DRAIL, GAIL, VAIL); (3) Sec. 4.3 claims beyond-expert return for Walker2d IDs 2-3, whereas ID 3 mean (2618.49 +-356.9) is slightly below Expert Return (2662.14); (4) Hand-rotate OOD (Fig. 7), Navigation/Locomotion OOD (App. F.3), and exact RQ1 Table 3 numbers (App. F.1) are deferred to omitted appendices.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "FA-OPD avoids the computational inefficiency of diffusion-based AIL (DiffAIL, DRAIL) and instability/cost of online RL with FM policies.",
+      "supported_scope": "FA-OPD cuts training time 8.7x-10.2x vs FPO/FM-PPO and inference time ~15x vs FM-PPO/FM-A2C/FPO while achieving ~0.88 vs <=0.33 success rate on Maze2d (Fig. 4).",
+      "gap_evidence": "Training/inference wall-clock cost is never benchmarked against DRAIL or DiffAIL (only against online FM-actor RL in Fig. 4b), and Fig. 4a compares demo-supervised FA-OPD against true-reward FM-PPO/FM-A2C/FPO (matched learned-reward control deferred to omitted App. F.4) while omitting cited BC+online-RL fine-tuning methods (DPPO, ReinFlow).",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "Three concrete mathematical/specification flaws appear in the visible text, plus deferred formal proofs: (1) Eq. (5) in Sec. 3.2 writes min_theta E_{rho_E}[log(1 - D_{FM,theta})] + E_{rho_pi}[log D_{FM,theta}] while Eq. (6) and Eq. (10) define D_{FM,theta} -> 1 for expert and -> 0 for agent; standard BCE minimization is -E_{rho_E}[log D] - E_{rho_pi}[log(1 - D)], whereas Eq. (5) is concave and unbounded below (-inf) at the desired optimum (likely a sign/swap typo). (2) Sec. 3.3 and App. E.1.2 claim raw Dist >= 1 causes unit-temperature Softmax saturation to {0,1} and that tau=0.1 prevents saturation, which is mathematically inverted: dividing logits by tau=0.1 multiplies logit gaps by 10x, increasing Softmax sharpness/saturation, and analytically substituting Eq. (10) into Eq. (6) collapses to r_theta(s,a) = (Dist(s,a|c=0) - Dist(s,a|c=1))/tau (a simple 10x linear scaling). (3) Sec. 3.3 and App. E.1.1 parameterize the teacher as a joint (s,a) flow model v_theta((s_t,a_t),t|c), yet Sec. 3.4 Eq. (11) samples conditional actions a_G ~ G_theta(.|s,c=1) given a fixed student state s with shared parameters without specifying the conditional sampling mechanism or how Eq. (5) and CFM Eq. (7)/(30) are combined to train theta. (4) Sec. 4.3 overstates ID 3 in Table 1 as beyond-expert (2618.49 +-356.9 vs Expert Return 2662.14). Auxiliary theoretical analyses (App. A, C, and ELBO Proposition D.1 in App. D) are omitted from the visible excerpt.",
+    "baseline_fairness_status": "RQ1 (Fig. 2) and RQ2 (Fig. 3) maintain strong same-constraint parity against AIL/IRL rivals (GAIL, VAIL, WAIL, AIRL, DRAIL) with shared PPO/critic architectures, identical hyperparameters, and 4 seeds (App. E.2), while offline BC baselines (DP, FP) serve as expected offline-vs-online controls. However, RQ3 (Table 1, Walker2d sub-optimal demos) omits all online IRL baselines (testing only DP and FP), and RQ4 (Fig. 4a, Maze2d) uses a mismatched reward foil (true environment reward for FM-PPO/FM-A2C/FPO without demos vs dense demo-learned reward + action distillation for FA-OPD, deferring the matched-reward check to omitted App. F.4) and omits stronger cited BC+online-RL fine-tuning rivals (DPPO, ReinFlow).",
+    "leakage_or_circularity_check": "None observed in benchmark evaluation (standard MuJoCo/Fetch/Hand/Maze2d testbeds, explicit OOD noise perturbations in RQ2, and tiered demonstration quality in RQ3). RQ4 (Fig. 4a) exhibits a supervision asymmetry (dense demo reward vs true sparse env reward) rather than test leakage.",
+    "compute_and_artifact_status": "Added burden lands exclusively at training time (Monte Carlo FM distance evaluation over S samples and multi-step ODE generation of action targets a_G on student states), whereas deployment is a single Gaussian MLP forward pass (36.56s vs 549.42-552.47s over 40k steps, ~15x faster than FM-actor policies in Fig. 4b). Training wall-clock is reported only on Maze2d against FM-actor RL (7.63s vs 78.08s FM-PPO, 66.28s FPO, 6.02s FM-A2C for 8192 epochs), omitting training-cost comparisons against GAIL and DRAIL as well as hardware specifications (deferred to omitted App. E). Code availability is anonymized ([ANONYMIZED_URL]); specification in the visible excerpt is 'insufficient_spec' for standalone reproduction because Table 2 hyperparameters (beta, S, ODE solver/steps, architecture sizes, learning rates), exact teacher loss coupling, and conditional action sampling from the joint (s,a) flow model are absent or truncated.",
+    "clarity_and_spec_status": "Motivation, high-level intuition (Fig. 1), and candid disclosure of the novice-demonstration boundary (Table 1 ID 1) are clear and readable. However, mathematical and algorithmic specification suffers from several slips and omissions: Eq. (5) sign/formulation typo, inverted explanation of tau=0.1 in Sec. 3.3 and App. E.1.2, unspecified conditional sampling a_G ~ G_theta(.|s,c=1) from the joint (s,a) flow model and teacher update objective, absence of an algorithm pseudocode block, Fig. 4b x-axis mislabeling FA-OPD as 'FM-IRL' (and typo 'epoches'), and deferral of key quantitative tables and ablations (Tables 2-3, 7; Appendices A, C, D, F, G, H) outside the visible excerpt.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C1",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Eq. (5) writes min_theta E_E[log(1-D)] + E_pi[log D] with D->1 on expert -> unbounded-below concave objective inconsistent with standard BCE -> formal specification slip in Sec. 3.2 (implemented discriminator still converges empirically in Fig. 2-3)",
+        "detail": "Eq. (5) in Sec. 3.2 has an inverted/sign-typo formulation relative to standard binary cross-entropy minimization (-E_E[log D] - E_pi[log(1-D)]) given D_{FM,theta} -> 1 on expert data in Eq. (6) and Eq. (10).",
+        "source_spans": [
+          "Sec. 3.2",
+          "Eq. 5",
+          "Eq. 6",
+          "Eq. 10"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Sec. 3.3 & App. E.1.2 claim tau=0.1 prevents unit-temperature Softmax saturation for Dist >= 1 -> mathematically tau=0.1 sharpens Softmax 10x and scales analytical AIRL reward by 10x -> verbal rationale contradicts Eq. (10)/(6) math while empirical results with tau=0.1 remain intact",
+        "detail": "The prose justification for tau=0.1 in Sec. 3.3 and App. E.1.2 has the direction of temperature scaling backwards (dividing by tau=0.1 amplifies logit differences by 10x rather than preventing Softmax saturation).",
+        "source_spans": [
+          "Sec. 3.3",
+          "Eq. 6",
+          "Eq. 10",
+          "App. E.1.2"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Joint (s,a) FM vector field v_theta((s_t,a_t),t|c) in Sec. 3.3/App. E.1.1 -> conditional sampling a_G ~ G_theta(.|s,c=1) in Eq. (11) and teacher loss coupling (Eq. 5 vs Eq. 7/30) unspecified -> incomplete algorithmic specification for C1/C2 reproducibility",
+        "detail": "The visible text does not specify how conditional action generation G_theta(.|s,c=1) in Eq. (11) is performed from the joint (s,a) vector field v_theta((s_t,a_t),t|c), nor whether teacher parameters theta are updated by Eq. (5), CFM loss Eq. (7)/(30), or a weighted combination.",
+        "source_spans": [
+          "Sec. 3.2",
+          "Sec. 3.3",
+          "Sec. 3.4",
+          "Eq. 5",
+          "Eq. 7",
+          "Eq. 11",
+          "App. E.1.1"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Dual-channel beta sweep (beta=0 vs intermediate vs large) and frozen pre-trained teacher ablation deferred to Appendix F.2 -> omitted from visible excerpt -> C2 complementarity cannot be directly verified here",
+        "detail": "Quantitative ablations isolating reward-only (beta=0), action-dominated (large beta), and frozen pre-trained teacher settings are deferred to Appendix F.2, which is omitted from the provided excerpt.",
+        "source_spans": [
+          "Sec. 1",
+          "Sec. 2.3",
+          "Sec. 3.4",
+          "Sec. 5"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Table 1 evaluates sub-optimal Walker2d demos only against offline DP/FP -> omits all online IRL rivals (DRAIL, GAIL, VAIL) and slightly misstates ID 3 (2618.49 vs 2662.14) as beyond-expert -> limits robustness comparison scope under C4",
+        "detail": "Sec. 4.3 Table 1 compares sub-optimal demonstration robustness only on Walker2d against offline DP and FP (omitting DRAIL/GAIL/VAIL) and describes ID 3 (2618.49 +-356.9 vs expert 2662.14) as beyond-expert.",
+        "source_spans": [
+          "Sec. 4.3",
+          "Table 1"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Abstract & Sec. 1 claim robustness under 'limited demonstrations' -> main body tests only degraded expert return (Table 1) and state perturbations (Fig. 3) -> reduced demonstration count claim unsubstantiated in visible text",
+        "detail": "The headline claim of stronger robustness under 'limited demonstrations' (reduced demonstration quantity) has no corresponding sample-count sweep in the visible experiments.",
+        "source_spans": [
+          "Abstract",
+          "Sec. 1",
+          "Sec. 4.2",
+          "Sec. 4.3"
+        ]
+      },
+      {
+        "claim_id": "C5",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Fig. 4a gives FM-PPO/FM-A2C/FPO true sparse env reward without demos while FA-OPD uses dense demo-learned reward, and Fig. 4b omits DRAIL/GAIL training time and DPPO/ReinFlow -> confounded performance comparison and incomplete efficiency comparison for C5",
+        "detail": "In Fig. 4 (Sec. 4.4), Maze2d accuracy compares demo-supervised FA-OPD against true-reward FM-PPO/FM-A2C/FPO (deferring the matched learned-reward control to omitted App. F.4), while wall-clock timing omits DRAIL/GAIL and cited BC+RL fine-tuning baselines (DPPO, ReinFlow).",
+        "source_spans": [
+          "Sec. 4.4",
+          "Sec. 5",
+          "Fig. 4"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Appendices A, C, D, Table 2 (hyperparameters), Table 3 (App. F.1 exact RQ1 numbers), Fig. 7 / App. F.3 (additional OOD), App. F.4 (unified-reward RQ4), and App. G-H are truncated/omitted -> cannot audit deferred proofs and extended tables",
+        "detail": "Appendices A, C, D, Table 2 (truncated after App. E.2.1 heading), and Appendices F-H (including Table 3, Fig. 7, F.2-F.4, G, H) are not included in the provided text excerpt.",
+        "source_spans": [
+          "Sec. 1",
+          "Sec. 4.1",
+          "Sec. 4.2",
+          "Sec. 4.4",
+          "App. E.2.1"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": true
+  }
+}

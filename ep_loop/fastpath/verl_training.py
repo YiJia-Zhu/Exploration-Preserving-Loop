@@ -273,6 +273,7 @@ def _gate_grad_and_metrics(student, teacher_readout, all_states, teacher_states,
 
 def opd_forward(model, input_ids, teacher_states, exit_depths, readout, *, loops, precision,
                 detach_reused, gate_co_adapt=False, kv_align_k_weight=0.5,
+                refresh_layer0_kv=False,
                 kv_align_positions=None, teacher_k4=None, teacher_v4=None):
     student = OuroBackend(model, precision)
     first = input_ids.shape[1] - len(teacher_states)
@@ -282,6 +283,7 @@ def opd_forward(model, input_ids, teacher_states, exit_depths, readout, *, loops
         trace = replay_trace(student, input_ids, loops, first, exit_depths,
                              detach_reused=detach_reused,
                              return_all_states=gate_co_adapt,
+                             refresh_layer0_kv=refresh_layer0_kv,
                              kv_align_positions=kv_align_positions,
                              teacher_k4=teacher_k4,
                              teacher_v4=teacher_v4,
@@ -295,6 +297,8 @@ def opd_forward(model, input_ids, teacher_states, exit_depths, readout, *, loops
 class OuroOPDEngine(FSDPEngine):
     """Use verl microbatching and updates with an Ouro-specific loss forward."""
 
+    defer_optimizer_load = False
+
     def __init__(self, *args, config):
         self.opd_config = config
         self.gate_optimizer = None
@@ -306,7 +310,15 @@ class OuroOPDEngine(FSDPEngine):
         self._gate_current_beta = float(config['algorithm'].get('gate_cost_beta', 0.0))
         self._kv_step_metrics = []
         self._kl_step_losses = []
+        self.defer_optimizer_load = os.environ.get('EP_LOOP_DEFER_OPTIMIZER_LOAD') == '1'
         super().__init__(*args)
+
+    def optimizer_step(self):
+        # AdamW moments are not used during replay. Restore them on the same
+        # device as the gradients after autograd has released activations.
+        if self.defer_optimizer_load:
+            self.to('cuda', model=False, optimizer=True, grad=False)
+        return super().optimizer_step()
 
     def _build_module(self):
         model = super()._build_module()
@@ -324,6 +336,7 @@ class OuroOPDEngine(FSDPEngine):
             detach_reused=algorithm.get('rad_detach_reused_kv', False),
             gate_co_adapt=algorithm.get('gate_co_adapt', False),
             kv_align_k_weight=float(algorithm.get('kv_align_k_weight', 0.5)),
+            refresh_layer0_kv=bool(algorithm.get('refresh_layer0_kv', False)),
         ), model)
         return model
 
@@ -736,7 +749,9 @@ def train_updates(config, output, device, observer, resume, stop_after_updates, 
                     teacher.model.to('cpu')
                     teacher_head.to(device)
                 with observer.stage('verl_train_batch', echo=True, update=step, responses=len(samples)):
-                    engine.to('cuda')
+                    engine.to('cuda', optimizer=not engine.defer_optimizer_load)
+                    if engine.defer_optimizer_load:
+                        observer.event('optimizer_load_deferred', update=step)
                     scaler = engine.scaler
                     gate_co_adapt = algorithm.get('gate_co_adapt', False)
                     effective_beta = 0.0

@@ -1,0 +1,179 @@
+{
+  "56ceb30292d311641af1d323": {
+    "charges": [
+      {
+        "charge_id": "Q1",
+        "claim_id": "C2",
+        "charge_type": "hype_overreach",
+        "manuscript_span": "Abstract; Sec. 1; Sec. 4.2; Sec. 6; Table 1",
+        "challenge": "The Abstract, Introduction, and Conclusion claim SpecExit reduces 'average generation length by 66%' and achieves 'a 2.5x speedup in end-to-end latency compared to the speculative decoding baseline, without compromising accuracy,' but Table 1 shows those figures come from a single benchmark/model pair (DeepSeek-8B GSM8K: -65.9% tokens, 2.46x latency) where accuracy drops -4.0pp vs. EAGLE3 (75.3% vs. 79.3%). Across all six benchmarks vs. EAGLE3, macro-average token reduction and total-latency speedup are only 33.1% / 1.29x on Qwen3-4B (including a 0.91x slowdown on AIME: 206.1 vs. 187.3) and 54.9% / 1.79x on DeepSeek-8B (including an -8.9pp accuracy drop on ARC-Challenge: 50.3% vs. 59.2%)."
+      },
+      {
+        "charge_id": "Q2",
+        "claim_id": "C2",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 2 (Fig. 1a); Sec. 4.1; Sec. 4.2; Table 1",
+        "challenge": "SpecExit combines learned early exit with EAGLE3 speculative decoding, whereas the sole dynamic early-exit rival DEER is evaluated only on standard non-speculative decoding, with neither DEER+EAGLE3 nor any simple heuristic early-exit control on top of EAGLE3 tested. Consequently, latency comparisons against DEER (Fig. 1a, Table 1) conflate EAGLE3's speculative drafting speedup (e.g., 2.27x on DeepSeek-8B GSM8K: 629.4 to 276.9 without early exit) with SpecExit's hidden-state early-exit mechanism."
+      },
+      {
+        "charge_id": "Q3",
+        "claim_id": "C1",
+        "charge_type": "hype_overreach",
+        "manuscript_span": "Sec. 3.2 (Eqs. 1-6); Sec. 3.3; Table 1",
+        "challenge": "Sec. 3.2 claims the auxiliary signal dimensions are 'orthogonal to the vocabulary classification weights, ensuring that signal regression does not interfere with the convergence of speculative decoding training,' yet Eqs. (1)-(6) impose no orthogonality constraint over the shared hidden state h and neither draft acceptance rate nor an EAGLE3-only training curve is reported. Contrary to zero overhead and non-interference, Table 1 shows SpecExit is 10.0% slower than EAGLE3 on Qwen3-4B AIME (206.1 vs. 187.3) despite generating 10.2% fewer tokens (17,769 vs. 19,792), and reduces latency by only 7.0% on Qwen3-4B MATH500 (367.9 vs. 395.7) despite 28.4% fewer tokens."
+      },
+      {
+        "charge_id": "Q4",
+        "claim_id": "C1",
+        "charge_type": "broken_proof_or_leakage",
+        "manuscript_span": "Sec. 3.2 (Signal Annotation, Dynamic Weighting, Eq. 6)",
+        "challenge": "Eq. (6) defines dynamic task weights as lambda_j = ||grad_theta L_j|| / sum_k ||grad_theta L_k||, which assigns higher weight to tasks with larger gradient magnitudes—directly inverting the preceding prose ('assigns higher weights to tasks with smaller gradient magnitudes')—without any ablation against fixed weights. In the same section, 'REMAINING reasoning length' is defined as tokens 'from the initial <think> marker to the earliest valid insertion point of </think>,' a step-invariant constant rather than the remaining tokens from the current decoding step."
+      },
+      {
+        "charge_id": "Q5",
+        "claim_id": "C2",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 1; Table 1; Table 2; Fig. 5a; Fig. 6a",
+        "challenge": "Although speculative decoding is stated to leave target outputs unaltered (Sec. 1), Table 1 shows large unexplained accuracy divergences between Vanilla/Think and EAGLE3—including +9.3pp on DeepSeek-8B ARC-Challenge (59.2% vs. 49.9%), -6.7pp on AIME for both models (80.0% vs. 86.7% on Qwen3-4B; 30.0% vs. 36.7% on DeepSeek-8B), and -3.7pp on Qwen3-4B HumanEval+ (87.2% vs. 90.9%)—while Vanilla Qwen3-4B HumanEval+ shifts between Table 1 (90.9%, 5,079 tok) and Table 2/Figs. 5-6 (88.40%, 5,133 tok). Without multi-seed variance or deterministic controls, single-run noise confounds accuracy-parity claims and inflates SpecExit's apparent AIME gains over EAGLE3 (+10.0pp / +6.7pp vs. +3.3pp / 0.0pp vs. Vanilla)."
+      },
+      {
+        "charge_id": "Q6",
+        "claim_id": "C3",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 4.3; Fig. 5; Table 2; Appendix A.1",
+        "challenge": "Ablations of signal combinations (Fig. 5) and smoothing methods (Table 2) evaluate each baseline at a single unmatched threshold without Pareto-frontier or iso-token comparisons, allowing SpecExit* to preserve higher accuracy simply by exiting later (e.g., SpecExit* uses more average tokens than every alternative smoothing method in Table 2: 8,469 vs. 5,071-8,177). Furthermore, Sec. 4.3 directly contradicts its own results by claiming NoSmooth causes 'increased token consumption' (Table 2 shows 7,074 vs. 8,469 tokens) and that SpecExit-Confidence yields 'the largest token reduction' (Fig. 5b shows SpecExit-Remain is shorter on 3 of 4 datasets: 56%/44%/46% vs. 74%/79%/64%)."
+      },
+      {
+        "charge_id": "Q7",
+        "claim_id": "C1",
+        "charge_type": "unobservable_omission",
+        "manuscript_span": "Sec. 3.2; Sec. 4.1; Fig. 3; Appendix A.1 (note: only visual appendix tail past Fig. 9 is truncated)",
+        "challenge": "With the full main body and Appendix A.1 (Implementation Details) visible (only the appendix tail past Fig. 9 is truncated), the manuscript never discloses the training dataset, sample size, domain coverage, or whether a held-out validation split was used to tune the stopping thresholds (0.8, 0.3, 200) and EWMA alpha (0.1), leaving train-test contamination and test-set threshold tuning unverifiable. It also omits the offline compute cost of iterative paragraph-wise </think> insertion/verification (Sec. 3.2) and 100,000-step draft-model training (Fig. 3) despite criticizing training-based methods for retraining cost and comparing against zero-training DEER."
+      }
+    ]
+  },
+  "8a9a2e1c0b197ede3e301b59": {
+    "charges": [
+      {
+        "charge_id": "Q1",
+        "claim_id": "C1",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 3.2 (Fig. 3), Sec. 3.5 (Eq. 3), Sec. 5 (Table 1 & Table 2)",
+        "challenge": "Nearly half of the headline 4.36x-4.81x speedup over Static AR (r=32) in Table 1 comes from reusing Geiping et al.'s adaptive early-exit criterion (Adaptive Compute AR alone reaches 1.85x-1.93x, leaving 2.22x-2.49x incremental speedup for diffusion forcing over Adaptive Compute AR and Speculative Decoding AR), yet non-adaptive fixed-step diffusion forcing (Alg. 1) is never benchmarked to isolate wavefront parallelism and Table 2 drops both accelerated AR baselines completely while switching MATH500 to Minerva Math. Additionally, Section 5 and Tables 1-2 never clarify whether KV-cache sharing (Sec. 3.2, Fig. 3) is also enabled for the AR baselines, leaving a potential r-fold KV-memory bandwidth confounder unablated."
+      },
+      {
+        "charge_id": "Q2",
+        "claim_id": "C1",
+        "charge_type": "hype_overreach",
+        "manuscript_span": "Abstract, Sec. 3.5 (Rem. 3.2), Sec. 5.1 (Table 1, Table 2), Sec. 5.2 (Fig. 8 left)",
+        "challenge": "The manuscript's claims of 'minor trade-offs in generation quality of around 1%' (Sec. 5.1) and 'accuracy deviations within 0.5-1%' (Table 2 caption) are directly contradicted by its own coding results showing -2.44 pp on Huginn-0125 HumanEval (22.56% -> 20.12%), -2.00 pp on SWA MBPP (31.20% -> 29.20%), -1.83 pp on Math-Finetuned HumanEval (17.07% -> 15.24%), and -3.80 pp on MBPP at (r'=2, beta_t=0.5), while Static AR (r=8) in Table 1 actually outperforms Diff. Sampler (r'=4, beta_t=0) on HumanEval (21.34% vs. 20.12%) at comparable speed (61.7 vs. 64.9 t/s). Furthermore, all runtime results report only batch-size-1 decoding in unoptimized Hugging Face transformers without measuring total FLOPs or batched serving (batch_size > 1), masking the compute-bound regime past the Fig. 8 saturation point (W=64-128) where Remark 3.2's higher per-token FLOPs ((r + r/r')f vs. (r + 1)f) and adaptive stalls erode or reverse throughput gains."
+      },
+      {
+        "charge_id": "Q3",
+        "claim_id": "C4",
+        "charge_type": "hype_overreach",
+        "manuscript_span": "Abstract, Sec. 3.3, Sec. 3.5 (Fig. 4 & Rem. 3.2), Sec. 4.3 (Thm. 4.4 & Rem. 4.5)",
+        "challenge": "Section 3.3's assertion of 'equivalent total FLOP requirements' and the Abstract/Theorem 4.4 claim of equal depth d_DF(T) = d_AR(T) and strictly superior expressiveness under the same runtime budget T contradict Remark 3.2, which shows that running prelude P and coda C (costing f, equal to one recurrent block R) every r' steps increases non-attention FLOPs from (r + 1)fw to (r + r/r')fw before accounting for adaptive wavefront stalls (Fig. 4). Even in the memory-I/O-bound model of Remark 4.5, repeatedly loading the distinct P and C weights every r' inner steps rather than once per r steps adds sequential weight-transfer latency whenever r' < r, invalidating d_DF(T) = d_AR(T) at equal time budget T."
+      },
+      {
+        "charge_id": "Q4",
+        "claim_id": "C4",
+        "charge_type": "unobservable_omission",
+        "manuscript_span": "Sec. 3.3 (Alg. 1), Sec. 3.5 (Alg. 2 & Fig. 12 refs), Sec. 4.2-4.3 (Thm. 4.2 & Thm. 4.4), Sec. 5 (Sec. A.2 ref)",
+        "challenge": "Because the appendix is omitted from the provided excerpt, the formal proofs for informal Theorems 4.2 and 4.4, the complete adaptive algorithm (Appendix Algorithm 2), the qualitative convergence heatmaps (Fig. 12), and the batch_size > 1 scaling analysis (Section A.2) are unobservable and cannot be verified from the main body."
+      }
+    ]
+  },
+  "0edb0615c9e2bb12d53b2480": {
+    "charges": [
+      {
+        "charge_id": "Q1",
+        "claim_id": "C1",
+        "charge_type": "broken_proof_or_leakage",
+        "manuscript_span": "Sec. 3.2 Eq. (5)-(6), Sec. 3.3 Eq. (10)",
+        "challenge": "Eq. (5) defines the discriminator training objective as min_theta E_{(s,a)~rho_E}[log(1 - D_{FM,theta}(s, a))] + E_{(s,a)~rho_pi}[log(D_{FM,theta}(s, a))], whereas Eq. (6) and Eq. (10) define D_{FM,theta} -> 1 on expert data (c=1) and -> 0 on agent data (c=0). Because log(1 - D) and log(D) are strictly concave, minimizing Eq. (5) is unbounded below (-inf) at the boundary and makes the density-ratio target a local maximum rather than a minimum (standard BCE minimization is -E_E[log D] - E_pi[log(1 - D)])."
+      },
+      {
+        "charge_id": "Q2",
+        "claim_id": "C1",
+        "charge_type": "broken_proof_or_leakage",
+        "manuscript_span": "Sec. 3.3 Eq. (10), Sec. 3.2 Eq. (6)",
+        "challenge": "Sec. 3.3 claims that raw Dist values exceeding 1 would push unit-temperature Softmax into hard {0, 1} saturation and destabilize Eq. (6), motivating a fixed tau = 0.1, which is mathematically inverted because dividing logits by tau = 0.1 multiplies logit gaps by 10x and intensifies Softmax saturation rather than preventing it. Furthermore, substituting Eq. (10) into Eq. (6) cancels the Softmax normalization identically to r_theta(s, a) = (Dist_theta(s, a | c=0) - Dist_theta(s, a | c=1)) / tau, reducing the reward to a 10x linear scaling of the distance difference."
+      },
+      {
+        "charge_id": "Q3",
+        "claim_id": "C1",
+        "charge_type": "broken_proof_or_leakage",
+        "manuscript_span": "Sec. 3.2 Eq. (5), Sec. 3.3 Eq. (7)-(9), Sec. 3.4 Eq. (11)",
+        "challenge": "Sec. 3.3 parameterizes the FM teacher as a joint state-action vector field v_theta((s_t, a_t), t | c) over noised (s_t, a_t) pairs (Eq. 7-9), yet Sec. 3.4 Eq. (11) samples state-conditioned expert actions a_G ~ G_theta(. | s, c=1) at fixed student states s using the same shared parameters theta without defining any conditional sampling procedure. In addition, Sec. 3 never specifies how CFM vector-field regression (Eq. 7) is combined with the shift-invariant relative-distance objective (Eq. 5) when updating theta so that G_theta remains a valid conditional action generator (though additional implementation details may appear in the omitted technical appendix)."
+      },
+      {
+        "charge_id": "Q4",
+        "claim_id": "C5",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 4.4, Fig. 4a, Sec. 5",
+        "challenge": "In Fig. 4a (Maze2d), FA-OPD receives dense imitation rewards and DAgger-style action targets learned from expert demonstrations, whereas all three online FM-actor baselines (FM-A2C, FM-PPO, FPO) are trained from scratch with only the true environment reward and no demonstrations, confounding demonstration supervision density with FM policy-gradient instability. Moreover, RQ4 omits the demonstration-pretrained online-RL fine-tuning baselines explicitly cited in Sec. 5 (DPPO and ReinFlow), while the unified learned-reward comparison deferred to Appendix F.4 is unobservable in this truncated excerpt."
+      },
+      {
+        "charge_id": "Q5",
+        "claim_id": "C4",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 4.3, Table 1",
+        "challenge": "Table 1 evaluates robustness to sub-optimal Walker2d demonstrations (IDs 1-5) only against offline behavioral cloning baselines (DP and FP), omitting all online IRL/AIL rivals evaluated in RQ1-RQ2 (DRAIL, GAIL, VAIL, WAIL, AIRL) and thereby confounding FA-OPD's FM-teacher dual distillation with the general advantage of online environment interaction. Additionally, Sec. 4.3 claims FA-OPD achieves beyond-expert performance for IDs 2-3, which directly contradicts Table 1 at ID 3 where FA-OPD's mean return (2618.49 +- 356.9) is below the Expert Return (2662.14)."
+      },
+      {
+        "charge_id": "Q6",
+        "claim_id": "C1",
+        "charge_type": "hype_overreach",
+        "manuscript_span": "Abstract, Sec. 1 (Contributions), Sec. 5, Sec. 4.4 Fig. 4b",
+        "challenge": "The Abstract and Sec. 1 claim stronger robustness under 'limited demonstrations' / 'limited supervision', yet Sec. 4 contains no demonstration-quantity sweep (testing only initial/goal state noise in Fig. 3 and degraded expert return in Table 1). Furthermore, Sec. 5 asserts that FA-OPD overcomes the computational inefficiency of diffusion-based AIL (DiffAIL, DRAIL) by being 'significantly more efficient', yet Fig. 4b benchmarks timing solely against online FM-actor RL (FM-PPO, FM-A2C, FPO) and reports no training wall-clock comparison against DRAIL, DiffAIL, or MLP-AIL despite FA-OPD's per-step Monte Carlo FM distance evaluations and ODE target generation (and identical MLP deployment speed to DRAIL/GAIL)."
+      },
+      {
+        "charge_id": "Q7",
+        "claim_id": "C2",
+        "charge_type": "unobservable_omission",
+        "manuscript_span": "Sec. 1 (Contributions), Sec. 3.4, Sec. 5 (citing omitted Appendix F.2)",
+        "challenge": "The manuscript identifies the complementarity of reward distillation and action distillation under an adversarially co-trained teacher as its core architectural contribution, yet all quantitative ablations isolating beta=0 (reward-only), large beta (action-dominated), and a frozen pre-trained FM teacher are deferred to Appendix F.2, which is omitted from this Stage C excerpt due to truncation. As a result, the main-body gains over DRAIL and MLP-AIL in Fig. 2-3 cannot be attributed separately to the OT-FM discriminator versus the added DAgger-style action distillation channel from the visible text alone."
+      }
+    ]
+  },
+  "1affda3d40e36194881f9b5e": {
+    "charges": [
+      {
+        "charge_id": "Q1",
+        "claim_id": "C2",
+        "charge_type": "trivial_vs_naive_baseline",
+        "manuscript_span": "Abstract; Table 1; Sec. 5.2; Fig. 3",
+        "challenge": "RAD-OPD's headline low-threshold gain at tau = 0.10 (+29.8 pp macro Pass@1 over untrained Original Ouro at tau = 0.10) reverses completely once the untrained baseline is allowed the trivial adjustment of raising its own threshold to match the ~21K token-loop budget: untrained Original Ouro at tau = 0.40 achieves 52.6% macro Pass@1 at 20.9K cost vs. RAD-OPD (tau = 0.10)'s 43.6% at 21.1K cost (beating RAD-OPD by 3.0-15.8 pp across all eight held-out tasks, 7/8 CIs excluding zero), while LoopOPD at tau = 0.40 also dominates RAD-OPD (tau = 0.10) on Pass@1 (49.5% vs. 43.6%), depth (2.38 vs. 2.40), and cost (20.3K vs. 21.1K). Furthermore, Table 1's caption claims dynamic policies are 'grouped by compute regime rather than raw tau', yet groups strictly by raw tau so that RAD-OPD (tau = 0.10, 21.1K cost) is placed in the 'Low-Compute Regime' and bolded as best despite costing more than both tau = 0.40 baselines (20.3K-20.9K) in the higher-compute block."
+      },
+      {
+        "charge_id": "Q2",
+        "claim_id": "C6",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 4.1; Sec. 4.2; Sec. 5.3; Sec. 5.4; Table 2",
+        "challenge": "Neither of RAD-OPD's two core proposed mechanisms is causally validated by the paper's own ablations: at update 48 (eval tau = 0.10), stop-gradient Detach matches differentiable Ragged KV replay within +0.4 pp [-3.0, 4.0] (67.8% vs. 68.2%) at lower cost (7,933 vs. 8,240 token-loops) and is never evaluated at update 128, at tau = 0.40, or in the Sec. 5.3 fixed-prefix KL test (which explicitly cannot separate reuse gradients from forward exposure). Simultaneously, single-threshold training (tau = 0.05) beats four-threshold training by +6.0 pp [2.4, 9.6] (74.2% vs. 68.2%) at matched cost (8,277 vs. 8,240 token-loops) at update 48, and 4K rollouts match or edge out 8K rollouts at update 96 (8K minus 4K differences of -0.4 [-3.8, 3.0] at tau = 0.10 and -1.2 [-3.8, 1.4] at tau = 0.40) using 31% fewer training tokens (5.08M vs. 7.36M)."
+      },
+      {
+        "charge_id": "Q3",
+        "claim_id": "C3",
+        "charge_type": "hype_overreach",
+        "manuscript_span": "Sec. 3.1; Sec. 3.2; Table 1; Sec. 5.2; Sec. 6; Fig. 3",
+        "challenge": "At tau = 0.40—the only RAD-OPD operating point on the MATH-500 joint token-loop frontier—128 updates of on-policy distillation yield statistically inconclusive held-out accuracy over untrained Fixed-3 (+1.2 pp [-1.3, 3.6] at -3.5% [0.9, 6.1] proxy token-loops) and mixed 4-win/4-loss held-out accuracy at +9.5-15.2% higher cost vs. untrained Original Ouro (tau = 0.40), alongside a -14.0 pp [-23.0, -5.0] drop on BeyondAIME vs. Fixed-4, while omitting real wall-clock latency and the physical memory overhead of vLLM-RLT's deep-page KV copying. Moreover, the stronger MATH-500 baselines Original Ouro (tau = 0.60, three more solved answers than RAD-OPD at tau = 0.40) and Ragged-Aware training (tau = 0.40, 81.6% at 7,547 token-loops vs. RAD-OPD tau = 0.10 at 79.6% / 7,685) are omitted from all eight held-out benchmarks in Table 1."
+      },
+      {
+        "charge_id": "Q4",
+        "claim_id": "C3",
+        "charge_type": "unablated_confounder",
+        "manuscript_span": "Sec. 5.1; Sec. 5.2; Sec. 6; Table 1; Fig. 3",
+        "challenge": "All static Fixed-d baselines run in BF16 under vLLM 0.26 whereas all dynamic Ragged KV policies run in FP32 under vLLM-RLT 0.2.0, introducing an unablated precision and inference-backend confounder across every static-vs-dynamic comparison. This mismatch directly clouds narrow reported margins such as RAD-OPD (tau = 0.40) vs. Original Fixed-3 (+1.2 pp [-1.3, 3.6] held-out Pass@1 and -3.5% [0.9, 6.1] generation cost) and RAD-OPD (tau = 0.005) vs. Original Fixed-2 (-2.4 pp [-6.0, 1.4] on MATH-500)."
+      },
+      {
+        "charge_id": "Q5",
+        "claim_id": "C1",
+        "charge_type": "unobservable_omission",
+        "manuscript_span": "Sec. 4.2; Sec. 5.1; Sec. 5.2; Sec. 5.3; Sec. 5.4; Table 1 (omitted Appendices A-J and Tables 4-15)",
+        "challenge": "Appendices A-J and Tables 4-15 referenced throughout the main body are absent from the provided manuscript excerpt, leaving core training hyperparameters (optimizer, learning rate, schedule, and Algorithm 1 in Appendix A), full paired bootstrap intervals and student fixed-depth checks (Tables 4-11, Appendices B and E), and the non-Thinking Ouro per-task breakdown (Table 14, summarized only as +10.4 pp on HumanEval to -4.0 pp on GPQA-Diamond) unobservable for direct verification."
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "charges": [
+    {
+      "charge_id": "Q1",
+      "claim_id": "C1",
+      "charge_type": "broken_proof_or_leakage",
+      "manuscript_span": "Sec. 3.2 Eq. (5)-(6), Sec. 3.3 Eq. (10)",
+      "challenge": "Eq. (5) defines the discriminator training objective as min_theta E_{(s,a)~rho_E}[log(1 - D_{FM,theta}(s, a))] + E_{(s,a)~rho_pi}[log(D_{FM,theta}(s, a))], whereas Eq. (6) and Eq. (10) define D_{FM,theta} -> 1 on expert data (c=1) and -> 0 on agent data (c=0). Because log(1 - D) and log(D) are strictly concave, minimizing Eq. (5) is unbounded below (-inf) at the boundary and makes the density-ratio target a local maximum rather than a minimum (standard BCE minimization is -E_E[log D] - E_pi[log(1 - D)])."
+    },
+    {
+      "charge_id": "Q2",
+      "claim_id": "C1",
+      "charge_type": "broken_proof_or_leakage",
+      "manuscript_span": "Sec. 3.3 Eq. (10), Sec. 3.2 Eq. (6)",
+      "challenge": "Sec. 3.3 claims that raw Dist values exceeding 1 would push unit-temperature Softmax into hard {0, 1} saturation and destabilize Eq. (6), motivating a fixed tau = 0.1, which is mathematically inverted because dividing logits by tau = 0.1 multiplies logit gaps by 10x and intensifies Softmax saturation rather than preventing it. Furthermore, substituting Eq. (10) into Eq. (6) cancels the Softmax normalization identically to r_theta(s, a) = (Dist_theta(s, a | c=0) - Dist_theta(s, a | c=1)) / tau, reducing the reward to a 10x linear scaling of the distance difference."
+    },
+    {
+      "charge_id": "Q3",
+      "claim_id": "C1",
+      "charge_type": "broken_proof_or_leakage",
+      "manuscript_span": "Sec. 3.2 Eq. (5), Sec. 3.3 Eq. (7)-(9), Sec. 3.4 Eq. (11)",
+      "challenge": "Sec. 3.3 parameterizes the FM teacher as a joint state-action vector field v_theta((s_t, a_t), t | c) over noised (s_t, a_t) pairs (Eq. 7-9), yet Sec. 3.4 Eq. (11) samples state-conditioned expert actions a_G ~ G_theta(. | s, c=1) at fixed student states s using the same shared parameters theta without defining any conditional sampling procedure. In addition, Sec. 3 never specifies how CFM vector-field regression (Eq. 7) is combined with the shift-invariant relative-distance objective (Eq. 5) when updating theta so that G_theta remains a valid conditional action generator (though additional implementation details may appear in the omitted technical appendix)."
+    },
+    {
+      "charge_id": "Q4",
+      "claim_id": "C5",
+      "charge_type": "unablated_confounder",
+      "manuscript_span": "Sec. 4.4, Fig. 4a, Sec. 5",
+      "challenge": "In Fig. 4a (Maze2d), FA-OPD receives dense imitation rewards and DAgger-style action targets learned from expert demonstrations, whereas all three online FM-actor baselines (FM-A2C, FM-PPO, FPO) are trained from scratch with only the true environment reward and no demonstrations, confounding demonstration supervision density with FM policy-gradient instability. Moreover, RQ4 omits the demonstration-pretrained online-RL fine-tuning baselines explicitly cited in Sec. 5 (DPPO and ReinFlow), while the unified learned-reward comparison deferred to Appendix F.4 is unobservable in this truncated excerpt."
+    },
+    {
+      "charge_id": "Q5",
+      "claim_id": "C4",
+      "charge_type": "unablated_confounder",
+      "manuscript_span": "Sec. 4.3, Table 1",
+      "challenge": "Table 1 evaluates robustness to sub-optimal Walker2d demonstrations (IDs 1-5) only against offline behavioral cloning baselines (DP and FP), omitting all online IRL/AIL rivals evaluated in RQ1-RQ2 (DRAIL, GAIL, VAIL, WAIL, AIRL) and thereby confounding FA-OPD's FM-teacher dual distillation with the general advantage of online environment interaction. Additionally, Sec. 4.3 claims FA-OPD achieves beyond-expert performance for IDs 2-3, which directly contradicts Table 1 at ID 3 where FA-OPD's mean return (2618.49 +- 356.9) is below the Expert Return (2662.14)."
+    },
+    {
+      "charge_id": "Q6",
+      "claim_id": "C1",
+      "charge_type": "hype_overreach",
+      "manuscript_span": "Abstract, Sec. 1 (Contributions), Sec. 5, Sec. 4.4 Fig. 4b",
+      "challenge": "The Abstract and Sec. 1 claim stronger robustness under 'limited demonstrations' / 'limited supervision', yet Sec. 4 contains no demonstration-quantity sweep (testing only initial/goal state noise in Fig. 3 and degraded expert return in Table 1). Furthermore, Sec. 5 asserts that FA-OPD overcomes the computational inefficiency of diffusion-based AIL (DiffAIL, DRAIL) by being 'significantly more efficient', yet Fig. 4b benchmarks timing solely against online FM-actor RL (FM-PPO, FM-A2C, FPO) and reports no training wall-clock comparison against DRAIL, DiffAIL, or MLP-AIL despite FA-OPD's per-step Monte Carlo FM distance evaluations and ODE target generation (and identical MLP deployment speed to DRAIL/GAIL)."
+    },
+    {
+      "charge_id": "Q7",
+      "claim_id": "C2",
+      "charge_type": "unobservable_omission",
+      "manuscript_span": "Sec. 1 (Contributions), Sec. 3.4, Sec. 5 (citing omitted Appendix F.2)",
+      "challenge": "The manuscript identifies the complementarity of reward distillation and action distillation under an adversarially co-trained teacher as its core architectural contribution, yet all quantitative ablations isolating beta=0 (reward-only), large beta (action-dominated), and a frozen pre-trained FM teacher are deferred to Appendix F.2, which is omitted from this Stage C excerpt due to truncation. As a result, the main-body gains over DRAIL and MLP-AIL in Fig. 2-3 cannot be attributed separately to the OT-FM discriminator versus the added DAgger-style action distillation channel from the visible text alone."
+    }
+  ]
+}

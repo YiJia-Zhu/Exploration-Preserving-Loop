@@ -1,0 +1,2428 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+We study compute reduction in neural networks
+through a unified partial versus full computation
+view, captured by one-shot magnitude pruning
+in the static regime and early exit in the adaptive
+regime. In an asymptotic single-neuron model, we
+prove a concentration theorem for one-shot magnitude pruning with explicit rates. We also introduce the conditional perceptron for early exit and
+show that its excess generalization error decays
+as a power of the compute gap, with an exponent
+that grows to infinity as the alignment between
+partial and full computations tends to one. We
+then extend the analysis to deep networks, characterizing how pruning-induced distortions accumulate with depth and deriving a corresponding
+compute–accuracy tradeoff for frozen-backbone
+early exit under a neural network Gaussian process model. Numerical simulations corroborate
+the predicted scaling laws.
+
+## Main Body
+1. Introduction
+
+The field of artificial intelligence (AI) has seen dramatic
+progress, driven largely by advances in the design and training of large-scale neural networks. A key observation is
+that the performance of neural networks scales predictably
+with model size, dataset size, and compute budget. This
+empirical observation is often described by scaling laws (Kaplan et al., 2020), which suggest that performance improves
+smoothly as compute is increased. However, the theoretical
+understanding of these trends remains elusive.
+
+One promising strategy for achieving scalable performance
+at reduced compute cost is to activate only a subset of a
+model’s parameters depending on the input, a paradigm
+known as conditional computation (Bengio et al., 2013;
+
+Davis & Arel, 2013; Eigen et al., 2013). This includes a
+variety of mechanisms, such as early-exit networks (Han
+et al., 2021; Li et al., 2024; Teerapittayanon et al., 2016;
+Görmez et al., 2022), where confidence scores from intermediate layers can trigger early outputs to save computation,
+and sparsely-gated mixture-of-experts (MoE) models (Fedus et al., 2021; Shazeer et al., 2017; Jiang et al., 2024),
+where input-dependent gating activates only a subset of expert sub-networks for each input. These architectures can
+achieve substantial compute savings while maintaining accuracy, but a principled explanation of when and why this
+happens remains limited.
+
+This work develops a tractable theoretical characterization
+of compute–accuracy tradeoffs in conditional computation.
+Our approach begins at the level of a single neuron, where
+sharp results are possible, and then transitions to deep networks by showing how the same mechanisms propagate
+through depth. We associate conditional computation with
+the coexistence of a full computation and a partial computation. In the static setting, the partial computation is used
+for every input, which corresponds to magnitude pruning.
+In the adaptive setting, the partial computation is used to
+form a confidence score and the full computation is invoked
+only when needed, which corresponds to early exit. We
+first analyze these two regimes for a single neuron, and then
+lift them to multi-layer networks. In this context, the main
+contributions of this work are summarized as follows:
+
+• Static neurons. We give a closed-form characterization of
+one-shot magnitude-pruning distortion in a single neuron
+by proving that, in high dimensions, the cosine similarity
+between the full and (renormalized) pruned weight vectors
+concentrates to a pruning-rate dependent constant, with
+explicit convergence rates. This complements existing
+pruning theory that more often emphasizes iterative prune–
+train pipelines or general compression and generalization
+bounds (Dery et al., 2024; Sun et al., 2023a).
+• Adaptive neurons. We introduce the conditional perceptron as an analytically tractable model of early exit, where
+a partial computation forms a confidence score and the full
+computation is invoked only when needed. In a student–
+teacher setting (Opper, 1995), we prove that the excess
+generalization error decays as a power of the compute gap,
+
+with an exponent controlled by the alignment between partial and full computations, and diverging as this alignment
+tends to one. This provides an explicit compute–accuracy
+curve beyond purely policy-driven empirical tradeoffs.
+• Static networks. We lift the one-shot pruning distortion
+to depth by coupling unpruned and renormalized-pruned
+computations in an infinite-width Gaussian limit, yielding
+a recursion that quantifies how misalignment accumulates
+across layers and how stability depends on the activation.
+This addresses the limited theoretical treatment of depthaccumulated distortion under one-shot pruning.
+• Adaptive networks. For frozen backbones with distilled
+intermediate exits, we analyze early exit in an infinitewidth Gaussian coupling model, characterize the joint law
+of intermediate and final scores, and derive an alignmentcontrolled compute–accuracy tradeoff as a function of exit
+depth through an effective correlation parameter.
+
+Collectively, we provide a theoretical study of compute reduction in neural networks, from single neurons to deep
+architectures, and from static pruning to adaptive early exit.
+Our goal is not to provide a quantitatively exact description of every trained architecture, but to isolate analytically
+tractable mechanisms governing alignment loss, depth accumulation, and activation dependence. The experiments then
+test whether these mechanisms persist in practical pretrained
+models, supporting robustness of the governing trends beyond the idealized settings.
+
+The rest of this paper is organized as follows: Sections 2
+and 3 analyze static pruning and adaptive early exit for a
+single neuron, respectively. Sections 4 and 5 then lift these
+mechanisms to deep networks. Some numerical experiments
+are provided in Section 6. We draw our main conclusions
+in Section 7. The appendices provide the technical proofs,
+additional numerical results, and a summary of related work.
+
+2. Static Neurons
+
+We begin with the static compute-reduction regime at the
+level of a single neuron, where one-shot magnitude pruning
+is applied once and then kept fixed. Let x ∈Rn be an input
+and let w ∈Rn be the corresponding feature-extracting
+weight vector. The full computation forms the local field
+w⊤x. Given a pruning rate q ∈(0, 1), one-shot magnitude
+pruning removes the ⌈qn⌉smallest-magnitude coordinates
+of w, producing a pruned vector wp. A renormalized pruned
+vector ewp ≜∥w∥wp/∥wp∥, can be obtained by rescaling
+wp so that its norm matches that of w. The partial computation can form either of the local fields w⊤
+
+p x or ew⊤
+
+p x.
+
+Our goal is to characterize how close the full and partial
+computations are in high dimensions. We show that, under
+standard isotropic weight models, the cosine similarity between w and its pruned counterparts concentrate around a
+
+deterministic limit that depends only on the pruning rate.
+We further provide an effective finite-n deviation bound,
+yielding explicit asymptotic convergence rates. This concentration helps explain why one-shot pruning can preserve
+decision behavior, and it will serve as a building block for
+the adaptive early-exit analysis in Section 3, and for the
+network-level depth-accumulation analysis in Section 4.
+
+To state our main concentration theorem, we introduce notation related to the order statistics of Gamma random variables. Let G1, G2, . . . , Gn be i.i.d. copies of a Gamma
+random variable G ∼Gamma(s, θ) with shape s and scale
+θ. Denote their order statistics by G(1) ≤· · · ≤G(n). For a
+given y ∈[0, ∞), define the truncated Gamma random variable G≤y as G conditioned on G ≤y, where y ∈[0, ∞).
+The notation G≥y is defined similarly.
+
+Theorem 2.1. Let G1, G2, . . . , Gn be independent and
+identically distributed Gamma random variables with shape
+s and scale θ. Denote the corresponding order statistics by
+G(1) ≤· · · ≤G(n). For a given 0 < q < 1, let
+
+Ξn ≜G(⌈qn⌉+1) + · · · + G(n)
+
+.
+(1)
+
+G1 + · · · + Gn
+
+Let ωq be defined by P(G ≤ωq) = q. Let
+
+=Γ(s+1, ωq
+
+−1
+
+1+
+qE
+
+
+
+
+
+G≤ωq
+
+θ )
+Γ(s+1)
+∈[0, 1]. (2)
+
+
+
+τq ≜
+
+(1 −q)E
+
+
+
+
+
+G≥ωq
+
+p−→τq as n →∞. Moreover, there are constants
+C1, C2, C3, C4 > 0 that depend only on (q, s, θ) such that
+for every ϵ ∈(0, C3] and every integer n ≥C4/ϵ, we have
+
+Then, Ξn
+
+≥ϵ) ≤C1 n−1/2 + 4 exp(−C2nϵ2).
+(3)
+
+P(
+
+Ξn −τq
+
+One of the main technical tools used to establish Theorem 2.1 is a conditional independence property of order statistics (Ahsanullah et al., 2013): The lower block
+(G(1), . . . , G(k−1)) and the upper block (G(k+1), . . . , G(n))
+
+are conditionally independent given G(k), where k = ⌈qn⌉.
+Since the numerator of Ξn depends only on the upper block
+and the denominator splits into the sum of the upper block,
+the lower block, and G(k), this conditioning decouples the
+two contributions. Conditioning on G(k), the problem reduces to controlling sums under the induced truncated laws,
+enabling a CLT approximation with Berry–Esseen error
+control and a separate concentration estimate for the random threshold G(k). The O(n−1/2) term in (3) comes from
+bounding the Berry–Esseen remainder uniformly over the
+conditioning value G(k). The exp(−C2nϵ2) term has two
+main sources: On the typical event |G(k) −ωq| < ϵ, the
+conditional CLT turns the deviation event |Ξn −τq| > ϵ
+into a Gaussian-tail event at scale √nϵ, yielding the factor
+exp(−cnϵ2). Separately, the probability that the random
+threshold falls outside this typical regime, P(|G(k) −ωq| >
+ϵ), contributes an additional exp(−cnϵ2) term. For appli-
+
+√τq
+τq
+
+0.8
+
+60
+
+Similarity
+
+0.6
+
+Degrees
+
+45
+
+0.4
+
+arccos τq
+arccos √τq
+
+30
+
+0.2
+
+15
+
+0
+0.2
+0.4
+0.6
+0.8
+1
+0
+
+0
+
+q
+
+Figure 1. Asymptotic similarity between w and its magnitude-
+
+pruned version as a function of the pruning rate q.
+cations to neural networks, the following corollary is of
+particular interest.
+
+Corollary 2.2. Suppose w is uniform on Sn−1. Let wp be
+obtained by one-shot magnitude pruning at rate q, and let
+
+ewp denote the renormalized pruned vector. As n →∞, we
+have w⊤ewp →√τq, and w⊤wp →τq, where τq is defined
+in (2) with G ∼Gamma( 1
+
+2, 2).
+
+Thus, one-shot magnitude pruning preserves a deterministic amount of similarity with the original neuron in high
+dimension: both wp and its renormalized version ewp have
+non-vanishing inner-product similarity with w as n grows,
+and their inner products converge to τq and √τq, respectively. Moreover, this limiting similarity is a non-linear
+function of the pruning rate q and remains close to one even
+under aggressive pruning. For instance, at q = 0.4 (keeping
+60% of the coordinates), we obtain w⊤ewp ≈0.982, corresponding to an angle of about 10.8◦; see also Fig. 1. In
+particular, one-shot pruning induces only a small directional
+distortion at the single-neuron level in the high-dimensional
+regime, offering a first-principles explanation for its strong
+empirical performance reported in prior work.
+
+The concentration framework extends to blockwise semistructured N : M pruning (Frantar & Alistarh, 2023; Liu
+et al., 2026). We derive the limiting similarities in Appendix
+A.5 in closed form. We now turn to the adaptive regime for
+a single neuron.
+
+3. Adaptive Neurons
+
+We now move from static compute reduction (fixed for all
+inputs) to an adaptive regime at the single neuron level.
+The key idea is to first evaluate a cheap partial local field
+and use its magnitude as a confidence test. If the partial
+field is confident, we exit early; otherwise, we fall back
+to full computation. This section formalizes this mechanism via the conditional perceptron and studies its compute–
+generalization tradeoff in a student–teacher setting.
+
+3.1. Conditional Perceptrons
+
+Consider an input x ∈Rn and weights w ∈Rn. We use the
+same one-shot magnitude pruning and renormalization as in
+
+Section 2. For a pruning rate q ∈(0, 1), let k = ⌈qn⌉and
+let wp be the magnitude-pruned version of w obtained by
+zeroing the k smallest-magnitude coordinates. In this section, it will be convenient to work with the renormalization
+
+ewp = ∥w∥wp/∥wp∥, which we call the early-exit vector.
+
+The full and partial local fields are given by v0 ≜w⊤x
+and v1 ≜ew⊤
+
+p x, respectively. The neuron first evaluates the
+partial field v1 and uses |v1| as a confidence signal to decide
+whether to exit early. Concretely, the output is given by
+
+(
+
+sgn(v1),
+|v1| ≥λ,
+sgn(v0),
+|v1| < λ,
+(4)
+
+yc ≜
+
+where λ > 0 is the exit threshold. We refer to (4) as a
+conditional perceptron since the output is conditioned on
+the magnitude of the partial local field v1: when |v1| ≥λ
+we return the early-exit decision sgn(v1), and otherwise we
+include the remaining k coordinates and fall back to the full
+decision sgn(v0). The ordinary (unconditional) perceptron
+is recovered in the limit λ →∞.
+
+Computing v1 uses (n −k) multiplications and (n −k −1)
+additions. For k = 0 and including one FLOP for the activation, an unconditional perceptron spends µuc ≜2n FLOPs
+for every input. On the other hand, with one comparison
+for |v1| ≥λ and one FLOP for the activation, the early-exit
+branch costs 2(n −k) + 1 FLOPs. If we do not exit, we
+must additionally incorporate the pruned coordinates to obtain v0 from v1 via v0 = (∥wp∥/∥w∥)v1 + Pk
+
+j=1 wijxij,
+which costs 1 + 2k more FLOPs, plus one FLOP for the
+final activation. Thus, the conditional perceptron spends
+
+(
+
+2(n −k) + 1,
+|v1| ≥λ,
+2n + 2,
+|v1| < λ.
+(5)
+
+µc ≜
+
+On an ensemble of inputs for which the early-exit condition
+triggers frequently, the average compute is strictly below
+the unconditional baseline. At the same time, one expects
+the early-exit and full decisions to agree for most inputs,
+since the omitted coordinates have small magnitude.
+Example 3.1. Let n = 3 and w = [
+
+√
+
+21
+−6 8]T with
+∥w∥= 11. For q = 1/3 we have k = ⌈qn⌉= 1, so pruning
+yields wp = [0 −6 8]T and ewp = (11/10)wp = [0 −
+6.6 8.8]T . The partial field is v1 = −6.6x2 + 8.8x3, which
+costs 3 FLOPs. We check |v1| ≥λ (1 FLOP) and apply
+sgn(·) (1 FLOP), totaling 5 FLOPs if we exit. Otherwise,
+we compute v0 = (10/11)v1 +
+
+√
+
+21 x1 (3 more FLOPs)
+and apply sgn(·) (1 FLOP), totaling 9 FLOPs.
+
+3.2. Learning on the Unconditional Perceptron
+
+Consider a dataset of Nt training vectors {x1, . . . , xNt} ⊂
+Rn and a teacher t ∈Rn. The teacher assigns labels zi ∈
+{−1, +1} via zi ≜sgn(t⊤xi) for i ∈{1, . . . , Nt}.
+
+We consider now a student w ∈Rn acquired through
+
+some learning algorithm, as a function of only the inputoutput pairs (x1, z1), . . . , (xNt, zNt). The specific learning algorithm to obtain w out of the training vectors
+is not vital for our purposes.
+For example, the student can be chosen to be the vector that classifies the
+training data with the maximal margin, i.e.
+w
+≜
+arg maxw0∈Sn−1 mini∈{1,...,Nt} ziw⊤
+
+0 xi. The generalization error provided by any student w is the probability
+ϵuc(w, t) ≜Px(sgn(x⊤w)̸ = sgn(x⊤t)) of mismatch between the student and teacher decisions when the input x
+is assumed uniform on Sn−1. By rotational invariance, this
+depends only on the angle between w and t. Defining the
+cosine similarity sim(w, t) ≜w⊤t/(∥w∥∥t∥), we have
+ϵuc(w, t) = 1
+
+π arccos sim(w, t).
+
+We are often interested in the error averaged over random
+datasets and teachers. For instance, if x1, . . . , xNt, t ∼
+N(0n, In) are independent, then the max-margin classifier
+w yields the average error E[ϵuc(w, t)]. Exact evaluation is
+generally hard, but in the limit n, Nt →∞with α ≜Nt/n
+fixed, the asymptotic error ϵuc is well-studied. In particular,
+as α →∞it obeys ϵuc ∼C5/α for a constant C5 > 0
+(Sorscher et al., 2022; Opper, 1995).
+
+3.3. Analyzing the Conditional Perceptron
+
+Consider the student max-margin classifier w induced by
+a dataset {x1, . . . , xNt} and a teacher t, as in Section 3.2.
+We use w = w as the main weight vector of the conditional
+perceptron in Section 3.1 with sparsity q. A generalization
+error occurs if the conditional output (4) disagrees with the
+teacher label sgn(t⊤x) on an input x.
+
+Averaging first over the test input and then over the randomness of the dataset and teacher, we obtain the (average) conditional generalization error. Let ϵc denote its n, Nt →∞
+limit with α = Nt/n fixed. Likewise, averaging (5) (with
+w = w) over the same randomness, let bµc denote the average FLOPs of the conditional perceptron. It is also convenient to normalize by the FLOP cost of an unconditional
+perceptron, which was calculated as µuc = 2n in Section
+3.1. This yields µc ≜limn→∞bµc/(2n). Then, µc = 1
+corresponds to the cost of the unconditional perceptron. The
+following theorem analyzes the compute-error tradeoff of
+this model.
+
+Theorem 3.1. For a given computation constraint µc ≤
+1 −ϵ, where ϵ > 0, a generalization error of ϵc ≤ϵuc +
+(2ϵ/q)A is achievable, where A = 0.5/(1 −ρ2) and ρ ≜
+
+cos(arccos √τq + πϵuc).
+
+Now, fix some “reasonable” sparsity rate q so that ρ is not
+too far from zero, and imagine ϵ as the only variable. Theorem 3.1 shows that as the normalized FLOPs approach 1,
+the system’s performance approaches that of the unconditional perceptron at a polynomial rate, specifically O(ϵA)
+
+for some A > 1, where ϵ denotes the compute gap. Hence,
+a nontrivial reduction in average compute can incur only
+a modest increase in error. Moreover, A →∞as ρ →1,
+so the approach to full-compute performance becomes increasingly sharp in regimes where pruning preserves strong
+alignment (large τq) and the unconditional student already
+generalizes well (small ϵuc).
+
+Together, these bounds provide a theoretical mechanism behind a commonly observed behavior in early-exit systems:
+accuracy can remain close to the full-compute baseline over
+a wide range of compute budgets, and degrades noticeably
+only once the budget becomes too tight. This qualitative
+trend is consistent with our pruning experiments in Fig. 1,
+where similarity remains high across moderate sparsity values and only drops under aggressive sparsification.
+
+Theorem 3.1 should be interpreted as an explicit achievability bound and scaling law, not as a tight characterization of
+the conditional perceptron. A sharper result would likely
+require directly characterizing the overlap ⟨ewp, t⟩between
+the normalized pruned student and the teacher. This is
+difficult because ewp is obtained by pruning the learned student weights and then renormalizing, so its support depends
+on student coordinates that are already correlated with the
+teacher through the training data. Thus, one would need
+to control the joint law of the student coordinates, teacher
+coordinates, and the order-statistic support selected by magnitude pruning. Our proof avoids this joint analysis by separating the teacher–student overlap from the student–prunedstudent overlap through an angular triangle inequality.
+
+4. Static Networks
+
+In Sections 2 and 3, we focused on a single neuron in order to obtain an asymptotic characterization of neuronwise
+magnitude pruning and early exit. We now turn to fully
+connected deep networks. The key new issue is depth: Even
+when pruning induces only a mild distortion at a single layer,
+this distortion can compound across layers and lead to a significant mismatch between the pruned and unpruned computations. Our goal is to quantify this depth accumulation
+under the same practical pruning rule, namely neuronwise
+magnitude pruning of weights without retraining.
+
+4.1. Pruning with Renormalization in Networks
+
+We consider an L-layer fully connected network with widths
+m0, m1, . . . , mL, where m0 is the input dimension. For
+each ℓ, the entries of the Layer ℓweight matrix W(ℓ) ∈
+Rmℓ×mℓ−1 are IID, have zero-mean, unit variance with finite fourth moments. We also consider readout weights
+y ∈RmL that are zero-mean, IID, and independent of the
+entries of W(ℓ) for every ℓ.
+
+For an input x ∈Rm0, the forward pass is defined by
+
+a(0)(x) ≜x, and z(ℓ)(x) ≜m−1/2
+
+ℓ−1 W(ℓ)a(ℓ−1)(x), ℓ∈
+{1, . . . , L}. Here, a(ℓ)(x) ≜ϕ(z(ℓ)(x)), and ϕ is some
+activation function. We consider a scalar output with linear
+readout f(x) ≜m−1/2
+
+L
+⟨y, a(L)(x)⟩.
+
+Fix a pruning ratio q ∈(0, 1) and let kℓ≜⌈q mℓ−1⌉.
+For each layer ℓand neuron i ∈{1, . . . , mℓ}, we prune
+the weight vector W(ℓ)
+
+i,: ∈Rmℓ−1 by retaining only the
+(1 −q) fraction of indices with largest magnitudes. Let
+
+M(ℓ)
+
+i,: ∈{0, 1}mℓ−1 be the resulting mask and define the
+pruned weights by f
+W(ℓ)
+
+ij
+≜W(ℓ)
+
+ij M(ℓ)
+
+ij . We consider a
+renormalized version that removes the purely multiplicative
+energy loss induced by pruning. Let √τq ∈(0, 1) be the
+asymptotic cosine similarity between an isotropic Gaussian
+vector and its pruned counterpart as evaluated in Corollary 2.2. We define c
+W(ℓ) ≜f
+W(ℓ)/√τq, and let ba(ℓ)(x)
+and bf(x) denote the layer-ℓintermediate feature vector and
+the network output obtained by replacing W(ℓ) with c
+W(ℓ)
+
+in the forward pass, respectively.
+
+Our motivation for renormalization is to separate scale loss
+from directional mismatch. Pruning changes both the norm
+and direction of each weight vector. Without correction,
+activations are attenuated across layers, so degradation may
+simply reflect shrinking signal energy. Renormalization is
+not needed for the wide-limit analysis itself; it restores the
+original second moment and isolates the directional mismatch caused by pruning. Under neuronwise magnitude
+pruning, this is also the natural way to preserve signal scale
+and alignment across layers. Appendix C.4 gives the corresponding non-renormalized recursion and comparison.
+
+4.2. Main Result with Applications
+
+Consider
+arbitrary
+inputs
+x1, . . . , xr
+to
+the
+neural
+network.
+For each layer ℓ
+∈
+{0, . . . , L} and
+i, j
+∈{1, . . . , r}, define the empirical activation kernels K(ℓ)
+
+ℓ⟨a(ℓ)(xi), a(ℓ)(xj)⟩and
+bK(ℓ)
+
+ij
+≜
+m−1
+
+ij
+≜
+
+ℓ⟨ba(ℓ)(xi), ba(ℓ)(xj)⟩, as well as the cross-kernel C(ℓ)
+
+ij ≜
+m−1
+
+m−1
+
+ℓ⟨a(ℓ)(xi), ba(ℓ)(xj)⟩. Let K(ℓ), bK(ℓ), C(ℓ) ∈Rr×r denote the corresponding Gram matrices.
+
+We will use the standard Gaussian kernel operator associated
+with ϕ. For any positive semidefinite matrix Σ = ( u v
+
+v u′ ),
+define Tϕ(Σ) ≜E[ϕ(U)ϕ(V )] where (U, V ) ∼N(0, Σ).
+Assume an activation ϕ normalized so that for Z ∼N(0, 1),
+
+E[ϕ(Z)]=0, E[ϕ(Z)2]=1, χϕ ≜E[Zϕ(Z)]∈[0, 1]. (6)
+
+Theorem 4.1. Fix some q ∈(0, 1) and consider the inputs and random network as described in Section 4.1.
+Consider the joint limit m1, . . . , mL →∞with L fixed.
+With probability tending to one, the empirical kernels and
+
+cross-kernels converge pointwise to deterministic limits
+{K(ℓ)
+
+ℓ=0, { bK(ℓ)
+
+ℓ=0, and {C(ℓ)
+
+∞}L
+
+∞}L
+
+∞}L
+
+ℓ=0, whose entries are
+
+defined below.
+Specifically, for i, j ∈{1, . . . , r}, we
+have K(0)
+
+∞,ij = bK(0)
+
+∞,ij = C(0)
+
+∞,ij =
+1
+m0 ⟨xi, xj⟩, and for
+ℓ∈{1, . . . , L}, we have the recursions
+
+"
+
+#!
+
+K(ℓ−1)
+
+∞,ii
+K(ℓ−1)
+
+bK(ℓ)
+
+∞,ij = K(ℓ)
+
+∞,ij
+K(ℓ−1)
+
+∞,ij = Tϕ
+
+,
+(7)
+
+∞,ji
+K(ℓ−1)
+
+∞,jj
+
+√τq C(ℓ−1)
+
+#!
+
+"
+
+K(ℓ−1)
+
+C(ℓ)
+
+∞,ij
+√τq C(ℓ−1)
+
+∞,ii
+
+∞,ij = Tϕ
+
+.
+(8)
+
+∞,ji
+bK(ℓ−1)
+
+∞,jj
+
+→K(L)
+
+
+
+f(xi), f(xj)
+
+For the outputs, we have Cov
+
+∞,ij and
+
+→bK(L)
+
+ bf(xi), bf(xj)
+
+
+
+∞,ij. The cross-covariance satis-
+
+Cov
+
+→C(L)
+
+
+
+fies Cov
+
+∞,ij. Consequently, for each
+fixed input index i, the asymptotic MSE satisfies
+
+f(xi), bf(xj)
+
+→2(K(L)
+
+∞,ii −C(L)
+
+(f(xi) −bf(xi))2
+
+
+
+∞,ii).
+(9)
+
+E
+
+Here, we provide an example application to two widely-used
+activation functions. Assume the inputs satisfy
+1
+m0 ∥xi∥2 =
+1, ∀i ∈{1, . . . , r}. Suppose the activation is also normalized such that (6) holds. Then, by definition, K(ℓ)
+
+∞,ii = 1
+for all ℓ= 0, 1, . . . , L, and by (9), the asymptotic MSE is
+2(1 −αL), where αℓ≜C(ℓ)
+∞,ii with α0 ≜1. In the next two
+examples, we adapt classical Gaussian kernel identities for
+sign and (normalized) ReLU to our setting (8). We provide
+the derivations Appendices C.2 and C.3 for completeness;
+see also, e.g., (Williams, 1996) for the arcsine law and (Cho
+& Saul, 2009) for the ReLU kernel.
+Example 4.1. Let ϕ(t) = sgn(t). Then, (6) is satisfied and
+αℓ= 2
+
+π arcsin(√τq αℓ−1), ℓ≥1.
+
+√
+
+2 max{t, 0} be the normalized
+ReLU. The factor
+
+Example 4.2. Let ϕ(t) =
+
+√
+
+2 keeps the self-kernel stable, so that
+K(ℓ)
+
+∞,ii = 1 for all ℓin the unpruned recursion (7). Then, (6)
+holds, and for ℓ≥1, we have αℓ= κR(√τq αℓ−1), where
+κR(ρ) ≜1
+
+1 −ρ2 + ρ(π −arccos ρ)), ρ ∈[−1, 1].
+
+p
+
+π(
+
+Theorem 4.1 provides a Gaussian-limit description of neuronwise magnitude pruning in fully connected deep networks, without retraining. Relative to the single-neuron
+analysis in Sections 2 and 3, the new phenomenon is depth:
+even when pruning causes only a mild mismatch at one
+layer, the mismatch can propagate through the nonlinearity
+and compound across layers.
+
+A first consequence of the theorem is that renormalization
+cleanly removes the trivial scale attenuation caused by pruning, as intended. In the wide limit, the renormalized-pruned
+and unpruned networks share the same limiting self-kernels
+at every layer, since bK(ℓ)
+
+∞,ij = K(ℓ)
+
+∞,ij in (7). This means that
+any degradation in the renormalized pruned computation
+is not due to a shrinking signal energy, but due to a loss of
+alignment between the two forward passes.1 This loss is
+
+1The same Gaussian-limit argument also applies without renor-
+
+captured entirely by the cross-kernel recursion (8). The only
+difference relative to the unpruned recursion is the factor
+√τq multiplying the cross terms. This is the same overlap
+parameter that appeared in the neuron-level results, where
+pruning reduces the cosine similarity between a weight vector and its pruned version. In deep networks, the overlap
+loss is injected at each layer and then transformed by the
+activation through Tϕ. As a result, the output distortion is
+governed by the gap between the self-kernel and the crosskernel, and the limiting MSE takes the simple form (9).
+
+Under the common unit self-kernel normalization (for instance, when
+1
+m0 ∥xi∥2 = 1 and ϕ is variance-preserving
+
+with σw = 1), we have K(ℓ)
+
+∞,ii = 1 for all ℓ, and (9)
+reduces to an alignment deficit of the form 2(1 −αL),
+where αℓ≜C(ℓ)
+
+∞,ii. The two corollaries make this reduction explicit for standard activations. For ϕ(t) = sgn(t),
+Corollary 4.1 yields the one-dimensional recursion αℓ=
+
+2
+π arcsin(√τq αℓ−1), which is highly sensitive near perfect
+alignment. For normalized ReLU, Corollary 4.2 yields
+αℓ= κR(√τq αℓ−1) with a smoother map, implying a
+milder per-layer loss of alignment. In this sense, the analysis
+explains how the same pruning ratio can lead to qualitatively
+different depth accumulation depending on the nonlinearity,
+even after removing scale effects via renormalization. We
+validate these predictions numerically in Section 6.
+
+5. Adaptive Networks
+
+Section 3 provides an exact characterization of early exit
+at the single-neuron level in a standard high-dimensional
+teacher–student setting. Extending such explicit guarantees to deep networks is substantially more challenging,
+since both the exit and final scores are induced by highdimensional intermediate representations that are strongly
+coupled across layers and shaped by training. We therefore
+proceed in two steps. First, we derive a deep compute–
+accuracy tradeoff under the assumption that the classstandardized exit and final scores are dominated in their
+tails by a bivariate Gaussian, so that the tradeoff is governed
+by a single within-class coupling parameter. Second, to
+obtain exact and explicit expressions for this coupling in a
+canonical regime, we specialize to the infinite-width neural
+network Gaussian process (NNGP) limit, where a frozen
+random backbone yields deterministic correlation recursions
+and closed-form tradeoff curves. This also captures a practically relevant frozen-backbone setting, in which the base
+network is kept fixed and only an intermediate exit head is
+trained, mirroring common post hoc early-exit protocols for
+pretrained models.
+
+malization; in that case the self-kernel and cross-kernel recursions
+acquire extra factors of τq, reflecting the fact that each pruned row
+has asymptotic squared norm and unnormalized overlap equal to
+τq. We state this variant explicitly in Appendix C.4.
+
+5.1. Early-Exit Model
+
+For large pretrained transformers, the most practical earlyexit deployments typically avoid end-to-end retraining of
+the full backbone. Updating all layers can be prohibitively
+expensive in compute and engineering, and may be infeasible when the backbone is provided as a fixed, shared model.
+A common alternative is to keep the backbone frozen and
+train only lightweight exit heads on intermediate representations, calibrating their thresholds to meet a target average
+compute budget. Our analysis is tailored to this regime.
+
+The backbone is frozen. We attach an exit head at an intermediate layer ℓ∈{1, . . . , L−1}, and train only this exit
+head. We use the same layer notation as in Section 4. In
+particular, a(ℓ)(x) denotes the layer-ℓfeature vector produced by the frozen backbone on input x. Recall that the
+full network score is the linear readout fL(x) ≜f(x) =
+m−1/2
+
+y, a(L)(x)
+
+. We take the exit head at layer ℓto be
+linear and focus on distillation to the final score. Define the
+distilled exit head as the best affine predictor of the final
+score from the layer-ℓrepresentation:
+
+L
+
+h
+
+2i
+
+w, b Ex
+
+w⊤a(ℓ)(x)+b−fL(x)
+
+ℓ, b⋆
+
+(w⋆
+
+ℓ)∈arg min
+
+, (10)
+
+and set fℓ(x) ≜(w⋆
+
+ℓ)⊤a(ℓ)(x) + b⋆
+
+ℓ.
+
+Let Y ∈{−1, +1} denote the ground-truth label for x.
+Given a threshold λ ≥0, the early-exit predictor is
+
+(
+
+sgn(fℓ(x)),
+|fℓ(x)| ≥λ,
+sgn(fL(x)),
+|fℓ(x)| < λ,
+(11)
+
+bYc(x) ≜
+
+with ϵc ≜Px
+
+bYc(x)̸ = Y
+
+
+
+. The full-compute baseline is
+bYuc(x) ≜sgn(fL(x)) with ϵuc ≜Px
+
+bYuc(x)̸ = Y
+
+
+
+.
+
+Although the exit head in (10) is trained by least-squares distillation, the downstream task considered here is still binary
+classification: the final predictor is sgn(fL(x)), and the exit
+predictor is sgn(fℓ(x)). Thus, the regression view is used
+only to fit an intermediate score that approximates the final
+score. The magnitude |fℓ(x)| is then a margin-like confidence statistic for the induced binary classification decision,
+rather than a confidence measure for regression accuracy
+itself. In practical early-exit systems, the confidence statistic can be replaced by task-specific alternatives, such as
+maximum softmax probability or top-two logit margin. The
+choice |fℓ(x)| is the binary-score analogue of these criteria
+and keeps the analysis one-dimensional.
+
+Let κℓ∈(0, 1) denote the normalized cost of evaluating
+up to layer ℓ(including the exit head), relative to the fullnetwork cost 1. The expected normalized compute is
+
+c(λ) = κℓPx
+
++ Px
+
+µ′
+
+
+
+
+
+|fℓ(x)| ≥λ
+
+|fℓ(x)| < λ
+
+.
+(12)
+
+In practice, given ℓand target compute budget, we set λ by
+
+calibration on a held-out validation set so that the empirical
+exit rate matches the desired budget. This reduces tuning
+to a low-dimensional search over candidate exits ℓ, with λ
+determined by quantile calibration for each candidate. In
+the conditional perceptron model, this optimization admits
+a closed-form solution, which we report in the appendix.
+
+5.2. Deep compute–accuracy tradeoffs
+
+Let Y ∈{−1, +1} denote the ground-truth label. For each
+layer index ℓ∈{1, . . . , L} and class y ∈{−1, +1}, define
+the class-conditional mean and variance µℓ,y ≜Ex[fℓ(x) |
+Y = y], σ2
+
+ℓ,y ≜Varx(fℓ(x) | Y = y), and define the
+class-standardized score by ˜fℓ,y(x) ≜(fℓ(x) −µℓ,y)/σℓ,y
+for ℓ= 1, . . . , L and y ∈{−1, +1}. By construction,
+E[ ˜fℓ,y | Y = y] = 0 and Var( ˜fℓ,y | Y = y) = 1.
+
+Our analysis uses within-class Gaussian-type upper bounds
+on the joint tails of the standardized exit and final scores.
+After centering and scaling within each class, we assume the
+exit statistic has sub-Gaussian tails, and that the standardized final score has a linear conditional mean given the exit
+score, with a sub-Gaussian residual. The scalar parameter
+ρℓis the corresponding within-class regression coefficient,
+equivalently the within-class correlation between the standardized exit and final scores, and it is the sole alignment
+parameter that governs the compute–accuracy exponent.
+
+Assumption 5.1. Fix ℓ∈{1, . . . , L −1} and a class y ∈
+{−1, +1}. Let U ≜˜fℓ,y(X) and V ≜˜fL,y(X) denote the
+class-standardized exit and final scores, so that E[U | Y =
+y] = E[V | Y = y] = 0 and Var(U | Y = y) = Var(V |
+Y = y) = 1. Assume the following holds for both classes
+y ∈{−1, +1} with a common ρℓ∈[−1, 1]:
+
+1. Sub-Gaussian exit statistic. For all t ≥0, we have
+
+≤2e−t2/2.
+(13)
+
+
+
+|U| ≥t | Y = y
+
+Pr
+
+2. Linear prediction with sub-Gaussian residual. The conditional mean is linear, E[V | U, Y = y] = ρℓU, and the
+residual R ≜V −ρℓU is conditionally sub-Gaussian with
+variance 1 −ρ2
+
+ℓ, namely for all λ ∈R,
+
+E[exp(λR) | U, Y =y] ≤exp( λ2(1−ρ2
+
+ℓ)
+2
+).
+(14)
+
+Such sub-Gaussian tail and exponential moment bounds are
+standard abstractions in high-dimensional probability and
+statistics (Vershynin, 2018; Wainwright, 2019). We also
+later provide empirical diagnostics, checking approximate
+linearity of E[V | U] after within-class standardization and
+light-tailed behavior of the regression residual.
+
+The specific numerical constants that appear in (13) and (14)
+are inessential for our purposes: In fact, if these inequalities
+are weakened by constant factors, only the prefactor in the
+final tradeoff changes, while the exponent remains governed
+
+by 1 −ρ2
+
+ℓ. Informally, within each class the tails of (U, V )
+are no heavier than those of a centered bivariate Gaussian
+pair with correlation ρℓ.
+
+Assumption 5.1 should therefore be read as a tail-control
+surrogate rather than an exact Gaussian model for every
+trained network. The proof of Theorem 5.2 uses it only
+to upper bound the exit tail and the probability that the
+exit and final decisions disagree among high-confidence
+exits. If the conditional mean is only approximately linear,
+or if the residual tail bound holds with different constants
+over the relevant range, the constants in the final bound
+change, but the qualitative prediction is unchanged: the
+excess error decays as a power of the compute gap, and
+the decay becomes sharper as the within-class exit-to-final
+alignment ρℓincreases.
+Theorem 5.2. For a given computation constraint µ′
+
+c ≤
+1 −ε, where ε ∈(0, 1 −κℓ), a generalization error of ϵc ≤
+ϵuc + ( 8πε
+
+1−κℓ)A′ is achievable, where A′ = 0.5/(1 −ρ2
+ℓ).
+
+Theorem 5.2 is a deep analogue of Theorem 3.1, which
+treated a single neuron. A compute gap ε forces an early exit
+on at least an ε/(1−κℓ) fraction of test points in order to satisfy the compute constraint, and the resulting excess error decays as a power of this required exit fraction. The exponent
+is governed by a single coupling parameter ρℓ, the withinclass exit-to-final correlation, which we estimate in experiments by computing Corr(fℓ, fL) between the exit and final
+true-class logits on the evaluation set. In the neuron-level
+Theorem 3.1 the exponent equals A = 0.5/(1 −ρ2), and in
+the deep-network theorem it becomes A′ = 0.5/(1 −ρ2
+
+ℓ),
+increasing sharply as ρℓ→1. The key difference is that
+the neuron-level ρ is a deterministic function of the model
+parameters, whereas the deep-network ρℓdepends on the
+frozen backbone and on the depth gap.
+
+The parameter ρℓenters as a coupling coefficient in a
+Gaussian-type upper bound on tail probabilities. Separately
+from this surrogate parameter, one can define the true withinclass correlation between the distilled exit score and the final
+score induced by the backbone and the distillation construction. For this purpose, for each width m, draw an i.i.d.
+Gaussian backbone W (m) with activation ϕ and scaling
+1/√m as in Section 4. Let f (m)
+ℓ,y denote the (within-class)
+distillation exit regressor at layer ℓdefined analogously to
+(10), and let f (m)
+
+L
+denote the final score. Let ˜f (m)
+
+ℓ,y
+be the
+
+class-standardized version of f (m)
+
+ℓ,y . Assume the activation
+ϕ is normalized in the sense of (6).
+Proposition 5.3. For each y ∈{−1, +1}, define the withinclass correlation between the standardized scores
+
+ ˜f (m)
+
+˜ρ(m)
+
+ℓ,y ˜f (m)
+
+Y = y
+
+ℓ,y ≜Ex
+
+
+
+.
+(15)
+
+L,y
+
+in prob.
+−−−−−→χ L−ℓ
+
+Then, for every y, as m →∞, we have ˜ρ(m)
+
+ϕ
+,
+where the convergence is with respect to W (m).
+
+ℓ,y
+
+This provides a closed-form characterization of the true
+within-class alignment between the distilled exit score and
+the final score in the wide random-backbone regime. In
+particular, the limit does not depend on the class label y,
+and the distilled correlation concentrates to eρℓ,∞≜χ L−ℓ
+
+ϕ
+.
+Plugging eρℓ,∞into the exponent in Theorem 5.2 yields the
+explicit depth-gap dependent value A′
+
+∞≜0.5/(1−eρ2
+
+ℓ,∞) =
+
+0.5/(1 −χ2(L−ℓ)
+ϕ
+). Thus, in the random-backbone limit the
+compute–accuracy exponent can be expressed explicitly as
+a function of the depth gap L −ℓ.
+
+Corollary 5.4. Assume the setting of Proposition 5.3 and
+fix a compute gap ε ∈(0, 1 −κℓ). Then, as m →∞, with
+probability approaching 1 over the draw of W (m),
+
+ϵc ≤ϵuc + [(8π ε)/(1 −κℓ)]A′
+
+∞.
+(16)
+
+When χϕ ∈(0, 1), the distilled correlation decays exponentially in the depth gap, eρℓ,∞= χ L−ℓ
+
+ϕ
+. As the exit is
+moved earlier (larger L −ℓ), eρℓ,∞decreases and the exponent A′
+
+∞= 1/(2(1 −eρ2
+
+ℓ,∞)) approaches 1/2, so the
+compute–accuracy curve becomes less steep. Conversely,
+when χϕ is closer to 1 or the exit is placed near the final layers (small L −ℓ), eρℓ,∞remains close to 1 and the exponent
+becomes large. This is analogous to the low-sparsity regime
+in Theorem 3.1, where the coupling is close to one and the
+tradeoff exponent becomes large.
+
+6. Numerical Results
+
+We design experiments to directly test the theory’s qualitative predictions: distortion curves under pruning and power
+law scaling under compute constrained early exit. Additional validations can be found in Appendix F.
+
+d = 10
+d = 100
+d = 1000
+d = 10000
+√τ0.9 ≃0.66279
+
+102
+
+Probability Density Function
+
+101
+
+100
+
+0.4
+0.45
+0.5
+0.55
+0.6
+0.65
+0.7
+0.75
+0.8
+0.85
+0.9
+10−1
+
+x
+
+Figure 2. Simulated PDFs for q = 0.9.
+
+Measure concentration. Fig. 2 verifies the concentration
+predicted by Theorem 2.1 and Corollary 2.2. It shows simulated PDFs of W⊤Wee from 100,000 trials at pruning rate
+q = 0.9 and dimensions d ∈{10, 100, 1000, 10000}. As d
+increases, the distribution concentrates around the theoretical limit √τ0.9 ≃0.66279, consistent with Corollary 2.2.
+
+Multi-layer pruning on CNNs. Figs. 3a and 3b show how
+unstructured magnitude pruning impacts test accuracy and
+a scale-free logit distortion metric. For each weight tensor,
+
+we perform magnitude pruning with sparsity q. We do not
+perform renormalization so that we are compatible with the
+pretrained weights. The binary signum network is highly
+fragile, showing rapid distortion growth and a sharp accuracy collapse even at mild sparsities. The ReLU VGGNet7
+exhibits a broad low-distortion regime and maintains accuracy through moderate sparsity. MobileNetV2 (ReLU6)
+degrades earlier than the 7-layer ReLU model, consistent
+with stronger depth accumulation and saturation effects in
+ReLU6. Overall, the ordering across activations matches
+the analytical estimate provided in Fig. 3c. The datasets in
+all curves are CIFAR-10.
+
+Excess error
+
+ℓ= 1
+ℓ= 2
+ℓ= 3
+ℓ= 4
+ℓ= 5
+
+10−1
+
+10−2
+
+Compute gap
+
+0.03
+0.05 0.07
+0.1
+0.2
+0.3
+0.5
+0.7 0.9
+10−3
+
+Figure 4. Early exit on DistilBERT (SST-2).
+
+Early exit on a frozen DistilBERT backbone. Figure 4
+considers the frozen-backbone early-exit setting from Section 5.1. We freeze a 6-block DistilBERT transformer finetuned for SST-2, train linear exit heads at layers ℓ≤5 by distillation to the final score, and sweep the exit threshold. On
+log-log axes, the excess error versus compute gap is approximately linear over a visible range, consistent with the powerlaw behavior in Theorem 5.2 for small compute gaps. We
+also measured exit-to-final correlation ρℓ= Corr(fℓ, fL)
+as (ρ1, . . . , ρ5)
+=
+(0.446, 0.553, 0.669, 0.736, 0.977),
+which increases with ℓas expected.
+
+To make the comparison with Theorem 5.2 more explicit, Figure 4 now also overlays dashed line segments,
+in the same color as each exit curve, showing the analytical small-compute-gap log-log fits. Specifically, for
+the NNGP early-exit theory, the predicted exponent at
+exit ℓis A′
+
+ℓ
+=
+0.5/(1 −ρ2
+ℓ).
+Using the measured
+correlations above gives the slopes for the dashed lines
+(A′
+
+1, . . . , A′
+5) ≈(0.62, 0.72, 0.91, 1.09, 11.00). The corresponding empirical slopes fitted from the curves in Fig. 4
+are ( bA1, . . . , bA5) ≈(1.69, 2.28, 2.02, 3.46, 11.75). Thus,
+theory and experiment show the same qualitative trend
+across exits: the slope increases with alignment, and both
+the analytical and empirical exponents single out the deepest
+exit as having a dramatically larger slope.
+
+Quantifying this dependence remains challenging in the
+most aligned regime because the empirical excess error
+quickly reaches zero at finite test-set resolution, leaving few
+nonzero points at small compute gaps and making slope estimates unstable. In particular, the estimate at ℓ= 5 is based
+
+0
+5 · 10−2 0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+0
+
+(c) Theoretical curves from Appendix F.5.
+Figure 3. Numerical experiments and analytical estimates for pruning CNNs on CIFAR-10.
+
+0.8
+
+Normalized logits MSE
+
+1
+
+Accuracy
+
+0.6
+
+VGGNet7 (ReLU, L = 7)
+MobileNetV2 (ReLU6, L = 53)
+
+VGGNet7 (Signum, L = 7)
+MobileNetV2 (ReLU6, L = 53)
+
+VGGNet7 (Signum, L = 7)
+
+0.4
+
+0.5
+
+0.2
+
+0
+5 · 10−2 0.1
+0.15
+0.2
+0.25
+0.3
+0.35
+0.4
+0.45
+0.5
+0
+
+Sparsity (q)
+
+(a) Accuracy vs sparsity q.
+
+(b) Logit NMSE vs q.
+
+100
+
+Excess error
+
+ℓ= 3
+ℓ= 6
+ℓ= 9
+ℓ= 11
+
+10−1
+
+10−2
+
+10−3
+
+Compute gap
+
+10−2
+10−1
+10−4
+
+Figure 5. Early exit on a ViT-Base fine-tuned on CIFAR-100.
+
+on only 6 usable nonzero points and is therefore noisier than
+the others. Still, excluding ℓ= 5, the rescaled quantities
+
+bAℓ(1−ρ2
+
+ℓ) cluster in the range 1.1–1.6, providing additional
+support for the predicted inverse dependence on 1 −ρ2
+
+ℓ. Appendix F.6 reports additional joint statistics regarding the
+early-exit and final scores.
+
+Vision transformer for CIFAR-100. In a complementary
+multi-class vision setting, Figure 5 considers the frozenbackbone early-exit protocol on a ViT-Base model. The
+backbone has L=12 layers and is fine-tuned on CIFAR-100.
+We consider intermediate exits at ℓ∈{3, 6, 9, 11}, and for
+each ℓwe fit a linear exit head by least-squares distillation
+to the final logits (a multi-class analog of (10)), keeping the
+backbone fixed. At inference, the exit decision is based on
+the exit confidence cℓ(x) ≜maxk softmax(gℓ(x))k, and
+we sweep the confidence threshold (via quantiles of cℓ) to
+obtain compute–accuracy operating points. Excess error
+scales approximately as a power of the compute gap, in line
+with Theorem 5.2, and deeper exits exhibit sharper decay.
+
+Using the measured correlations (ρ3, ρ6, ρ9, ρ11)
+=
+(0.246, 0.412, 0.589, 0.773) gives the analytical exponents
+(A′
+
+3, A′
+6, A′
+9, A′
+11) ≈(0.53, 0.60, 0.77, 1.24). A local log–
+log fit near the smallest compute gaps gives empirical slopes
+
+bA3 ≈1.56, bA6 ≈3.16, bA9 ≈8.78, while the estimate for
+ℓ= 11 is much less stable because the left edge of the
+curve is heavily quantized by finite test-set resolution. This
+larger theory–experiment gap than in the binary DistilBERT
+case suggests that a multiclass correction may be needed,
+since here the exit rule depends on the maximum softmax
+confidence over 100 classes rather than on a single binary
+score. Further diagnostics are provided in Appendix F.7.
+
+1.5
+
+Signum (L = 7)
+
+MSE
+
+ReLU (L = 7)
+ReLU6 (L = 53)
+
+1
+
+VGGNet7 (ReLU, L = 7)
+
+0.5
+
+0
+0.1
+0.2
+0.3
+0.4
+0.5
+0.6
+0.7
+0.8
+0.9
+1
+0
+
+Sparsity (q)
+
+Sparsity (q)
+
+7. Conclusions
+
+Scope and role of the assumptions.
+We discuss the role
+of different assumptions and models used throughout the
+paper. First, IID weights and infinite width define a clean reference ensemble in which pruning and early-exit quantities
+concentrate around deterministic limits. These assumptions
+are not intended as literal models of trained finite networks,
+but as idealized settings that isolate the mechanisms studied
+here. Second, modeling choices such as one-shot magnitude
+pruning, frozen backbones, and distilled exit heads specify
+concrete regimes of practical interest. In particular, oneshot or training-free pruning is relevant when retraining is
+expensive or unavailable, and frozen-backbone early exit
+reflects common post hoc deployment protocols for pretrained models. Third, the Gaussian-type score coupling
+in Assumption 5.1 is a surrogate tail model rather than an
+exact distributional claim. We assess this coupling through
+within-class diagnostics Appendices F.6 and F.7.
+
+Summary and outlook.
+We developed a tractable theory of compute reduction via one-shot magnitude pruning
+(static) and early exit (adaptive), covering both single neurons and deep networks. For pruning, we proved concentration of the cosine similarity between a weight vector and
+its pruned (renormalized) version around a deterministic
+pruning-rate limit, and showed how the resulting misalignment propagates with depth through a correlation recursion.
+For early exit, we analyzed conditional perceptrons and
+deep exits with frozen backbones and distilled heads, and
+derived compute–accuracy tradeoffs in which the excess
+error decays as a power of the compute gap, with an exponent controlled by exit-to-final alignment. Our experiments
+support these qualitative predictions. Future work includes
+extending the analysis to trained backbones and multiple exits, and comparing alternative one-shot pruning rules under
+the same concentration-based framework.
+
+## Technical Appendix (Sanitized Proofs & Extended Results)
+A. Proofs of Results on Static Neurons
+
+A.1. Some auxiliary results on Gamma random variables
+
+We begin by presenting some auxiliary results concerning Gamma random variables that we will need to prove the theorem.
+A general Gamma random variable G ∼Gamma(s, θ) has PDF
+
+fG(x) =
+1
+Γ(s)θs xs−1e−x/θ, x ≥0,
+(17)
+
+where s and θ are known as the shape and the scale parameters, respectively, and Γ(·) is the Gamma function. The lower
+and upper incomplete gamma functions are defined as γ(s, x) ≜
+
+0 ts−1e−tdt and Γ(s, x) ≜
+R ∞
+
+R x
+
+x ts−1e−tdt, respectively.
+
+We note the asymptotic expressions Abramowitz & Stegun (1948, Eqs. 6.5.29 and 6.5.32)
+
+γ(s, x) ∼xs/s, x →0,
+(18)
+γ(s, x) →Γ(s), x →∞,
+(19)
+Γ(s, x) →Γ(s), x →0,
+(20)
+
+Γ(s, x) ∼xs−1e−x, x →∞.
+(21)
+
+According to (18), we have
+
+P(G ≤y) =
+1
+Γ(s)γ(s, y/θ) ∼
+(y/θ)s
+
+Γ(1 + s), y →0,
+(22)
+
+and by (21), we obtain,
+
+P(G ≥y) =
+1
+Γ(s)Γ(s, y/θ) ∼(y/θ)s−1e−y/θ
+
+Γ(s)
+, y →∞,
+(23)
+
+Let G≤y denote a truncated Gamma random variable, obtained by conditioning G on the event G ≤y, where y ∈[0, ∞).
+The notation G≥y is defined similarly. A straightforward calculation reveals that for a ≥0, we have
+
+R y
+
+0 xafG(x)dx
+R y
+
+EGa
+
+0 fG(x)dx
+(24)
+
+≤y =
+
+R y
+
+0 xa+s−1e−x/θdx
+R y
+
+0 xs−1e−x/θdx
+(25)
+
+=
+
+R y/θ
+
+0
+ua+s−1θa+se−udu
+R y/θ
+
+(26)
+
+=
+
+0
+us−1θse−udu
+
+= θaγ(a + s, y/θ)
+
+γ(s, y/θ)
+,
+(27)
+
+and similarly,
+
+≥y = θaΓ(a + s, y/θ)
+
+EGa
+
+Γ(s, y/θ)
+.
+(28)
+
+In (27), the first equality is by definition. To obtain the second equality, we substituted the PDF of G. The third equality is
+by a change of variables u = x/θ. The final equality is by the definition of the lower incomplete Gamma function. Using
+(18), we can then obtain
+
+≤y ∼θa(y/θ)a+s/(a + s)
+
+(y/θ)s/s
+= sya
+
+EGa
+
+a + s, y →0,
+(29)
+
+and using (19) yields
+
+≤y →θaΓ(a + s)
+
+EGa
+
+Γ(s)
+, y →∞.
+(30)
+
+In a similar vein, using (20), we have
+
+≥y →θaΓ(a + s)
+
+EGa
+
+Γ(s)
+, y →0.
+(31)
+
+and applying (21), we obtain
+
+≥y ∼θa(y/θ)a+s−1e−y/θ
+
+EGa
+
+(y/θ)s−1e−y/θ
+= ya, y →∞.
+(32)
+
+We begin with a useful lemma on the expected values of truncated Gamma random variables.
+
+Lemma A.1. The derivative of the function
+
+y 7→E[G≤y].
+(33)
+
+is bounded.
+
+Proof. We have
+
+R y
+
+0 xf(x)dx
+R y
+
+0 f(x)dx
+(34)
+
+E[G≤y] =
+
+Hence, by the fundamental theorem of calculus,
+
+dy
+= yf(y)P(G ≤y) −E[G≤y]P(G ≤y)f(y)
+
+dE[G≤y]
+
+P 2(G ≤y)
+(35)
+
+=
+f(y)
+P(G ≤y)(y −E[G≤y])
+(36)
+
+As y →0, according to (17), (22), and (29), we obtain
+
+dE[G≤y]
+
+dy
+=
+s
+1 + s
+(37)
+
+lim
+y→0
+
+On the other hand, by (17) and (30), we have
+
+dE[G≤y]
+
+dy
+= 0
+(38)
+
+lim
+y→∞
+
+The statement of the lemma then follows from the continuity of y 7→E[G≤y].
+
+The following useful lemma is a standard bound on powers of linear functions.
+
+Lemma A.2 (Koyuncu & Jafarkhani (2012), Lemma 7). For any real numbers x1, . . . , xn ≥0, we have
+
+i=1 xi)β ≤nβ−1 Pn
+
+(Pn
+
+i=1 xβ
+
+i .
+(39)
+
+Our main technical result, Theorem 2.1, shows that a certain ratio related to order statistics of Gamma random variables
+converges in probability to a threshold given by (2). The following lemma shows that the derivatives of a more general form
+of the threshold function is bounded from above.
+
+Lemma A.3. Let q ∈(0, 1), n ≥1 and k = ⌈nq⌉. Define the function
+
+h(x) ≜
+(n −k)E[G≥x]
+kE[G≤x] + (n −k)E[G≥x].
+(40)
+
+dx| < C6, ∀x ∈R and for all large enough n.
+
+There is a constant C6 > 0 that is independent of n such that | dh
+
+Proof. Let ν(x) = EG≤x/EG≥x. We can rewrite (40) as
+
+−1
+
+1 +
+k
+n −k ν(x)
+
+
+
+,
+(41)
+
+h(x) =
+
+The derivative of (41) is calculated to be
+
+−2 dν
+
+dh
+dx = −
+k
+n −k
+
+1 +
+k
+n −k ν(x)
+
+
+
+dx
+(42)
+
+It follows that
+
+≤
+k
+n −k
+
+dν
+
+≤
+2q
+1 −q
+
+dν
+
+dh
+
+.
+(43)
+
+dx
+
+dx
+
+dx
+
+The inequality follows since limn→∞
+k
+n−k =
+q
+1−q. We used twice the limit as an upper bound, which will be valid for every
+large enough n.
+
+What is now left to show is that the derivative dν
+
+dx is bounded. It is sufficient to prove that the limits limx→0 dν/dx and
+limx→∞dν/dx exist and they are finite, and that dν/dx is continuous on (0, ∞). First, we calculate the derivative. Let
+
+Z ∞
+
+Z x
+
+N(x) ≜
+
+f(y)dy
+(44)
+
+0
+yf(y)dy
+
+x
+
+= [E[G≤x]P(G ≤x)]P(G ≥x),
+(45)
+
+Z ∞
+
+Z x
+
+D(x) ≜
+
+0
+f(y)dy
+(46)
+
+yf(y)dy
+
+x
+
+= [E[G≥x]P(G ≥x)]P(G ≤x).
+(47)
+
+We note the alternate representation ν(x) = N(x)
+
+D(x). By the fundamental theorem of calculus, we obtain
+
+dN
+
+dx = xf(x)P(G ≥x) −E[G≤x]P(G ≤x)f(x),
+(48)
+
+dD
+
+dy = −xf(x)P(G ≤x) + E[G≥x]P(G ≥x)f(x).
+(49)
+
+Using the division rule for derivatives, after some cumbersome but straightforward calculations, we can obtain
+
+
+
+
+
+dν
+dx = f(x)xP(G ≥x)E[G≥x] + xP(G ≤x)E[G≤x] −E[G≥x]E[G≤x]
+
+P(G ≤x) + P(G ≥x)
+
+E2[G≥x]P(G ≤x)P(G ≥x)
+(50)
+
+
+
+
+
+xE[G] −E[G≤x]E[G≥x]
+
+= f(x)
+
+E2[G≥x]P(G ≤x)P(G ≥x) .
+(51)
+
+Since all functions involved in (51) are continuous, dν/dx is continuous except possibly at 0 and ∞. Using (17), (22), (29),
+(31), and noting that E[G] = sθ, we obtain
+
+dν
+dx =
+1
+θ(1 + s)
+(52)
+
+lim
+x→0
+
+Also, substituting (17), (23), (30), and (32), to (51), we can show that the derivative at ∞is zero. Together with (52), this
+shows that the derivative is bounded. This concludes the proof.
+
+Let us now derive upper and lower bounds on the variances of truncated Gamma random variables.
+
+Lemma A.4. For every x ≥0, the variances of truncated Gamma random variables follow the bounds
+
+max{s, 1}θ2 ≥var(G≥x) ≥min{s, 1}θ2,
+(53)
+C7 ≥var(G≤x),
+(54)
+
+where C7 is a constant that is independent of x.
+
+Proof. Assume that the shape parameter s of the Gamma random variable G satisfies s ∈(0, 1]. Then, G is log-convex,
+and according to Heckman & Honore (1990), Proposition 2, the function x 7→var(G≥x) is monotonically increasing. In
+particular, var(G≥x) ≥var(G≥0) = var(G) = sθ2. On the other hand, when s ∈[1, ∞), the density G is log-concave. In
+this case, Heckman & Honore (1990), Proposition 1 shows that x 7→var(G≥x) is monotonically decreasing. Hence, we
+have var(G≥x) ≥limx→∞var(G≥x). In what follows, we calculate the limit. We have
+
+var(G≥x) = E[G2
+
+≥x] −E2[G≥x]
+(55)
+
+= θ2 Γ(2 + s, x
+
+θ )Γ(s, x
+
+θ ) −Γ2(1 + s, x
+
+θ )
+Γ2(s, x
+
+θ )
+(56)
+
+We have a 0
+
+0 indeterminancy as x →∞. We can thus apply L’Hôpital’s rule to obtain
+
+x2Γ(s, x
+
+θ ) −2θxΓ(1 + s, x
+
+θ ) + θ2Γ(2 + s, x
+
+θ )
+2Γ(s, x
+θ )
+(57)
+
+lim
+x→∞var(G≥x) = lim
+
+x→∞
+
+θ ) −xΓ(s, x
+
+x→∞θs θΓ(1 + s, x
+
+θ )
+e−x
+
+θ xs−1
+(58)
+
+= lim
+
+θ1+sΓ(s, x
+
+θ )
+e−x
+
+θ x−2+s(θ −sθ + x)
+(59)
+
+= lim
+
+x→∞
+
+= θ2
+(60)
+
+The second and the third equalities also follow from L’Hôpital’s rule. In order to obtain the final equality, we have
+applied (21). Note that the derivatives of the upper incomplete Gamma function can be evaluated via the formulae
+
+R ∞
+
+dΓ(s,x)
+
+dx
+=
+d
+dx
+
+x ts−1e−tdt = −xs−1e−x, by the fundamental theorem of calculus. Therefore, for any s, we obtain
+var(G≥x) ≥min{s, 1}θ2.
+
+≤x] −[EG≤x]2 ≤E[G2
+
+Since var(G≤x) = E[G2
+
+≤x], according to (29) and (30), the lower conditional variance var(G≤x) is
+bounded by a constant that is independent of x from above. For the upper conditional variance var(G≥x), we consider the
+cases of s ∈(0, 1) and s ∈[1, ∞) separately. In the former scenario, the monotonically increasing nature of x 7→var(G≥x),
+as established in Heckman & Honore (1990), Proposition 2, in conjunction with (60), demonstrates that var(G≥x) ≤θ2
+
+for every x. For s ≥1, we obtain var(G≥x) ≤var(G≥0) = sθ2, according to Heckman & Honore (1990), Proposition 1.
+Hence, for any s, we have var(G≥x) ≤θ2 max{1, s}. This concludes the proof of the lemma.
+
+As a corollary, we obtain lower and upper bounds on a linear combination of variances truncated Gamma random variables.
+
+Corollary A.5. Let q ∈(0, 1), n ≥1 and k = ⌈nq⌉. Let
+
+σ2 ≜y2(k −1)var(G≤x) + (1 −y)2(n −k)var(G≥x).
+(61)
+
+Then, for every τ ∈(0, 1) and y ∈(0, 1) with |y −τ| ≤1−τ
+
+2 , we have
+
+C8n ≤σ2 ≤C9n
+(62)
+
+for all sufficiently large n, where C8 and C9 are constants.
+
+Proof. According to Lemma A.4, for any s, we obtain
+
+σ2 ≥(1 −y)2(n −k)var(G≥x)
+(63)
+
+≥(1 −y)2(n −k) min{s, 1}θ2
+(64)
+
+The bound |y −τ| ≤1−τ
+
+2
+implies
+
+2
+
+1 −τ
+
+σ2 ≥
+
+(n −k) min{s, 1}θ2
+(65)
+
+2
+
+Also, substituting k = ⌈nq⌉, we obtain
+
+2
+
+1 −τ
+
+σ2 ≥
+
+(n −⌈nq⌉) min{s, 1}θ2
+(66)
+
+2
+
+2
+
+1 −τ
+
+≥1 −q
+
+min{s, 1}θ2n,
+(67)
+
+2
+
+2
+
+for sufficiently large n. This proves the lower estimate on the variance.
+
+For the upper estimate, we can first obtain
+
+σ2 ≤y2
+
+var(G≤x) + (1 −y)2
+
+(k −1)
+| {z }
+
+(n −k)
+| {z }
+
+var(G≥x)
+(68)
+
+|{z}
+
+|
+{z
+}
+≤1
+
+≤1
+
+≤n
+
+≤n
+
+= n[var(G≤x) + var(G≥x)],
+(69)
+
+and applying Lemma A.4 proves the upper estimate on σ2. This concludes the proof of the corollary.
+
+The following lemma is utilized to bound the error terms resulting from the Berry-Esseen estimates.
+
+Lemma A.6. Let q, y ∈(0, 1), n ≥1 and k = ⌈nq⌉. Let σ2 be as defined in (61) of Corollary A.5, and
+
+3 + (1 −y)3(n −k)E
+
+3.
+(70)
+
+ρ ≜y3(k −1)E
+
+G≤x −EG≤x
+
+G≥x −EG≥x
+
+For every large enough n, we have
+
+Z ∞
+
+ρ
+σ3 fG(k)(x)dx ≤C11n−1
+
+2
+(71)
+
+0
+
+for some constant C11 > 0 that is independent of y, k, n.
+
+Proof. Using the inequalities y ≤1 and k ≤n, we obtain
+
+ρ ≤nE|G≤x −EG≤x|3 + nE|G≥x −EG≥x|3.
+(72)
+
+Applying Lemma A.2 yields
+
+≥x + E3G≥x)
+(73)
+
+≤x + E3G≤x + EG3
+
+ρ ≤4n(EG3
+
+[... middle section omitted due to uniform cohort character budget; record omitted material as unobservable rather than nonexistent ...]
+
+2
+
+na(ϵ)(ϵ/2) −b(ϵ)
+
+y′
+
+
+
+
+
+
+
++
+2C15 n
+
+≤exp
+
+−
+
+.
+(114)
+
+Φ
+
+σ
+
+We now apply the decomposition (98) with the choice δ
+=
+δ(ϵ).
+We bound the complement probability
+R
+
+R ∞
+
+0
+ρ
+σ3 fG(k)(x)dx
+using Lemma A.6. Combining these bounds with the estimate on the first integral yields
+
+|x−ωq|≥δ fG(k)(x)dx = P(|G(k) −ωq| ≥δ) using Lemma A.9, and the Berry–Esseen remainder term 8
+
+2
+
+na(ϵ)(ϵ/2) −b(ϵ)
+
+
+
+
+
++
+2C15 n
+
++ 8C11 n−1/2.
+(115)
+
+−2n ∆(ϵ)2
+
+P(Ξn ≤τn −ϵ/2) ≤exp
+
+−
+
++ 2 exp
+
+Step-4: We show that the ratio is very unlikely to fall noticeably larger than the proxy threshold. We consider y = τn + ϵ/2
+and bound P(Ξn ≥y). We begin with the identity P(Ξn ≥y) = 1 −P(Ξn ≤y). Applying the lower Berry–Esseen
+inequality (99) to P(Ξn ≤y) yields
+
+P(Ξn ≥y) = 1 −P(Ξn ≤y)
+(116)
+
+Z ∞
+
+Z ∞
+
+ρ
+σ3 fG(k)(x)dx.
+(117)
+
+
+
+
+
+y′/σ
+
+≤1 −
+
+0
+Φ
+
+fG(k)(x)dx + 8
+
+0
+
+We next decompose the first term on the right-hand side according to the event {|x −ωq| ≤δ}:
+
+1 −
+Z ∞
+
+Z ∞
+
+
+
+
+
+
+
+
+
+y′/σ
+
+y′/σ
+
+1 −Φ
+
+fG(k)(x)dx
+(118)
+
+0
+Φ
+
+fG(k)(x)dx =
+
+0
+
+Z
+
+
+
+
+
+y′/σ
+
+1 −Φ
+
+≤
+
+fG(k)(x)dx + P(|G(k) −ωq| ≥δ).
+(119)
+
+|x−ωq|≤δ
+
+We now lower bound y′ on {|x −ωq| ≤δ}. As in Step-2, we have |h(x) −τn| ≤ϵ/4 for |x −ωq| ≤δ, hence
+
+h(x) −y ≤(τn + ϵ/4) −(τn + ϵ/2) = −ϵ/4.
+(120)
+
+Using (100) together with E[G≤x] ≤x, we obtain for |x −ωq| ≤δ that
+
+h
+
+i
+
+
+
+y′ = yx −yE[G≤x] −
+
+kE[G≤x] + (n −k)E[G≥x]
+
+h(x) −y
+
+(121)
+
+i ϵ
+
+h
+
+≥0 +
+
+kE[G≤x] + (n −k)E[G≥x]
+
+4.
+(122)
+
+Moreover, Step-2 gives kE[G≤x] + (n −k)E[G≥x] ≥2na(ϵ) on {|x −ωq| ≤δ}, and thus
+
+y′ ≥na(ϵ)(ϵ/2),
+∀|x −ωq| ≤δ.
+(123)
+

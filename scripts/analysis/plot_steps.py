@@ -14,7 +14,6 @@ def render():
     steps = [0, 96, 128, 160, 192]
     labels = ['0', '96', '128', '160', '192']
     x = np.arange(len(steps))
-    sel_idx = 2  # update 128
 
     def prefix(step):
         return 'base' if step == 0 else f'step{step}'
@@ -33,8 +32,6 @@ def render():
     # (a) Pass@1
     fig, ax = plt.subplots(figsize=(3.35, 2.35), layout='constrained')
     ps.style_box_axes(ax, grid_axis='y')
-    ax.axvline(sel_idx, color=ps.AMBER, linestyle=':', linewidth=1.25, zorder=1)
-    ax.axvspan(sel_idx - 0.18, sel_idx + 0.18, color=ps.AMBER_LIGHT, alpha=0.55, zorder=0)
     for mode, col, mk, ls, lbl in [
         ('dense4', ps.SLATE, '^', '--', 'Fixed-4'),
         ('static2', ps.YELLOW_LINE, 'D', '--', 'Fixed-2'),
@@ -45,12 +42,6 @@ def render():
         ax.plot(xs, ys, color=col, marker=mk, linestyle=ls,
                 linewidth=1.55 if ls == '-' else 1.25,
                 markersize=5.0 if ls == '-' else 4.2, label=lbl, zorder=3)
-    ax.annotate('79.6', (sel_idx, scores['step128_tau_0.10']['correct'] * 0.2),
-                xytext=(-6, 4), textcoords='offset points', ha='right', va='bottom',
-                color=ps.BLUE, fontsize=9.0, fontweight='bold')
-    ax.annotate('87.0', (sel_idx, scores['step128_tau_0.40']['correct'] * 0.2),
-                xytext=(0, 5), textcoords='offset points', ha='center', va='bottom',
-                color=ps.BLUE_DARK, fontsize=9.2, fontweight='bold')
     ax.set(xlabel='Training update', ylabel='Pass@1 (%)',
            xlim=(-0.3, 4.35), ylim=(36, 98))
     ax.set_xticks(x, labels)
@@ -63,20 +54,15 @@ def render():
     # (b) Mean executed decode loops
     fig, ax = plt.subplots(figsize=(3.35, 2.35), layout='constrained')
     ps.style_box_axes(ax, grid_axis='y')
-    ax.axvline(sel_idx, color=ps.AMBER, linestyle=':', linewidth=1.25, zorder=1)
-    ax.axvspan(sel_idx - 0.18, sel_idx + 0.18, color=ps.AMBER_LIGHT, alpha=0.55, zorder=0)
     ax.axhline(2.0, color=ps.AMBER, linestyle='--', linewidth=1.1, alpha=0.85, zorder=2)
     ax.text(4.25, 2.04, 'Fixed-2', ha='right', va='bottom', color=ps.AMBER, fontsize=8.6)
-    for mode, col, mk, lbl, dy in [
-        ('tau_0.40', ps.BLUE_DARK, 's', r'Ragged $\tau=0.40$', 7),
-        ('tau_0.10', ps.BLUE_MID, 'o', r'Ragged $\tau=0.10$', -13),
+    for mode, col, mk, lbl in [
+        ('tau_0.40', ps.BLUE_DARK, 's', r'Ragged $\tau=0.40$'),
+        ('tau_0.10', ps.BLUE_MID, 'o', r'Ragged $\tau=0.10$'),
     ]:
         xs, ys = series(mode, 'depth', 1.0)
         ax.plot(xs, ys, color=col, marker=mk, linestyle='-', linewidth=1.65,
                 markersize=5.2, label=lbl, zorder=4)
-        ax.annotate(f'{ys[sel_idx]:.2f}', (sel_idx, ys[sel_idx]),
-                    xytext=(0, dy), textcoords='offset points', ha='center',
-                    color=col, fontsize=9.2, fontweight='bold')
     ax.set(xlabel='Training update', ylabel='Mean decode loops',
            xlim=(-0.3, 4.35), ylim=(1.85, 3.30))
     ax.set_xticks(x, labels)
@@ -89,24 +75,19 @@ def render():
     # (c) Token-loops per answer (k)
     fig, ax = plt.subplots(figsize=(3.35, 2.35), layout='constrained')
     ps.style_box_axes(ax, grid_axis='y')
-    ax.axvline(sel_idx, color=ps.AMBER, linestyle=':', linewidth=1.25, zorder=1)
-    ax.axvspan(sel_idx - 0.18, sel_idx + 0.18, color=ps.AMBER_LIGHT, alpha=0.55, zorder=0)
     f4_cost = scores['base_dense4']['cost'] / 1000
     f2_cost = scores['base_static2']['cost'] / 1000
     ax.axhline(f4_cost, color=ps.SLATE, linestyle='--', linewidth=1.1, alpha=0.85, zorder=2)
     ax.axhline(f2_cost, color=ps.AMBER, linestyle='--', linewidth=1.1, alpha=0.85, zorder=2)
     ax.text(-0.22, f4_cost + 0.14, 'Orig. Fixed-4', ha='left', va='bottom', color=ps.SLATE, fontsize=8.4)
     ax.text(4.25, f2_cost + 0.14, 'Orig. Fixed-2', ha='right', va='bottom', color=ps.AMBER, fontsize=8.4)
-    for mode, col, mk, lbl, dy in [
-        ('tau_0.40', ps.BLUE_DARK, 's', r'Ragged $\tau=0.40$', 7),
-        ('tau_0.10', ps.BLUE_MID, 'o', r'Ragged $\tau=0.10$', -13),
+    for mode, col, mk, lbl in [
+        ('tau_0.40', ps.BLUE_DARK, 's', r'Ragged $\tau=0.40$'),
+        ('tau_0.10', ps.BLUE_MID, 'o', r'Ragged $\tau=0.10$'),
     ]:
         xs, ys = series(mode, 'cost', 0.001)
         ax.plot(xs, ys, color=col, marker=mk, linestyle='-', linewidth=1.65,
                 markersize=5.2, label=lbl, zorder=4)
-        ax.annotate(f'{ys[sel_idx]:.2f}k', (sel_idx, ys[sel_idx]),
-                    xytext=(0, dy), textcoords='offset points', ha='center',
-                    color=col, fontsize=9.2, fontweight='bold')
     ax.set(xlabel='Training update', ylabel='Token-loops / ans (k)',
            xlim=(-0.3, 4.35), ylim=(5.9, 12.4))
     ax.set_xticks(x, labels)

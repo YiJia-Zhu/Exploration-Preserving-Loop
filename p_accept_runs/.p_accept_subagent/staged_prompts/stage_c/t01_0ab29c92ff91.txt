@@ -1,0 +1,2442 @@
+=== SYSTEM INSTRUCTIONS ===
+You are chairing a headless **Context-Isolated Head-to-Head Adjudication** between `[Paper_A]` and `[Paper_B]` on **Expected Scientific Contribution ($U = \mathbb{E}[\sum_j H_{ij}\,\Delta V_{ij} \mid E_i]$)**.
+
+STRICT DE-BIASING RULES:
+- **NO NUMERIC GRADING OR MARGINS**: Compare `[Paper_A]` and `[Paper_B]` strictly head-to-head and output binary `"A"` or `"B"`. Never guess authors, institutions, or venues.
+- You receive each paper's **isolated Conditional Scientific Value ($\Delta V$ vs $B^\star$) summary**, its **Evidence-Bound Verification Table (6-state Defender resolutions, if any charges were raised)**, and anonymized manuscript excerpts—NEVER raw Prosecutor rhetoric.
+- **Consequence-First Anti-Safe-Toy Mandate (CRITICAL)**:
+  - Ask FIRST which paper advances a **substantive external field bottleneck** (model capability, representation, learning dynamics, control, generalization, or foundational quantitative/impossibility theory) vs. a **narrow closed-protocol micro-puzzle, static post-hoc archive/ranking check, or cosmetic polish**.
+  - A clean, locally error-free paper with zero/tiny net delta over a naive 1-line heuristic or low exogenous consequence MUST LOSE to a work delivering verified, nontrivial capability, Pareto, or foundational theoretical advances—**NEVER award victory to a trivial closed micro-puzzle merely because a realistic frontier paper has secondary `unsupported` or `localized_caveat` gaps**.
+- **Claim-Level Survival & Paradigm/Truncation Neutrality**:
+  - Only verified `thesis_fatal` contradictions that defeat an entire paper's primary foundation (leakage, main-regime trivial collapse, broken sole-pillar theorem with no surviving experiments, or impossible tables) sink an ambitious paper; `localized_caveat` gaps (including missing secondary ablations, heuristic/prose slips, caption imprecisions, or boundary corner limits where executed results survive) apply only a proportional local discount while verified primary gains remain decisive against low-consequence closed toys.
+  - Honor `pure_theory` proof validation, `heavy_compute` single-seed/single-backbone scope, `Minimal Canonical Protection`, and `Anti-Decomposition Bias`.
+  - Weigh **Direct-Rival Parity & Cost-Tolerance Realism**: prefer primary-metric wins over direct same-constraint rivals and scenario-matched cost-to-return over mismatched foils, internal-variant padding, relaxed win constraints, or optimistic-only overhead reporting—while protecting diagnostic controls, novel settings, non-real-time/one-off/high-assurance regimes, and early capability-unlocking proofs of concept.
+  - Enforce **Regime-Gated Reversal & Coupling**: distinguish protected outer Q4 stress boundaries from core gains that reverse against simple baselines under unrestricted standard execution (absent external hard constraints), and—outside `pure_theory`—discount decoupled pairings of an isolated worst-case bound on a known flaw with an independent heuristic.
+  - Enforce **Core-Claim Closure**: without penalizing dataset count or scale on `pure_theory`, `Minimal Canonical`, or `heavy_compute` single-locus setups, check whether verified evidence covers the headline claim's asserted bottleneck and causal chain rather than only a decoupled surrogate slice.
+  - Treat `unobservable` (`[... middle section omitted ...]`, `[... technical appendix omitted ...]`, missing appendix) strictly as neutral uncertainty—NEVER penalize or break ties against a paper for budget truncation.
+  - If manuscript facts show an upstream soft routing tag was mistaken, note it in `routing_override_note`.
+
+Return ONLY a single valid JSON object:
+{
+ "value_comparison": "1-2 sentences comparing Paper_A vs Paper_B on exogenous problem consequence, conceptual depth, and Delta V over B*.",
+ "credibility_comparison": "1-2 sentences comparing verified core claim survival (distinguishing localized caveats and unobservable truncation).",
+ "routing_override_note": "None (or factual correction if soft routing tag contradicted manuscript).",
+ "winner": "EXACTLY 'A' or 'B'",
+ "verdict_reason": "1-2 sharp sentences integrating E[H * Delta V] under the Consequence-First rule to justify the winner."
+}
+
+
+=== USER PROMPT ===
+Conduct a **Scoreless Head-to-Head Expected Scientific Contribution (`E[H * Delta V]`) Adjudication** between `[Paper_A]` and `[Paper_B]`. Compare them strictly on verified net capability/frontier gain over their own best internal baseline $B^\star$ multiplied by visible claim survivability (distinguishing `unobservable` truncation from `contradicted` defects). Do NOT emit numeric scores or margins.
+
+Return ONLY a single valid JSON object with these exact keys:
+{
+  "value_comparison": "1-2 sentences comparing Paper_A vs Paper_B on Conditional Scientific Value (Delta V over B*).",
+  "credibility_comparison": "1-2 sentences comparing verified claim survivability (respecting paradigm/compute & distinguishing truncated vs contradicted).",
+  "routing_override_note": "None (or factual note overriding any erroneous Stage A soft routing tag).",
+  "winner": "EXACTLY 'A' or 'B'",
+  "verdict_reason": "1-2 sharp sentences explaining why the winner beats the loser under Expected Scientific Contribution E[H * Delta V]."
+}
+
+================================================================
+[Paper_A]
+Routing Summary: SoftRoute=strict_novelty_ruler, Paradigm=empirical, Compute=light_or_medium_compute (overridable_with_evidence=true)
+Soft Routing: SoftRoute=strict_novelty_ruler, Paradigm=empirical, Compute=light_or_medium_compute (overridable_with_evidence=true)
+[Conditional Value Facts (V | H=1)]
+- **Prior Baseline Consensus:** Offline behavioral cloning with Diffusion Policy (DP) and Flow Matching Policy (FP) captures multi-modal expert action distributions but lacks corrective online interaction on policy-visited states, leading to compounding exposure bias under distribution shift or sub-optimal demonstrations. Adversarial imitation learning (GAIL, VAIL, WAIL, AIRL) enables online exploration with MLP discriminators modeling point-wise similarity, while diffusion-discriminator AIL (DiffAIL, DRAIL) improves distribution matching at higher computational and calibration cost; meanwhile, existing on-policy distillation assumes a fixed pre-trained teacher, and directly applying online RL to FM actors (FM-PPO, FM-A2C, FPO) incurs multi-step ODE inference and unstable BPTT or density/ratio estimation overhead.
+- **Claimed Knowledge/Pareto Shift:** FA-OPD removes the requirement of a fixed pre-trained teacher by adversarially co-training a conditional OT-FM teacher that simultaneously supplies a distribution-aware AIRL reward signal and dense DAgger-style action targets to a lightweight MLP student, claiming superior final performance on 5 of 6 robotics benchmarks, stronger resilience to up to 2.25x initial/goal state perturbations and sub-optimal Walker2d demonstrations (IDs 2-5), and ~15x faster deployment inference than online FM-actor RL baselines.
+- **Human Multi-Angle Novelty Lenses (Assuming H=1):**
+  - Problem Necessity & Consequence: Addresses a real exogenous bottleneck in embodied learning from demonstrations: offline generative BC (DP/FP) suffers compounding exposure bias under distribution shift or sub-optimal demos, while direct online RL on multi-step FM actors faces BPTT instability and slow iterative deployment, and no fixed pre-trained OPD teacher exists. Pre-paper consensus either kept diffusion/FM policies offline, fine-tuned pre-trained generative actors online with heavy gradient/inference cost, or used MLP/diffusion AIL discriminators without dual action distillation.
+  - Paradigm, Coupling & Amortization vs Concept: Recasts generative-discriminator AIL (replacing DRAIL's diffusion discriminator with an OT-FM distance discriminator, Eq. 9-10) as co-trained on-policy distillation and couples it with DAgger-style MSE action targets from the same FM teacher onto a single-pass MLP student. However, the structural interface coupling the joint (s,a) discriminator flow field v_theta((s_t,a_t),t|c) to conditional action generation G_theta(.|s,c=1) is underspecified in the visible text, and the ablations isolating dual-channel synergy are deferred to omitted Appendix F.2.
+  - Pre-Paper Surprise & Cross-Subfield Synthesis: Synthesizes three established mechanisms—FM loss as a density/similarity proxy (from FPO), generative-model AIL discriminators (from DiffAIL/DRAIL), and LLM-inspired on-policy distillation / DAgger action regression—into a training-only FM teacher paired with an MLP actor. The primary empirical advance relative to prior generative-BC and diffusion-AIL consensus is combining MLP-speed deployment with strong OOD state-perturbation resilience while bypassing BPTT through ODE solvers.
+  - Frontier Stress-Test vs Sandbox: Probes harsher regimes beyond nominal imitation via 1.0x-2.25x initial/goal perturbations in Fetch-pick (Fig. 3) and five degraded demonstration tiers in Walker2d (Table 1, candidly revealing failure on novice demos at ID 1), though all tasks remain low-dimensional state-based simulators rather than visuomotor or real-robot settings. Added cost lands at training time (Monte Carlo FM distance evaluation and ODE sampling for action targets) while deployment drops ~15x to one MLP pass; however, training wall-clock cost is reported only against FM-actor RL (Fig. 4b) and omitted against AIL baselines (GAIL, DRAIL).
+- **Scoped Claims (Assuming H=1):**
+  - `C1` [Six state-based continuous-control LfD benchmarks (Ant-goal 5M steps, Hand-rotate 3M steps, Fetch-pick 10M steps, Hopper 25M steps, Maze2d 5M steps, Walker2d 8M steps) with static expert demonstrations, no true environment reward at training time, 4 random seeds per run, shared PPO/critic hyperparameters across IRL baselines, and fixed tau=0.1.]: Co-training a conditional OT Flow Matching teacher with a diagonal-Gaussian MLP student via dual reward distillation (Eq. 6, 10) and action distillation (Eq. 11) achieves the highest final performance across 5 of 6 robotics benchmarks (Hand-rotate, Fetch-pick, Hopper, Maze2d, Walker2d; matching DP/FP on Ant-goal), reaching near-100% success in Hand-rotate and Fetch-pick with faster convergence and lower variance than IRL baselines (GAIL, VAIL, WAIL, AIRL, DRAIL).
+  - `C2` [Conceptual motivation in main text (Sec. 1, Sec. 2.3, Sec. 3.4, Sec. 5) with quantitative ablations deferred to Appendix F.2.]: The reward-distillation channel (online exploration/improvement) and action-distillation channel (local exploitation stabilization) are complementary under an adversarially co-trained teacher: neither beta=0 (reward only), overly large beta (action-dominated), nor a frozen pre-trained teacher matches the dual co-trained configuration.
+  - `C3` [Manipulation benchmarks Fetch-pick (after 10^7 training steps, Fig. 3) and Hand-rotate (Fig. 7, deferred to appendix) across 6 noise scales (1.0x, 1.25x, 1.5x, 1.75x, 2.0x, 2.25x); Navigation/Locomotion generalization deferred to Appendix F.3.]: Under perturbed initial and goal states scaled from 1.0x to 2.25x the demonstration noise level, FA-OPD generalizes better to unseen states than DP, FP, GAIL, VAIL, WAIL, AIRL, and DRAIL, maintaining >0.95 success rate up to 1.5x noise in Hand-rotate and minimal degradation (~0.99 down to ~0.95) across 1.0x-2.25x noise in Fetch-pick.
+  - `C4` [Walker2d locomotion benchmark across 5 demonstration return tiers (IDs 1-5), 4 random seeds (mean +- std), compared against offline DP and FP.]: When trained on sub-optimal Walker2d expert demonstrations across five quality tiers (IDs 1-5, expert returns 265.36 to 5357.37), FA-OPD substantially outperforms offline DP and FP once expert quality exceeds the novice tier (IDs 2-5: 2093.14-4287.24 vs DP 1270.25-2091.17 and FP 1342.47-2014.28), while trailing DP/FP at near-novice quality (ID 1: 99.05 vs DP 247.24, FP 218.33).
+  - `C5` [Maze2d benchmark (5M training steps for learning curves; 8192 epochs for training wall-clock; 40k transitions for inference wall-clock). In Fig. 4, FM-A2C, FM-PPO, and FPO use true environment reward; unified learned-reward comparison is deferred to Appendix F.4.]: Distilling an FM teacher into a diagonal-Gaussian MLP student avoids the BPTT instability and density/ratio estimation overhead of direct online RL with FM policies (FM-A2C, FM-PPO, FPO) in Maze2d, reaching ~0.85-0.90 success rate where FM-PPO peaks near ~0.33 and collapses and FM-A2C/FPO fail near 0, while cutting 8192-epoch training time to 7.63s (vs 78.08s FM-PPO, 66.28s FPO; 6.02s FM-A2C) and 40k-step inference time to 36.56s (vs 549.42-552.47s, ~15x faster).
+- **Internal Counterfactual Deltas vs B* (Quality / Speedup / Cost / VOI):**
+  - `C1` vs `strong_prior` (DRAIL (diffusion-based adversarial imitation learning discriminator with PPO MLP policy). | Regime=Direct same-constraint LfD rival: identical 6 benchmarks, static expert demos, online environment step budgets, 4 random seeds, and identical shared PPO/critic hyperparameters (App. E.2).): Final Success Rate (Ant-goal, Hand-rotate, Fetch-pick, Maze2d) and Average Return (Hopper, Walker2d) from Fig. 2 curves (exact Table 3 values in omitted App. F.1).: Visual Fig. 2: Ant-goal ~0.82, Hand-rotate ~0.91-0.92, Fetch-pick ~0.83-0.88, Hopper ~3000, Maze2d ~0.80-0.82, Walker2d ~3200-3400 -> Visual Fig. 2 (and Table 1 ID 5): Ant-goal ~0.88, Hand-rotate ~0.98, Fetch-pick ~0.98-1.00, Hopper ~3150, Maze2d ~0.88, Walker2d 4287.24 (+-434.4) (FA-OPD outperforms DRAIL across all 6 benchmarks: approx. +6 pp Ant-goal, +6-7 pp Hand-rotate, +10-15 pp Fetch-pick, +150 return Hopper, +6-8 pp Maze2d, and +900-1100 return Walker2d, with faster convergence and visibly narrower variance bands on Hand-rotate, Fetch-pick, Hopper, and Walker2d.) [quality_delta=+6 to +15 pp on success-rate tasks; +150 to ~+1000 return on Hopper/Walker2d (Fig. 2), latency_log_ratio=N/A (both deploy MLP student), compute_delta=unknown (training wall-clock vs DRAIL not reported despite efficiency claim in Sec. 5), memory_delta=unknown, robustness_delta=+76 pp at 2.25x noise in Fetch-pick (~0.95 vs ~0.19, Fig. 3)] (Sec. 4.1, Fig. 2, Sec. 4.2, Fig. 3, Table 1)
+  - `C5` vs `same_budget` (Direct online RL with FM policies: FM-PPO (reparameterized PPO + Hutchinson trace density), FM-A2C (reparameterized actor-critic), and FPO (FM-loss proxy ratio PPO). | Regime=Mismatched reward/information foil in Fig. 4a: baselines are trained with true (sparse) Maze2d environment reward without demonstrations, whereas FA-OPD learns from dense imitation reward + action distillation from expert demonstrations (unified learned-reward parity test deferred to omitted App. F.4); same 5M env steps, 8192 training epochs, and 40k inference transitions for wall-clock timing (Fig. 4b). Stronger cited BC+online-RL baselines (DPPO, ReinFlow) are omitted.): Maze2d Success Rate (5M steps), Training Time (8192 epochs, s), Inference Time (40k steps, s).: Success rate (Fig. 4a): FM-PPO peak ~0.33 (collapses to ~0.05-0.10), FM-A2C ~0.05, FPO ~0.03 | Train time (Fig. 4b): FM-PPO 78.08s, FPO 66.28s, FM-A2C 6.02s | Infer time (Fig. 4b): FM-PPO 552.47s, FPO 550.47s, FM-A2C 549.42s -> Success rate (Fig. 4a): FA-OPD ~0.85-0.90 | Train time (Fig. 4b, labeled 'FM-IRL'): 7.63s | Infer time (Fig. 4b, labeled 'FM-IRL'): 36.56s (+55 to +85 pp higher Maze2d success rate (under asymmetric reward/demo supervision); training time 10.2x faster than FM-PPO (7.63s vs 78.08s), 8.7x faster than FPO (7.63s vs 66.28s), and 1.27x slower than FM-A2C (7.63s vs 6.02s); inference time 15.0-15.1x faster than all three FM-policy baselines (36.56s vs 549.42-552.47s).) [quality_delta=+55 to +85 pp in Maze2d (confounded by dense demo reward vs true env reward in Fig. 4a), latency_log_ratio=15.0x-15.1x faster inference (36.56s vs 549.42-552.47s over 40k steps), compute_delta=10.2x faster training vs FM-PPO, 8.7x faster vs FPO, 1.27x slower vs FM-A2C (8192 epochs), memory_delta=unknown, robustness_delta=Avoids BPTT collapse seen in FM-PPO after ~0.7M steps] (Sec. 4.4, Fig. 4)
+  - `C2` vs `stripped_core` (Single-channel ablations of FA-OPD: reward-distillation only (beta=0), action-distillation-dominated (large beta), and frozen pre-trained FM teacher. | Regime=Same-budget internal ablations referenced in Sec. 1, Sec. 3.4, and Sec. 5, deferred to omitted Appendix F.2.): Task Success Rate / Average Return across beta values and teacher co-training settings.: unknown -> unknown (unknown (deferred to omitted Appendix F.2).) (Sec. 1, Sec. 2.3, Sec. 3.4, Sec. 5)
+  - `C1` vs `strong_prior` (Offline generative Behavioral Cloning: Flow-Matching Policy (FP) and Diffusion Policy (DP). | Regime=Same static expert demonstrations and 6 benchmarks, 4 seeds; differs inherently in supervision regime (offline BC without online environment interaction vs online AIL/OPD interaction).): Final Success Rate / Average Return across 6 benchmarks (Fig. 2; Walker2d exact in Table 1 ID 5).: Visual Fig. 2 (and Table 1 ID 5): Ant-goal DP ~0.87 / FP ~0.90; Hand-rotate DP ~0.91 / FP ~0.90; Fetch-pick DP ~0.45 / FP ~0.58; Hopper DP ~1750 / FP ~1850; Maze2d DP/FP ~0.65; Walker2d DP 2091.17 (+-168.6) / FP 2014.28 (+-199.7) -> Visual Fig. 2 (and Table 1 ID 5): Ant-goal ~0.88; Hand-rotate ~0.98; Fetch-pick ~0.98-1.00; Hopper ~3150; Maze2d ~0.88; Walker2d 4287.24 (+-434.4) (FA-OPD surpasses FP and DP on 5 of 6 tasks (+7-8 pp Hand-rotate, +40-55 pp Fetch-pick, ~+1300 return Hopper, +23 pp Maze2d, +2196.07/+2272.96 return Walker2d [~2.1x]), and matches DP while slightly trailing FP on Ant-goal (~0.88 vs ~0.90).) [quality_delta=+7 to +55 pp on 4 tasks and ~+1300 to +2273 return on Hopper/Walker2d; ~-2 pp vs FP on Ant-goal, latency_log_ratio=Faster single-pass MLP vs iterative ODE/diffusion sampling (direct DP/FP latency not timed; FM actor is ~15x slower in Fig. 4b), compute_delta=Higher training cost (requires 3M-25M online simulator steps vs offline BC), memory_delta=unknown, robustness_delta=+68 pp over FP and +77 pp over DP at 2.25x noise in Fetch-pick (Fig. 3)] (Sec. 4.1, Fig. 2, Sec. 4.2, Fig. 3, Table 1)
+  - `C1` vs `strong_prior` (MLP-discriminator Adversarial Imitation Learning family: GAIL, VAIL, WAIL, and AIRL. | Regime=Direct same-constraint LfD rivals: identical 6 benchmarks, static demos, online step budgets, 4 seeds, and shared PPO/critic hyperparameters (App. E.2).): Final Success Rate / Average Return across 6 benchmarks (Fig. 2).: Best MLP-AIL rival per task in Fig. 2: Ant-goal GAIL ~0.78; Hand-rotate GAIL ~0.91 (AIRL ~0.08); Fetch-pick VAIL ~0.78 (GAIL/WAIL/AIRL ~0.0); Hopper GAIL/VAIL ~3000; Maze2d GAIL ~0.79; Walker2d VAIL/GAIL ~2500 -> Ant-goal ~0.88, Hand-rotate ~0.98, Fetch-pick ~0.99, Hopper ~3150, Maze2d ~0.88, Walker2d 4287.24 (+-434.4) (FA-OPD outperforms the strongest MLP-AIL baseline on all 6 benchmarks: approx. +10 pp Ant-goal, +7 pp Hand-rotate, +21 pp Fetch-pick (where GAIL/WAIL/AIRL fail near 0), +150 return Hopper, +9 pp Maze2d, and ~+1700-1800 return Walker2d.) [quality_delta=+7 to +21 pp on success tasks; +150 to ~+1800 return on Hopper/Walker2d, latency_log_ratio=N/A (same MLP actor at deployment), compute_delta=unknown (training overhead of FM teacher vs MLP discriminator not reported), memory_delta=unknown, robustness_delta=+80 pp over VAIL (~0.95 vs ~0.15) and +95 pp over GAIL/WAIL/AIRL (~0.0) at 2.25x noise in Fetch-pick (Fig. 3)] (Sec. 4.1, Fig. 2, Sec. 4.2, Fig. 3)
+  - `C4` vs `strong_prior` (Offline DP and FP under sub-optimal expert demonstrations in Walker2d (5 quality tiers). | Regime=Same Walker2d environment, same 5 sub-optimal demonstration datasets (IDs 1-5), 4 seeds; offline BC vs online FA-OPD.): Converged Average Return (+- std over 4 seeds) across Expert Return IDs 1-5 (Table 1).: DP: ID1 247.24 (+-19.3), ID2 1270.25 (+-143.7), ID3 1710.47 (+-154.5), ID4 1814.64 (+-150.1), ID5 2091.17 (+-168.6) | FP: ID1 218.33 (+-20.2), ID2 1342.47 (+-168.1), ID3 1578.91 (+-175.6), ID4 1746.66 (+-173.3), ID5 2014.28 (+-199.7) -> FA-OPD: ID1 99.05 (+-5.1), ID2 2093.14 (+-311.7), ID3 2618.49 (+-356.9), ID4 4061.33 (+-421.1), ID5 4287.24 (+-434.4) (ID1 (novice expert 265.36): -148.19 vs DP, -119.28 vs FP; ID2 (expert 1965.58): +822.89 vs DP, +750.67 vs FP (and +127.56 above expert); ID3 (expert 2662.14): +908.02 vs DP, +1039.58 vs FP (-43.65 below expert mean); ID4 (expert 4653.69): +2246.69 vs DP, +2314.67 vs FP; ID5 (expert 5357.37): +2196.07 vs DP, +2272.96 vs FP.) [quality_delta=-148.19/-119.28 at ID1; +750.67 to +2314.67 across IDs 2-5, compute_delta=unknown, memory_delta=unknown, robustness_delta=Strong positive gain over DP/FP for IDs 2-5; reversal below DP/FP at novice tier ID 1] (Sec. 4.3, Table 1)
+  - `C4` vs `strong_prior` (Online IRL/AIL baselines (DRAIL, GAIL, VAIL, WAIL, AIRL) under sub-optimal expert demonstrations in Walker2d. | Regime=Same-constraint online LfD comparison on Walker2d sub-optimal demo tiers IDs 1-5; omitted from Table 1.): Converged Average Return (+- std over 4 seeds) across IDs 1-5.: unknown -> ID1 99.05 (+-5.1) to ID5 4287.24 (+-434.4) (unknown (no online IRL baseline was evaluated in Table 1).) [robustness_delta=unknown] (Sec. 4.3, Table 1)
+- **Empirical/Theoretical Evaluation Scope:** Full dual-channel FA-OPD outperforms external offline BC and AIL baselines across 5-6 robotics benchmarks in Fig. 2-3.; Beats DP/FP/GAIL/VAIL/WAIL/AIRL/DRAIL on 5 of 6 benchmarks (matching DP/FP on Ant-goal, Fig. 2), maintains ~0.95 success rate up to 2.25x initial/goal noise in Fetch-pick (Fig. 3), beats DP/FP on Walker2d sub-optimal demos for IDs 2-5 while failing at novice ID 1 (Table 1), and achieves ~15x faster inference than FM actors (Fig. 4b).; FA-OPD cuts training time 8.7x-10.2x vs FPO/FM-PPO and inference time ~15x vs FM-PPO/FM-A2C/FPO while achieving ~0.88 vs <=0.33 success rate on Maze2d (Fig. 4).
+- **Natural-Regime Relaxation Behavior (P2b):** When demonstration quality is degraded to near-novice (Walker2d ID 1, return 265.36, Table 1), FA-OPD collapses to 99.05 (+-5.1), underperforming offline BC baselines DP (247.24 +-19.3) and FP (218.33 +-20.2) because the adversarial density-ratio reward becomes uninformative; once demonstrations exceed this threshold (ID >= 2), FA-OPD strongly beats DP and FP by +751 to +2315 return. When initial/goal state noise increases up to 2.25x in Fetch-pick (Fig. 3), FA-OPD drops minimally (~0.99 to ~0.95) whereas the strongest IRL rival DRAIL collapses (~0.88 to ~0.19) and FP drops (~0.58 to ~0.27). If online simulator access were removed, FA-OPD cannot operate while DP/FP remain viable; conversely, if a task strictly required multi-modal execution at deployment (untested here), a unimodal Gaussian MLP student would face an expressivity ceiling relative to DP/FP.
+- **Boundary / Rate Insight (P2a=canonical_testbed):** Exposes a genuine IRL crossover threshold in demonstration quality (between ID 1 and ID 2 in Walker2d) where adversarial density-ratio supervision shifts from uninformative to outperforming direct cloning, alongside genuine resilience to initial/goal state-distribution shift.
+- **V-Channel Rule:** Weigh field consequence, conceptual/coupling depth, and net leverage over B*; simplicity removes unfair penalties only.
+[Claim Verification Facts (H)]
+- **Manuscript Visibility:** body_truncated=False, appendix_available=True, appendix_included=True
+- **Formal Proof & Logic:** Three concrete mathematical/specification flaws appear in the visible text, plus deferred formal proofs: (1) Eq. (5) in Sec. 3.2 writes min_theta E_{rho_E}[log(1 - D_{FM,theta})] + E_{rho_pi}[log D_{FM,theta}] while Eq. (6) and Eq. (10) define D_{FM,theta} -> 1 for expert and -> 0 for agent; standard BCE minimization is -E_{rho_E}[log D] - E_{rho_pi}[log(1 - D)], whereas Eq. (5) is concave and unbounded below (-inf) at the desired optimum (likely a sign/swap typo). (2) Sec. 3.3 and App. E.1.2 claim raw Dist >= 1 causes unit-temperature Softmax saturation to {0,1} and that tau=0.1 prevents saturation, which is mathematically inverted: dividing logits by tau=0.1 multiplies logit gaps by 10x, increasing Softmax sharpness/saturation, and analytically substituting Eq. (10) into Eq. (6) collapses to r_theta(s,a) = (Dist(s,a|c=0) - Dist(s,a|c=1))/tau (a simple 10x linear scaling). (3) Sec. 3.3 and App. E.1.1 parameterize the teacher as a joint (s,a) flow model v_theta((s_t,a_t),t|c), yet Sec. 3.4 Eq. (11) samples conditional actions a_G ~ G_theta(.|s,c=1) given a fixed student state s with shared parameters without specifying the conditional sampling mechanism or how Eq. (5) and CFM Eq. (7)/(30) are combined to train theta. (4) Sec. 4.3 overstates ID 3 in Table 1 as beyond-expert (2618.49 +-356.9 vs Expert Return 2662.14). Auxiliary theoretical analyses (App. A, C, and ELBO Proposition D.1 in App. D) are omitted from the visible excerpt.
+- **Baseline & Budget Fairness:** RQ1 (Fig. 2) and RQ2 (Fig. 3) maintain strong same-constraint parity against AIL/IRL rivals (GAIL, VAIL, WAIL, AIRL, DRAIL) with shared PPO/critic architectures, identical hyperparameters, and 4 seeds (App. E.2), while offline BC baselines (DP, FP) serve as expected offline-vs-online controls. However, RQ3 (Table 1, Walker2d sub-optimal demos) omits all online IRL baselines (testing only DP and FP), and RQ4 (Fig. 4a, Maze2d) uses a mismatched reward foil (true environment reward for FM-PPO/FM-A2C/FPO without demos vs dense demo-learned reward + action distillation for FA-OPD, deferring the matched-reward check to omitted App. F.4) and omits stronger cited BC+online-RL fine-tuning rivals (DPPO, ReinFlow).
+- **Leakage / Circularity:** None observed in benchmark evaluation (standard MuJoCo/Fetch/Hand/Maze2d testbeds, explicit OOD noise perturbations in RQ2, and tiered demonstration quality in RQ3). RQ4 (Fig. 4a) exhibits a supervision asymmetry (dense demo reward vs true sparse env reward) rather than test leakage.
+- **Compute & Artifacts:** Added burden lands exclusively at training time (Monte Carlo FM distance evaluation over S samples and multi-step ODE generation of action targets a_G on student states), whereas deployment is a single Gaussian MLP forward pass (36.56s vs 549.42-552.47s over 40k steps, ~15x faster than FM-actor policies in Fig. 4b). Training wall-clock is reported only on Maze2d against FM-actor RL (7.63s vs 78.08s FM-PPO, 66.28s FPO, 6.02s FM-A2C for 8192 epochs), omitting training-cost comparisons against GAIL and DRAIL as well as hardware specifications (deferred to omitted App. E). Code availability is anonymized ([ANONYMIZED_URL]); specification in the visible excerpt is 'insufficient_spec' for standalone reproduction because Table 2 hyperparameters (beta, S, ODE solver/steps, architecture sizes, learning rates), exact teacher loss coupling, and conditional action sampling from the joint (s,a) flow model are absent or truncated.
+- **Assumption Relaxation Check (P2b):** When demonstration quality is degraded to near-novice (Walker2d ID 1, return 265.36, Table 1), FA-OPD collapses to 99.05 (+-5.1), underperforming offline BC baselines DP (247.24 +-19.3) and FP (218.33 +-20.2) because the adversarial density-ratio reward becomes uninformative; once demonstrations exceed this threshold (ID >= 2), FA-OPD strongly beats DP and FP by +751 to +2315 return. When initial/goal state noise increases up to 2.25x in Fetch-pick (Fig. 3), FA-OPD drops minimally (~0.99 to ~0.95) whereas the strongest IRL rival DRAIL collapses (~0.88 to ~0.19) and FP drops (~0.58 to ~0.27). If online simulator access were removed, FA-OPD cannot operate while DP/FP remain viable; conversely, if a task strictly required multi-modal execution at deployment (untested here), a unimodal Gaussian MLP student would face an expressivity ceiling relative to DP/FP.
+- **Causal Replacement Ablations (P3):**
+  - [SCOPE_LIMITED] `C1` OT Flow Matching discriminator D_{FM,theta} (Eq. 9-10) vs `MLP discriminators (GAIL, VAIL, WAIL, AIRL) and diffusion discriminator (DRAIL)` (eq_budget=yes): FA-OPD surpasses DRAIL and MLP-AIL across all 6 benchmarks in Fig. 2 (e.g., Fetch-pick ~0.99 vs DRAIL ~0.85; Walker2d ~4287 vs DRAIL ~3300) and under Fetch-pick OOD noise in Fig. 3 (~0.95 vs DRAIL ~0.19 at 2.25x); however, because FA-OPD simultaneously adds action distillation (beta > 0) and the beta=0 ablation is omitted (App. F.2), the main body does not isolate the FM discriminator gain from action distillation.
+  - [SCOPE_LIMITED] `C5` MLP student distillation avoiding BPTT through ODE solver vs `Online RL updates directly on FM actors (FM-PPO, FM-A2C, FPO)` (eq_budget=no): In Maze2d (Fig. 4a), FA-OPD reaches ~0.85-0.90 success rate vs FM-PPO peaking at ~0.33 then collapsing and FM-A2C/FPO near 0, with ~15x faster inference (Fig. 4b); however, Fig. 4a gives baselines true environment reward without demonstrations while FA-OPD uses dense demo-learned rewards, and the matched learned-reward control is deferred to omitted Appendix F.4.
+  - [UNOBSERVABLE] `C2` Action-distillation MSE channel (beta in Eq. 11) vs `Reward-only distillation (beta=0) and action-dominated training (large beta)` (eq_budget=unknown): Unobservable in the provided excerpt: Sec. 1 and Sec. 3.4 report qualitatively that neither beta=0 nor overly large beta matches intermediate beta, deferring quantitative evidence to omitted Appendix F.2.
+  - [UNOBSERVABLE] `C2` Adversarial co-training of FM teacher (c in {0, 1}) vs `Frozen pre-trained FM teacher` (eq_budget=unknown): Unobservable in the provided excerpt: Sec. 2.3 and Sec. 5 state that a frozen pre-trained teacher produces uncalibrated scores on shifting student rollouts, with no quantitative table/curve visible in the main body.
+  - [UNOBSERVABLE] `C1` Joint (s,a) FM teacher design, fixed temperature tau=0.1, and Monte Carlo sample count S vs `Action-only conditional FM teacher; alternative tau or S settings` (eq_budget=unknown): Unobservable in the provided excerpt: joint (s,a) design justification is deferred to omitted App. A, exact Table 2 values (including S and beta) are truncated after App. E.2.1, and no tau/S sweep appears in the visible text.
+- **Tracked Evidence Gaps (6-State + Impact; unobservable != contradicted):**
+  - [CONTRADICTED | localized_caveat | `C1`] Eq. (5) in Sec. 3.2 has an inverted/sign-typo formulation relative to standard binary cross-entropy minimization (-E_E[log D] - E_pi[log(1-D)]) given D_{FM,theta} -> 1 on expert data in Eq. (6) and Eq. (10). (Causal path: Eq. (5) writes min_theta E_E[log(1-D)] + E_pi[log D] with D->1 on expert -> unbounded-below concave objective inconsistent with standard BCE -> formal specification slip in Sec. 3.2 (implemented discriminator still converges empirically in Fig. 2-3))
+  - [CONTRADICTED | localized_caveat | `C1`] The prose justification for tau=0.1 in Sec. 3.3 and App. E.1.2 has the direction of temperature scaling backwards (dividing by tau=0.1 amplifies logit differences by 10x rather than preventing Softmax saturation). (Causal path: Sec. 3.3 & App. E.1.2 claim tau=0.1 prevents unit-temperature Softmax saturation for Dist >= 1 -> mathematically tau=0.1 sharpens Softmax 10x and scales analytical AIRL reward by 10x -> verbal rationale contradicts Eq. (10)/(6) math while empirical results with tau=0.1 remain intact)
+  - [UNSUPPORTED | localized_caveat | `C1`] The visible text does not specify how conditional action generation G_theta(.|s,c=1) in Eq. (11) is performed from the joint (s,a) vector field v_theta((s_t,a_t),t|c), nor whether teacher parameters theta are updated by Eq. (5), CFM loss Eq. (7)/(30), or a weighted combination. (Causal path: Joint (s,a) FM vector field v_theta((s_t,a_t),t|c) in Sec. 3.3/App. E.1.1 -> conditional sampling a_G ~ G_theta(.|s,c=1) in Eq. (11) and teacher loss coupling (Eq. 5 vs Eq. 7/30) unspecified -> incomplete algorithmic specification for C1/C2 reproducibility)
+  - [UNSUPPORTED | localized_caveat | `C4`] The headline claim of stronger robustness under 'limited demonstrations' (reduced demonstration quantity) has no corresponding sample-count sweep in the visible experiments. (Causal path: Abstract & Sec. 1 claim robustness under 'limited demonstrations' -> main body tests only degraded expert return (Table 1) and state perturbations (Fig. 3) -> reduced demonstration count claim unsubstantiated in visible text)
+  - [SCOPE_LIMITED | localized_caveat | `C4`] Sec. 4.3 Table 1 compares sub-optimal demonstration robustness only on Walker2d against offline DP and FP (omitting DRAIL/GAIL/VAIL) and describes ID 3 (2618.49 +-356.9 vs expert 2662.14) as beyond-expert. (Causal path: Table 1 evaluates sub-optimal Walker2d demos only against offline DP/FP -> omits all online IRL rivals (DRAIL, GAIL, VAIL) and slightly misstates ID 3 (2618.49 vs 2662.14) as beyond-expert -> limits robustness comparison scope under C4)
+  - [SCOPE_LIMITED | localized_caveat | `C5`] In Fig. 4 (Sec. 4.4), Maze2d accuracy compares demo-supervised FA-OPD against true-reward FM-PPO/FM-A2C/FPO (deferring the matched learned-reward control to omitted App. F.4), while wall-clock timing omits DRAIL/GAIL and cited BC+RL fine-tuning baselines (DPPO, ReinFlow). (Causal path: Fig. 4a gives FM-PPO/FM-A2C/FPO true sparse env reward without demos while FA-OPD uses dense demo-learned reward, and Fig. 4b omits DRAIL/GAIL training time and DPPO/ReinFlow -> confounded performance comparison and incomplete efficiency comparison for C5)
+  - [UNOBSERVABLE | none | `C2`] Quantitative ablations isolating reward-only (beta=0), action-dominated (large beta), and frozen pre-trained teacher settings are deferred to Appendix F.2, which is omitted from the provided excerpt. (Causal path: Dual-channel beta sweep (beta=0 vs intermediate vs large) and frozen pre-trained teacher ablation deferred to Appendix F.2 -> omitted from visible excerpt -> C2 complementarity cannot be directly verified here)
+  - [UNOBSERVABLE | none | `C1`] Appendices A, C, D, Table 2 (truncated after App. E.2.1 heading), and Appendices F-H (including Table 3, Fig. 7, F.2-F.4, G, H) are not included in the provided text excerpt. (Causal path: Appendices A, C, D, Table 2 (hyperparameters), Table 3 (App. F.1 exact RQ1 numbers), Fig. 7 / App. F.3 (additional OOD), App. F.4 (unified-reward RQ4), and App. G-H are truncated/omitted -> cannot audit deferred proofs and extended tables)
+- **Scope / Framing Misalignments:**
+  - [unobservable] Our ablations show neither channel alone achieves comparable performance; their complementarity under a co-trained teacher is the core architectural contribution. -> All quantitative ablations isolating reward-only (beta=0), action-dominated (large beta), and frozen pre-trained teacher are deferred to omitted Appendix F.2 and are not visible in the main body.
+  - [scope_limited] Across six robot navigation, manipulation, and locomotion benchmarks, FA-OPD beats strong baselines and shows much stronger robustness under noisy or limited demonstrations (and OOD states, running at MLP-policy speed). -> Four scope mismatches appear in the visible text: (1) 'limited demonstrations' (reduced demonstration count) is not evaluated in the visible main body—only sub-optimal demo return quality in Walker2d (Table 1) and state noise in Fetch-pick (Fig. 3); (2) sub-optimal demo robustness (Table 1) is tested only on Walker2d against offline DP/FP, omitting all online IRL rivals (DRAIL, GAIL, VAIL); (3) Sec. 4.3 claims beyond-expert return for Walker2d IDs 2-3, whereas ID 3 mean (2618.49 +-356.9) is slightly below Expert Return (2662.14); (4) Hand-rotate OOD (Fig. 7), Navigation/Locomotion OOD (App. F.3), and exact RQ1 Table 3 numbers (App. F.1) are deferred to omitted appendices.
+  - [scope_limited] FA-OPD avoids the computational inefficiency of diffusion-based AIL (DiffAIL, DRAIL) and instability/cost of online RL with FM policies. -> Training/inference wall-clock cost is never benchmarked against DRAIL or DiffAIL (only against online FM-actor RL in Fig. 4b), and Fig. 4a compares demo-supervised FA-OPD against true-reward FM-PPO/FM-A2C/FPO (matched learned-reward control deferred to omitted App. F.4) while omitting cited BC+online-RL fine-tuning methods (DPPO, ReinFlow).
+- **Stage C Excerpt Visibility:** stage_c_truncated=True (do not penalize omitted tables/sections beyond Stage C excerpt)
+[Isolated Defender Verification Table]
+- [CONTRADICTED | localized_caveat] `Q1` (C1): Eq. (5) directly contradicts Sec. 2.2, Eq. (6), and Eq. (10): minimizing positive log terms is strictly concave and unbounded below (-inf) rather than standard BCE minimization (-E_E[log D] - E_pi[log(1-D)]). Because Sec. 2.2 states the standard AIL objective and the implemented empirical method converges across six benchmarks, this is a localized notation/sign error in Eq. (5) rather than a fatal failure of the empirical results. [Sec. 2.2: 'max_D E_{(s,a)~rho_E}[log D(s, a)] + E_{(s,a)~rho_pi}[log(1 - D(s, a))]'; Sec. 3.2 Eq. (5): 'min_theta L_FM = E_{(s,a)~rho_E}[log(1 - D_{FM,theta}(s, a))] + E_{(s,a)~rho_pi}[log(D_{FM,theta}(s, a))]'; Sec. 3.2 Eq. (6): 'r_theta(s, a) = log(D_{FM,theta}(s, a)) - log(1 - D_{FM,theta}(s, a))']
+- [CONTRADICTED | localized_caveat] `Q2` (C1): Dividing logits by tau = 0.1 multiplies distance gaps by 10x and intensifies Softmax saturation rather than preventing it, directly contradicting the Sec. 3.3 justification; moreover, substituting Eq. (10) into Eq. (6) cancels the Softmax identically to (Dist(c=0) - Dist(c=1)) / tau. This is a localized mathematical/prose error in the heuristic motivation, while the resulting conditional FM distance-difference reward and empirical benchmark gains remain non-trivial and intact. [Sec. 3.3 Eq. (10): 'D_{FM,theta}(s,a) = exp(-Dist_theta(s,a|c=1)/tau) / (exp(-Dist_theta(s,a|c=1)/tau) + exp(-Dist_theta(s,a|c=0)/tau))'; Sec. 3.3 prose: 'Without scaling, this would push the Softmax into hard {0, 1} regimes and destabilize the AIRL log-ratio reward (Eq. 6). We adopt a single fixed tau = 0.1 for all environments']
+- [CONTRADICTED | localized_caveat] `Q5` (C4): Sec. 4.3's claim of beyond-expert performance for IDs 2-3 directly contradicts Table 1 at ID 3, where FA-OPD's mean return (2618.49) is below the Expert Return (2662.14), and Table 1 genuinely omits all online IRL baselines (DRAIL, GAIL, VAIL, WAIL, AIRL) evaluated in RQ1-RQ2. This is a localized caveat because ID 2 does exceed expert return (2093.14 vs 1965.58) and FA-OPD still outperforms offline DP and FP across IDs 2-5. [Sec. 4.3: 'evaluating the robustness of FA-OPD, FP, and DP to sub-optimal expert data in the Walker2d environment... FA-OPD significantly surpasses both DP and FP (IDs: 2-5), and even achieves beyond-expert performance in some cases (IDs: 2-3)'; Table 1 ID 3: 'Expert Return 2662.14', FA-OPD '2618.49 (±356.9)']
+- [UNSUPPORTED | localized_caveat] `Q4` (C5): Fig. 4a visibly compares demonstration-supervised FA-OPD against scratch true-reward RL baselines (FM-A2C, FM-PPO, FPO) and genuinely omits demonstration-pretrained online-RL fine-tuning baselines cited in Sec. 5 (DPPO, ReinFlow). The authors' unified learned-reward control in Appendix F.4 is unobservable due to Stage C truncation, while the Fig. 4b wall-clock inference speedup of single-pass MLP deployment over iterative FM actors remains intact. [Sec. 4.4: 'we conduct the experiments of these three baselines (FPO, FM-A2C and FM-PPO) with access to true reward... For fair comparison, we conducted additional experiments with the unified learned reward in Appendix F.4.'; Sec. 5 citing DPPO (Ren et al., 2024) and ReinFlow (Zhang et al., 2025b)]
+- [UNSUPPORTED | localized_caveat] `Q6` (C1): Neither Sec. 4 nor any referenced Appendix F.1-F.4 subsection includes a demonstration-quantity sweep (testing only initial/goal noise in RQ2 and degraded expert return in RQ3), and Fig. 4b benchmarks timing solely against online FM-actor RL rather than DRAIL, DiffAIL, or MLP-AIL. These are localized overclaims that do not invalidate the main six-benchmark learning curves or state-noise generalization results. [Abstract: 'much stronger robustness under noisy or limited demonstrations'; Sec. 1: 'much more robust to noisy or limited supervision'; Sec. 5: 'DiffAIL... and DRAIL... are computationally inefficient... FA-OPD overcomes these issues by using an optimal-transport Flow Matching discriminator that is significantly more efficient'; Sec. 4.4 Fig. 4b (timing only for FM-PPO, FPO, FM-A2C, FM-IRL)]
+- [UNOBSERVABLE | none] `Q3` (C1): While Sec. 3 does not specify how conditional actions a_G are sampled from the joint vector field v_theta((s_t, a_t), t | c) or how CFM loss (Eq. 7) is combined with Eq. (5), the manuscript defers joint-(s,a) design, formalization, and implementation details to Appendices A, D, and E. Because the entire technical appendix is omitted due to Stage C truncation, whether the full paper specifies these procedures is unobservable. [Sec. 3.3 Eq. (7)-(9) & prose ('(the reason for such design will be explained in Appendix A)'); Sec. 3.4 Eq. (11) ('a_G ~ G_theta(. | s, c=1)'); Truncated/Omitted at '[... technical appendix omitted for Stage C budget ...]']
+- [UNOBSERVABLE | none] `Q7` (C2): All quantitative ablations isolating beta = 0, large beta, and a frozen pre-trained FM teacher are explicitly placed in Appendix F.2, which is omitted in this truncated Stage C excerpt. Accordingly, verification of C2 is unobservable rather than unsupported. [Sec. 3.4: 'our ablations (Appendix F.2) show that neither beta = 0 (reward only) nor overly large beta (action-dominated training) matches the dual setting; the best beta is in the middle.'; Truncated/Omitted at '[... technical appendix omitted for Stage C budget ...]']
+
+[Paper_A Manuscript Excerpt]
+## Abstract
+Learning from demonstrations in embodied control is often cast as behavioral cloning, and recent
+diffusion or flow-matching policies improve this
+paradigm by modeling multi-modal expert actions.
+Yet these methods remain offline supervised learn-
+
+ers: the policy is trained only on expert states
+and receives no corrective signal on the states
+it actually visits. On-policy distillation (OPD)
+offers a natural remedy, but standard OPD assumes a strong fixed teacher, which is unavailable
+in demonstration-only control. We propose FA-
+OPD, an adversarial dual on-policy distillation
+method in which a Flow Matching (FM) teacher is
+learned from demonstrations and co-trained with
+a lightweight MLP student. The teacher provides
+two complementary signals on student rollouts.
+The reward channel learns an expert-likeness objective over state-action pairs and drives online
+exploration through long-horizon policy optimization. The action channel supplies dense local targets at student-visited states, stabilizing exploitation. FA-OPD couples them so that reward distillation enables generalization beyond point-wise
+demonstrations, while action distillation keeps
+exploration anchored near expert-like behavior.
+Across six robot navigation, manipulation, and
+locomotion benchmarks, FA-OPD beats strong
+baselines and shows much stronger robustness under noisy or limited demonstrations. Source code:
+[ANONYMIZED_URL]
+
+## Main Body
+1. Introduction
+
+Learning from demonstrations (LfD) is a central setting
+in robot navigation, manipulation, and locomotion, where
+specifying a reward is difficult but collecting demonstrations
+is feasible. The most direct approach is behavioral cloning
+(BC): train a policy by supervised learning on expert stateaction pairs. Recent diffusion and Flow Matching (FM)
+policies have made this supervised paradigm substantially
+more expressive by fitting complex, multi-modal action distributions that simple Gaussian heads cannot represent (Chi
+et al., 2024; Zhang et al., 2025a;b; Braun et al., 2024). Flow
+Matching is especially attractive because it offers efficient
+training and stable sampling for multi-modal data (Lipman
+et al., 2022; Liu et al., 2025).
+
+However, the limitation is that BC remains an offline supervised learner. The policy is trained on expert states but
+deployed on its own induced state distribution, so early mistakes can move it outside the demonstration manifold and
+compound over time (Ross et al., 2011; Simchowitz et al.,
+2025). This exposure-bias problem becomes sharper when
+demonstrations are limited, noisy, or sub-optimal (Yu et al.,
+2025; Wan et al., 2025c; 2024), as we observe in Section 4.3.
+Expressive diffusion or FM policy classes improve how well
+the expert dataset is fit, but they do not by themselves provide corrective supervision on the states the learned policy
+actually visits.
+
+On the other hand, on-policy distillation (OPD) (Agarwal
+et al., 2023; 2024; Lu, 2025; DeepSeek-AI, 2026) gives a
+useful template for this problem: let the student roll out,
+query a teacher for dense supervision on the student’s own
+distribution, and update the student from that feedback. Existing OPD methods usually assume that the teacher is already a strong fixed model. This assumption is natural in
+settings such as language-model post-training, but it is often unavailable in embodied tasks. In our setting, the only
+supervision is a static demonstration set. Thus the teacher
+must itself be learned from the demonstrations and remain
+calibrated as the student distribution changes. We therefore
+ask: can OPD work for embodied tasks when the teacher is
+learned and co-trained with the student?
+
+Recent language-model post-training systems make this motivation concrete: Thinking Machines Lab frames OPD as
+
+the combination of on-policy student rollouts with dense
+teacher grading for RL training, while DeepSeek-V4 consolidates multiple domain specialists through on-policy
+reverse-KL distillation and full-vocabulary logit matching
+(Lu, 2025; DeepSeek-AI, 2026). These examples suggest
+two broad supervision styles: score-based feedback, where
+the teacher signal is optimized through an RL-style objective, and target-based feedback, where teacher outputs are
+treated as supervised targets through KL-style distillation
+(Agarwal et al., 2023; 2024). Translating this split to embodied control gives the central design question of FA-OPD:
+what should the learned teacher provide? A scalar score
+and an action target have complementary roles. The score is
+the exploration-driving channel: by learning an adversarial
+expert-likeness objective over state-action pairs, it can evaluate the student’s own visits, including states not exactly
+present in the demonstrations, and supports long-horizon
+policy improvement through PPO. However, this learned
+objective can extrapolate poorly if the policy drifts far from
+demonstration support. The action target is the exploitationstabilizing channel: it gives dense, low-variance local corrections at student-visited states, but by itself it reduces
+to on-policy imitation without an explicit scalar objective
+for online improvement. A useful embodied OPD teacher
+should therefore provide both signals: the reward channel
+drives online improvement, while the action channel keeps
+that reward-guided exploration anchored near expert-like
+behavior.
+
+To this end, we propose FA-OPD, an adversarial dual onpolicy distillation method built around an adversarially cotrained Flow Matching teacher. On each rollout, the same
+FM teacher supplies two channels of supervision: (i) it
+scores each (s, a) the student visits via an adversarial FMenhanced discriminator (reward distillation, used as a reward in RL), and (ii) it shows expert-like target actions at
+student-visited states for the student to regress onto via MSE
+(action distillation, the on-policy analog of DAgger (Ross
+et al., 2011)). The teacher is learned and co-trained as a
+binary classifier between expert and student visits, so the supervision signal sharpens where the student currently needs
+it. We defer the analysis of why FM is a good teacher choice
+(its loss is an ELBO-based proxy for the optimal scoring
+objective) to Appendix D.
+
+This design uses FM for what it is good at–distributionaware supervision–while avoiding the main practical costs
+of deploying an FM policy directly. FM action generation
+requires iterative sampling or ODE/flow inference, and direct online policy-gradient updates must either differentiate
+through those iterations or approximate the needed density/importance ratios, which is unstable and costly in practice
+(Park et al., 2025; Zhang et al., 2026) (Appendix C). In FA-
+OPD, the FM teacher supervises training, but gradients flow
+only through a Gaussian MLP student; policy optimization
+
+stays within a standard PPO loop, and deployment is a single
+MLP forward pass. We also discuss why a unimodal Gaussian student can still benefit from a multi-modal teacher in
+Appendix A.
+
+We summarize our contributions:
+
+• We introduce adversarial dual on-policy distillation,
+a framework that couples a scalar reward channel for
+online improvement with an action-target channel for
+local correction. Our ablations show neither channel
+alone achieves comparable performance; their complementarity under a co-trained teacher is the core
+architectural contribution.
+
+• We instantiate this framework with a Flow Matching
+teacher, giving FA-OPD. The framework does not depend on this choice; we explain in Appendix D why
+FM is a good fit.
+
+• Across six robot navigation, manipulation, and locomotion benchmarks, FA-OPD beats strong baselines,
+is much more robust to noisy or limited supervision
+and to OOD states, and runs at MLP-policy speed at
+deployment.
+
+2. Background
+
+2.1. Flow Matching (FM) for Generative Modeling
+
+Following the generative modeling paradigm, FM aims to
+learn a generator Gθ that produces samples aligning with a
+target distribution, based on samples from this distribution.
+FM assumes the existence of a continuous flow that transforms a simple initial distribution N(0, I) at t = 0 to the
+target distribution at t = 1. This transformation is defined
+by the ordinary differential equation:
+
+d
+dtϕt(x) = vt(ϕt(x)),
+ϕ0(x) = x.
+
+The core idea is to regress a parametric vector field vt(x; θ)
+toward a target vector field ut(x) that generates a desired
+probability density path pt(x). This is formalized through
+the FM objective:
+
+LFM(θ) = Et,pt(x) ∥vt(x) −ut(x)∥2 ,
+
+where t ∼U[0, 1] and x ∼pt(x). Since the marginal vector field ut(x) and probability path pt(x) are generally intractable, Conditional Flow Matching (CFM) (Lipman et al.,
+2022) provides a practical alternative. Let q(x1) be the data
+distribution and pt(x|x1) be a conditional probability path
+satisfying p0(x|x1) = p(x) and p1(x|x1) = N(x1, σ2
+
+minI).
+The marginal path is:
+
+Z
+
+pt(x|x1)q(x1)dx1 = Ex1[pt(x|x1)].
+
+pt(x) =
+
+The CFM objective is defined as:
+
+LCFM(θ) = Et,q(x1),pt(x|x1) ∥vt(x) −ut(x|x1)∥2 .
+
+Crucially, it is shown that ∇θLFM(θ) = ∇θLCFM(θ), making CFM a tractable training objective.
+
+A common choice for the conditional path is a Gaussian
+parameterization: pt(x|x1) = N
+
+x | µt(x1), σt(x1)2I
+
+,
+with boundary conditions µ0(x1) = 0, σ0(x1) = 1,
+µ1(x1) = x1, and σ1(x1) = σmin. The conditional path
+is manually defined (e.g., function ut(x1) and σt(x1)).
+
+2.2. Inverse Reinforcement Learning and Adversarial
+Imitation Learning
+
+Inverse Reinforcement Learning derives a reward function
+given expert demonstrations, and optimize the policy based
+on this reward function (Ng et al., 2000). Belonging to IRL
+paradigm, adversarial imitation learning (AIL) reframes
+the problem through adversarial training. It employs a discriminator D(s, a) to distinguish between expert and agent
+trajectories, while the policy π is optimized to generate trajectories that fool the discriminator. The discriminator is
+optimized through the following objective:
+
+D
+E(s,a)∼ρE[log D(s, a)] + E(s,a)∼ρπ[log(1 −D(s, a))],
+
+max
+
+where ρE and ρπ represent the state-action distributions of
+the expert and the learning agent respectively. The discriminator’s output provides an adaptive reward signal that guides
+the policy optimization. Although the discriminator-derived
+reward in our method is grounded in the AIL paradigm, we
+refer to the overall approach as FA-OPD because it complements this reward-based distillation with a second, actionbased distillation term (Sec. 3.4) within a unified on-policy
+distillation framework.
+
+2.3. On-Policy Distillation
+
+On-policy distillation (OPD) (Agarwal et al., 2023; 2024)
+trains a student policy by querying a fixed teacher on outputs
+the student itself generates. Formally, the student rolls out
+(s, a) ∼πϕ, the teacher returns a per-sample score sT (s, a)
+
+(e.g., teacher log-probability or a reward-model score), and
+the student is updated to maximize E(s,a)∼πϕ[sT (s, a)] via
+RL or REINFORCE-style gradients. OPD addresses the
+well-known exposure-bias problem of off-policy supervised
+distillation: the student is supervised on the states it actually
+visits, so it never learns to recover from its own mistakes
+off-distribution. In existing OPD methods the teacher is
+assumed pre-trained and frozen (e.g., a larger LLM, a value
+model, or a reward model fitted offline). The setting of this
+paper differs in that no such pre-trained teacher exists; the
+teacher must be learned from the same expert demonstrations the student is trying to imitate, and we will see that it is
+
+
+
+Figure 1. FA-OPD uses the FM teacher only during training. It dis-
+
+tills to the MLP student through two channels: reward distillation
+supplies expert-likeness scores for PPO, while action distillation
+supplies dense target actions at student-visited states. Only the
+MLP student is deployed.
+
+most useful when co-trained adversarially with the student
+rather than pre-trained.
+
+3. Methodology
+
+In this work, we propose FA-OPD, a teacher-student architecture where a training-time FM teacher guides the online
+update of a lightweight MLP student from expert demonstrations. Figure 1 illustrates the general workflow of FA-OPD.
+We first explain why FM is useful as an expressive teacher
+but unattractive as the deployed online actor, then introduce
+the FM-enhanced discriminator for reward distillation, and
+finally present action distillation and the combined student
+objective.
+
+3.1. Flow Matching as an Expressive Policy Class
+
+We begin with how flow matching could be utilized to model
+the policy in RL. Flow Matching is known for its strong
+capability to fit complex data distributions, which is particularly essential in robot learning. This is because real-world
+demonstrations often exhibit multi-modal characteristics
+arising from diverse expert behaviors (Black et al., 2024).
+The FM policy is formulated via a conditional FM model
+defined by an ordinary differential equation (ODE):
+
+Z
+
+πθ(a | s) = pθ(a1 | s) =
+
+pθ(a0:T | s)da0:T −1,
+(1)
+
+where pθ means the probability density function corresponding to specific vector field parametrized by θ, T means the
+number of discrete time steps used to approximate the continuous probability flow, and at denotes the status at flow
+time t ∈[0, 1], with a0 ∼N(0, I) as the prior distribution
+
+and a1 as the action used for the policy. The probability
+path is modeled through a vector field vθ conditioning on s:
+
+dat
+
+dt = vθ(at, s, t).
+(2)
+
+To train the FM policy, the most common approach is behavioral cloning (Torabi et al., 2018) based on the Flow
+Matching loss (Lipman et al., 2023):
+
+h
+
+LFM(θ) = Et∼U[0,1],(s,a1)∼DE,at∼pt(a|s,a1)
+
+∥vθ(at, s, t) −ut(at | a1, s)∥2 i
+(3)
+
+where DE is the expert dataset, ut(at | a1, s) is the predefined conditional flow velocity, and at is sampled from
+the pre-defined conditional probability path connecting a0
+and a1 given s. Upon sufficient training of the FM policy,
+actions are generated by solving the ODE forward in time:
+
+Z 1
+
+a1 = a0 +
+
+0
+vθ(at, s, t)dt,
+(4)
+
+using numerical ODE solvers.
+
+An FM policy is attractive for cloning multi-modal expert
+behavior, but offline cloning still lacks corrective interaction
+with the environment and generalizes poorly when demonstrations are limited or sub-optimal. Directly making the
+FM policy the online RL actor is also unattractive: each
+action requires iterative flow inference, and policy-gradient
+updates must backpropagate through this process or approximate intractable density/importance ratios. This makes the
+FM policy gradient hard to compute and costly in practice;
+Appendix C provides theoretical details.
+
+3.2. FM-Enhanced Discriminator
+
+To address these limitations, FA-OPD keeps FM as a
+training-time teacher and deploys a cheap PPO-compatible
+MLP student. Motivated by Adversarial Imitation Learning (AIL) (Ho & Ermon, 2016; Peng et al., 2018; Wang
+et al., 2024; Lai et al., 2024), which learns a discriminator to
+distinguish expert and agent behavior and provides reward
+signals for online policy update, we use an FM teacher to
+model the expert state-action joint distribution and infuse
+this distributional knowledge into an AIL reward. Specifically, we replace the traditional MLP-based discriminator
+in Eq. 5 by an FM-enhanced discriminator DFM, and update
+the discriminator via:
+
+θ
+LFM = E(s,a)∼ρE[log(1 −DFM,θ(s, a))]+
+
+min
+
+E(s,a)∼ρπ[log(DFM,θ(s, a))].
+
+Ideally, the FM-enhanced discriminator could take stateaction pair as input and output a scaler to answer the question: “how possible that this action a is sampled from
+
+expert data distribution given state s”.
+The traditional
+AIL’s discriminator adopts an MLP architecture and naively
+models the data-point-level similarity (Wang et al., 2024).
+In contrast, the FM-enhanced discriminator models the
+distribution-level similarity between the agent’s state-action
+pair and expert data distribution. In this way, the rich knowledge of FM model has been “infused” into the output of
+discriminator, which will be used to shape the reward signal:
+
+rθ(s, a) = log(DFM,θ(s, a)) −log(1 −DFM,θ(s, a)). (6)
+
+This framework fully follows the paradigm of AIL, and the
+reward function is adapted from AIRL (Fu et al., 2017),
+a popular variant of AIL, to provide a dense and guiding
+reward signal that encourages the agent’s policy to match
+the expert’s distribution during online update.
+
+OPD interpretation.
+The construction above is equivalently an on-policy distillation of the FM teacher into the
+MLP student: at each visit (s, a) ∼πϕ, the teacher returns a
+per-action score (the AIRL log-ratio computed from DFM,θ,
+Eq. 6), and the student is updated to maximize that score
+via PPO. The novelty over standard OPD lies in the teacher
+itself: instead of being a frozen pre-trained model, it is
+co-trained adversarially against the student via Eq. 5, so
+the score becomes a better-calibrated indicator of expertlikeness as training progresses (we formalize this in Appendix D).
+
+3.3. How to design DFM,θ?
+
+The design philosophy of FM-enhanced discriminator
+DFM,θ is essential in our work since it directly affects the
+quality of reward signals in terms of the expressiveness of
+expert behavior. Inspired by FPO (McAllister et al., 2025)
+which suggests that the loss value of an FM policy is a strong
+positive indicator of the similarity between one specific input and the target distribution, we adapt this insight into
+the design of DFM,θ. Specifically, the “teacher” FM model
+takes the joint (s, a) pair as input during training, modeling
+not only the action pattern but also the state distribution (the
+reason for such design will be explained in Appendix A).
+Then, the loss function is:
+
+LFM(θ) = Et∼U[0,1],(s1,a1)∼DE,(st,at)∼pt(·|(s1,a1))
+
+(7)
+
+[∥vθ((st, at), t) −ut((st, at) | (s1, a1))∥2].
+
+Intuitively, the loss value will decrease as the FM model
+gradually fits the distribution of dataset D. Therefore, we
+can use the loss value to measure the distribution-level distance between one specific data point (s′, a′) and the target
+distribution by canceling the uncertainty of the expectation
+that comes from (s1, a1) ∼D and replaces the (s1, a1) by
+(s′, a′) (McAllister et al., 2025):
+
+(5)
+
+Distθ(s′, a′) = Et∼U[0,1],(st,at)∼pt(·|(s′,a′))
+
+(8)
+
+[∥vθ((st, at), t) −ut((st, at) | (s′, a′))∥2].
+
+Meanwhile, inspired by (Lai et al., 2024) and to help the
+discriminator to discern the expert data and agent data, we
+further improve the design by conditioning the “teacher”
+FM model on an indicator variable c, which takes value
+from {0, 1} to represent whether the FM model is fitting
+expert data or agent data:
+
+Distθ(s′, a′|c) = Et∼U[0,1],(st,at)∼pt(·|(s′,a′))
+
+[∥vθ((st, at), t|c) −ut((st, at) | (s′, a′), c)∥2],
+
+where Dist(s′, a′|c = 1) represents the distance between
+(s′, a′) and expert data distribution, Dist(s′, a′|c = 0)
+
+means the distance between (s′, a′) and agent data distribution. Then, the FM-enhanced discriminator DFM,θ(s, a) is
+given by a temperature-scaled Softmax transformation:
+
+
+
+−Distθ(s, a | c=1)/τ
+
+exp
+
+
+
+−Distθ(s, a | c=1)/τ
+
+−Distθ(s, a | c=0)/τ
+
+exp
+
++ exp
+
+(10)
+The temperature τ > 0 controls the sharpness of the discriminator. The raw Dist values are not bounded inside [0, 1]:
+in our experiments they fluctuate from sub-unit values for
+well-fit expert points up to magnitudes above 1 for out-ofdistribution agent rollouts during early training, depending
+on the environment dimensionality. Without scaling, this
+would push the Softmax into hard {0, 1} regimes and destabilize the AIRL log-ratio reward (Eq. 6). We adopt a single
+fixed τ = 0.1 for all environments without per-task tuning;
+the role and chosen value are reported in Appendix E (Table 2). This formulation keeps the output normalized within
+[0, 1], makes it compatible with the traditional AIL setting
+of Eq. 5, and yields a calibrated indicator of distributionlevel similarity between (s, a) and the expert data while
+remaining aware of the agent’s data.
+
+3.4. Action Distillation
+
+The reward distillation of Sec. 3.2–3.3 supervises the student
+through a single scalar score per visit, which PPO can optimize over rollouts but can be noisy on out-of-distribution
+states where the FM-enhanced discriminator may extrapolate poorly (Fujimoto et al., 2019). We complement it with
+a second, denser form of supervision: at each state s the
+student visits during its on-policy rollouts, we let the FM
+teacher generate an expert-distributed action aG and ask the
+student to regress onto it. This is the on-policy analog of
+DAgger (Ross et al., 2011): the student is corrected at exactly the states it actually encounters, using teacher-supplied
+targets, with the key difference that our teacher is not an
+oracle expert but a flow-matching generator co-trained with
+
+the student. The combined objective is:
+
+"X
+
+#
+
+ϕ
+J (ϕ) = E(s,a)∼πϕ
+
+γkrθ(s, a)
+
+−
+
+max
+
+k
+
+|
+{z
+}
+reward distillation (Sec. 3.2)
+
+(11)
+
+h
+
+∥aπ −aG∥2i
+
+β Es∼ρπϕ, aπ∼πϕ(·|s)
+
+,
+
+aG∼Gθ(·|s,c=1)
+
+(9)
+
+|
+{z
+}
+action distillation (DAgger-style)
+
+where ρπϕ is the student’s state visitation distribution, Gθ
+is the FM generator role of the teacher (sharing parameters with the FM-enhanced discriminator), γ is the discount
+factor, and β trades off the two distillation modes. The
+student policy πϕ is a simple MLP throughout, so gradients
+of both terms flow only through an affine reparameterization (avoiding the BPTT pathology of FM-policy methods,
+Appendix C).
+
+.
+
+Why dual distillation?
+FA-OPD combines two forms of
+on-policy distillation that supervise the student on its own
+rollouts but use the shared FM teacher in different roles. In
+reward distillation (Sec. 3.2, Sec. 3.3), the teacher acts as
+an FM-enhanced scorer: it scores each visited (s, a), and
+PPO uses this score as a per-action reward. This channel
+supplies an expert-likeness objective for exploration and
+long-horizon online improvement. In action distillation,
+the same teacher acts as an FM generator: at each studentvisited state, it generates an expert-like target action, and
+the student is regressed onto it via MSE. This channel supplies dense local correction for exploitation, in the spirit of
+DAgger (Ross et al., 2011), except our teacher is a learned,
+co-trained generator rather than an oracle expert.
+
+Each mode alone has a known failure case. With reward
+only, the student can explore and optimize a learned expertlikeness objective, but the learned reward may extrapolate
+poorly if the policy drifts far from demonstration support.
+With action only, the student receives stable local corrections, but the objective becomes imitation-like and does
+not provide a scalar signal for reward-guided exploration.
+The dual objective makes the two channels regulate each
+other: reward distillation gives the student an online improvement signal, while action distillation converts the FM
+teacher’s local generative knowledge into a stabilizing exploitation signal. Both modes share a single conditional
+FM teacher, co-trained as a binary classifier between expert
+and student visits (Sec. 3.3); our ablations (Appendix F.2)
+show that neither β = 0 (reward only) nor overly large β
+(action-dominated training) matches the dual setting; the
+best β is in the middle.
+
+4. Experiments
+
+Evaluation protocol.
+Although FA-OPD is framed as
+on-policy distillation, our experiments use the standard
+learning-from-demonstrations (LfD) setup: each task gives
+a static set of expert trajectories and no true environment
+reward at training time. This setup is the same as the one in
+the imitation-learning (IL) literature, so we compare against
+the strongest IL baselines under this data condition: Diffusion Policy, Flow Matching Policy, the GAIL family, and
+DRAIL. The comparison is meaningful regardless of how
+each method frames itself internally.
+
+As illustrated in Figure 5 in Appendix, we evaluate our
+method across six environments spanning navigation, locomotion, and manipulation. Each single experiment is
+repeated for 4 random seeds. Appendix E shows the hardware setup and more details. Our experiments aim to answer
+four research questions (RQs):
+
+• [RQ 1.] How efficient is FA-OPD in terms of the
+convergence speed to learn a high-performing policy?
+
+• [RQ 2.] Does FA-OPD really helps the learned policy
+to generalize to unseen states better?
+
+• [RQ 3.] Could FA-OPD show stronger robustness
+against sub-optimal demonstrations?
+
+• [RQ 4.] Why not simply integrate FM into online RL
+to address the limitation of FM policies?
+
+4.1. [RQ 1.] Learning Efficiency Study
+
+First, we evaluate the efficiency and effectiveness with
+which FA-OPD learns to perform the task from expert
+demonstrations.
+For tasks with a binary success indicator—including Ant-goal, Hand-rotate, Fetch-pick, and
+Maze2d—we report the training curve of success rate (yaxis, range 0–1) against training steps (x-axis). For tasks
+without a binary outcome measure, namely Hopper and
+Walker2d, we report the average return (y-axis, range 0
+to + inf) over training steps. To assess the learning efficiency of FA-OPD, we compare it with two categories of
+baselines: (1) Supervised Behavioral Cloning methods: Diffusion Policy (DP) (Chi et al., 2024) and Flow-Matching
+Policy (FP) (Zhang et al., 2025a); and (2) Inverse Reinforcement Learning (IRL) methods: GAIL (Ho & Ermon,
+2016), VAIL (Peng et al., 2018), WAIL (Xiao et al., 2019),
+AIRL (Fu et al., 2017), and DRAIL (Lai et al., 2024). Note
+that methods in category (1) do not involve online policy
+updates, so their performance curves appear as horizontal
+lines. This comparison helps illustrate how FA-OPD addresses key limitations of FP (as well as DP). Comparisons
+with category (2) demonstrate the advantages of FA-OPD
+within the IRL paradigm. Please refer to Appendix G and
+
+G.1 for the technical details of baselines, the discussion
+about the difference between FA-OPD and DRAIL.
+
+As shown in Figure 2, FA-OPD achieves the best final performance across all six environments except Ant-goal and
+reaches near-100% success in Hand-rotate and Fetch-pick.
+Compared to other IRL algorithms, FA-OPD converges
+faster and attains better ultimate performance in Hand-rotate,
+Fetch-pick, and Walker2d, owing to its strong capacity to
+model complex expert distributions and maintain stable policy improvement during online updates. In the remaining
+three environments, it still outperforms other IRL methods
+by a smaller margin while exhibiting lower variance, indicating higher stability. Relative to supervised behavioral
+cloning methods (DP/FP), FA-OPD substantially surpasses
+them in all environments except Ant-goal, highlighting a
+fundamental limitation of Flow Matching Policy and Diffusion Policy—the lack of active exploration. FA-OPD
+addresses this through online reinforcement learning and a
+balanced exploration–exploitation strategy, enabling robust
+handling of unseen states. In Ant-goal, FA-OPD performs
+similarly to DP and FP because the task’s simple path to the
+goal is fully covered by the expert data, making extensive
+exploration unnecessary. The quantitative results of this
+study is provided in Table 3 at Appendix F.1.
+
+4.2. [RQ 2.] Generalization Study
+
+To assess FA-OPD’s ability to generalize to unseen states,
+we conducted a generalization study on Manipulation tasks
+(Figure 3 and Figure 7 in Appendix). Specifically, we
+introduced varying levels of noise to the initial and goal
+states in the Hand-rotate and Fetch-pick environment, testing whether the learned policies of FA-OPD and baseline
+methods could adapt to new trajectories under perturbed conditions. Noise scales included 1× (original expert setting),
+1.25×, 1.5×, 1.75×, 2.00×, and 2.25×, where 1.25× denotes
+noise 1.25 times greater than that used during expert data
+collection. As shown in Figure 7, all methods exhibit performance degradation in Hand-rotate as noise increases, yet
+FA-OPD consistently outperforms the baselines across all
+noise levels. Specifically, FA-OPD maintains a success rate
+above 0.95 up to 1.5× noise, while the performance of DP
+and FP declines m
+
+[... middle text omitted for uniform budget ...]
+
+1.00
+
+Success Rate
+
+Success Rate
+
+Success Rate
+
+0.75
+
+0.75
+
+0.75
+
+0.50
+
+0.50
+
+0.50
+
+0.25
+
+0.25
+
+0.25
+
+0.00
+
+0.00
+
+0.00
+
+0
+1
+2
+3
+4
+5
+Step (M)
+
+0.0
+0.5
+1.0
+1.5
+2.0
+2.5
+3.0
+Step (M)
+
+0
+2
+4
+6
+8
+10
+Step (M)
+
+Hopper
+
+Maze2d
+
+Walker2d
+
+1.00
+
+4000
+
+Average Return
+
+Average Return
+
+3000
+
+Success Rate
+
+0.75
+
+3000
+
+0.50
+
+1000
+
+0.25
+
+1000
+
+0
+
+0
+
+0.00
+
+0
+5
+10
+15
+20
+25
+Step (M)
+
+0
+1
+2
+3
+4
+5
+Step (M)
+
+0
+1
+2
+3
+4
+5
+6
+7
+8
+Step (M)
+
+DRAIL
+GAIL
+WAIL
+VAIL
+AIRL
+DP
+FP
+FA-OPD (Ours)
+
+Figure 2. Learning curve of FA-OPD and baselines across 6 environments.
+
+ter 107 training steps in the Fetch-pick environment, with
+varying noise levels defined similarly as in Hand-rotate. We
+observe similar but more contrasting and compelling results:
+FA-OPD suffers from minimal and negligible performance
+degradation as noise levels increase. For baselines, static
+methods like FP and DP steadily suffer from performance
+drops due to the lack of generalization in behavior cloning.
+Notably, a large proportion of baselines fail to learn any
+patterns from demonstrations (i.e., achieve 0 success rate)
+as noise levels increase, such as GAIL, WAIL, and AIRL.
+The most competitive baselines in this environment, namely
+DRAIL and VAIL, can roughly maintain their performance
+when noise levels are not large (i.e., from 1.00 to 1.25), but
+suffer from drastic drops when noise levels further increase.
+Overall, FA-OPD demonstrates much stronger generalization to unseen states compared to all baselines in Fetch-pick,
+due to its policy expressiveness during training and the
+combination of reward and action distillation under online
+interaction. To further justify our claim, we also conducted
+the generalization study in Navigation and Locomotion
+tasks in Appendix F.3.
+
+As we previously explained, FA-OPD overcomes the limitation of lack-of-online-exploration inherent in traditional
+flow-matching and diffusion policies, which becomes catastrophic when expert demonstrations are sub-optimal. This
+section validates that claim by evaluating the robustness
+of FA-OPD, FP, and DP to sub-optimal expert data in the
+Walker2d environment. Specifically, we trained each algorithm using expert demonstrations with varying levels of
+episode return and compared the converged performance
+of the learned policies. As shown in Table 1, when expert
+returns are extremely low (ID: 1), DP slightly outperforms
+both FP and FA-OPD. This is expected and exposes a known
+boundary of any IRL method that learns its reward purely
+from expert data: with near-novice demonstrations (Expert Return ≈265), the FM discriminator cannot recover
+a meaningful density-ratio signal, and the resulting reward
+is essentially uninformative for online exploration. The
+diffusion / flow behavioral cloning baselines fare slightly
+better here only because they directly imitate the dataset,
+regardless of its quality. As soon as the expert exceeds this
+novice threshold (ID ≥2), the situation reverses sharply
+and FA-OPD takes a substantial lead. However, once the
+expert performance exceeds a novice level (i.e., achieves relatively higher returns), FA-OPD significantly surpasses both
+DP and FP (IDs: 2–5), and even achieves beyond-expert
+performance in some cases (IDs: 2–3). These results demonstrate the robustness of FA-OPD to sub-optimal expert data.
+In contrast, FP and DP, which lack online interaction, are
+prone to overfitting to the expert data. This is particularly
+detrimental when the data quality is poor. FA-OPD remains
+robust under the same conditions because the expert data
+only indirectly guides online exploration and policy updates
+through the reward signal: it influences the “teacher” FM
+model without directly constraining the agent’s simple MLP
+policy.
+
+4.3. [RQ 3.] Robustness Study
+
+Table 1. Robustness in Walker2d: We compare Diffusion Policy
+(DP), Flow-Matching Policy (FP), and our FA-OPD with suboptimal experts, reporting average return (± std. over four seeds),
+with the best result highlighted in bold. The higher the ID values,
+the more optimal the expert data.
+
+ID
+Expert Return
+DP
+FP
+
+1
+265.36
+247.24 (±19.3)
+218.33 (±20.2)
+99.05 (±5.1)
+2
+1965.58
+1270.25 (±143.7)
+1342.47 (±168.1)
+2093.14 (±311.7)
+3
+2662.14
+1710.47 (±154.5)
+1578.91 (±175.6)
+2618.49 (±356.9)
+4
+4653.69
+1814.64 (±150.1)
+1746.66 (±173.3)
+4061.33 (±421.1)
+5
+5357.37
+2091.17 (±168.6)
+2014.28 (±199.7)
+4287.24 (±434.4)
+
+4.4. [RQ 4.] Case Study: FM policy with online RL
+
+Given the poor robustness of FM policies in offline settings
+with sub-optimal expert data, a natural question is whether
+we can instead update an FM policy online with policy gradients. While theoretically feasible, this introduces substantial
+instability and extra computational overhead (see Appendix
+C). We empirically validate this in Maze2d by comparing
+FA-OPD’s training curves and wall-clock time (Figure 4)
+against two naive baselines we proposed and one existing
+work that all couple online RL with an FM policy: FM-A2C
+(baseline), which updates the FM policy via an actor-critic
+framework using reparameterization without explicit density evaluation; FM-PPO (baseline), which applies Proximal
+Policy Optimization with reparameterization and requires
+explicit density computation for importance sampling; and
+FPO (McAllister et al., 2025), which uses the FM loss to
+approximate a proxy importance ratio and then performs a
+standard PPO update.
+
+As shown in Figure 4a, three alternative ways for online
+updating FM policies via policy gradient fail to learn a feasible policy. Among these, FM-PPO appears to be the most
+promising one, reaching a peak success rate of near 0.33,
+but rapidly declines due to instability caused by backpropagation through time (BPTT). In contrast, FA-OPD avoids
+the instability of FM policy’s gradient computation by infusing knowledge from a “teacher” FM model into a student
+policy. This policy can be updated stably using standard
+policy gradient methods, thereby achieving consistent and
+superior performance. Figure 4b compares the training time
+(for 8192 training epoches) and inference time (over 40k
+transition steps) of each algorithm. In terms of training cost,
+both FM-PPO and FPO are considerably more costly: FM-
+PPO requires Hutchinson trace estimation (Lipman et al.,
+2022) to approximate probability densities, while FPO must
+compute FM losses for both old and new policies to estimate
+importance sampling ratios for each sample—both of which
+are computationally intensive. In contrast, FA-OPD is significantly more efficient due to its architectural design that
+minimizes overhead. During inference, FM-PPO, FM-A2C
+and FPO have similarly high time cost since they use FM
+
+1.0
+
+Average Suc. Rate
+
+0.8
+
+0.6
+
+0.4
+
+0.2
+
+0.0
+
+1.0
+1.25
+1.5
+1.75
+2.0
+2.25
+Noisy level
+
+DRAIL
+GAIL
+WAIL
+VAIL
+AIRL
+DP
+FP
+
+Figure 3. Performance of all methods in Fetch-pick environment
+
+across 6 noisy-levels.
+
+policies with the same architecture. In contrast, FA-OPD has
+significantly lower time cost. The key reason is that the other
+three methods adopt FM policy that requires multi-step numerical integration for action generation, while FA-OPD’s
+behavioral policy is a simple MLP-based policy which is as
+capable as the FM policy in terms of performance.
+
+Notably, since FPO assumes the RL setting, namely we
+have access to the true reward of environment, we conduct
+the experiments of these three baselines (FPO, FM-A2C
+and FM-PPO) with access to true reward. Although FA-
+OPD follows the IRL setting without access to the true
+reward, the comparison is still meaningful because all four
+methods perform online policy improvement driven by a
+reward signal. For fair comparison, we conducted additional
+experiments with the unified learned reward in Appendix
+F.4.
+
+5. Related Work
+
+Diffusion policy (Ankile et al., 2024; Chi et al., 2024; Pearce
+et al., 2023; Reuss et al., 2023; Sridhar et al., 2023; Ze et al.,
+2024) pioneers the use of modern generative models for
+policy representation, advancing the ability to capture complex action distributions beyond Gaussian approximations.
+Following the success of diffusion models, Flow Matching
+(FM) offers a promising alternative that enables efficient
+training, fast sampling, and improved generalization compared to diffusion models (Lipman et al., 2023; Zheng et al.,
+2023), and has gained popularity in robot learning (Braun
+et al., 2024; Zhang & Gienger, 2025), image generation
+(Lipman et al., 2023; Esser et al., 2024), and video synthesis
+(Kong et al., 2025; Wan et al., 2025a).
+
+However, traditional diffusion or FM policies are typically
+designed for offline settings to clone expert data through
+supervised learning. Recently, several works attempted to
+adapt diffusion policies to reinforcement learning beyond
+mere behavioral cloning. For example, DQL (Wang et al.,
+2023) and IDQL (Hansen-Estruch et al., 2023) employ diffusion models to represent the policy network and use an actorcritic architecture (Konda & Tsitsiklis, 1999) to perform
+policy-gradient optimization. Nevertheless, these methods
+suffer from extreme instability during policy gradient computation due to the long-chain structure of the diffusion
+policy. FQL (Park et al., 2025) follows a similar approach
+but uses an FM policy and infuses knowledge from a full
+FM model into a simpler one to improve stability. However,
+these methods are designed only for offline settings and lack
+support for exploration in online environments.
+
+To adapt the strong distribution-matching capability of diffusion or FM policies to online settings, DIPO (Yang et al.,
+2023) introduces action gradients to directly update action
+batches based on the Q-function and re-fits the distribution
+
+Training Time per Algorithm (8192 epoches)
+
+Figure 4. Comparison of four algorithms for online updating FM policies. The left figure (a) shows the training curve of four algorithms
+
+in Maze2d, and the right figure (b) compares the computational overhead (time cost) of four algorithms.
+
+Maze2d
+
+1.0
+
+FM-A2C
+
+78.08
+
+0.8
+
+FM-PPO
+
+Training time (s)
+
+60
+
+FPO
+
+Success Rate
+
+0.6
+
+40
+
+0.4
+
+20
+
+0.2
+
+0
+
+0.0
+
+FM-PPO
+
+0
+1
+2
+3
+4
+5
+Step
+1e6
+
+(a) Training curve
+
+of new action batches, but is limited to purely value-based
+reinforcement learning. Alternatively, QSM (Psenka et al.,
+2025) and DPPO (Ren et al., 2024) use policy gradients to
+fine-tune pre-trained diffusion policies in online environments. Similar to DPPO, ReinFlow (Zhang et al., 2025b)
+pre-trains a flow-matching policy and fine-tunes it in online
+environments. Recent work further studies latent-space optimization or spatially aware RL adaptation for diffusion/FM
+policies (Zhang et al., 2026; Pan et al., 2026). Flow-GRPO
+(Liu et al., 2025) and ORW-CFM-W2 (Fan et al., 2025) also
+use RL to fine-tune flow matching models, but with a focus on vision-based tasks rather than policy modeling. Our
+method eliminates the need for post-training fine-tuning and
+enables learning a policy from scratch that benefits from
+the distribution-matching capability and efficiency of Flow
+Matching Model.
+
+Similar to ours, many IRL methods learn a reward to guide
+online exploration. The most established is the GAIL family (Ho & Ermon, 2016)—including GAIL-GP, VAIL, and
+WAIL (Peng et al., 2018; Xiao et al., 2019)—which pioneered adversarial imitation learning; related AIL formulations have also been used for sparse and noisy sequential
+data (Wan et al., 2025b). However, GAIL-style methods
+typically use simple discriminators that do not explicitly
+model distributions, often yielding imprecise rewards for
+behaviors close to expert demonstrations. To address this,
+DiffAIL (Wang et al., 2024) and DRAIL (Lai et al., 2024)
+adopt diffusion-based discriminators to improve distribution
+matching capabilities. Despite better discrimination, they
+are computationally inefficient and tend to poorly calibrate
+rewards on out-of-distribution (OOD) state-action pairs. FA-
+OPD overcomes these issues by using an optimal-transport
+Flow Matching discriminator that is significantly more efficient and robust.
+
+On-policy distillation.
+A related line of work uses onpolicy distillation to train a student model on its own rollouts under supervision from a teacher (Agarwal et al., 2023;
+2024). These methods have been behind much of the recent
+progress in LLM post-training, and they assume a strong,
+
+Inference Time per Algorithm (40k steps)
+
+552.47
+549.42
+550.47
+
+500
+
+66.28
+
+Inference time (s)
+
+400
+
+300
+
+200
+
+100
+
+7.63
+
+6.02
+
+36.56
+
+0
+
+FM-PPO
+
+FM-IRL
+
+FM-IRL
+
+FPO
+
+FPO
+
+FM-A2C
+
+FM-A2C
+
+(b) Training and Inference time
+
+fixed pre-trained teacher (a larger LLM, a value model, or
+a fitted reward model). The OPD literature splits into two
+supervision modes: reward-based, where the teacher’s score
+becomes a per-action RL reward, and target-based, where
+the teacher’s output becomes a direct regression target. DAgger (Ross et al., 2011) is the canonical example of the targetbased mode in control. FA-OPD combines both modes
+under a single co-trained teacher (Sec. 3.1). The teacher is
+learned from demonstrations rather than pre-trained, which
+our experiments show is important: a frozen pre-trained
+teacher gives uncalibrated scores on the student’s changing
+on-policy distribution, while a co-trained teacher stays sharp
+at the expert/student boundary throughout learning.
+
+Table 7 in Appendix H summarizes the properties of existing
+works.
+
+6. Conclusion
+
+In this work, we identify the key limitations of behaviorcloning-based FM policies, and the key challenges of applying FM policies in online reinforcement learning. Then,
+we propose a novel framework, Flow Adversarial On-
+Policy Distillation (FA-OPD), that enables effective online policy updates using expert demonstrations while enabling the policy to benefit from the strength of FM. Extensive experiments across robot navigation, manipulation,
+and locomotion tasks validate the effectiveness, generalizability, robustness, and efficiency of the proposed approach. The source code of this project is provided at
+[ANONYMIZED_URL]
+
+[... technical appendix omitted for Stage C budget ...]
+
+================================================================
+[Paper_B]
+Routing Summary: SoftRoute=strict_novelty_ruler, Paradigm=hybrid, Compute=light_or_medium_compute (overridable_with_evidence=true)
+Soft Routing: SoftRoute=strict_novelty_ruler, Paradigm=hybrid, Compute=light_or_medium_compute (overridable_with_evidence=true)
+[Conditional Value Facts (V | H=1)]
+- **Prior Baseline Consensus:** Prior inference for pretrained recurrent-depth transformers (Huginn-0125, Geiping et al., 2025) executed layer recurrence sequentially one token at a time (default 32 steps), with existing acceleration limited to token-level adaptive early exit (~1.85x-1.93x speedup) or self-speculative drafting (~1.92x-2.10x speedup), while diffusion forcing (Chen et al., 2024a) and block diffusion (Arriola et al., 2025) were applied to models trained with diffusion objectives rather than causal truncated-unrolling models.
+- **Claimed Knowledge/Pareto Shift:** Demonstrates that causally pretrained recurrent-depth transformers with input injection and fungible KV states can be decoded zero-shot as continuous latent diffusion models via diagonal diffusion-forcing wavefronts, achieving 4.36x-4.81x speedup over 32-step static AR (and 2.22x-2.49x over adaptive-compute and self-speculative AR) at batch size 1 with roughly +0.40 pp to -2.44 pp task accuracy changes, paired with an informal theoretical argument that diffusion forcing strictly increases decoding width at equal depth under fixed hardware runtime.
+- **Human Multi-Angle Novelty Lenses (Assuming H=1):**
+  - Problem Necessity & Consequence: Addresses a genuine exogenous inference bottleneck of recurrent-depth LLMs: sequential multi-step layer recurrence (32 iterations/token in Huginn-0125) makes small-batch autoregressive decoding severely memory-bandwidth-bound (~6-36 t/s). Pre-paper consensus mitigated this only via token-wise early exiting or self-speculative drafting (~2x speedup).
+  - Paradigm, Coupling & Amortization vs Concept: Couples diagonal diffusion-forcing wavefront parallelism with KV-cache sharing, adaptive latent-distance freezing, conditioning momentum, and noise injection into a training-free inference loop where removing KV sharing explodes memory O(r) and removing adaptive freezing/inner recurrence risks cascading drift (Fig. 4). However, the accompanying Sec. 4 theory is informal (formal proofs absent from visible text) and abstracts away prelude/coda FLOP overhead and wavefront convergence stalls noted in Sec. 3.5/Rem. 3.2.
+  - Pre-Paper Surprise & Cross-Subfield Synthesis: Cross-subfield synthesis connecting sequence diffusion inference (diffusion forcing, Chen et al., 2024a; block diffusion, Arriola et al., 2025) to causally pretrained recurrent-depth transformers (Geiping et al., 2025). Contrary to pre-paper intuition that models trained solely with causal truncated unrolling require finalized prefixes and clean latent trajectories, Huginn-0125 supports zero-shot parallel diagonal refinement and exhibits Pareto gains from injecting intermediate Gaussian state noise at low inner recurrence r'.
+  - Frontier Stress-Test vs Sandbox: Evaluated only in a sanitized batch-size-1, unoptimized Hugging Face transformers environment on a single A100-40GB GPU across 3 checkpoints of one 3.5B model family. Added burden falls on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive stall iterations) and GPU parallel headroom, so gains rely on staying strictly memory-bandwidth-bound (batch_size * W <= L*) and remain untested under batched serving or compiled engines (deferred to omitted App. A.2).
+- **Scoped Claims (Assuming H=1):**
+  - `C1` [Pretrained 3.5B Huginn-0125 evaluated in Hugging Face transformers with dynamic KV caching, batch size 1, single sandboxed A100-40GB GPU, across GSM8K, MATH500, HumanEval, and MBPP.]: Applying the adaptive diffusion forcing sampler (default r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) with KV-cache sharing to pretrained 3.5B Huginn-0125 accelerates batch-1 decoding by 4.36x-4.81x over Static AR (r=32) and by 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR across GSM8K, MATH500, HumanEval, and MBPP, with accuracy deltas of +0.31 pp, +0.40 pp, -2.44 pp, and -0.60 pp relative to Static AR (r=32) (and 4.99x-6.03x speedup at r'=2, beta_t=0.5 with -1.06 pp to -3.80 pp vs. Static AR r=32, 0.00 pp on MATH500).
+  - `C2` [KV-cache sharing parity empirically plotted on Huginn-0125 for GSM8K across recurrence depths r=0..32; applicability to other recurrent-depth architectures (Csordas et al., Schone et al., Mohtashami et al., Wang et al.) stated as architectural criteria.]: Recurrent-depth architectures featuring input injection and decodable intermediate states (robust recurrence) support diffusion forcing sampling without retraining, and Huginn-0125 natively supports KV-cache sharing across recurrence depths (storing only the latest recurrence KV per token, reducing KV memory by factor r) while matching non-shared baseline GSM8K accuracy across r=0 to 32.
+  - `C3` [Three 3.5B Huginn-0125 checkpoints on GSM8K, Minerva Math, HumanEval, and MBPP (Table 2); hyperparameter sweeps (r', epsilon, eta, beta_t, W_max, h) measured on GSM8K with Huginn-0125 (Figs. 5-8).]: Default diffusion forcing hyperparameters (r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) transfer without re-tuning to two additional 3.5B Huginn-0125 variants (SWA checkpoint and MetaMath-finetuned checkpoint), delivering 3.95x-5.10x speedups over Static AR (r=32) across GSM8K, Minerva Math, HumanEval, and MBPP; on GSM8K, injecting linearly scheduled state noise (beta_t > 0) improves the accuracy-throughput Pareto frontier at small inner recurrences (r' <= 6), small conditioning EMA (eta=0.1) yields a slight accuracy gain, optimal wavefront size is 64-128 on A100-40GB, and headway h > 1 gives negligible speedup at lower accuracy.
+  - `C4` [Transformer-based autoregressive LLMs without CoT length scaling; presented as informal Definitions/Theorems 4.1, 4.2, and 4.4 with remarks 4.3 and 4.5.]: Under matched parameter count and scaling factor s (excluding CoT length scaling), (i) during prefilling, depth scaling via recurrence is more expressive than token-repetition width scaling, achieves asymptotic cost E_Depth <= E_Width-KVShare < E_Width-NoShare, and matches width-scaling parallelism once prompt length L >= L*; and (ii) during decoding with r > 1, KV-cache sharing, and wavefront W <= L*, diffusion forcing attains equal depth d_DF(T) = d_AR(T) and strictly greater width w_DF(T) > w_AR(T) than autoregressive decoding within the same hardware runtime budget T.
+  - `C5` [Informal inductive convergence argument for causal recurrent-depth models; authors note that practical large-scale models are not easily proven contractive.]: With causal attention and adaptive latent-distance freezing (delta_i = ||z_i - z_{prev,i}||_2 / ||z_i||_2 < epsilon), the adaptive diffusion forcing sampler converges inductively from left to right to the same sequence as autoregressive sampling if the recurrent operator R is a contraction mapping.
+- **Internal Counterfactual Deltas vs B* (Quality / Speedup / Cost / VOI):**
+  - `C1` vs `strong_prior` (Static autoregressive decoding at default recurrence depth (Static AR, r=32) for Huginn-0125. | Regime=Direct same-constraint rival: identical 3.5B Huginn-0125 checkpoint, batch size 1, Hugging Face transformers with dynamic KV cache, sandboxed A100-40GB GPU, 4 benchmarks (GSM8K, MATH500, HumanEval, MBPP).): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 41.77% (36.1 t/s); MATH500: 17.60% (6.4 t/s); HumanEval: 22.56% (13.5 t/s); MBPP: 31.60% (15.3 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s). Diff. Sampler (r'=2, beta_t=0.5): GSM8K 40.71% (182.2 t/s); MATH500 17.60% (35.9 t/s); HumanEval 20.12% (67.4 t/s); MBPP 27.80% (92.3 t/s) (For r'=4, beta_t=0: GSM8K +0.31 pp (4.36x faster), MATH500 +0.40 pp (4.73x faster), HumanEval -2.44 pp (4.81x faster), MBPP -0.60 pp (4.59x faster). For r'=2, beta_t=0.5: GSM8K -1.06 pp (5.05x), MATH500 0.00 pp (5.61x), HumanEval -2.44 pp (4.99x), MBPP -3.80 pp (6.03x).) [quality_delta=+0.31 pp GSM8K, +0.40 pp MATH500, -2.44 pp HumanEval, -0.60 pp MBPP (r'=4, beta_t=0), latency_log_ratio=4.36x-4.81x faster median t/s (4.99x-6.03x at r'=2, beta_t=0.5), compute_delta=Higher FLOPs: non-attention FLOP ratio ~(r + r/r')/(r + 1) = 40/33 (~1.21x) for non-adaptive r'=4, plus adaptive stall overhead (Rem. 3.2); exact FLOPs not measured, memory_delta=KV cache shrunk ~r-fold via KV sharing (Fig. 3) to fixed-depth size; active wavefront adds up to W_max=128 latent states, robustness_delta=Across SWA and MetaMath-finetuned variants (Table 2, using Minerva Math instead of MATH500): 3.95x-5.10x faster with accuracy deltas from -2.00 pp to +0.08 pp] (Table 1, Table 2, Rem. 3.2, Fig. 3)
+  - `C1` vs `same_budget` (Static AR with reduced recurrence depth (r=8), operating in a comparable throughput range. | Regime=Direct same-constraint baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 31.61% (137.5 t/s); MATH500: 14.80% (23.1 t/s); HumanEval: 21.34% (61.7 t/s); MBPP: 27.40% (57.2 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K +10.47 pp (1.14x faster), MATH500 +3.20 pp (1.31x faster), HumanEval -1.22 pp (1.05x faster), MBPP +3.60 pp (1.23x faster).) [quality_delta=+10.47 pp GSM8K, +3.20 pp MATH500, -1.22 pp HumanEval, +3.60 pp MBPP, latency_log_ratio=1.05x-1.31x faster median t/s, compute_delta=Higher total recurrence FLOPs than Static AR r=8, amortized via parallel wavefront, memory_delta=Active wavefront up to W_max=128] (Table 1)
+  - `C4` vs `analytical_bound` (Token-repetition width scaling (Width-KVShare, Width-NoShare) for prefill and standard AR decoding for decode. | Regime=Theoretical comparison at equal parameter count and scaling factor s (prefill), and equal runtime budget T with W <= L* and KV-cache sharing (decode); excludes CoT length scaling and batched serving.): Asymptotic prefill cost E, decoding depth d(T), and decoding width w(T): Prefill: E_Width-KVShare < E_Width-NoShare; Decode: d_AR(T), w_AR(T) -> Prefill: E_Depth <= E_Width-KVShare < E_Width-NoShare (higher expressiveness); Decode: d_DF(T) = d_AR(T), w_DF(T) > w_AR(T) (Informally claims lower/equal prefill cost with greater expressiveness when L >= L*, and strictly greater decode width at equal depth when W <= L* (formal proofs omitted from visible body).) [quality_delta=Claimed strictly higher theoretical expressiveness, latency_log_ratio=Equal runtime budget T assumed, compute_delta=Prefill E_Depth <= E_Width-KVShare < E_Width-NoShare, memory_delta=Assumes KV-cache sharing] (Sec. 4.1-4.3, Thm. 4.2, Thm. 4.4)
+  - `C1` vs `naive_one_line` (Static AR truncated to r=4 recurrence steps (matching the sampler's inner recurrence r'=4). | Regime=Direct same-constraint naive baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 1.59% (312.9 t/s); MATH500: 3.20% (18.6 t/s); HumanEval: 0.61% (244.1 t/s); MBPP: 1.40% (49.6 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K +40.49 pp (0.50x speed), MATH500 +14.80 pp (1.63x faster), HumanEval +19.51 pp (0.27x speed), MBPP +29.60 pp (1.42x faster).) [quality_delta=+40.49 pp GSM8K, +14.80 pp MATH500, +19.51 pp HumanEval, +29.60 pp MBPP, latency_log_ratio=0.27x-0.50x on GSM8K/HumanEval; 1.42x-1.63x faster on MBPP/MATH500, compute_delta=Substantially higher FLOPs than Static AR r=4, memory_delta=Active wavefront up to W_max=128] (Table 1)
+  - `C1` vs `strong_prior` (Adaptive Compute AR (token-by-token latent-distance early exit from Geiping et al., 2025, with tuned threshold epsilon). | Regime=Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU, tuned exit threshold epsilon comparable to diffusion sampler.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 42.23% (66.9 t/s); MATH500: 18.20% (12.2 t/s); HumanEval: 21.95% (26.1 t/s); MBPP: 30.20% (29.5 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K -0.15 pp (2.35x faster), MATH500 -0.20 pp (2.48x faster), HumanEval -1.83 pp (2.49x faster), MBPP +0.80 pp (2.38x faster).) [quality_delta=-0.15 pp GSM8K, -0.20 pp MATH500, -1.83 pp HumanEval, +0.80 pp MBPP, latency_log_ratio=2.35x-2.49x faster median t/s, compute_delta=Higher per-token prelude/coda FLOPs and potential wavefront stall steps vs. token-wise early exit; exact FLOPs unreported, memory_delta=Adds active wavefront states up to W_max=128, robustness_delta=Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)] (Sec. 5, Table 1)
+  - `C1` vs `strong_prior` (Self-Speculative Decoding AR using Huginn-0125 as its own draft model (drafting 4 tokens ahead with 4 draft recurrence steps each, tuned on GSM8K). | Regime=Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU (draft configuration tuned on GSM8K).): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 42.76% (69.5 t/s); MATH500: 17.80% (13.4 t/s); HumanEval: 20.12% (27.5 t/s); MBPP: 30.60% (31.6 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K -0.68 pp (2.26x faster), MATH500 +0.20 pp (2.26x faster), HumanEval 0.00 pp (2.36x faster), MBPP +0.40 pp (2.22x faster).) [quality_delta=-0.68 pp GSM8K, +0.20 pp MATH500, 0.00 pp HumanEval, +0.40 pp MBPP, latency_log_ratio=2.22x-2.36x faster median t/s, compute_delta=Both trade extra parallel FLOPs for lower latency; exact FLOP comparison unreported, memory_delta=Active wavefront up to W_max=128 vs. 4 draft tokens, robustness_delta=Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)] (Sec. 5, Table 1)
+- **Empirical/Theoretical Evaluation Scope:** Batch-size-1 decoding of 3.5B Huginn-0125 variants in unoptimized HF transformers on A100-40GB yields 4.36x-4.81x (r'=4, beta_t=0) and 4.99x-6.03x (r'=2, beta_t=0.5) speedup over Static AR (r=32), and 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR.; Stated as informal Theorem 4.4 under W <= L*, KV-cache sharing, and equal asymptotic I/O latency for W tokens vs. 1 token, claiming d_DF(T) = d_AR(T) and w_DF(T) > w_AR(T).; Zero-shot weight-free application verified on three checkpoints of a single 3.5B model family (Huginn-0125, SWA, and MetaMath-finetuned).; In Table 1 (batch size 1, Huginn-0125), Diff. Sampler (r'=4, beta_t=0) is 2.22x-2.36x faster than Self-Speculative Decoding AR across all 4 tasks with +0.20 pp (MATH500), 0.00 pp (HumanEval), +0.40 pp (MBPP), and -0.68 pp (GSM8K); smooth GSM8K trade-off curves appear in Figs. 5 and 7.
+- **Natural-Regime Relaxation Behavior (P2b):** As batch size B increases past B * W > L* (shifting from memory-bound to compute-bound), diffusion forcing loses parallelization speedup while still incurring higher non-attention FLOPs (~(r + r/r')/(r + 1) from repeated prelude/coda passes in Rem. 3.2) plus adaptive stall overhead, causing throughput to converge toward or drop below Adaptive Compute AR and Static AR (r=32), which execute fewer FLOPs per token (batch > 1 is not measured in the visible text, deferred to App. A.2). If input injection or KV-cache sharing is absent (e.g., Coconut-style feedback loops), diffusion forcing cannot be applied zero-shot or incurs O(r) KV memory blowup, whereas standard AR decoding still functions.
+- **Boundary / Rate Insight (P2a=exogenous_reality):** Reflects a genuine GPU roofline phase transition at the memory-to-compute saturation threshold L* (manifested empirically as throughput saturating at wavefront W=64-128 on A100-40GB in Fig. 8 left), delimiting latency-critical low-batch inference as the true operating regime.
+- **V-Channel Rule:** Weigh field consequence, conceptual/coupling depth, and net leverage over B*; simplicity removes unfair penalties only.
+[Claim Verification Facts (H)]
+- **Manuscript Visibility:** body_truncated=False, appendix_available=False, appendix_included=False
+- **Formal Proof & Logic:** Section 4 states Definition 4.1, Theorem 4.2, and Theorem 4.4 exclusively as informal statements with all formal proofs absent from the visible main body (presumably deferred to an unincluded appendix). Theorem 4.4's claim that d_DF(T) = d_AR(T) under equal runtime budget T relies on neglecting the extra prelude/coda passes executed every r' inner steps (~(r + r/r')/(r + 1) non-attention FLOP overhead noted in Rem. 3.2) and adaptive convergence stalls (Fig. 4). Remark 3.1's fixed-point convergence argument assumes R is a contraction mapping, which the authors candidly note is not established for large-scale recurrent transformers. Simplified Algorithm 1 omits pruning frozen tokens from latent state z and contains a shape slip on line 6 (InitState(1, alpha) added to full wavefront z), deferring the full procedure to omitted Appendix Algorithm 2.
+- **Baseline & Budget Fairness:** Table 1 includes strong, direct same-constraint baselines on identical hardware and backend (batch size 1, HF transformers dynamic KV cache, A100-40GB): Static AR (r=4, 8, 32, 64), tuned Adaptive Compute AR, and tuned Self-Speculative Decoding AR (4 draft tokens x 4 draft steps). Fairness/reporting caveats: (1) Table 1's bottom summary row and abstract emphasize 4.36x-4.81x speedups vs. Static AR (r=32) rather than 2.22x-2.49x vs. Adaptive/Speculative AR; (2) Table 2 omits Adaptive Compute AR and Self-Speculative AR altogether and switches MATH500 to Minerva Math without explanation; (3) the text does not clarify whether KV-cache sharing is also enabled for AR baselines in Table 1; (4) on HumanEval in Table 1, Static AR (r=8) slightly outperforms Diff. Sampler (r'=4, beta_t=0) on accuracy (21.34% vs. 20.12%) at comparable throughput (61.7 vs. 64.9 t/s), which is not discussed.
+- **Leakage / Circularity:** No test-set or label leakage observed; the sampler requires no training. Minor tuning overlap: sampler defaults (r', epsilon, eta, W_max) and self-speculative drafting parameters were selected via GSM8K sweeps (Figs. 5-8) while GSM8K is included in Tables 1-2, though the chosen hyperparameters transfer unchanged to MATH500, Minerva Math, HumanEval, MBPP, and two additional checkpoints.
+- **Compute & Artifacts:** Added burden lands on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive wavefront stall iterations) and GPU parallel utilization headroom, while KV-cache memory drops ~r-fold via KV sharing (offset slightly by up to W_max=128 active latent states). Gain-per-cost is strong for latency-sensitive single-sequence (batch_size=1) serving, but cost reporting is optimistic-only because compute-bound batched serving (batch_size > 1, deferred to omitted App. A.2) and optimized serving engines (e.g., vLLM, torch.compile, CUDA graphs) are not evaluated. Code availability: 'reconstructible_without_url' (no repo URL in anonymized draft; core rules appear in Sec. 3 and Eqs. 1-3, but missing specs include full Algorithm 2, Sample(p) decoding strategy/temperature, prompt/few-shot templates, run counts/CI definitions for Tables 1-2 and Fig. 7 error bars, and MetaMath finetuning hyperparameters).
+- **Assumption Relaxation Check (P2b):** As batch size B increases past B * W > L* (shifting from memory-bound to compute-bound), diffusion forcing loses parallelization speedup while still incurring higher non-attention FLOPs (~(r + r/r')/(r + 1) from repeated prelude/coda passes in Rem. 3.2) plus adaptive stall overhead, causing throughput to converge toward or drop below Adaptive Compute AR and Static AR (r=32), which execute fewer FLOPs per token (batch > 1 is not measured in the visible text, deferred to App. A.2). If input injection or KV-cache sharing is absent (e.g., Coconut-style feedback loops), diffusion forcing cannot be applied zero-shot or incurs O(r) KV memory blowup, whereas standard AR decoding still functions.
+- **Causal Replacement Ablations (P3):**
+  - [SCOPE_LIMITED] `C1` Adaptive latent-distance exit criterion (Eq. 3, threshold epsilon) vs. simplified fixed-step exit (Alg. 1) vs `Sweep of epsilon in [0.03, 0.80] (Fig. 5 right); fixed-step exit (Alg. 1) not quantitatively benchmarked against adaptive exit (Alg. 2)` (eq_budget=unknown): On GSM8K (Fig. 5 right), accuracy stays ~42% for epsilon in [0.03, 0.10] as throughput rises from ~157 to ~190 t/s, then drops to ~38% at 0.25 and ~31% at 0.80; direct quantitative comparison against non-adaptive fixed exit is omitted.
+  - [SCOPE_LIMITED] `C3` Linearly scheduled intermediate state noise injection (beta_t in Eq. 2) vs `No noise (beta_t=0); prose also mentions sqrt-scaled and constant beta_t schedules without visible data` (eq_budget=yes): At r'=4 on GSM8K (Fig. 6 right), noise gives no accuracy or speed gain; across the (r', beta_t) Pareto frontier on GSM8K (Fig. 7), moderate noise (beta_t=0.2-0.5) dominates beta_t=0 at small r' (e.g., (2, 0.2) ~41.2% vs (2, 0) ~40.5% at ~180-185 t/s; (6, 0.2) ~42.4% at ~125 t/s). Schedule comparisons (linear vs. sqrt/constant) have no visible measurements.
+  - [UNOBSERVABLE] `C1` Batched inference (batch_size > 1) and optimized serving backends vs `Autoregressive baselines at batch_size > 1` (eq_budget=unknown): Not evaluated in visible text; batch size > 1 discussion is deferred to Appendix Section A.2 (not included).
+  - [SUPPORTED] `C2` KV-cache sharing across recurrence depths (cache size 1 per token) vs `Per-recurrence KV cache (cache size proportional to r)` (eq_budget=no): Visually matches baseline GSM8K accuracy across r=0..32 (both curves reach ~44-45% by r=32 in Fig. 3) while reducing KV-cache memory by factor r; exact tabular deltas and non-GSM8K tasks not reported.
+  - [SUPPORTED] `C3` Inner recurrence steps r' per outer diffusion forcing step vs `Sweep of r' from 1 to 32 (with r'=32 matching full sequential inner steps)` (eq_budget=no): On GSM8K (beta_t=0, Fig. 5 left), accuracy rises from ~31% at r'=1 (~185 t/s) to ~40.5% at r'=2 (~180 t/s), ~42.1% at r'=4 (~157 t/s), and ~42.7% at r'=32 (~36 t/s); across Table 1, lowering r'=4 (beta_t=0) to r'=2 (beta_t=0.5) increases speed by 1.04x-1.31x while changing accuracy by -1.37 pp GSM8K, -0.40 pp MATH500, 0.00 pp HumanEval, and -3.20 pp MBPP.
+  - [SUPPORTED] `C3` Conditioning embedding momentum / EMA (eta in Eq. 1) vs `Zero momentum (eta=0.0) and larger momentum (eta in [0.2, 0.5]) at beta_t=0` (eq_budget=yes): On GSM8K (Fig. 6 left), eta=0.1 yields a small visual accuracy increase (~42.1% vs ~41.5% at eta=0.0) at ~157 t/s, whereas eta=0.5 degrades accuracy to ~36% and throughput to ~140 t/s.
+  - [SUPPORTED] `C3` Maximum wavefront size W_max and multi-token headway h vs `Sweeps of W_max in [4, 1024] and headway h in [1, 128] on GSM8K` (eq_budget=no): Increasing W_max from 4 to 64-128 raises throughput from ~40 t/s to ~160 t/s at stable ~42% accuracy before slight decline at 256-1024 (Fig. 8 left); increasing headway h > 1 yields minimal throughput change (~155-165 t/s) while degrading accuracy from ~42% to ~38.5-40% (Fig. 8 right).
+- **Tracked Evidence Gaps (6-State + Impact; unobservable != contradicted):**
+  - [UNSUPPORTED | localized_caveat | `C1`] No quantitative ablation compares adaptive exit (Alg. 2) against fixed exit (Alg. 1) or linear vs. sqrt/constant noise schedules, and minor reporting slips occur (Table 2 'Time' headers and 'within 0.5-1%' caption vs. -2.44 pp/-2.00 pp drops, Fig. 5 omitting a second beta_t curve, missing decoding/temperature specs). (Causal path: Missing fixed-exit vs. adaptive-exit ablation and noise-schedule data + minor caption/table discrepancies -> Incomplete causal isolation of individual sampler components)
+  - [SCOPE_LIMITED | localized_caveat | `C1`] All runtime experiments use batch size 1 in unoptimized Hugging Face transformers on A100-40GB, leaving performance under batched serving (deferred to omitted Sec. A.2) and kernel-optimized inference engines unverified. (Causal path: Batch-size-1 unoptimized HF transformers evaluation -> Unverified throughput when batch_size * W > L* or under compiled serving -> Practical generality of ~5x speedup claim)
+  - [SCOPE_LIMITED | localized_caveat | `C4`] Informal Theorem 4.4 ignores the extra per-outer-step prelude/coda cost acknowledged in Remark 3.2 and adaptive wavefront stalls seen in Fig. 4, while empirical accuracy on HumanEval (-2.44 pp) and MBPP (-0.60 pp) slightly trails Static AR (r=32). (Causal path: Idealized I/O model neglecting prelude/coda passes and adaptive stalls -> d_DF(T) = d_AR(T) assumption -> Strict expressiveness dominance at equal time budget)
+  - [SCOPE_LIMITED | localized_caveat | `C2`] Empirical results cover only three checkpoints of Huginn-0125 (3.5B), and KV-cache sharing parity is verified only on GSM8K, leaving other recurrent-depth architectures and larger scales untested. (Causal path: Single 3.5B model family tested -> Unverified transfer to other recurrent architectures/scales and non-GSM8K KV-sharing parity -> Broad architectural generality claim)
+  - [SCOPE_LIMITED | localized_caveat | `C1`] Table 2 omits Adaptive Compute AR and Self-Speculative Decoding AR and substitutes Minerva Math for MATH500, while on Table 1 HumanEval Static AR (r=8) edges out Diff. Sampler (r'=4, beta_t=0) in accuracy (21.34% vs. 20.12%) at similar speed (61.7 vs. 64.9 t/s). (Causal path: Omitted strong AR accelerators in Table 2 and HumanEval Static AR (r=8) parity -> Narrower multi-checkpoint baseline verification)
+  - [UNOBSERVABLE | none | `C4`] Formal proofs of informal Theorems 4.2 and 4.4, full adaptive Algorithm 2, Appendix Fig. 12, and the batch-size discussion in Sec. A.2 are absent because the appendix is not included. (Causal path: Omitted appendix -> Formal proofs of Thm. 4.2/4.4, full Algorithm 2, Fig. 12, and Sec. A.2 unseen -> Theoretical and implementation completeness unverified)
+- **Scope / Framing Misalignments:**
+  - [scope_limited] Leading to up to a 5x speedup (and in Sec. 5.1/Table 2: around 5x speedups with minor quality trade-offs of around 1% / within 0.5-1%). -> Accuracy drops exceed 1% on coding benchmarks (-2.44 pp on Huginn-0125 HumanEval, -2.00 pp on SWA MBPP, -1.83 pp on Math-Finetuned HumanEval, and -3.80 pp on MBPP at r'=2, beta_t=0.5), and the ~5x figure holds only against unaccelerated Static AR (r=32) at batch size 1 rather than stronger AR accelerators (~2.2x-2.5x) or batched serving.
+  - [scope_limited] Theoretically, generation with our sampler is strictly more expressive than the baseline autoregressive generation using the same time budget on modern hardware. -> No formal proofs appear in the visible body; the idealized I/O model omits extra prelude/coda FLOPs executed every r' steps (Rem. 3.2) and adaptive stall iterations (Fig. 4), and empirical coding accuracy on HumanEval/MBPP is slightly below Static AR (r=32) rather than higher.
+  - [scope_limited] Can be directly applied to existing 3.5B recurrent-depth transformers without any tuning (and in Sec. 3.2: applicable to all recurrent-depth models fulfilling input injection and robust recurrence). -> No other recurrent-depth architectures or model scales are empirically tested, and while model weights are untuned, sampler hyperparameters (r', epsilon, eta, beta_t, W_max) were swept on GSM8K before being held fixed.
+[Isolated Defender Verification Table]
+- [CONTRADICTED | localized_caveat] `Q2` (C1,C3): The prose and Table 2 caption claims of 0.5-1% accuracy deviations are contradicted by reported coding drops of -1.83 pp to -2.44 pp at default settings (-3.80 pp on MBPP at r'=2, beta_t=0.5) and by Static AR (r=8) beating Diff. Sampler (r'=4) on HumanEval at similar throughput, though primary speedups on GSM8K, MATH500, Minerva Math, and MBPP remain intact and batch-size-1 is an explicitly stated scope boundary (with Sec. A.2 omitted). [Sec. 5.1 ('minor trade-offs in generation quality of around 1%'); Table 2 caption ('accuracy deviations within 0.5-1%'); Table 1 (Huginn-0125 HumanEval: Static AR r=32 22.56%, Static AR r=8 21.34% at 61.7 t/s vs. Diff. Sampler r'=4 20.12% at 64.9 t/s, -2.44 pp; MBPP r'=2, beta_t=0.5 27.80% vs. 31.60%, -3.80 pp); Table 2 (SWA MBPP 31.20%->29.20%, -2.00 pp; Math-Finetuned HumanEval 17.07%->15.24%, -1.83 pp); Sec. 5 ('evaluated with a batch size of 1... see additional discussion in Section A.2')]
+- [CONTRADICTED | localized_caveat] `Q3` (C4): Sec. 3.3's claim of equivalent total FLOPs directly contradicts Remark 3.2's accounting of (r + r/r')fw versus (r + 1)fw non-attention FLOPs from running distinct prelude P and coda C blocks every r' steps, and this extra sequential P/C weight-loading cost also undercuts informal Theorem 4.4's exact equality d_DF(T) = d_AR(T) when r' < r (while formal proof assumptions reside in the omitted appendix and empirical decoding speedups survive intact). [Sec. 3.3 ('maintaining equivalent total FLOP requirements'); Sec. 3.5 Rem. 3.2 ('FLOP costs for prelude and coda equal one pass through the recurrent block... total FLOP costs of running the baseline algorithm for w tokens are (r + 1)fw, compared to (r + r/r')fw for the non-adaptive diffusion sampler... this FLOP inefficiency'); Sec. 4.3 Thm. 4.4 & Rem. 4.5 ('d_DF(T) = d_AR(T) and w_DF(T) > w_AR(T)')]
+- [UNSUPPORTED | localized_caveat] `Q1` (C1,C3): While Table 1 includes Adaptive Compute AR (the wavefront-1 ablation per Sec. 3.5) and Speculative Decoding AR showing a 2.22x-2.49x incremental speedup for wavefront parallelism, the visible experimental setup omits non-adaptive Algorithm 1 benchmarks, drops both accelerated AR baselines in Table 2 (while replacing MATH500 with Minerva Math), and never explicitly specifies whether KV-cache sharing (Sec. 3.2) is enabled for the AR baselines. [Sec. 3.5 ('setting the wavefront to 1 token, we exactly recover the token-per-token adaptive compute sampler'); Sec. 5 ('comparable Hugging Face transformers implementations with dynamic KV caching'); Table 1 (Adaptive Compute AR: 66.9/12.2/26.1/29.5 t/s vs. Diff. Sampler r'=4: 157.3/30.3/64.9/70.2 t/s); Table 2 (Static AR r=32 vs. Diff. Sampler r'=4 across GSM8K, Minerva Math, HumanEval, MBPP)]
+- [UNOBSERVABLE | none] `Q4` (C4,C1): Because the technical appendix is omitted from the provided excerpt (appendix_included=false), the formal proofs of Theorems 4.2 and 4.4, Appendix Algorithm 2, Figure 12 heatmaps, and Section A.2 batch-size scaling analysis cannot be verified. [Truncated/Omitted (appendix_included=false; main body cites Appendix Algorithm 2 in Sec. 3.3/3.5, Figure 12 in Sec. 3.5, informal Theorems 4.2 and 4.4 without proofs in Sec. 4.2-4.3, and Section A.2 in Sec. 5)]
+
+[Paper_B Manuscript Excerpt]
+## Abstract
+Language models with recurrent depth, also referred to as universal or looped when
+considering transformers, are defined by the capacity to increase their computation
+through the repetition of layers. Recent efforts in pretraining have demonstrated that
+these architectures can scale to modern language modeling tasks while exhibiting
+advantages in reasoning tasks. In this work, we examine the relationship between
+recurrent-depth models and diffusion language models. Building on their similarities, we develop a new diffusion forcing sampler for these models to accelerate
+generation. The sampler advances by decoding new tokens at every forward pass of
+the model, while the latent states of these tokens can be further refined in parallel
+through recurrence. Theoretically, generation with our sampler is strictly more
+expressive than the baseline autoregressive generation using the same time budget
+on modern hardware. Moreover, this sampler, based on principles from diffusion
+literature, can be directly applied to existing 3.5B recurrent-depth transformers
+without any tuning, leading to up to a 5x speedup. Consequently, our findings
+not only provide an efficient mechanism for parallelizing the extra computation
+in recurrent-depth models at inference, but also suggest that such models can be
+naturally viewed as strong continuous, though causal, diffusion language models.
+
+## Main Body
+1
+INTRODUCTION
+
+Conventional large language models (LLMs) are constructed as fixed-depth neural networks with a
+predetermined number of layers (often merely a two-digit count), a property that not only allows these
+models to be trained efficiently, but in practice appears sufficient for many tasks (Radford et al., 2019).
+However, more challenging tasks in mathematics and programming often require conceptual leaps
+over multiple steps in a logical chain that are hard for these models to learn robustly. More formally,
+fixed-depth transformers fall within the complexity class TC0 (Merrill and Sabharwal, 2023). To
+resolve this, recent efforts have focused on training models to “verbalize” their internal reasoning
+into chains-of-thought composed of small sub-steps, each of which the model is capable of learning.
+
+An alternative to fixed-depth are models with recurrent depth (Dehghani et al., 2019; Schwarzschild
+et al., 2021), which can repeat layers. Consequently, these models are also referred to as looped
+transformers (Giannou et al., 2023), or, as universal transformers, (Dehghani et al., 2019) when
+highlighting the motivation for these systems to represent universal Turing machines (Graves et al.,
+2014; Graves, 2017). Merrill and Sabharwal (2025) showcase that, in contrast to fixed-depth models,
+models with arbitrary recurrence are indeed capable of representing a larger complexity class.
+
+Recurrence Steps
+
+5
+
+5
+
+Recurrence Steps
+
+Legend
+
+4
+5
+
+4
+
+Prior Compute Steps
+
+Current Compute Step
+
+3
+4
+5
+
+3
+
+9
+
+2
+3
+4
+
+5
+
+2
+
+8
+
+1
+2
+3
+4
+5
+
+1
+
+7
+
+Token Position
+
+Token Position
+
+(b) Diffusion Forcing Sampler
+
+(a) Sequential Generation
+
+Figure 1: Different generation schemes for autoregressive, recurrent-depth models. Left: Standard sequential
+generation, which proceeds one token and step of the recurrence at a time (time steps denoted by integers). Right:
+A diffusion forcing sampler used for the same model can parallelize generation “diagonally”, by computing one
+step of the recurrence per token position, iteratively refining its estimate of the generated sequence.
+However, generation with autoregressive recurrent-depth models is typically slow, given that every
+repetition of the model layers must be executed sequentially before the next token can be produced. In
+this work, we discuss how generation from recurrent-depth models can be efficiently parallelized by
+connecting this architecture to diffusion model architectures. Both architectures “recur” in a related
+sense, and even though both are trained with different objectives, we show that samplers adapted
+from diffusion literature, namely, diffusion forcing (Chen et al., 2024a), can be directly applied to
+parallelize the generation of already existing recurrent-depth models from Geiping et al. (2025).
+
+We discuss how to adapt diffusion forcing sampling to recurrent-depth models, identifying the
+essential architectural components and strategies required to ensure both stability of the iterates and
+bounded memory usage. As illustrated in Figure 1, rather than waiting for the recurrence at sequence
+position n to fully converge before generating the next token, our sampler immediately produces
+token drafts from intermediate iterates. It then advances to position n + 1, where the subsequent
+forward pass simultaneously refines the drafts for steps n and n + 1, while also decoding an initial
+draft for n + 2. In this way, the sampler achieves parallelism along the sequence dimension, akin
+to speculative decoding. Importantly, because the underlying model is trained as a causal language
+model, information still propagates strictly from left to right, and the output sequence is iteratively
+refined across recurrences. While this approach does not reduce FLOPs, it effectively exploits modern
+GPU architectures by unlocking additional opportunities for parallelization. Overall, in this work, we
+
+• Clarify the connection between recurrent-depth models and diffusion models via diffusion forcing
+and block or wave-based inference strategies for sequence-based diffusion models.
+• Describe how to apply principles from diffusion forcing to efficiently parallelize the inference of
+models with recurrent depth.
+• Verify that recurrent-depth models equipped with diffusion-forcing samplers achieve the strongest
+balance between practical efficiency and theoretical expressiveness in both prefilling and decoding.
+• Show that diffusion forcing sampling outperforms even well-tuned speculative decoding baselines
+for the same model with speed gains that can be smoothly traded off against accuracy.
+
+2
+RELATED WORK
+
+We briefly introduce both recurrent models and diffusion models, focusing on language applications.
+
+Recurrent Models. Models with recurrent computations have long been central to machine learning
+(Amari, 1972; Hopfield, 1982; Braitenberg, 1986; Gers and Schmidhuber, 2000; Sutskever et al.,
+2008), not only due to significant inspiration from recurrent firing patterns found in neuroscience
+(Hopfield, 1982; Lamme and Roelfsema, 2000; Douglas and Martin, 2004), and early successes in
+language modeling centered on recurrent neural networks (Mikolov et al., 2010; Sutskever et al.,
+2011). With the advent of transformer models, these architectures were considered less scalable,
+yet recurrence, now as recurrence in depth, was swiftly re-introduced as universal transformers,
+Dehghani et al. (2019), motivating that these models could be capable of modeling universal Turing
+machines (Graves et al., 2014). Other work showed that recurrent models were capable of learning
+algorithms (Schwarzschild et al., 2021; Bansal et al., 2022; Bear et al., 2024). That recurrence was
+
+t=3
+To determine the number I
+
+t=4
+To determine how number of would
+
+t=5
+To determine how many of eggs-
+
+t=6
+To determine how many dozens dozens Claireto
+
+t=7
+To determine how many dozens of of willons
+
+t=8
+To determine how many dozens of eggs eggs be of
+
+t=9
+To determine how many dozens of eggs Claire Claire Claire a
+
+t=10
+To determine how many dozens of eggs Claire will will will day
+
+t=11
+To determine how many dozens of eggs Claire will eat eat eat in
+
+t=12
+To determine how many dozens of eggs Claire will eat in in in 4
+
+t=13
+To determine how many dozens of eggs Claire will eat in 4 4 4 weeks
+
+Frozen tokens, committed to KV cache
+Current Candidate Tokens
+Newly Sampled Token
+
+Figure 2: An example of a text sequence being generated with the proposed diffusion forcing sampler from
+a depth-recurrent model. While the original recurrent-depth model requires 32 recurrence steps to produce a
+single token (the default for this model), the diffusion sampler has already produced and committed 8 new tokens
+(green). As described, the sampler advances by at least one token per step of the recurrence. Decoded candidate
+tokens are initial spell out incoherent text, but map into the right concepts, and quickly improve with more steps.
+Note that the “freeze” decision is dynamic, based on distance to the previous state in latent space (not pictured).
+
+capable of representing universal computation was explicitly constructed for transformer models
+in Giannou et al. (2023), and following work on looped transformers has shown that these models
+are capable learners (Giannou et al., 2023; Gatmiry et al., 2024; Yang et al., 2024; McLeish et al.,
+2024; Fan et al., 2025). These findings have led to a wave of work training larger, general-purpose
+recurrent-depth models of language (Tan et al., 2023; Abnar et al., 2023; Mathur et al., 2024; Csordás
+et al., 2024; Geiping et al., 2025), as well as work retro-fitting recurrence into trained models (Li
+et al., 2020; Bae et al., 2024; Hay and Wolf, 2023; Liu et al., 2024b). Several of these works also
+highlight the possibility of implementing latent reasoning via recurrence, that is to complement or
+replace verbalized chains-of-thought, with recurrence. Examples for this line of thinking are Coconut
+(Hao et al., 2024), as well as Liu et al. (2024a); Cheng and Durme (2024).
+
+In this work, we propose a generic sampling algorithm for depth-recurrent models, which we test with
+the models developed in Geiping et al. (2025), which are trained for general language understanding
+and reasoning on 800B tokens, with 3.5B parameters, and openly accessible.
+
+Diffusion Language Models. Diffusion models are general-purpose generative models, with early
+applications focusing on continuous domains, such as images (Song and Ermon, 2019; Rombach et al.,
+2022; Peebles and Xie, 2023), which lead to substantial interest in extending diffusion also to discrete
+domains, such as text (Austin et al., 2021; Hoogeboom et al., 2021). Approaches to language diffusion
+are split on whether to incorporate diffusion processes on a continuous variable (that is then projected
+into discrete space) (Chen et al., 2022; Dieleman et al., 2022; Han et al., 2023; Karimi Mahabadi
+et al., 2024; Jo and Hwang, 2025; Graves et al., 2025), or diffusion processes that directly act on
+discrete variables.(Lou et al., 2024; Richemond et al., 2023). The latter though, especially using
+masking as the discrete forward diffusion step, is currently the most scalable approach, employed in
+large-scale efforts to train language diffusion models, competitive with autoregressive models (Gong
+et al., 2025a;b; DeepMind, 2025; Nie et al., 2025; Wang et al., 2025b; Xie et al., 2025; Ye et al., 2025).
+
+Inference Strategies for Diffusion Language Models. To make diffusion tractable for arbitrarily
+long sequences requires techniques such as block diffusion (Arriola et al., 2025), where chunks of
+text are being modified by the diffusion model, and then frozen and their KV entries cached, with the
+sampler moving to the next chunk. A more free-form approach to handle sequence-based diffusion is
+to use diffusion forcing (Chen et al., 2024a), a hybrid model, where noise is added to future tokens in
+a sequence relative to the position of the current token, allowing the sampler to move both on both
+the sequence dimension and the diffusion time dimension.
+
+Inference Acceleration for Fixed-Depth Transformers. Inference in transformers, in particular in
+small-batch settings is memory-bound, meaning that the transfer of data (or, in the default case, model
+parameters) to and from the L1 cache of the accelerator, is the dominating cost during inference,
+allowing algorithms such as speculative decoding (Leviathan et al., 2023) and follow-ups (Cai
+et al., 2024; Miao et al., 2024; Chen et al., 2024c) to improve inference speed through speculative
+
+parallelization. Using smaller draft models, these algorithms draft text several tokens in the future,
+which can then be verified using the original model, as verification of the entire text sequence is
+compute-bound and hence, fast.
+
+3
+APPLYING DIFFUSION FORCING TO RECURRENT-DEPTH MODELS
+
+In this section, we present our diffusion forcing sampler for recurrent-depth models, which accelerates
+text generation by advancing at least one token in each recurrence step, as illustrated in Figure 2.
+
+3.1
+BACKGROUND ON RECURRENT-DEPTH MODELS
+
+Before detailing the diffusion forcing sampler, we briefly describe the particular recurrent-depth architecture proposed by Geiping et al. (2025), emphasizing features of the model that are pertinent to the
+sampler’s functionality. We will use the checkpoint name Huginn-0125 when referring to the trained
+model. The architecture of this model contains three main blocks, each composed of multiple transformer layers: (i) a prelude block P, projecting the embedded input tokens into a latent space; (ii) a
+recurrent block R, iterating r times in this latent space by refining a state vector s, and (iii) a coda block
+C that processes the latent state and produces the model’s probabilities for the next token, formally
+
+e = P(x)
+
+s0 ∼N(0, σ2I)
+
+si = R(e, si−1)
+for
+i ∈{1, . . . , r}
+p = C(sr).
+
+Notably, while this architecture is derived from looping the middle layers of fixed-depth transformer
+models (Skean et al., 2024; Sun et al., 2024; Kaplan et al., 2024), with features such as input injection
+and random state initialization from the literature of recurrent-depth models (Bansal et al., 2022; Anil
+et al., 2022), it can also be interpreted as a latent-space diffusion model following the formulation
+of Rombach et al. (2022): Starting from an initial random state s0, the model iteratively refines this
+state conditioned on the embedded input sequence e, until we assume the state to be completely
+denoised at the end of the process, at which point it will be decoded into the next token using C.
+
+In Geiping et al. (2025), this model is trained using randomized unrolling with truncated backpropagation, i.e. a random number of iterates r is sampled (from a Poisson-lognormal distribution), and
+then the entire current batch of training sequences is iterated up to r, which is not directly related to
+diffusion language modeling, which most effectively trains by randomized masking and adaptation
+from autoregressive models (Nie et al., 2025; Xie et al., 2025; Ye et al., 2025; Gong et al., 2025a).
+
+3.2
+THE INGREDIENTS FOR DIFFUSION FORCING SAMPLING
+
+While we will describe experiments using this particular recurrent-depth model, the sampler can be
+applied to all recurrent-depth models that fulfill the following requirements.
+
+Input Injection. The first necessary component, aside from the recurrence over layers itself, is
+the input injection, i.e., the conditioning of the recurrence on e. This will allow the sampler to
+“course-correct” if conditioning changes without having to jettison a partially computed state s. The
+
+other component that may improve the connection to diffusion modeling is the initialization of
+random states, but while we speculate that this is beneficial, it is not architecturally necessary. As
+such, recurrent-depth models trained in Csordás et al. (2024); Schöne et al. (2025); Mohtashami et al.
+(2024) or Wang et al. (2025a) could also benefit from this sampler. However, looped architectures
+such as Coconut (Hao et al., 2024), which train to feed the outputs of a transformer back in as inputs,
+are not immediately supported and require retraining to incorporate input injection, separating their
+recurrent state from their input data.
+
+Robust Recurrence. The second necessary property is that the intermediate state at every step of the
+recurrence must be decodable to approximately correct solutions. While this property is generally
+satisfied, it may fail in models trained exclusively with a fixed number of recurrences r, where
+decoding from earlier steps can yield nonsensical outputs rather than approximate versions of the
+intended result.
+
+50%
+
+KV Cache Sharing. The third property, while
+not strictly required but highly beneficial for
+diffusion forcing samplers, is the ability of
+different recurrent depths to share their KV
+cache across iterations during generation.
+Without fungible KV states, all KV states
+from previous recurrences and tokens must be
+retained in memory, causing the cache to grow
+with both sequence length and recurrence depth.
+As shown in Figure 3, the trained Huginn-0125
+model inherently supports KV cache sharing,
+allowing us to store only the KV state of the
+most recent recurrence for each token position1.
+
+40%
+
+30%
+
+20%
+
+10%
+
+KV-Cache Sharing (KV size fix)
+Baseline (KV size prop. to r)
+
+0%
+
+3.3
+A SIMPLIFIED
+VERSION OF THE SAMPLING ALGORITHM
+
+0
+5
+10
+15
+20
+25
+30
+Recurrence Steps (r)
+
+Figure 3: The Huginn-0125 recurrent-depth model can
+match the baseline performance on the GSM8k dataset
+when enabling KV cache sharing (with a minimal cache
+size of 1), using r-times less memory for KV states.
+
+Next, we present the algorithm for our sampler.
+Given a prompt x, Algorithm 1 describes a simplified version that directly adapts diffusion forcing principles to parallelize generation across the sequence dimension. This approach yields improvements in tokens/second while maintaining equivalent total FLOP requirements. An example of the
+sampler’s behavior is illustrated in Figure 2.
+
+We emphasize several important aspects. First, the number of inner recurrences r′ may be chosen
+to exceed one. These additional iterations are relatively inexpensive, since the broader logic of
+the sampler is not yet invoked. More importantly, they serve to stabilize the recurrence. Because
+the conditioning on the input embedding e may vary across successive steps of the sampler, the
+model risks becoming trapped in oscillatory behavior unless sufficient steps are allowed to adapt the
+current state to the evolving conditioning. This mechanism closely parallels practices in the diffusion
+literature, such as the use of supplementary diffusion steps in Bansal et al. (2023) to incorporate
+complex guidance signals into image diffusion models.
+
+Second, we naturally employ this sampler only during the generation phase, as the prefill phase is
+already parallelizable in the sequence dimension, as the recurrence can be computed on all token
+positions of the prompt simultaneously.
+
+Further, in terms of efficiency, we note that we do not actually want to keep the state for all tokens
+changing indefinitely, as doing so would slow down generation again, as well as increase memory
+usage dramatically. As such, similar to block-diffusion samplers (Arriola et al., 2025), we look for
+rules that decide when each position is “finished”. In the simplified version of the sampler, we freeze
+the last token once we reach a predetermined number of recurrence steps at this position – which
+naturally happens r positions behind the current maximal extent of the sequence. Frozen tokens are
+removed from the state vector and their KV states are added to the cache, so that, as in block diffusion
+models (Arriola et al., 2025), at each point in time, only a small subset of tokens in being modified
+and the full generation runs like a wave over the generating sequence. Finally, note that with this
+simplified exit rule, r′ = r exactly recovers the original autoregressive sampler.
+
+3.4
+STABILIZING COMPONENTS BASED ON DIFFUSION PRINCIPLES
+
+Further, we also experiment with adding momentum to the input conditioning e, setting
+
+e = η eprev + (1 −η)P(ycurrent),
+(1)
+
+which we find can stabilize the recurrence in challenging sequences, providing a small, but robust
+gain on average.
+
+Secondly, surprisingly, we find that even though these models are never trained with noise injected
+into intermediate states, that artificially adding noise to the state in each step of the sampler, in
+
+1With this form of KV sharing, the cache requires no more memory than that of a parameter-matched
+fixed-depth transformer.
+
+Algorithm 1 Diffusion-forcing-style generation, simplified version (Full Version in Algorithm 2)
+
+Require: current text context x, max new tokens N, inner recurrence r′, total recurrences per token r, diffusion
+
+steps T, init scale α
+1: yfrozen ←x
+2: ycurrent ←x
+3: z ←InitState(1, α)
+4: for step t = 1, . . . , T do
+5:
+e ←P(ycurrent)
+6:
+znoise ←InitState(1, α)
+7:
+z ←(1 −βt)z + βt znoise
+8:
+for j = 1, . . . , r′ do
+9:
+z ←R(z, e)
+▷Inner recurrence
+10:
+end for
+11:
+p ←C(z)
+▷project latent states to logits
+12:
+ˆy ←Sample(p)
+13:
+ycurrent ←[yfrozen, ˆy]
+14:
+yfrozen ←Assign ycurrent up to the last ⌈r
+
+r′ ⌉entries
+▷Freeze completed tokens
+15:
+if |yfrozen| −|x| ≥N then break
+16:
+end if
+17:
+z ←[z, InitState(1, α)]
+▷Append a new latent state for the next position
+18: end for
+19: return yfrozen
+
+analogy to sampling from continuous diffusion models, i.e.
+
+z′ = (1 −βt)z + βt znoise
+where
+znoise = InitState(1, α),
+(2)
+
+can stabilize the iterative process, leading to gains in both accuracy and throughput if r′ is small. In
+practice, we schedule βt linearly as a function of steps t at each position, so that the latter steps are
+naturally less noisy (Chen et al., 2024b), which we find to outperform either scheduling βt scaled by
+the square root of the number of recurrences at each position or keeping it constant. However, the
+optimal value of βt depends on r′.
+
+3.5
+ADAPTIVE EXITS
+
+However, the fixed exit scheme of the simplified sampler can run into issues. The recurrent-depth
+model is causal and how quickly states converge depends on the complexity of the query. This can
+lead to situations where either, compute is wasted because the states at certain positions have already
+converged quicker than r, or, more problematically, states where, due to a late change in the conditioning of prior tokens, the states have not converged in time. Freezing these unfinished states would
+worsen generation, in the worst case leading to a spiral where each token that is frozen incorrectly
+slows down convergence further, leading to a response that becomes more incorrect with each token.
+
+However, we can remedy both cases through adaptive compute. We pick the simplest adaptive exit
+criterion, the normalized distance in latent space, and compute this quantity for each position and
+freeze up to all positions where this distance δi is smaller than a threshold ε.
+
+δi = ∥zi −zprev,i∥2
+
+,
+k∗= max{k : δj < ε for all j ≤k}
+(3)
+
+∥zi∥2
+
+We combine this with a limiter on the maximum length of the wavefront of the algorithm to guarantee
+that both 1) the number of states currently being modified, so the maximum memory footprint, is
+bounded and 2) only positions with converged states are frozen. The full algorithm is described in
+Appendix Algorithm 2. With these rules in place, we note that setting the wavefront to 1 token, we
+exactly recover the token-per-token adaptive compute sampler from (Geiping et al., 2025).
+
+We show the practical outcome of this sampler for a challenging input sequence from GSM8k in
+a series of heatmaps in the appendix, see Figure 12. The heatmap shows the development of the
+sequence as a function of generation steps and tokens. We see that the wave first advances quickly,
+but then halts for a short amount of steps, before resuming the advance.
+Remark 3.1 (Convergence of the Adaptive Diffusion Sampler). With this algorithm, we can, in
+principle guarantee convergence to the same solution as when sampling autoregressively, if we assume
+
+20
+
+20
+
+20
+
+40
+
+40
+
+40
+
+60
+
+60
+
+60
+
+Sampler Step
+
+Sampler Step
+
+Sampler Step
+
+80
+
+80
+
+80
+
+100
+
+100
+
+100
+
+120
+
+120
+
+120
+
+140
+
+140
+
+140
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+Figure 4: Examples of adaptive sampler behavior. Each color represents a token id in the vocabulary of the
+model, showing the development of the generated sequence (running left to right) as a function of sampler steps
+(running top to bottom) for different hyperparameter choices. The leftmost example is r′ = 4, and tokens are
+frozen quickly, whereas middle and right show sequences with r < 4 require more adaptive computation, and
+in both cases the sampler stalls after hitting the maximal length of the wavefront (here 32 to visualize), before
+resolving the sequence and advancing again.
+
+that the recurrent block R is a contraction. Then, convergence of iterates, i.e. Equation (3), implies
+convergence to the fixed point of the operator. Second, because the model is causal, convergence
+of the first token position does not depend others and will converge at some step t. At this step,
+the conditioning of the subsequent token is frozen, so it will also converge, proving convergence
+of the full sequence to the autoregressive solution by induction. However, in practice, large-scale
+recurrent-depth models are not easily proven to be contractive, even if models are approximately
+path-independent (Anil et al., 2022).
+
+Finally, we remark on practical back-of-the-envelope estimates of runtime cost.
+
+Remark 3.2 (Computational Cost). In comparison to the baseline autoregressive sampling algorithm
+where the recurrence is computed one token at a time, there are two additional sources of computational cost, the cost to encode and decode latent states using P and C, and the potential cost incurred
+if convergence is slower than in baseline due to cascading effects of tokens changing late, as seen
+in Figure 4 if the adaptive version is used. The first cost depends on the size of the recurrent block
+R, relative to prelude and coda. For the model we study in this work this is disadvantageous as the
+FLOP costs for prelude and coda equal one pass through the recurrent block. We define the FLOP
+
+costs of one pass through R as f, ignoring attention, so that the FLOP costs of one iteration of the
+sampler is roughly (r′ + 1)f. Then, the total FLOP costs of running the baseline algorithm for w
+tokens are (r + 1)fw, compared to (r + r
+
+r′ )fw for the non-adaptive diffusion sampler. However, as
+we will see, this FLOP inefficiency is counteracted in practice by the parallelization gains obtained
+from the sampler.
+
+4
+THEORETICAL ANALYSIS
+
+This section develops a theoretical framework to justify the optimality of our design in balancing
+efficiency and expressiveness with two research questions (RQs): (i) Why should models prioritize
+recurrence, i.e. depth scaling, during prefilling? and (ii) Why should models prioritize parallelizing
+decoding from a larger wavefront of tokens using the sampler described in the previous section, i.e.
+width scaling during decoding?
+
+4.1
+PROBLEM FORMULATION
+
+Before answering these RQs, we formalize the notions of depth and width within our framework,
+which limits our analysis to Transformer-based autoregressive LLMs. In particular, we focus exclusively on the comparison between depth and width, without considering length (i.e., CoT) scaling.
+
+Definition 4.1 (Depth and Width in Recurrent-Depth Models, informal). For recurrent-depth models,
+we define depth dt and width wt at each time step t ∈N, with initial conditions d0 = 0 and w0 = L0
+(where L0 denotes the input sequence length). The corresponding update rules are given as follows:
+
+1. Depth Update: At each step t, dt+1 = dt + 1 with d0 = 0, therefore dt = t for all t ∈N.
+
+2. Width Update: At each step t, width changes only through token exits and token entries:
+
+−1,
+if a hidden state decodes from the model (exit event),
++1,
+if a latest token encodes into the model (entry event).
+
+δ(t) =
+
+4.2
+LLMS SHOULD PRIORITIZE DEPTH SCALING DURING PREFILLING.
+
+To establish this, we first define a width scaling architecture without increasing model parameters
+following Wu et al. (2025). Concretely, we repeat each token along the sequence dimension. Note
+that during prefilling, increasing the number of such repeated tokens is equivalent to width scaling
+under our definition, since this expands the input sequence length. Here, we introduce two variants:
+
+• Width Scaling without KV Sharing (Width-NoShare): For the j-th copy of token i, attention is
+allowed to all copies of tokens 0, . . . , i −1, as well as the first j −1 copies of token i.
+• Width Scaling with KV Sharing (Width-KVShare): For the j-th copy of token i, attention is limited
+to (i) the last copy of tokens 0, . . . , i −1, and (ii) the first j −1 copies of token i.
+
+Based on the above definition, we state the importance of depth scaling during prefilling stage.
+Theorem 4.2 (Depth vs. Width Scaling in Prefilling, informal). Given the width-scaling architecture
+above and our recurrent-depth model with the same scaling factor s. Then the following hold:
+
+1. Expressiveness. Under equal scaling factors, depth scaling is more expressive than width scaling.
+
+2. Complexity. For asymptotic prefill cost (including both attention and linear layers), we have
+EDepth≤EWidth-KVShare<EWidth-NoShare.
+
+3. Parallelism. There exists a threshold L⋆such that for L < L⋆, width scaling provides s2 times
+the parallelism of depth scaling, while for L ≥L⋆both saturate with similar parallelism.
+Remark 4.3. Let L be a random variable for prompt length with distribution D. Then the probability
+that depth scaling is more efficient than width scaling equals PrL∼D[L ≥L⋆]. Since L⋆on modern
+GPUs typically lies between a few hundred and a few thousand tokens while empirical input length
+distributions place substantial mass above this range, the probability is indeed close to 1 in practice.
+
+4.3
+LLMS SHOULD PRIORITIZE WIDTH SCALING DURING DECODING.
+
+Next, we prove that recurrent-depth models should use diffusion forcing samplers during decoding.
+Theorem 4.4 (Depth vs. Width Scaling in Decoding, informal). For recurrent-depth models with r >
+1 inner recurrences, if diffusion forcing sampling and KV-cache sharing are employed with wavefront
+size W ≤L⋆, then diffusion forcing decoding achieves equal depth and strictly greater width
+compared to standard autoregressive decoding under the same runtime constraints. Mathematically,
+this relationship can be expressed as:
+
+dDF(T) = dAR(T)
+and
+wDF(T) > wAR(T),
+where T is the runtime budget, and DF and AR denote diffusion forcing and autoregressive decoding.
+Remark 4.5. Since model parameters and KV states are shared, the I/O cost of processing multiple
+tokens is asymptotically equivalent to processing a single token, enabling increased token generation
+within identical runtime constraints. At each decoding step, an expanded wavefront enables greater
+width scaling, providing superior expressiveness compared to autoregressive decoding. Empirically,
+since maximum recurrence depth rarely exceeds r ≈100, the condition W ≤L⋆typically holds.
+
+5
+EXPERIMENTAL EVALUATION
+
+To assess whether our method really accelerates generation, we compare our sampler against an
+equally optimized implementation of standard autoregressive sampling, both evaluated with a batch
+
+Sampler
+GSM8K
+MATH500
+HumanEval
+MBPP
+
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+
+Static AR (r = 32)
+41.77%
+36.1
+17.60%
+6.4
+22.56%
+13.5
+31.60%
+15.3
+
+Static AR (r = 4)
+1.59%
+312.9
+3.20%
+18.6
+0.61%
+244.1
+1.40%
+49.6
+Static AR (r = 8)
+31.61% 137.5 14.80%
+23.1
+21.34%
+61.7
+27.40%
+57.2
+Static AR (r = 64)
+42.15%
+18.2
+18.60%
+3.4
+22.56%
+7.3
+30.20%
+7.6
+
+Adaptive Compute AR
+42.23%
+66.9
+18.20%
+12.2
+21.95%
+26.1
+30.20%
+29.5
+Speculative Decoding AR
+42.76%
+69.5
+17.80%
+13.4
+20.12%
+27.5
+30.60%
+31.6
+
+Diff. Sampler (r′ = 2, βt = 0.5) 40.71% 182.2 17.60%
+35.9
+20.12%
+67.4
+27.80%
+92.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08% 157.3 18.00%
+30.3
+20.12%
+64.9
+31.00%
+70.2
+
+Relative Diff to AR (r = 32)
++0.31
+4.36x
++0.40
+4.73x
+-2.44
+4.81x
+-0.60
+4.59x
+
+Table 1: Performance comparison of autoregressive (AR) and diffusion samplers for the Huginn-0125 model
+using a comparable backend (batch size 1, transformers with dynamic KV caching, no further inference
+optimizations). For both samplers, we record the total evaluation time divided by the number of samples. “Acc”
+denotes task accuracy, and “t/s” denotes the median of tokens/second measurements for all samples in the task.
+
+size of 1. Extensions to larger batch sizes are conceivable but fall outside the scope of this study, see
+additional discussion in Section A.2
+
+We evaluate the 4 generative benchmarks (GSM8K, MATH500, HumanEval and MBPP) also evaluated in (Geiping et al., 2025), which we rerun using our sampler and compare against a number
+of baselines. Aside from the static, autoregressive baseline (static AR), at different recurrence
+steps, we also compare against the adaptive compute sampler of the original work, which still
+samples token-by-token, but exits the recurrence at every token, once the difference in latent space is
+small enough. We tune this sampler, finding that its hyperparameter, the threshold ε is similar to the
+diffusion sampler.
+
+Finally, we also compare against a heavily tuned self-speculative decoding baseline. It was observed
+in Geiping et al. (2025) that recurrent-depth models can be natively used as their own draft models,
+using fewer steps to draft. We find that drafting 4 tokens into the future, each with 4 draft steps is
+optimal for the Huginn-0125 checkpoint on GSM8k.
+
+We implement all samplers in comparable Hugging Face transformers implementations with
+dynamic KV caching and we measure mean accuracy and median tokens per second, computed
+over queries from each benchmark. All timings are obtained from CUDA event measurements on
+sandboxed A100-40GB GPUs. If not otherwise mentioned, we default to conservative settings for the
+sampler, always setting an exit threshold of ε = 0.03, βt = 0, η = 0.1 and r′ = 4, for a maximum
+wavefront size of 128.
+
+200
+
+200
+
+180
+
+175
+
+160
+
+150
+
+140
+
+125
+
+120
+
+100
+
+100
+
+80
+
+75
+
+60
+
+50
+
+40
+
+25
+
+20
+
+0
+5
+10
+15
+20
+25
+30
+Inner Recurrence (r′),
+
+0.03
+0.05
+0.08
+0.80
+Exit Threshold ( ),
+
+Figure 5: Trade-off between accuracy and speed on GSM8k under different hyperparameter choices. Left:
+Effect of increasing inner recurrence r′. Inner recurrence stabilizes the sampling, increasing accuracy at the cost
+of throughput. Right: Effect of varying the exit threshold ε. Modulating the exit threshold most directly trades
+off throughput and accuracy.
+
+Sampler
+GSM8K
+Minerva Math
+HumanEval
+MBPP
+
+Acc
+Time
+Acc
+Time
+Acc
+Time
+Acc
+Time
+
+Huginn-0125
+
+Static AR (r = 32)
+41.77%
+36.1
+12.98%
+21.0
+22.56%
+13.5
+31.60%
+15.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08%
+157.3
+13.06%
+96.0
+20.12%
+64.9
+31.00%
+70.2
+
+SWA Model Variant
+
+Static AR (r = 32)
+47.99%
+36.2
+14.86%
+22.1
+23.78%
+14.9
+31.20%
+11.8
+Diff. Sampler (r′ = 4, βt = 0)
+47.08%
+143.1
+14.52%
+101.4
+23.78%
+71.2
+29.20%
+59.7
+
+Math-Finetuned Model
+
+Static AR (r = 32)
+58.91%
+29.8
+22.20%
+7.9
+17.07%
+11.5
+28.80%
+11.2
+Diff. Sampler (r′ = 4, βt = 0)
+58.45%
+144.1
+21.40%
+39.8
+15.24%
+47.9
+27.60%
+57.1
+
+Table 2: Hyperparameters remain stable across different model variants. For example, both the weight-averaged
+checkpoint from the original work and the model finetuned on MetaMath for this study exhibit consistent speed
+gains in the range of 4–5× and accuracy deviations within 0.5–1%, even when baseline values change.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+Embedding EMA Value ( ),
+
+0.00
+0.75
+1.00
+1.25
+1.50
+1.75
+2.00
+Noise Coefficient (
+t) with linear schedule
+
+Figure 6: Left: Scaling the amount of momentum η in the conditioning., showing that small, but non-zero η
+values are optimal. Right: Scaling the amount of noise added during inference for r′ = 4, scheduled linearly in
+the number of recurrence steps, also measured on GSM8k. At r′ = 4, adding noise is not optimal. We plot the
+full spectrum of r′ to βt in Figure 7.
+
+5.1
+BENCHMARK RESULTS.
+
+We summarize our findings in Table 1. We find that on all benchmarks, executing the parallelized
+sampler leads to significant speedups of around 5x, with only minor trade-offs in generation quality
+of around 1%, depending on the task, owing to the trade-off set by our default hyperparameters. In
+Table 2 we repeat all benchmarks for two additional model checkpoints, the SWA model also released
+in Geiping et al. (2025), and a math variant, that we finetuned on the MetaMath dataset (Yu et al.,
+2023). Even though these model variants differ noticeably in their benchmark scores, they show
+similar gains and trade-offfs when using the diffusion sampler.
+
+5.2
+VARIANTS AND HYPERPARAMETERS
+
+Hyperparameter Choices. We show the trade-off curves arising when varying the inner recurrence
+r′ and the exit threshold ε in Figure 5 for two settings of noise βt, finding that we can effectively
+trade-off additional generation speed against minor losses in accuracy. We further vary the embedding
+EMA η and the noise schedule in Figure 6, showing that the sampler is robust to a broad range of
+settings for both options, although upsides are also limited.
+
+In Figure 7, we sweep a range of values for r′ and βt, showing that, on average, more noise is helpful
+if the model takes fewer inner recurrence steps. In Figure 8 (left), we confirm that larger maximum
+wavefront sizes (i.e. the number of tokens that is modified at once in the adaptive sampler) allow for
+better parallelization. For the tested A100 GPU, the optimal maximal wavefront size is between 64
+and 128, although this is likely accelerator-specific.
+
+Moving Forward Multiple Steps.
+In principle, there is no limitation of only advancing one token
+at a time, and so we can consider headways greater than 1, however, for these, we have no prior
+position to decode from, so we can only fill these positions with random tokens, or a particular
+padding token. And, given that the model is still causal, it will take several steps for sequential
+
+(32, 0)
+
+(32, 0.5)
+(6, 0.2)
+
+(4, 0.2)
+
+(4, 0.3)
+
+(2, 0.2)
+
+(2, 0.3)
+
+0.41
+
+(2, 0.5)
+
+(2, 0)
+
+t=0.0
+
+r=1
+r=2
+r=3
+r=4
+r=5
+r=6
+r=7
+r=8
+r=16
+r=32
+
+t=0.1
+
+t=0.2
+
+t=0.3
+
+t=0.5
+
+t=0.8
+
+0.39
+
+t=1.0
+
+t=2.0
+
+Pareto Frontier
+
+40
+60
+80
+100
+120
+140
+160
+180
+Throughput (Tokens/Second)
+
+Figure 7: The Pareto Curve of Accuracy and Throughput on GSM8k spanned by varying inner recurrence and
+noise hyperparameter pairs (r′, βt). Adding moderate amounts of noise, e.g. βt = 0.2 is dominating runs with
+no noise added. Note also the scale of y-axis, as even at the rightmost part of the frontier, we are observing
+accuracy losses of only 2%.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+1
+3
+5
+7
+16
+128
+Headway (h)
+
+4
+8
+32
+64
+256
+1024
+Maximum Wavefront Size
+
+Figure 8: Impact of Additional Hyperparameter Choices on GSM8k. Left: Size of the wavefront. Increasing
+wavefront size up to a value around 64-128 appears optimal. We note that the optimal wavefront size is also
+likely to be accelerator-specific. Right: Amount of headway. Larger amounts of headway than 1, i.e. advancing
+the sampler more than 1 token per step, do not seem to materialize practical speedups for the studied model.
+
+dependencies to be resolved, even if we sample a large headway in every step. We experiment with
+headways greater than one, but while interestingly stable, this accelerates the speed of the sampler
+only marginally at a cost to accuracy, see Figure 8, right.
+
+6
+CONCLUSIONS: ARE RECURRENT-DEPTH TRANSFORMERS SECRETLY
+CONTINUOUS LANGUAGE DIFFUSION MODELS?
+
+We have shown that, surprisingly, diffusion forcing samplers can be directly applied to parallelize the
+inference of existing recurrent-depth language models, which we justify theoretically, and implement
+in practice, leading to five times faster single-sequence inference, even on reasoning and coding
+benchmark questions. Interestingly, we could also interpret this relationship in the opposite direction,
+namely that the recurrent-depth models of Geiping et al. (2025) are effectively continuous latent
+language diffusion models, just trained with an unusual objective, namely truncated unrolling. This
+would imply that unrolling objectives could be competitive objectives for future language diffusion
+models. However, while this comparison is possible, the recurrent models like Huginn-0125 are still
+causal, at least without further training, and so this advantage of diffusion modeling remains elusive.
+

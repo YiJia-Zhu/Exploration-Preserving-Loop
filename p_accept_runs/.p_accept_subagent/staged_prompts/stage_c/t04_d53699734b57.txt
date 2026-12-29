@@ -1,0 +1,2725 @@
+=== SYSTEM INSTRUCTIONS ===
+You are chairing a headless **Context-Isolated Head-to-Head Adjudication** between `[Paper_A]` and `[Paper_B]` on **Expected Scientific Contribution ($U = \mathbb{E}[\sum_j H_{ij}\,\Delta V_{ij} \mid E_i]$)**.
+
+STRICT DE-BIASING RULES:
+- **NO NUMERIC GRADING OR MARGINS**: Compare `[Paper_A]` and `[Paper_B]` strictly head-to-head and output binary `"A"` or `"B"`. Never guess authors, institutions, or venues.
+- You receive each paper's **isolated Conditional Scientific Value ($\Delta V$ vs $B^\star$) summary**, its **Evidence-Bound Verification Table (6-state Defender resolutions, if any charges were raised)**, and anonymized manuscript excerpts—NEVER raw Prosecutor rhetoric.
+- **Consequence-First Anti-Safe-Toy Mandate (CRITICAL)**:
+  - Ask FIRST which paper advances a **substantive external field bottleneck** (model capability, representation, learning dynamics, control, generalization, or foundational quantitative/impossibility theory) vs. a **narrow closed-protocol micro-puzzle, static post-hoc archive/ranking check, or cosmetic polish**.
+  - A clean, locally error-free paper with zero/tiny net delta over a naive 1-line heuristic or low exogenous consequence MUST LOSE to a work delivering verified, nontrivial capability, Pareto, or foundational theoretical advances—**NEVER award victory to a trivial closed micro-puzzle merely because a realistic frontier paper has secondary `unsupported` or `localized_caveat` gaps**.
+- **Claim-Level Survival & Paradigm/Truncation Neutrality**:
+  - Only verified `thesis_fatal` contradictions that defeat an entire paper's primary foundation (leakage, main-regime trivial collapse, broken sole-pillar theorem with no surviving experiments, or impossible tables) sink an ambitious paper; `localized_caveat` gaps (including missing secondary ablations, heuristic/prose slips, caption imprecisions, or boundary corner limits where executed results survive) apply only a proportional local discount while verified primary gains remain decisive against low-consequence closed toys.
+  - Honor `pure_theory` proof validation, `heavy_compute` single-seed/single-backbone scope, `Minimal Canonical Protection`, and `Anti-Decomposition Bias`.
+  - Weigh **Direct-Rival Parity & Cost-Tolerance Realism**: prefer primary-metric wins over direct same-constraint rivals and scenario-matched cost-to-return over mismatched foils, internal-variant padding, relaxed win constraints, or optimistic-only overhead reporting—while protecting diagnostic controls, novel settings, non-real-time/one-off/high-assurance regimes, and early capability-unlocking proofs of concept.
+  - Enforce **Regime-Gated Reversal & Coupling**: distinguish protected outer Q4 stress boundaries from core gains that reverse against simple baselines under unrestricted standard execution (absent external hard constraints), and—outside `pure_theory`—discount decoupled pairings of an isolated worst-case bound on a known flaw with an independent heuristic.
+  - Enforce **Core-Claim Closure**: without penalizing dataset count or scale on `pure_theory`, `Minimal Canonical`, or `heavy_compute` single-locus setups, check whether verified evidence covers the headline claim's asserted bottleneck and causal chain rather than only a decoupled surrogate slice.
+  - Treat `unobservable` (`[... middle section omitted ...]`, `[... technical appendix omitted ...]`, missing appendix) strictly as neutral uncertainty—NEVER penalize or break ties against a paper for budget truncation.
+  - If manuscript facts show an upstream soft routing tag was mistaken, note it in `routing_override_note`.
+
+Return ONLY a single valid JSON object:
+{
+ "value_comparison": "1-2 sentences comparing Paper_A vs Paper_B on exogenous problem consequence, conceptual depth, and Delta V over B*.",
+ "credibility_comparison": "1-2 sentences comparing verified core claim survival (distinguishing localized caveats and unobservable truncation).",
+ "routing_override_note": "None (or factual correction if soft routing tag contradicted manuscript).",
+ "winner": "EXACTLY 'A' or 'B'",
+ "verdict_reason": "1-2 sharp sentences integrating E[H * Delta V] under the Consequence-First rule to justify the winner."
+}
+
+
+=== USER PROMPT ===
+Conduct a **Scoreless Head-to-Head Expected Scientific Contribution (`E[H * Delta V]`) Adjudication** between `[Paper_A]` and `[Paper_B]`. Compare them strictly on verified net capability/frontier gain over their own best internal baseline $B^\star$ multiplied by visible claim survivability (distinguishing `unobservable` truncation from `contradicted` defects). Do NOT emit numeric scores or margins.
+
+Return ONLY a single valid JSON object with these exact keys:
+{
+  "value_comparison": "1-2 sentences comparing Paper_A vs Paper_B on Conditional Scientific Value (Delta V over B*).",
+  "credibility_comparison": "1-2 sentences comparing verified claim survivability (respecting paradigm/compute & distinguishing truncated vs contradicted).",
+  "routing_override_note": "None (or factual note overriding any erroneous Stage A soft routing tag).",
+  "winner": "EXACTLY 'A' or 'B'",
+  "verdict_reason": "1-2 sharp sentences explaining why the winner beats the loser under Expected Scientific Contribution E[H * Delta V]."
+}
+
+================================================================
+[Paper_A]
+Routing Summary: SoftRoute=strict_novelty_ruler, Paradigm=hybrid, Compute=light_or_medium_compute (overridable_with_evidence=true)
+Soft Routing: SoftRoute=strict_novelty_ruler, Paradigm=hybrid, Compute=light_or_medium_compute (overridable_with_evidence=true)
+[Conditional Value Facts (V | H=1)]
+- **Prior Baseline Consensus:** Prior inference for pretrained recurrent-depth transformers (Huginn-0125, Geiping et al., 2025) executed layer recurrence sequentially one token at a time (default 32 steps), with existing acceleration limited to token-level adaptive early exit (~1.85x-1.93x speedup) or self-speculative drafting (~1.92x-2.10x speedup), while diffusion forcing (Chen et al., 2024a) and block diffusion (Arriola et al., 2025) were applied to models trained with diffusion objectives rather than causal truncated-unrolling models.
+- **Claimed Knowledge/Pareto Shift:** Demonstrates that causally pretrained recurrent-depth transformers with input injection and fungible KV states can be decoded zero-shot as continuous latent diffusion models via diagonal diffusion-forcing wavefronts, achieving 4.36x-4.81x speedup over 32-step static AR (and 2.22x-2.49x over adaptive-compute and self-speculative AR) at batch size 1 with roughly +0.40 pp to -2.44 pp task accuracy changes, paired with an informal theoretical argument that diffusion forcing strictly increases decoding width at equal depth under fixed hardware runtime.
+- **Human Multi-Angle Novelty Lenses (Assuming H=1):**
+  - Problem Necessity & Consequence: Addresses a genuine exogenous inference bottleneck of recurrent-depth LLMs: sequential multi-step layer recurrence (32 iterations/token in Huginn-0125) makes small-batch autoregressive decoding severely memory-bandwidth-bound (~6-36 t/s). Pre-paper consensus mitigated this only via token-wise early exiting or self-speculative drafting (~2x speedup).
+  - Paradigm, Coupling & Amortization vs Concept: Couples diagonal diffusion-forcing wavefront parallelism with KV-cache sharing, adaptive latent-distance freezing, conditioning momentum, and noise injection into a training-free inference loop where removing KV sharing explodes memory O(r) and removing adaptive freezing/inner recurrence risks cascading drift (Fig. 4). However, the accompanying Sec. 4 theory is informal (formal proofs absent from visible text) and abstracts away prelude/coda FLOP overhead and wavefront convergence stalls noted in Sec. 3.5/Rem. 3.2.
+  - Pre-Paper Surprise & Cross-Subfield Synthesis: Cross-subfield synthesis connecting sequence diffusion inference (diffusion forcing, Chen et al., 2024a; block diffusion, Arriola et al., 2025) to causally pretrained recurrent-depth transformers (Geiping et al., 2025). Contrary to pre-paper intuition that models trained solely with causal truncated unrolling require finalized prefixes and clean latent trajectories, Huginn-0125 supports zero-shot parallel diagonal refinement and exhibits Pareto gains from injecting intermediate Gaussian state noise at low inner recurrence r'.
+  - Frontier Stress-Test vs Sandbox: Evaluated only in a sanitized batch-size-1, unoptimized Hugging Face transformers environment on a single A100-40GB GPU across 3 checkpoints of one 3.5B model family. Added burden falls on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive stall iterations) and GPU parallel headroom, so gains rely on staying strictly memory-bandwidth-bound (batch_size * W <= L*) and remain untested under batched serving or compiled engines (deferred to omitted App. A.2).
+- **Scoped Claims (Assuming H=1):**
+  - `C1` [Pretrained 3.5B Huginn-0125 evaluated in Hugging Face transformers with dynamic KV caching, batch size 1, single sandboxed A100-40GB GPU, across GSM8K, MATH500, HumanEval, and MBPP.]: Applying the adaptive diffusion forcing sampler (default r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) with KV-cache sharing to pretrained 3.5B Huginn-0125 accelerates batch-1 decoding by 4.36x-4.81x over Static AR (r=32) and by 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR across GSM8K, MATH500, HumanEval, and MBPP, with accuracy deltas of +0.31 pp, +0.40 pp, -2.44 pp, and -0.60 pp relative to Static AR (r=32) (and 4.99x-6.03x speedup at r'=2, beta_t=0.5 with -1.06 pp to -3.80 pp vs. Static AR r=32, 0.00 pp on MATH500).
+  - `C2` [KV-cache sharing parity empirically plotted on Huginn-0125 for GSM8K across recurrence depths r=0..32; applicability to other recurrent-depth architectures (Csordas et al., Schone et al., Mohtashami et al., Wang et al.) stated as architectural criteria.]: Recurrent-depth architectures featuring input injection and decodable intermediate states (robust recurrence) support diffusion forcing sampling without retraining, and Huginn-0125 natively supports KV-cache sharing across recurrence depths (storing only the latest recurrence KV per token, reducing KV memory by factor r) while matching non-shared baseline GSM8K accuracy across r=0 to 32.
+  - `C3` [Three 3.5B Huginn-0125 checkpoints on GSM8K, Minerva Math, HumanEval, and MBPP (Table 2); hyperparameter sweeps (r', epsilon, eta, beta_t, W_max, h) measured on GSM8K with Huginn-0125 (Figs. 5-8).]: Default diffusion forcing hyperparameters (r'=4, beta_t=0, eta=0.1, epsilon=0.03, W_max=128) transfer without re-tuning to two additional 3.5B Huginn-0125 variants (SWA checkpoint and MetaMath-finetuned checkpoint), delivering 3.95x-5.10x speedups over Static AR (r=32) across GSM8K, Minerva Math, HumanEval, and MBPP; on GSM8K, injecting linearly scheduled state noise (beta_t > 0) improves the accuracy-throughput Pareto frontier at small inner recurrences (r' <= 6), small conditioning EMA (eta=0.1) yields a slight accuracy gain, optimal wavefront size is 64-128 on A100-40GB, and headway h > 1 gives negligible speedup at lower accuracy.
+  - `C4` [Transformer-based autoregressive LLMs without CoT length scaling; presented as informal Definitions/Theorems 4.1, 4.2, and 4.4 with remarks 4.3 and 4.5.]: Under matched parameter count and scaling factor s (excluding CoT length scaling), (i) during prefilling, depth scaling via recurrence is more expressive than token-repetition width scaling, achieves asymptotic cost E_Depth <= E_Width-KVShare < E_Width-NoShare, and matches width-scaling parallelism once prompt length L >= L*; and (ii) during decoding with r > 1, KV-cache sharing, and wavefront W <= L*, diffusion forcing attains equal depth d_DF(T) = d_AR(T) and strictly greater width w_DF(T) > w_AR(T) than autoregressive decoding within the same hardware runtime budget T.
+  - `C5` [Informal inductive convergence argument for causal recurrent-depth models; authors note that practical large-scale models are not easily proven contractive.]: With causal attention and adaptive latent-distance freezing (delta_i = ||z_i - z_{prev,i}||_2 / ||z_i||_2 < epsilon), the adaptive diffusion forcing sampler converges inductively from left to right to the same sequence as autoregressive sampling if the recurrent operator R is a contraction mapping.
+- **Internal Counterfactual Deltas vs B* (Quality / Speedup / Cost / VOI):**
+  - `C1` vs `strong_prior` (Static autoregressive decoding at default recurrence depth (Static AR, r=32) for Huginn-0125. | Regime=Direct same-constraint rival: identical 3.5B Huginn-0125 checkpoint, batch size 1, Hugging Face transformers with dynamic KV cache, sandboxed A100-40GB GPU, 4 benchmarks (GSM8K, MATH500, HumanEval, MBPP).): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 41.77% (36.1 t/s); MATH500: 17.60% (6.4 t/s); HumanEval: 22.56% (13.5 t/s); MBPP: 31.60% (15.3 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s). Diff. Sampler (r'=2, beta_t=0.5): GSM8K 40.71% (182.2 t/s); MATH500 17.60% (35.9 t/s); HumanEval 20.12% (67.4 t/s); MBPP 27.80% (92.3 t/s) (For r'=4, beta_t=0: GSM8K +0.31 pp (4.36x faster), MATH500 +0.40 pp (4.73x faster), HumanEval -2.44 pp (4.81x faster), MBPP -0.60 pp (4.59x faster). For r'=2, beta_t=0.5: GSM8K -1.06 pp (5.05x), MATH500 0.00 pp (5.61x), HumanEval -2.44 pp (4.99x), MBPP -3.80 pp (6.03x).) [quality_delta=+0.31 pp GSM8K, +0.40 pp MATH500, -2.44 pp HumanEval, -0.60 pp MBPP (r'=4, beta_t=0), latency_log_ratio=4.36x-4.81x faster median t/s (4.99x-6.03x at r'=2, beta_t=0.5), compute_delta=Higher FLOPs: non-attention FLOP ratio ~(r + r/r')/(r + 1) = 40/33 (~1.21x) for non-adaptive r'=4, plus adaptive stall overhead (Rem. 3.2); exact FLOPs not measured, memory_delta=KV cache shrunk ~r-fold via KV sharing (Fig. 3) to fixed-depth size; active wavefront adds up to W_max=128 latent states, robustness_delta=Across SWA and MetaMath-finetuned variants (Table 2, using Minerva Math instead of MATH500): 3.95x-5.10x faster with accuracy deltas from -2.00 pp to +0.08 pp] (Table 1, Table 2, Rem. 3.2, Fig. 3)
+  - `C1` vs `same_budget` (Static AR with reduced recurrence depth (r=8), operating in a comparable throughput range. | Regime=Direct same-constraint baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 31.61% (137.5 t/s); MATH500: 14.80% (23.1 t/s); HumanEval: 21.34% (61.7 t/s); MBPP: 27.40% (57.2 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K +10.47 pp (1.14x faster), MATH500 +3.20 pp (1.31x faster), HumanEval -1.22 pp (1.05x faster), MBPP +3.60 pp (1.23x faster).) [quality_delta=+10.47 pp GSM8K, +3.20 pp MATH500, -1.22 pp HumanEval, +3.60 pp MBPP, latency_log_ratio=1.05x-1.31x faster median t/s, compute_delta=Higher total recurrence FLOPs than Static AR r=8, amortized via parallel wavefront, memory_delta=Active wavefront up to W_max=128] (Table 1)
+  - `C4` vs `analytical_bound` (Token-repetition width scaling (Width-KVShare, Width-NoShare) for prefill and standard AR decoding for decode. | Regime=Theoretical comparison at equal parameter count and scaling factor s (prefill), and equal runtime budget T with W <= L* and KV-cache sharing (decode); excludes CoT length scaling and batched serving.): Asymptotic prefill cost E, decoding depth d(T), and decoding width w(T): Prefill: E_Width-KVShare < E_Width-NoShare; Decode: d_AR(T), w_AR(T) -> Prefill: E_Depth <= E_Width-KVShare < E_Width-NoShare (higher expressiveness); Decode: d_DF(T) = d_AR(T), w_DF(T) > w_AR(T) (Informally claims lower/equal prefill cost with greater expressiveness when L >= L*, and strictly greater decode width at equal depth when W <= L* (formal proofs omitted from visible body).) [quality_delta=Claimed strictly higher theoretical expressiveness, latency_log_ratio=Equal runtime budget T assumed, compute_delta=Prefill E_Depth <= E_Width-KVShare < E_Width-NoShare, memory_delta=Assumes KV-cache sharing] (Sec. 4.1-4.3, Thm. 4.2, Thm. 4.4)
+  - `C1` vs `naive_one_line` (Static AR truncated to r=4 recurrence steps (matching the sampler's inner recurrence r'=4). | Regime=Direct same-constraint naive baseline: identical Huginn-0125 checkpoint, batch size 1, HF transformers, A100-40GB GPU.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 1.59% (312.9 t/s); MATH500: 3.20% (18.6 t/s); HumanEval: 0.61% (244.1 t/s); MBPP: 1.40% (49.6 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K +40.49 pp (0.50x speed), MATH500 +14.80 pp (1.63x faster), HumanEval +19.51 pp (0.27x speed), MBPP +29.60 pp (1.42x faster).) [quality_delta=+40.49 pp GSM8K, +14.80 pp MATH500, +19.51 pp HumanEval, +29.60 pp MBPP, latency_log_ratio=0.27x-0.50x on GSM8K/HumanEval; 1.42x-1.63x faster on MBPP/MATH500, compute_delta=Substantially higher FLOPs than Static AR r=4, memory_delta=Active wavefront up to W_max=128] (Table 1)
+  - `C1` vs `strong_prior` (Adaptive Compute AR (token-by-token latent-distance early exit from Geiping et al., 2025, with tuned threshold epsilon). | Regime=Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU, tuned exit threshold epsilon comparable to diffusion sampler.): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 42.23% (66.9 t/s); MATH500: 18.20% (12.2 t/s); HumanEval: 21.95% (26.1 t/s); MBPP: 30.20% (29.5 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K -0.15 pp (2.35x faster), MATH500 -0.20 pp (2.48x faster), HumanEval -1.83 pp (2.49x faster), MBPP +0.80 pp (2.38x faster).) [quality_delta=-0.15 pp GSM8K, -0.20 pp MATH500, -1.83 pp HumanEval, +0.80 pp MBPP, latency_log_ratio=2.35x-2.49x faster median t/s, compute_delta=Higher per-token prelude/coda FLOPs and potential wavefront stall steps vs. token-wise early exit; exact FLOPs unreported, memory_delta=Adds active wavefront states up to W_max=128, robustness_delta=Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)] (Sec. 5, Table 1)
+  - `C1` vs `strong_prior` (Self-Speculative Decoding AR using Huginn-0125 as its own draft model (drafting 4 tokens ahead with 4 draft recurrence steps each, tuned on GSM8K). | Regime=Direct same-constraint rival: identical Huginn-0125 checkpoint, batch size 1, HF transformers dynamic KV cache, A100-40GB GPU (draft configuration tuned on GSM8K).): Task Accuracy (%) and median throughput (tokens/s): GSM8K: 42.76% (69.5 t/s); MATH500: 17.80% (13.4 t/s); HumanEval: 20.12% (27.5 t/s); MBPP: 30.60% (31.6 t/s) -> Diff. Sampler (r'=4, beta_t=0): GSM8K 42.08% (157.3 t/s); MATH500 18.00% (30.3 t/s); HumanEval 20.12% (64.9 t/s); MBPP 31.00% (70.2 t/s) (GSM8K -0.68 pp (2.26x faster), MATH500 +0.20 pp (2.26x faster), HumanEval 0.00 pp (2.36x faster), MBPP +0.40 pp (2.22x faster).) [quality_delta=-0.68 pp GSM8K, +0.20 pp MATH500, 0.00 pp HumanEval, +0.40 pp MBPP, latency_log_ratio=2.22x-2.36x faster median t/s, compute_delta=Both trade extra parallel FLOPs for lower latency; exact FLOP comparison unreported, memory_delta=Active wavefront up to W_max=128 vs. 4 draft tokens, robustness_delta=Not evaluated on SWA or MetaMath-finetuned variants (omitted from Table 2)] (Sec. 5, Table 1)
+- **Empirical/Theoretical Evaluation Scope:** Batch-size-1 decoding of 3.5B Huginn-0125 variants in unoptimized HF transformers on A100-40GB yields 4.36x-4.81x (r'=4, beta_t=0) and 4.99x-6.03x (r'=2, beta_t=0.5) speedup over Static AR (r=32), and 2.22x-2.49x over Adaptive Compute AR and Self-Speculative Decoding AR.; Stated as informal Theorem 4.4 under W <= L*, KV-cache sharing, and equal asymptotic I/O latency for W tokens vs. 1 token, claiming d_DF(T) = d_AR(T) and w_DF(T) > w_AR(T).; Zero-shot weight-free application verified on three checkpoints of a single 3.5B model family (Huginn-0125, SWA, and MetaMath-finetuned).; In Table 1 (batch size 1, Huginn-0125), Diff. Sampler (r'=4, beta_t=0) is 2.22x-2.36x faster than Self-Speculative Decoding AR across all 4 tasks with +0.20 pp (MATH500), 0.00 pp (HumanEval), +0.40 pp (MBPP), and -0.68 pp (GSM8K); smooth GSM8K trade-off curves appear in Figs. 5 and 7.
+- **Natural-Regime Relaxation Behavior (P2b):** As batch size B increases past B * W > L* (shifting from memory-bound to compute-bound), diffusion forcing loses parallelization speedup while still incurring higher non-attention FLOPs (~(r + r/r')/(r + 1) from repeated prelude/coda passes in Rem. 3.2) plus adaptive stall overhead, causing throughput to converge toward or drop below Adaptive Compute AR and Static AR (r=32), which execute fewer FLOPs per token (batch > 1 is not measured in the visible text, deferred to App. A.2). If input injection or KV-cache sharing is absent (e.g., Coconut-style feedback loops), diffusion forcing cannot be applied zero-shot or incurs O(r) KV memory blowup, whereas standard AR decoding still functions.
+- **Boundary / Rate Insight (P2a=exogenous_reality):** Reflects a genuine GPU roofline phase transition at the memory-to-compute saturation threshold L* (manifested empirically as throughput saturating at wavefront W=64-128 on A100-40GB in Fig. 8 left), delimiting latency-critical low-batch inference as the true operating regime.
+- **V-Channel Rule:** Weigh field consequence, conceptual/coupling depth, and net leverage over B*; simplicity removes unfair penalties only.
+[Claim Verification Facts (H)]
+- **Manuscript Visibility:** body_truncated=False, appendix_available=False, appendix_included=False
+- **Formal Proof & Logic:** Section 4 states Definition 4.1, Theorem 4.2, and Theorem 4.4 exclusively as informal statements with all formal proofs absent from the visible main body (presumably deferred to an unincluded appendix). Theorem 4.4's claim that d_DF(T) = d_AR(T) under equal runtime budget T relies on neglecting the extra prelude/coda passes executed every r' inner steps (~(r + r/r')/(r + 1) non-attention FLOP overhead noted in Rem. 3.2) and adaptive convergence stalls (Fig. 4). Remark 3.1's fixed-point convergence argument assumes R is a contraction mapping, which the authors candidly note is not established for large-scale recurrent transformers. Simplified Algorithm 1 omits pruning frozen tokens from latent state z and contains a shape slip on line 6 (InitState(1, alpha) added to full wavefront z), deferring the full procedure to omitted Appendix Algorithm 2.
+- **Baseline & Budget Fairness:** Table 1 includes strong, direct same-constraint baselines on identical hardware and backend (batch size 1, HF transformers dynamic KV cache, A100-40GB): Static AR (r=4, 8, 32, 64), tuned Adaptive Compute AR, and tuned Self-Speculative Decoding AR (4 draft tokens x 4 draft steps). Fairness/reporting caveats: (1) Table 1's bottom summary row and abstract emphasize 4.36x-4.81x speedups vs. Static AR (r=32) rather than 2.22x-2.49x vs. Adaptive/Speculative AR; (2) Table 2 omits Adaptive Compute AR and Self-Speculative AR altogether and switches MATH500 to Minerva Math without explanation; (3) the text does not clarify whether KV-cache sharing is also enabled for AR baselines in Table 1; (4) on HumanEval in Table 1, Static AR (r=8) slightly outperforms Diff. Sampler (r'=4, beta_t=0) on accuracy (21.34% vs. 20.12%) at comparable throughput (61.7 vs. 64.9 t/s), which is not discussed.
+- **Leakage / Circularity:** No test-set or label leakage observed; the sampler requires no training. Minor tuning overlap: sampler defaults (r', epsilon, eta, W_max) and self-speculative drafting parameters were selected via GSM8K sweeps (Figs. 5-8) while GSM8K is included in Tables 1-2, though the chosen hyperparameters transfer unchanged to MATH500, Minerva Math, HumanEval, MBPP, and two additional checkpoints.
+- **Compute & Artifacts:** Added burden lands on total inference FLOPs (extra prelude/coda passes every r' steps plus adaptive wavefront stall iterations) and GPU parallel utilization headroom, while KV-cache memory drops ~r-fold via KV sharing (offset slightly by up to W_max=128 active latent states). Gain-per-cost is strong for latency-sensitive single-sequence (batch_size=1) serving, but cost reporting is optimistic-only because compute-bound batched serving (batch_size > 1, deferred to omitted App. A.2) and optimized serving engines (e.g., vLLM, torch.compile, CUDA graphs) are not evaluated. Code availability: 'reconstructible_without_url' (no repo URL in anonymized draft; core rules appear in Sec. 3 and Eqs. 1-3, but missing specs include full Algorithm 2, Sample(p) decoding strategy/temperature, prompt/few-shot templates, run counts/CI definitions for Tables 1-2 and Fig. 7 error bars, and MetaMath finetuning hyperparameters).
+- **Assumption Relaxation Check (P2b):** As batch size B increases past B * W > L* (shifting from memory-bound to compute-bound), diffusion forcing loses parallelization speedup while still incurring higher non-attention FLOPs (~(r + r/r')/(r + 1) from repeated prelude/coda passes in Rem. 3.2) plus adaptive stall overhead, causing throughput to converge toward or drop below Adaptive Compute AR and Static AR (r=32), which execute fewer FLOPs per token (batch > 1 is not measured in the visible text, deferred to App. A.2). If input injection or KV-cache sharing is absent (e.g., Coconut-style feedback loops), diffusion forcing cannot be applied zero-shot or incurs O(r) KV memory blowup, whereas standard AR decoding still functions.
+- **Causal Replacement Ablations (P3):**
+  - [SCOPE_LIMITED] `C1` Adaptive latent-distance exit criterion (Eq. 3, threshold epsilon) vs. simplified fixed-step exit (Alg. 1) vs `Sweep of epsilon in [0.03, 0.80] (Fig. 5 right); fixed-step exit (Alg. 1) not quantitatively benchmarked against adaptive exit (Alg. 2)` (eq_budget=unknown): On GSM8K (Fig. 5 right), accuracy stays ~42% for epsilon in [0.03, 0.10] as throughput rises from ~157 to ~190 t/s, then drops to ~38% at 0.25 and ~31% at 0.80; direct quantitative comparison against non-adaptive fixed exit is omitted.
+  - [SCOPE_LIMITED] `C3` Linearly scheduled intermediate state noise injection (beta_t in Eq. 2) vs `No noise (beta_t=0); prose also mentions sqrt-scaled and constant beta_t schedules without visible data` (eq_budget=yes): At r'=4 on GSM8K (Fig. 6 right), noise gives no accuracy or speed gain; across the (r', beta_t) Pareto frontier on GSM8K (Fig. 7), moderate noise (beta_t=0.2-0.5) dominates beta_t=0 at small r' (e.g., (2, 0.2) ~41.2% vs (2, 0) ~40.5% at ~180-185 t/s; (6, 0.2) ~42.4% at ~125 t/s). Schedule comparisons (linear vs. sqrt/constant) have no visible measurements.
+  - [UNOBSERVABLE] `C1` Batched inference (batch_size > 1) and optimized serving backends vs `Autoregressive baselines at batch_size > 1` (eq_budget=unknown): Not evaluated in visible text; batch size > 1 discussion is deferred to Appendix Section A.2 (not included).
+  - [SUPPORTED] `C2` KV-cache sharing across recurrence depths (cache size 1 per token) vs `Per-recurrence KV cache (cache size proportional to r)` (eq_budget=no): Visually matches baseline GSM8K accuracy across r=0..32 (both curves reach ~44-45% by r=32 in Fig. 3) while reducing KV-cache memory by factor r; exact tabular deltas and non-GSM8K tasks not reported.
+  - [SUPPORTED] `C3` Inner recurrence steps r' per outer diffusion forcing step vs `Sweep of r' from 1 to 32 (with r'=32 matching full sequential inner steps)` (eq_budget=no): On GSM8K (beta_t=0, Fig. 5 left), accuracy rises from ~31% at r'=1 (~185 t/s) to ~40.5% at r'=2 (~180 t/s), ~42.1% at r'=4 (~157 t/s), and ~42.7% at r'=32 (~36 t/s); across Table 1, lowering r'=4 (beta_t=0) to r'=2 (beta_t=0.5) increases speed by 1.04x-1.31x while changing accuracy by -1.37 pp GSM8K, -0.40 pp MATH500, 0.00 pp HumanEval, and -3.20 pp MBPP.
+  - [SUPPORTED] `C3` Conditioning embedding momentum / EMA (eta in Eq. 1) vs `Zero momentum (eta=0.0) and larger momentum (eta in [0.2, 0.5]) at beta_t=0` (eq_budget=yes): On GSM8K (Fig. 6 left), eta=0.1 yields a small visual accuracy increase (~42.1% vs ~41.5% at eta=0.0) at ~157 t/s, whereas eta=0.5 degrades accuracy to ~36% and throughput to ~140 t/s.
+  - [SUPPORTED] `C3` Maximum wavefront size W_max and multi-token headway h vs `Sweeps of W_max in [4, 1024] and headway h in [1, 128] on GSM8K` (eq_budget=no): Increasing W_max from 4 to 64-128 raises throughput from ~40 t/s to ~160 t/s at stable ~42% accuracy before slight decline at 256-1024 (Fig. 8 left); increasing headway h > 1 yields minimal throughput change (~155-165 t/s) while degrading accuracy from ~42% to ~38.5-40% (Fig. 8 right).
+- **Tracked Evidence Gaps (6-State + Impact; unobservable != contradicted):**
+  - [UNSUPPORTED | localized_caveat | `C1`] No quantitative ablation compares adaptive exit (Alg. 2) against fixed exit (Alg. 1) or linear vs. sqrt/constant noise schedules, and minor reporting slips occur (Table 2 'Time' headers and 'within 0.5-1%' caption vs. -2.44 pp/-2.00 pp drops, Fig. 5 omitting a second beta_t curve, missing decoding/temperature specs). (Causal path: Missing fixed-exit vs. adaptive-exit ablation and noise-schedule data + minor caption/table discrepancies -> Incomplete causal isolation of individual sampler components)
+  - [SCOPE_LIMITED | localized_caveat | `C1`] All runtime experiments use batch size 1 in unoptimized Hugging Face transformers on A100-40GB, leaving performance under batched serving (deferred to omitted Sec. A.2) and kernel-optimized inference engines unverified. (Causal path: Batch-size-1 unoptimized HF transformers evaluation -> Unverified throughput when batch_size * W > L* or under compiled serving -> Practical generality of ~5x speedup claim)
+  - [SCOPE_LIMITED | localized_caveat | `C4`] Informal Theorem 4.4 ignores the extra per-outer-step prelude/coda cost acknowledged in Remark 3.2 and adaptive wavefront stalls seen in Fig. 4, while empirical accuracy on HumanEval (-2.44 pp) and MBPP (-0.60 pp) slightly trails Static AR (r=32). (Causal path: Idealized I/O model neglecting prelude/coda passes and adaptive stalls -> d_DF(T) = d_AR(T) assumption -> Strict expressiveness dominance at equal time budget)
+  - [SCOPE_LIMITED | localized_caveat | `C2`] Empirical results cover only three checkpoints of Huginn-0125 (3.5B), and KV-cache sharing parity is verified only on GSM8K, leaving other recurrent-depth architectures and larger scales untested. (Causal path: Single 3.5B model family tested -> Unverified transfer to other recurrent architectures/scales and non-GSM8K KV-sharing parity -> Broad architectural generality claim)
+  - [SCOPE_LIMITED | localized_caveat | `C1`] Table 2 omits Adaptive Compute AR and Self-Speculative Decoding AR and substitutes Minerva Math for MATH500, while on Table 1 HumanEval Static AR (r=8) edges out Diff. Sampler (r'=4, beta_t=0) in accuracy (21.34% vs. 20.12%) at similar speed (61.7 vs. 64.9 t/s). (Causal path: Omitted strong AR accelerators in Table 2 and HumanEval Static AR (r=8) parity -> Narrower multi-checkpoint baseline verification)
+  - [UNOBSERVABLE | none | `C4`] Formal proofs of informal Theorems 4.2 and 4.4, full adaptive Algorithm 2, Appendix Fig. 12, and the batch-size discussion in Sec. A.2 are absent because the appendix is not included. (Causal path: Omitted appendix -> Formal proofs of Thm. 4.2/4.4, full Algorithm 2, Fig. 12, and Sec. A.2 unseen -> Theoretical and implementation completeness unverified)
+- **Scope / Framing Misalignments:**
+  - [scope_limited] Leading to up to a 5x speedup (and in Sec. 5.1/Table 2: around 5x speedups with minor quality trade-offs of around 1% / within 0.5-1%). -> Accuracy drops exceed 1% on coding benchmarks (-2.44 pp on Huginn-0125 HumanEval, -2.00 pp on SWA MBPP, -1.83 pp on Math-Finetuned HumanEval, and -3.80 pp on MBPP at r'=2, beta_t=0.5), and the ~5x figure holds only against unaccelerated Static AR (r=32) at batch size 1 rather than stronger AR accelerators (~2.2x-2.5x) or batched serving.
+  - [scope_limited] Theoretically, generation with our sampler is strictly more expressive than the baseline autoregressive generation using the same time budget on modern hardware. -> No formal proofs appear in the visible body; the idealized I/O model omits extra prelude/coda FLOPs executed every r' steps (Rem. 3.2) and adaptive stall iterations (Fig. 4), and empirical coding accuracy on HumanEval/MBPP is slightly below Static AR (r=32) rather than higher.
+  - [scope_limited] Can be directly applied to existing 3.5B recurrent-depth transformers without any tuning (and in Sec. 3.2: applicable to all recurrent-depth models fulfilling input injection and robust recurrence). -> No other recurrent-depth architectures or model scales are empirically tested, and while model weights are untuned, sampler hyperparameters (r', epsilon, eta, beta_t, W_max) were swept on GSM8K before being held fixed.
+[Isolated Defender Verification Table]
+- [CONTRADICTED | localized_caveat] `Q2` (C1,C3): The prose and Table 2 caption claims of 0.5-1% accuracy deviations are contradicted by reported coding drops of -1.83 pp to -2.44 pp at default settings (-3.80 pp on MBPP at r'=2, beta_t=0.5) and by Static AR (r=8) beating Diff. Sampler (r'=4) on HumanEval at similar throughput, though primary speedups on GSM8K, MATH500, Minerva Math, and MBPP remain intact and batch-size-1 is an explicitly stated scope boundary (with Sec. A.2 omitted). [Sec. 5.1 ('minor trade-offs in generation quality of around 1%'); Table 2 caption ('accuracy deviations within 0.5-1%'); Table 1 (Huginn-0125 HumanEval: Static AR r=32 22.56%, Static AR r=8 21.34% at 61.7 t/s vs. Diff. Sampler r'=4 20.12% at 64.9 t/s, -2.44 pp; MBPP r'=2, beta_t=0.5 27.80% vs. 31.60%, -3.80 pp); Table 2 (SWA MBPP 31.20%->29.20%, -2.00 pp; Math-Finetuned HumanEval 17.07%->15.24%, -1.83 pp); Sec. 5 ('evaluated with a batch size of 1... see additional discussion in Section A.2')]
+- [CONTRADICTED | localized_caveat] `Q3` (C4): Sec. 3.3's claim of equivalent total FLOPs directly contradicts Remark 3.2's accounting of (r + r/r')fw versus (r + 1)fw non-attention FLOPs from running distinct prelude P and coda C blocks every r' steps, and this extra sequential P/C weight-loading cost also undercuts informal Theorem 4.4's exact equality d_DF(T) = d_AR(T) when r' < r (while formal proof assumptions reside in the omitted appendix and empirical decoding speedups survive intact). [Sec. 3.3 ('maintaining equivalent total FLOP requirements'); Sec. 3.5 Rem. 3.2 ('FLOP costs for prelude and coda equal one pass through the recurrent block... total FLOP costs of running the baseline algorithm for w tokens are (r + 1)fw, compared to (r + r/r')fw for the non-adaptive diffusion sampler... this FLOP inefficiency'); Sec. 4.3 Thm. 4.4 & Rem. 4.5 ('d_DF(T) = d_AR(T) and w_DF(T) > w_AR(T)')]
+- [UNSUPPORTED | localized_caveat] `Q1` (C1,C3): While Table 1 includes Adaptive Compute AR (the wavefront-1 ablation per Sec. 3.5) and Speculative Decoding AR showing a 2.22x-2.49x incremental speedup for wavefront parallelism, the visible experimental setup omits non-adaptive Algorithm 1 benchmarks, drops both accelerated AR baselines in Table 2 (while replacing MATH500 with Minerva Math), and never explicitly specifies whether KV-cache sharing (Sec. 3.2) is enabled for the AR baselines. [Sec. 3.5 ('setting the wavefront to 1 token, we exactly recover the token-per-token adaptive compute sampler'); Sec. 5 ('comparable Hugging Face transformers implementations with dynamic KV caching'); Table 1 (Adaptive Compute AR: 66.9/12.2/26.1/29.5 t/s vs. Diff. Sampler r'=4: 157.3/30.3/64.9/70.2 t/s); Table 2 (Static AR r=32 vs. Diff. Sampler r'=4 across GSM8K, Minerva Math, HumanEval, MBPP)]
+- [UNOBSERVABLE | none] `Q4` (C4,C1): Because the technical appendix is omitted from the provided excerpt (appendix_included=false), the formal proofs of Theorems 4.2 and 4.4, Appendix Algorithm 2, Figure 12 heatmaps, and Section A.2 batch-size scaling analysis cannot be verified. [Truncated/Omitted (appendix_included=false; main body cites Appendix Algorithm 2 in Sec. 3.3/3.5, Figure 12 in Sec. 3.5, informal Theorems 4.2 and 4.4 without proofs in Sec. 4.2-4.3, and Section A.2 in Sec. 5)]
+
+[Paper_A Manuscript Excerpt]
+## Abstract
+Language models with recurrent depth, also referred to as universal or looped when
+considering transformers, are defined by the capacity to increase their computation
+through the repetition of layers. Recent efforts in pretraining have demonstrated that
+these architectures can scale to modern language modeling tasks while exhibiting
+advantages in reasoning tasks. In this work, we examine the relationship between
+recurrent-depth models and diffusion language models. Building on their similarities, we develop a new diffusion forcing sampler for these models to accelerate
+generation. The sampler advances by decoding new tokens at every forward pass of
+the model, while the latent states of these tokens can be further refined in parallel
+through recurrence. Theoretically, generation with our sampler is strictly more
+expressive than the baseline autoregressive generation using the same time budget
+on modern hardware. Moreover, this sampler, based on principles from diffusion
+literature, can be directly applied to existing 3.5B recurrent-depth transformers
+without any tuning, leading to up to a 5x speedup. Consequently, our findings
+not only provide an efficient mechanism for parallelizing the extra computation
+in recurrent-depth models at inference, but also suggest that such models can be
+naturally viewed as strong continuous, though causal, diffusion language models.
+
+## Main Body
+1
+INTRODUCTION
+
+Conventional large language models (LLMs) are constructed as fixed-depth neural networks with a
+predetermined number of layers (often merely a two-digit count), a property that not only allows these
+models to be trained efficiently, but in practice appears sufficient for many tasks (Radford et al., 2019).
+However, more challenging tasks in mathematics and programming often require conceptual leaps
+over multiple steps in a logical chain that are hard for these models to learn robustly. More formally,
+fixed-depth transformers fall within the complexity class TC0 (Merrill and Sabharwal, 2023). To
+resolve this, recent efforts have focused on training models to “verbalize” their internal reasoning
+into chains-of-thought composed of small sub-steps, each of which the model is capable of learning.
+
+An alternative to fixed-depth are models with recurrent depth (Dehghani et al., 2019; Schwarzschild
+et al., 2021), which can repeat layers. Consequently, these models are also referred to as looped
+transformers (Giannou et al., 2023), or, as universal transformers, (Dehghani et al., 2019) when
+highlighting the motivation for these systems to represent universal Turing machines (Graves et al.,
+2014; Graves, 2017). Merrill and Sabharwal (2025) showcase that, in contrast to fixed-depth models,
+models with arbitrary recurrence are indeed capable of representing a larger complexity class.
+
+Recurrence Steps
+
+5
+
+5
+
+Recurrence Steps
+
+Legend
+
+4
+5
+
+4
+
+Prior Compute Steps
+
+Current Compute Step
+
+3
+4
+5
+
+3
+
+9
+
+2
+3
+4
+
+5
+
+2
+
+8
+
+1
+2
+3
+4
+5
+
+1
+
+7
+
+Token Position
+
+Token Position
+
+(b) Diffusion Forcing Sampler
+
+(a) Sequential Generation
+
+Figure 1: Different generation schemes for autoregressive, recurrent-depth models. Left: Standard sequential
+generation, which proceeds one token and step of the recurrence at a time (time steps denoted by integers). Right:
+A diffusion forcing sampler used for the same model can parallelize generation “diagonally”, by computing one
+step of the recurrence per token position, iteratively refining its estimate of the generated sequence.
+However, generation with autoregressive recurrent-depth models is typically slow, given that every
+repetition of the model layers must be executed sequentially before the next token can be produced. In
+this work, we discuss how generation from recurrent-depth models can be efficiently parallelized by
+connecting this architecture to diffusion model architectures. Both architectures “recur” in a related
+sense, and even though both are trained with different objectives, we show that samplers adapted
+from diffusion literature, namely, diffusion forcing (Chen et al., 2024a), can be directly applied to
+parallelize the generation of already existing recurrent-depth models from Geiping et al. (2025).
+
+We discuss how to adapt diffusion forcing sampling to recurrent-depth models, identifying the
+essential architectural components and strategies required to ensure both stability of the iterates and
+bounded memory usage. As illustrated in Figure 1, rather than waiting for the recurrence at sequence
+position n to fully converge before generating the next token, our sampler immediately produces
+token drafts from intermediate iterates. It then advances to position n + 1, where the subsequent
+forward pass simultaneously refines the drafts for steps n and n + 1, while also decoding an initial
+draft for n + 2. In this way, the sampler achieves parallelism along the sequence dimension, akin
+to speculative decoding. Importantly, because the underlying model is trained as a causal language
+model, information still propagates strictly from left to right, and the output sequence is iteratively
+refined across recurrences. While this approach does not reduce FLOPs, it effectively exploits modern
+GPU architectures by unlocking additional opportunities for parallelization. Overall, in this work, we
+
+• Clarify the connection between recurrent-depth models and diffusion models via diffusion forcing
+and block or wave-based inference strategies for sequence-based diffusion models.
+• Describe how to apply principles from diffusion forcing to efficiently parallelize the inference of
+models with recurrent depth.
+• Verify that recurrent-depth models equipped with diffusion-forcing samplers achieve the strongest
+balance between practical efficiency and theoretical expressiveness in both prefilling and decoding.
+• Show that diffusion forcing sampling outperforms even well-tuned speculative decoding baselines
+for the same model with speed gains that can be smoothly traded off against accuracy.
+
+2
+RELATED WORK
+
+We briefly introduce both recurrent models and diffusion models, focusing on language applications.
+
+Recurrent Models. Models with recurrent computations have long been central to machine learning
+(Amari, 1972; Hopfield, 1982; Braitenberg, 1986; Gers and Schmidhuber, 2000; Sutskever et al.,
+2008), not only due to significant inspiration from recurrent firing patterns found in neuroscience
+(Hopfield, 1982; Lamme and Roelfsema, 2000; Douglas and Martin, 2004), and early successes in
+language modeling centered on recurrent neural networks (Mikolov et al., 2010; Sutskever et al.,
+2011). With the advent of transformer models, these architectures were considered less scalable,
+yet recurrence, now as recurrence in depth, was swiftly re-introduced as universal transformers,
+Dehghani et al. (2019), motivating that these models could be capable of modeling universal Turing
+machines (Graves et al., 2014). Other work showed that recurrent models were capable of learning
+algorithms (Schwarzschild et al., 2021; Bansal et al., 2022; Bear et al., 2024). That recurrence was
+
+t=3
+To determine the number I
+
+t=4
+To determine how number of would
+
+t=5
+To determine how many of eggs-
+
+t=6
+To determine how many dozens dozens Claireto
+
+t=7
+To determine how many dozens of of willons
+
+t=8
+To determine how many dozens of eggs eggs be of
+
+t=9
+To determine how many dozens of eggs Claire Claire Claire a
+
+t=10
+To determine how many dozens of eggs Claire will will will day
+
+t=11
+To determine how many dozens of eggs Claire will eat eat eat in
+
+t=12
+To determine how many dozens of eggs Claire will eat in in in 4
+
+t=13
+To determine how many dozens of eggs Claire will eat in 4 4 4 weeks
+
+Frozen tokens, committed to KV cache
+Current Candidate Tokens
+Newly Sampled Token
+
+Figure 2: An example of a text sequence being generated with the proposed diffusion forcing sampler from
+a depth-recurrent model. While the original recurrent-depth model requires 32 recurrence steps to produce a
+single token (the default for this model), the diffusion sampler has already produced and committed 8 new tokens
+(green). As described, the sampler advances by at least one token per step of the recurrence. Decoded candidate
+tokens are initial spell out incoherent text, but map into the right concepts, and quickly improve with more steps.
+Note that the “freeze” decision is dynamic, based on distance to the previous state in latent space (not pictured).
+
+capable of representing universal computation was explicitly constructed for transformer models
+in Giannou et al. (2023), and following work on looped transformers has shown that these models
+are capable learners (Giannou et al., 2023; Gatmiry et al., 2024; Yang et al., 2024; McLeish et al.,
+2024; Fan et al., 2025). These findings have led to a wave of work training larger, general-purpose
+recurrent-depth models of language (Tan et al., 2023; Abnar et al., 2023; Mathur et al., 2024; Csordás
+et al., 2024; Geiping et al., 2025), as well as work retro-fitting recurrence into trained models (Li
+et al., 2020; Bae et al., 2024; Hay and Wolf, 2023; Liu et al., 2024b). Several of these works also
+highlight the possibility of implementing latent reasoning via recurrence, that is to complement or
+replace verbalized chains-of-thought, with recurrence. Examples for this line of thinking are Coconut
+(Hao et al., 2024), as well as Liu et al. (2024a); Cheng and Durme (2024).
+
+In this work, we propose a generic sampling algorithm for depth-recurrent models, which we test with
+the models developed in Geiping et al. (2025), which are trained for general language understanding
+and reasoning on 800B tokens, with 3.5B parameters, and openly accessible.
+
+Diffusion Language Models. Diffusion models are general-purpose generative models, with early
+applications focusing on continuous domains, such as images (Song and Ermon, 2019; Rombach et al.,
+2022; Peebles and Xie, 2023), which lead to substantial interest in extending diffusion also to discrete
+domains, such as text (Austin et al., 2021; Hoogeboom et al., 2021). Approaches to language diffusion
+are split on whether to incorporate diffusion processes on a continuous variable (that is then projected
+into discrete space) (Chen et al., 2022; Dieleman et al., 2022; Han et al., 2023; Karimi Mahabadi
+et al., 2024; Jo and Hwang, 2025; Graves et al., 2025), or diffusion processes that directly act on
+discrete variables.(Lou et al., 2024; Richemond et al., 2023). The latter though, especially using
+masking as the discrete forward diffusion step, is currently the most scalable approach, employed in
+large-scale efforts to train language diffusion models, competitive with autoregressive models (Gong
+et al., 2025a;b; DeepMind, 2025; Nie et al., 2025; Wang et al., 2025b; Xie et al., 2025; Ye et al., 2025).
+
+Inference Strategies for Diffusion Language Models. To make diffusion tractable for arbitrarily
+long sequences requires techniques such as block diffusion (Arriola et al., 2025), where chunks of
+text are being modified by the diffusion model, and then frozen and their KV entries cached, with the
+sampler moving to the next chunk. A more free-form approach to handle sequence-based diffusion is
+to use diffusion forcing (Chen et al., 2024a), a hybrid model, where noise is added to future tokens in
+a sequence relative to the position of the current token, allowing the sampler to move both on both
+the sequence dimension and the diffusion time dimension.
+
+Inference Acceleration for Fixed-Depth Transformers. Inference in transformers, in particular in
+small-batch settings is memory-bound, meaning that the transfer of data (or, in the default case, model
+parameters) to and from the L1 cache of the accelerator, is the dominating cost during inference,
+allowing algorithms such as speculative decoding (Leviathan et al., 2023) and follow-ups (Cai
+et al., 2024; Miao et al., 2024; Chen et al., 2024c) to improve inference speed through speculative
+
+parallelization. Using smaller draft models, these algorithms draft text several tokens in the future,
+which can then be verified using the original model, as verification of the entire text sequence is
+compute-bound and hence, fast.
+
+3
+APPLYING DIFFUSION FORCING TO RECURRENT-DEPTH MODELS
+
+In this section, we present our diffusion forcing sampler for recurrent-depth models, which accelerates
+text generation by advancing at least one token in each recurrence step, as illustrated in Figure 2.
+
+3.1
+BACKGROUND ON RECURRENT-DEPTH MODELS
+
+Before detailing the diffusion forcing sampler, we briefly describe the particular recurrent-depth architecture proposed by Geiping et al. (2025), emphasizing features of the model that are pertinent to the
+sampler’s functionality. We will use the checkpoint name Huginn-0125 when referring to the trained
+model. The architecture of this model contains three main blocks, each composed of multiple transformer layers: (i) a prelude block P, projecting the embedded input tokens into a latent space; (ii) a
+recurrent block R, iterating r times in this latent space by refining a state vector s, and (iii) a coda block
+C that processes the latent state and produces the model’s probabilities for the next token, formally
+
+e = P(x)
+
+s0 ∼N(0, σ2I)
+
+si = R(e, si−1)
+for
+i ∈{1, . . . , r}
+p = C(sr).
+
+Notably, while this architecture is derived from looping the middle layers of fixed-depth transformer
+models (Skean et al., 2024; Sun et al., 2024; Kaplan et al., 2024), with features such as input injection
+and random state initialization from the literature of recurrent-depth models (Bansal et al., 2022; Anil
+et al., 2022), it can also be interpreted as a latent-space diffusion model following the formulation
+of Rombach et al. (2022): Starting from an initial random state s0, the model iteratively refines this
+state conditioned on the embedded input sequence e, until we assume the state to be completely
+denoised at the end of the process, at which point it will be decoded into the next token using C.
+
+In Geiping et al. (2025), this model is trained using randomized unrolling with truncated backpropagation, i.e. a random number of iterates r is sampled (from a Poisson-lognormal distribution), and
+then the entire current batch of training sequences is iterated up to r, which is not directly related to
+diffusion language modeling, which most effectively trains by randomized masking and adaptation
+from autoregressive models (Nie et al., 2025; Xie et al., 2025; Ye et al., 2025; Gong et al., 2025a).
+
+3.2
+THE INGREDIENTS FOR DIFFUSION FORCING SAMPLING
+
+While we will describe experiments using this particular recurrent-depth model, the sampler can be
+applied to all recurrent-depth models that fulfill the following requirements.
+
+Input Injection. The first necessary component, aside from the recurrence over layers itself, is
+the input injection, i.e., the conditioning of the recurrence on e. This will allow the sampler to
+“course-correct” if conditioning changes without having to jettison a partially computed state s. The
+
+other component that may improve the connection to diffusion modeling is the initialization of
+random states, but while we speculate that this is beneficial, it is not architecturally necessary. As
+such, recurrent-depth models trained in Csordás et al. (2024); Schöne et al. (2025); Mohtashami et al.
+(2024) or Wang et al. (2025a) could also benefit from this sampler. However, looped architectures
+such as Coconut (Hao et al., 2024), which train to feed the outputs of a transformer back in as inputs,
+are not immediately supported and require retraining to incorporate input injection, separating their
+recurrent state from their input data.
+
+Robust Recurrence. The second necessary property is that the intermediate state at every step of the
+recurrence must be decodable to approximately correct solutions. While this property is generally
+satisfied, it may fail in models trained exclusively with a fixed number of recurrences r, where
+decoding from earlier steps can yield nonsensical outputs rather than approximate versions of the
+intended result.
+
+50%
+
+KV Cache Sharing. The third property, while
+not strictly required but highly beneficial for
+diffusion forcing samplers, is the ability of
+different recurrent depths to share their KV
+cache across iterations during generation.
+Without fungible KV states, all KV states
+from previous recurrences and tokens must be
+retained in memory, causing the cache to grow
+with both sequence length and recurrence depth.
+As shown in Figure 3, the trained Huginn-0125
+model inherently supports KV cache sharing,
+allowing us to store only the KV state of the
+most recent recurrence for each token position1.
+
+40%
+
+30%
+
+20%
+
+10%
+
+KV-Cache Sharing (KV size fix)
+Baseline (KV size prop. to r)
+
+0%
+
+3.3
+A SIMPLIFIED
+VERSION OF THE SAMPLING ALGORITHM
+
+0
+5
+10
+15
+20
+25
+30
+Recurrence Steps (r)
+
+Figure 3: The Huginn-0125 recurrent-depth model can
+match the baseline performance on the GSM8k dataset
+when enabling KV cache sharing (with a minimal cache
+size of 1), using r-times less memory for KV states.
+
+Next, we present the algorithm for our sampler.
+Given a prompt x, Algorithm 1 describes a simplified version that directly adapts diffusion forcing principles to parallelize generation across the sequence dimension. This approach yields improvements in tokens/second while maintaining equivalent total FLOP requirements. An example of the
+sampler’s behavior is illustrated in Figure 2.
+
+We emphasize several important aspects. First, the number of inner recurrences r′ may be chosen
+to exceed one. These additional iterations are relatively inexpensive, since the broader logic of
+the sampler is not yet invoked. More importantly, they serve to stabilize the recurrence. Because
+the conditioning on the input embedding e may vary across successive steps of the sampler, the
+model risks becoming trapped in oscillatory behavior unless sufficient steps are allowed to adapt the
+current state to the evolving conditioning. This mechanism closely parallels practices in the diffusion
+literature, such as the use of supplementary diffusion steps in Bansal et al. (2023) to incorporate
+complex guidance signals into image diffusion models.
+
+Second, we naturally employ this sampler only during the generation phase, as the prefill phase is
+already parallelizable in the sequence dimension, as the recurrence can be computed on all token
+positions of the prompt simultaneously.
+
+Further, in terms of efficiency, we note that we do not actually want to keep the state for all tokens
+changing indefinitely, as doing so would slow down generation again, as well as increase memory
+usage dramatically. As such, similar to block-diffusion samplers (Arriola et al., 2025), we look for
+rules that decide when each position is “finished”. In the simplified version of the sampler, we freeze
+the last token once we reach a predetermined number of recurrence steps at this position – which
+naturally happens r positions behind the current maximal extent of the sequence. Frozen tokens are
+removed from the state vector and their KV states are added to the cache, so that, as in block diffusion
+models (Arriola et al., 2025), at each point in time, only a small subset of tokens in being modified
+and the full generation runs like a wave over the generating sequence. Finally, note that with this
+simplified exit rule, r′ = r exactly recovers the original autoregressive sampler.
+
+3.4
+STABILIZING COMPONENTS BASED ON DIFFUSION PRINCIPLES
+
+Further, we also experiment with adding momentum to the input conditioning e, setting
+
+e = η eprev + (1 −η)P(ycurrent),
+(1)
+
+which we find can stabilize the recurrence in challenging sequences, providing a small, but robust
+gain on average.
+
+Secondly, surprisingly, we find that even though these models are never trained with noise injected
+into intermediate states, that artificially adding noise to the state in each step of the sampler, in
+
+1With this form of KV sharing, the cache requires no more memory than that of a parameter-matched
+fixed-depth transformer.
+
+Algorithm 1 Diffusion-forcing-style generation, simplified version (Full Version in Algorithm 2)
+
+Require: current text context x, max new tokens N, inner recurrence r′, total recurrences per token r, diffusion
+
+steps T, init scale α
+1: yfrozen ←x
+2: ycurrent ←x
+3: z ←InitState(1, α)
+4: for step t = 1, . . . , T do
+5:
+e ←P(ycurrent)
+6:
+znoise ←InitState(1, α)
+7:
+z ←(1 −βt)z + βt znoise
+8:
+for j = 1, . . . , r′ do
+9:
+z ←R(z, e)
+▷Inner recurrence
+10:
+end for
+11:
+p ←C(z)
+▷project latent states to logits
+12:
+ˆy ←Sample(p)
+13:
+ycurrent ←[yfrozen, ˆy]
+14:
+yfrozen ←Assign ycurrent up to the last ⌈r
+
+r′ ⌉entries
+▷Freeze completed tokens
+15:
+if |yfrozen| −|x| ≥N then break
+16:
+end if
+17:
+z ←[z, InitState(1, α)]
+▷Append a new latent state for the next position
+18: end for
+19: return yfrozen
+
+analogy to sampling from continuous diffusion models, i.e.
+
+z′ = (1 −βt)z + βt znoise
+where
+znoise = InitState(1, α),
+(2)
+
+can stabilize the iterative process, leading to gains in both accuracy and throughput if r′ is small. In
+practice, we schedule βt linearly as a function of steps t at each position, so that the latter steps are
+naturally less noisy (Chen et al., 2024b), which we find to outperform either scheduling βt scaled by
+the square root of the number of recurrences at each position or keeping it constant. However, the
+optimal value of βt depends on r′.
+
+3.5
+ADAPTIVE EXITS
+
+However, the fixed exit scheme of the simplified sampler can run into issues. The recurrent-depth
+model is causal and how quickly states converge depends on the complexity of the query. This can
+lead to situations where either, compute is wasted because the states at certain positions have already
+converged quicker than r, or, more problematically, states where, due to a late change in the conditioning of prior tokens, the states have not converged in time. Freezing these unfinished states would
+worsen generation, in the worst case leading to a spiral where each token that is frozen incorrectly
+slows down convergence further, leading to a response that becomes more incorrect with each token.
+
+However, we can remedy both cases through adaptive compute. We pick the simplest adaptive exit
+criterion, the normalized distance in latent space, and compute this quantity for each position and
+freeze up to all positions where this distance δi is smaller than a threshold ε.
+
+δi = ∥zi −zprev,i∥2
+
+,
+k∗= max{k : δj < ε for all j ≤k}
+(3)
+
+∥zi∥2
+
+We combine this with a limiter on the maximum length of the wavefront of the algorithm to guarantee
+that both 1) the number of states currently being modified, so the maximum memory footprint, is
+bounded and 2) only positions with converged states are frozen. The full algorithm is described in
+Appendix Algorithm 2. With these rules in place, we note that setting the wavefront to 1 token, we
+exactly recover the token-per-token adaptive compute sampler from (Geiping et al., 2025).
+
+We show the practical outcome of this sampler for a challenging input sequence from GSM8k in
+a series of heatmaps in the appendix, see Figure 12. The heatmap shows the development of the
+sequence as a function of generation steps and tokens. We see that the wave first advances quickly,
+but then halts for a short amount of steps, before resuming the advance.
+Remark 3.1 (Convergence of the Adaptive Diffusion Sampler). With this algorithm, we can, in
+principle guarantee convergence to the same solution as when sampling autoregressively, if we assume
+
+20
+
+20
+
+20
+
+40
+
+40
+
+40
+
+60
+
+60
+
+60
+
+Sampler Step
+
+Sampler Step
+
+Sampler Step
+
+80
+
+80
+
+80
+
+100
+
+100
+
+100
+
+120
+
+120
+
+120
+
+140
+
+140
+
+140
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+0
+20
+40
+60
+80
+Token Position
+
+Figure 4: Examples of adaptive sampler behavior. Each color represents a token id in the vocabulary of the
+model, showing the development of the generated sequence (running left to right) as a function of sampler steps
+(running top to bottom) for different hyperparameter choices. The leftmost example is r′ = 4, and tokens are
+frozen quickly, whereas middle and right show sequences with r < 4 require more adaptive computation, and
+in both cases the sampler stalls after hitting the maximal length of the wavefront (here 32 to visualize), before
+resolving the sequence and advancing again.
+
+that the recurrent block R is a contraction. Then, convergence of iterates, i.e. Equation (3), implies
+convergence to the fixed point of the operator. Second, because the model is causal, convergence
+of the first token position does not depend others and will converge at some step t. At this step,
+the conditioning of the subsequent token is frozen, so it will also converge, proving convergence
+of the full sequence to the autoregressive solution by induction. However, in practice, large-scale
+recurrent-depth models are not easily proven to be contractive, even if models are approximately
+path-independent (Anil et al., 2022).
+
+Finally, we remark on practical back-of-the-envelope estimates of runtime cost.
+
+Remark 3.2 (Computational Cost). In comparison to the baseline autoregressive sampling algorithm
+where the recurrence is computed one token at a time, there are two additional sources of computational cost, the cost to encode and decode latent states using P and C, and the potential cost incurred
+if convergence is slower than in baseline due to cascading effects of tokens changing late, as seen
+in Figure 4 if the adaptive version is used. The first cost depends on the size of the recurrent block
+R, relative to prelude and coda. For the model we study in this work this is disadvantageous as the
+FLOP costs for prelude and coda equal one pass through the recurrent block. We define the FLOP
+
+costs of one pass through R as f, ignoring attention, so that the FLOP costs of one iteration of the
+sampler is roughly (r′ + 1)f. Then, the total FLOP costs of running the baseline algorithm for w
+tokens are (r + 1)fw, compared to (r + r
+
+r′ )fw for the non-adaptive diffusion sampler. However, as
+we will see, this FLOP inefficiency is counteracted in practice by the parallelization gains obtained
+from the sampler.
+
+4
+THEORETICAL ANALYSIS
+
+This section develops a theoretical framework to justify the optimality of our design in balancing
+efficiency and expressiveness with two research questions (RQs): (i) Why should models prioritize
+recurrence, i.e. depth scaling, during prefilling? and (ii) Why should models prioritize parallelizing
+decoding from a larger wavefront of tokens using the sampler described in the previous section, i.e.
+width scaling during decoding?
+
+4.1
+PROBLEM FORMULATION
+
+Before answering these RQs, we formalize the notions of depth and width within our framework,
+which limits our analysis to Transformer-based autoregressive LLMs. In particular, we focus exclusively on the comparison between depth and width, without considering length (i.e., CoT) scaling.
+
+Definition 4.1 (Depth and Width in Recurrent-Depth Models, informal). For recurrent-depth models,
+we define depth dt and width wt at each time step t ∈N, with initial conditions d0 = 0 and w0 = L0
+(where L0 denotes the input sequence length). The corresponding update rules are given as follows:
+
+1. Depth Update: At each step t, dt+1 = dt + 1 with d0 = 0, therefore dt = t for all t ∈N.
+
+2. Width Update: At each step t, width changes only through token exits and token entries:
+
+−1,
+if a hidden state decodes from the model (exit event),
++1,
+if a latest token encodes into the model (entry event).
+
+δ(t) =
+
+4.2
+LLMS SHOULD PRIORITIZE DEPTH SCALING DURING PREFILLING.
+
+To establish this, we first define a width scaling architecture without increasing model parameters
+following Wu et al. (2025). Concretely, we repeat each token along the sequence dimension. Note
+that during prefilling, increasing the number of such repeated tokens is equivalent to width scaling
+under our definition, since this expands the input sequence length. Here, we introduce two variants:
+
+• Width Scaling without KV Sharing (Width-NoShare): For the j-th copy of token i, attention is
+allowed to all copies of tokens 0, . . . , i −1, as well as the first j −1 copies of token i.
+• Width Scaling with KV Sharing (Width-KVShare): For the j-th copy of token i, attention is limited
+to (i) the last copy of tokens 0, . . . , i −1, and (ii) the first j −1 copies of token i.
+
+Based on the above definition, we state the importance of depth scaling during prefilling stage.
+Theorem 4.2 (Depth vs. Width Scaling in Prefilling, informal). Given the width-scaling architecture
+above and our recurrent-depth model with the same scaling factor s. Then the following hold:
+
+1. Expressiveness. Under equal scaling factors, depth scaling is more expressive than width scaling.
+
+2. Complexity. For asymptotic prefill cost (including both attention and linear layers), we have
+EDepth≤EWidth-KVShare<EWidth-NoShare.
+
+3. Parallelism. There exists a threshold L⋆such that for L < L⋆, width scaling provides s2 times
+the parallelism of depth scaling, while for L ≥L⋆both saturate with similar parallelism.
+Remark 4.3. Let L be a random variable for prompt length with distribution D. Then the probability
+that depth scaling is more efficient than width scaling equals PrL∼D[L ≥L⋆]. Since L⋆on modern
+GPUs typically lies between a few hundred and a few thousand tokens while empirical input length
+distributions place substantial mass above this range, the probability is indeed close to 1 in practice.
+
+4.3
+LLMS SHOULD PRIORITIZE WIDTH SCALING DURING DECODING.
+
+Next, we prove that recurrent-depth models should use diffusion forcing samplers during decoding.
+Theorem 4.4 (Depth vs. Width Scaling in Decoding, informal). For recurrent-depth models with r >
+1 inner recurrences, if diffusion forcing sampling and KV-cache sharing are employed with wavefront
+size W ≤L⋆, then diffusion forcing decoding achieves equal depth and strictly greater width
+compared to standard autoregressive decoding under the same runtime constraints. Mathematically,
+this relationship can be expressed as:
+
+dDF(T) = dAR(T)
+and
+wDF(T) > wAR(T),
+where T is the runtime budget, and DF and AR denote diffusion forcing and autoregressive decoding.
+Remark 4.5. Since model parameters and KV states are shared, the I/O cost of processing multiple
+tokens is asymptotically equivalent to processing a single token, enabling increased token generation
+within identical runtime constraints. At each decoding step, an expanded wavefront enables greater
+width scaling, providing superior expressiveness compared to autoregressive decoding. Empirically,
+since maximum recurrence depth rarely exceeds r ≈100, the condition W ≤L⋆typically holds.
+
+5
+EXPERIMENTAL EVALUATION
+
+To assess whether our method really accelerates generation, we compare our sampler against an
+equally optimized implementation of standard autoregressive sampling, both evaluated with a batch
+
+Sampler
+GSM8K
+MATH500
+HumanEval
+MBPP
+
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+Acc
+t/s
+
+Static AR (r = 32)
+41.77%
+36.1
+17.60%
+6.4
+22.56%
+13.5
+31.60%
+15.3
+
+Static AR (r = 4)
+1.59%
+312.9
+3.20%
+18.6
+0.61%
+244.1
+1.40%
+49.6
+Static AR (r = 8)
+31.61% 137.5 14.80%
+23.1
+21.34%
+61.7
+27.40%
+57.2
+Static AR (r = 64)
+42.15%
+18.2
+18.60%
+3.4
+22.56%
+7.3
+30.20%
+7.6
+
+Adaptive Compute AR
+42.23%
+66.9
+18.20%
+12.2
+21.95%
+26.1
+30.20%
+29.5
+Speculative Decoding AR
+42.76%
+69.5
+17.80%
+13.4
+20.12%
+27.5
+30.60%
+31.6
+
+Diff. Sampler (r′ = 2, βt = 0.5) 40.71% 182.2 17.60%
+35.9
+20.12%
+67.4
+27.80%
+92.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08% 157.3 18.00%
+30.3
+20.12%
+64.9
+31.00%
+70.2
+
+Relative Diff to AR (r = 32)
++0.31
+4.36x
++0.40
+4.73x
+-2.44
+4.81x
+-0.60
+4.59x
+
+Table 1: Performance comparison of autoregressive (AR) and diffusion samplers for the Huginn-0125 model
+using a comparable backend (batch size 1, transformers with dynamic KV caching, no further inference
+optimizations). For both samplers, we record the total evaluation time divided by the number of samples. “Acc”
+denotes task accuracy, and “t/s” denotes the median of tokens/second measurements for all samples in the task.
+
+size of 1. Extensions to larger batch sizes are conceivable but fall outside the scope of this study, see
+additional discussion in Section A.2
+
+We evaluate the 4 generative benchmarks (GSM8K, MATH500, HumanEval and MBPP) also evaluated in (Geiping et al., 2025), which we rerun using our sampler and compare against a number
+of baselines. Aside from the static, autoregressive baseline (static AR), at different recurrence
+steps, we also compare against the adaptive compute sampler of the original work, which still
+samples token-by-token, but exits the recurrence at every token, once the difference in latent space is
+small enough. We tune this sampler, finding that its hyperparameter, the threshold ε is similar to the
+diffusion sampler.
+
+Finally, we also compare against a heavily tuned self-speculative decoding baseline. It was observed
+in Geiping et al. (2025) that recurrent-depth models can be natively used as their own draft models,
+using fewer steps to draft. We find that drafting 4 tokens into the future, each with 4 draft steps is
+optimal for the Huginn-0125 checkpoint on GSM8k.
+
+We implement all samplers in comparable Hugging Face transformers implementations with
+dynamic KV caching and we measure mean accuracy and median tokens per second, computed
+over queries from each benchmark. All timings are obtained from CUDA event measurements on
+sandboxed A100-40GB GPUs. If not otherwise mentioned, we default to conservative settings for the
+sampler, always setting an exit threshold of ε = 0.03, βt = 0, η = 0.1 and r′ = 4, for a maximum
+wavefront size of 128.
+
+200
+
+200
+
+180
+
+175
+
+160
+
+150
+
+140
+
+125
+
+120
+
+100
+
+100
+
+80
+
+75
+
+60
+
+50
+
+40
+
+25
+
+20
+
+0
+5
+10
+15
+20
+25
+30
+Inner Recurrence (r′),
+
+0.03
+0.05
+0.08
+0.80
+Exit Threshold ( ),
+
+Figure 5: Trade-off between accuracy and speed on GSM8k under different hyperparameter choices. Left:
+Effect of increasing inner recurrence r′. Inner recurrence stabilizes the sampling, increasing accuracy at the cost
+of throughput. Right: Effect of varying the exit threshold ε. Modulating the exit threshold most directly trades
+off throughput and accuracy.
+
+Sampler
+GSM8K
+Minerva Math
+HumanEval
+MBPP
+
+Acc
+Time
+Acc
+Time
+Acc
+Time
+Acc
+Time
+
+Huginn-0125
+
+Static AR (r = 32)
+41.77%
+36.1
+12.98%
+21.0
+22.56%
+13.5
+31.60%
+15.3
+Diff. Sampler (r′ = 4, βt = 0)
+42.08%
+157.3
+13.06%
+96.0
+20.12%
+64.9
+31.00%
+70.2
+
+SWA Model Variant
+
+Static AR (r = 32)
+47.99%
+36.2
+14.86%
+22.1
+23.78%
+14.9
+31.20%
+11.8
+Diff. Sampler (r′ = 4, βt = 0)
+47.08%
+143.1
+14.52%
+101.4
+23.78%
+71.2
+29.20%
+59.7
+
+Math-Finetuned Model
+
+Static AR (r = 32)
+58.91%
+29.8
+22.20%
+7.9
+17.07%
+11.5
+28.80%
+11.2
+Diff. Sampler (r′ = 4, βt = 0)
+58.45%
+144.1
+21.40%
+39.8
+15.24%
+47.9
+27.60%
+57.1
+
+Table 2: Hyperparameters remain stable across different model variants. For example, both the weight-averaged
+checkpoint from the original work and the model finetuned on MetaMath for this study exhibit consistent speed
+gains in the range of 4–5× and accuracy deviations within 0.5–1%, even when baseline values change.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+0.0
+0.1
+0.2
+0.3
+0.4
+0.5
+Embedding EMA Value ( ),
+
+0.00
+0.75
+1.00
+1.25
+1.50
+1.75
+2.00
+Noise Coefficient (
+t) with linear schedule
+
+Figure 6: Left: Scaling the amount of momentum η in the conditioning., showing that small, but non-zero η
+values are optimal. Right: Scaling the amount of noise added during inference for r′ = 4, scheduled linearly in
+the number of recurrence steps, also measured on GSM8k. At r′ = 4, adding noise is not optimal. We plot the
+full spectrum of r′ to βt in Figure 7.
+
+5.1
+BENCHMARK RESULTS.
+
+We summarize our findings in Table 1. We find that on all benchmarks, executing the parallelized
+sampler leads to significant speedups of around 5x, with only minor trade-offs in generation quality
+of around 1%, depending on the task, owing to the trade-off set by our default hyperparameters. In
+Table 2 we repeat all benchmarks for two additional model checkpoints, the SWA model also released
+in Geiping et al. (2025), and a math variant, that we finetuned on the MetaMath dataset (Yu et al.,
+2023). Even though these model variants differ noticeably in their benchmark scores, they show
+similar gains and trade-offfs when using the diffusion sampler.
+
+5.2
+VARIANTS AND HYPERPARAMETERS
+
+Hyperparameter Choices. We show the trade-off curves arising when varying the inner recurrence
+r′ and the exit threshold ε in Figure 5 for two settings of noise βt, finding that we can effectively
+trade-off additional generation speed against minor losses in accuracy. We further vary the embedding
+EMA η and the noise schedule in Figure 6, showing that the sampler is robust to a broad range of
+settings for both options, although upsides are also limited.
+
+In Figure 7, we sweep a range of values for r′ and βt, showing that, on average, more noise is helpful
+if the model takes fewer inner recurrence steps. In Figure 8 (left), we confirm that larger maximum
+wavefront sizes (i.e. the number of tokens that is modified at once in the adaptive sampler) allow for
+better parallelization. For the tested A100 GPU, the optimal maximal wavefront size is between 64
+and 128, although this is likely accelerator-specific.
+
+Moving Forward Multiple Steps.
+In principle, there is no limitation of only advancing one token
+at a time, and so we can consider headways greater than 1, however, for these, we have no prior
+position to decode from, so we can only fill these positions with random tokens, or a particular
+padding token. And, given that the model is still causal, it will take several steps for sequential
+
+(32, 0)
+
+(32, 0.5)
+(6, 0.2)
+
+(4, 0.2)
+
+(4, 0.3)
+
+(2, 0.2)
+
+(2, 0.3)
+
+0.41
+
+(2, 0.5)
+
+(2, 0)
+
+t=0.0
+
+r=1
+r=2
+r=3
+r=4
+r=5
+r=6
+r=7
+r=8
+r=16
+r=32
+
+t=0.1
+
+t=0.2
+
+t=0.3
+
+t=0.5
+
+t=0.8
+
+0.39
+
+t=1.0
+
+t=2.0
+
+Pareto Frontier
+
+40
+60
+80
+100
+120
+140
+160
+180
+Throughput (Tokens/Second)
+
+Figure 7: The Pareto Curve of Accuracy and Throughput on GSM8k spanned by varying inner recurrence and
+noise hyperparameter pairs (r′, βt). Adding moderate amounts of noise, e.g. βt = 0.2 is dominating runs with
+no noise added. Note also the scale of y-axis, as even at the rightmost part of the frontier, we are observing
+accuracy losses of only 2%.
+
+200
+
+200
+
+180
+
+180
+
+160
+
+160
+
+140
+
+140
+
+120
+
+120
+
+100
+
+100
+
+80
+
+80
+
+60
+
+60
+
+40
+
+40
+
+20
+
+20
+
+1
+3
+5
+7
+16
+128
+Headway (h)
+
+4
+8
+32
+64
+256
+1024
+Maximum Wavefront Size
+
+Figure 8: Impact of Additional Hyperparameter Choices on GSM8k. Left: Size of the wavefront. Increasing
+wavefront size up to a value around 64-128 appears optimal. We note that the optimal wavefront size is also
+likely to be accelerator-specific. Right: Amount of headway. Larger amounts of headway than 1, i.e. advancing
+the sampler more than 1 token per step, do not seem to materialize practical speedups for the studied model.
+
+dependencies to be resolved, even if we sample a large headway in every step. We experiment with
+headways greater than one, but while interestingly stable, this accelerates the speed of the sampler
+only marginally at a cost to accuracy, see Figure 8, right.
+
+6
+CONCLUSIONS: ARE RECURRENT-DEPTH TRANSFORMERS SECRETLY
+CONTINUOUS LANGUAGE DIFFUSION MODELS?
+
+We have shown that, surprisingly, diffusion forcing samplers can be directly applied to parallelize the
+inference of existing recurrent-depth language models, which we justify theoretically, and implement
+in practice, leading to five times faster single-sequence inference, even on reasoning and coding
+benchmark questions. Interestingly, we could also interpret this relationship in the opposite direction,
+namely that the recurrent-depth models of Geiping et al. (2025) are effectively continuous latent
+language diffusion models, just trained with an unusual objective, namely truncated unrolling. This
+would imply that unrolling objectives could be competitive objectives for future language diffusion
+models. However, while this comparison is possible, the recurrent models like Huginn-0125 are still
+causal, at least without further training, and so this advantage of diffusion modeling remains elusive.
+
+================================================================
+[Paper_B]
+Routing Summary: SoftRoute=strict_novelty_ruler, Paradigm=empirical, Compute=light_or_medium_compute (overridable_with_evidence=true)
+Soft Routing: SoftRoute=strict_novelty_ruler, Paradigm=empirical, Compute=light_or_medium_compute (overridable_with_evidence=true)
+[Conditional Value Facts (V | H=1)]
+- **Prior Baseline Consensus:** Prior looped language models (e.g., Ouro, Huginn) and adaptive-depth serving methods (Ragged KV / last-exited KV reuse, CDB, FlashLoop, LoopServe) established that realizing decode compute savings from early exit requires reusing exited tokens' last-computed KV entries, yet applying Ragged KV directly to pretrained Ouro degrades accuracy sharply at low exit thresholds; prior post-training distillation (LoopOPD) supervised fixed shallow depths under uniform complete per-loop KV caches rather than mixed-depth caches, while prior ragged-aware training (Mishra et al., AdaPonderLM) targeted pretraining from scratch.
+- **Claimed Knowledge/Pareto Shift:** RAD-OPD targets post-training adaptation of a pretrained reasoning looped LM to Ragged KV while keeping exit-gate weights frozen, reporting +11.0 to +47.5 pp Pass@1 gains at tau=0.10 across eight held-out benchmarks (nine-task macro average 43.6% vs. 13.8% for original Ouro and LoopOPD at tau=0.10), a ~4x reduction in fixed-prefix KV-substitution KL divergence, and empirical characterization of how depth shifts and response length jointly govern the token-loop Pareto frontier.
+- **Human Multi-Angle Novelty Lenses (Assuming H=1):**
+  - Problem Necessity & Consequence: Targets a real exogenous serving/modeling bottleneck in adaptive-depth looped LMs: translating shallow early-exit readouts into actual decode compute savings requires reusing exited tokens' KV states (Ragged KV), which severely breaks pretrained Ouro models at low exit thresholds (-35.4 pp vs. Fixed-2 on MATH-500; -25.0 pp vs. Native KV on BBH). However, under compute-matched evaluation, raising the untrained model's exit threshold to tau=0.40 already bypasses much of the low-threshold failure mode.
+  - Paradigm, Coupling & Amortization vs Concept: Combines two established primitives—on-policy reverse-KL self-distillation (as in GKD/LoopOPD) and differentiable last-exited KV indexing (Ragged KV replay)—into a post-training loop with frozen exit gates. Causal ablation reveals weak structural coupling for the differentiable KV-reuse branch (Detach matches accuracy within +0.4 pp [-3.0, 4.0] at update 48) and for multi-threshold sampling (single-threshold tau=0.05 beats four-threshold by +6.0 pp at update 48).
+  - Pre-Paper Surprise & Cross-Subfield Synthesis: Within a single lineage (looped LM early-exit distillation), the clearest counter-intuitive empirical finding is that depth-only comparisons mislead because response length and threshold-induced depth drift jointly govern token-loop cost—causing untrained Ouro at tau=0.40 to strictly beat the distilled tau=0.10 student at lower average cost, and causing RAD-OPD at tau<0.01 to lengthen responses enough to raise total cost.
+  - Frontier Stress-Test vs Sandbox: Evaluates across nine realistic math, science, and coding benchmarks (including long-horizon 16K reasoning tasks like AIME 2024-2026 and BeyondAIME) plus a non-Thinking BBH/auxiliary check, rather than a toy sandbox. However, all main results use a single 1.4B model (Ouro-1.4B-Thinking), evaluate cost solely in proxy token-loops without wall-clock latency or memory measurements, mix BF16 (static) and FP32 (dynamic) backends, and omit non-Thinking breakdown tables from the main body.
+- **Scoped Claims (Assuming H=1):**
+  - `C1` [Ouro-1.4B-Thinking across MATH-500 and eight held-out math/science/coding tasks (1,766 questions, 2,156 responses; 8K-to-16K budget extension on 809 responses at tau=0.10 and 713 at tau=0.40) and non-Thinking Ouro-1.4B on BBH (27 tasks x 5 items x 4 draws).]: Applying Ragged KV (last-exited KV reuse) directly to untrained Ouro models causes severe low-threshold accuracy degradation due to cache mismatch and trajectory mismatch rather than mere length truncation.
+  - `C2` [Ouro-1.4B-Thinking post-trained for 128 updates on 603 filtered DAPO-Math-17k prompts (checkpoint selected on MATH-500 from {96, 128, 160, 192}) and evaluated on MATH-500 plus 8 held-out benchmarks (AIME 2024-2026, AMC23, BeyondAIME, GPQA-Diamond, OlympiadBench, HumanEval).]: At tau=0.10, RAD-OPD (update 128) raises Pass@1 on Ouro-1.4B-Thinking across MATH-500 (+37.6 pp [33.2, 42.0], from 42.0% to 79.6%) and all eight held-out benchmarks (+11.0 pp on BeyondAIME to +47.5 pp on AMC23; nine-task macro average 43.6% vs. 13.8% for original Ouro and LoopOPD), while increasing executed depth (2.40 vs. 2.00 loops) and token-loop cost (21.1K vs. 17.3K) and remaining 3.0-15.8 pp below original Ouro at tau=0.40 across all eight held-out tasks.
+  - `C3` [Ouro-1.4B-Thinking at update 128 across MATH-500 and 8 held-out reasoning/coding benchmarks.]: At tau=0.40, RAD-OPD (update 128) achieves 53.7% nine-task macro Pass@1 at 2.97 loops and 23.5K token-loops (MATH-500 87.0% at 8,327 total token-loops), cutting token-loops by 21.4-28.3% vs. Original Fixed-4 (with 7/8 held-out accuracy CIs spanning zero and a -14.0 pp [-23.0, -5.0] drop on BeyondAIME), matching Original Fixed-3 accuracy (+1.2 pp [-1.3, 3.6]) at -3.5% ([0.9, 6.1]) generation cost, and showing mixed 4-win/4-loss held-out accuracy vs. Original Ouro at tau=0.40 at +0.33-0.48 loops and +9.5-15.2% more token-loops.
+  - `C4` [Fixed-prefix test on 24 SHA-256-sorted original MATH-500 traces at tau=0.10 (1,371 positions sampled every 32 tokens through 2,048); exit-depth stratification on MATH-500 and 8 held-out benchmarks at tau=0.10.]: With all 2,049 native exit-gate parameters frozen, RAD-OPD recovers dynamic decoding through two mechanisms: reducing fixed-prefix KV-substitution divergence D_KL(p_ragged || p_full) roughly fourfold across 512-token position bins (from 0.182-0.248 nats to 0.048-0.060 nats) and reshaping gate inputs to suppress premature Loop-1 exits (50.0% to 28.4% in tokens 0-1K; 64.2% to 35.5% in tokens 7K-8K) and repetition stops (904 to 118 of 1,656 held-out responses at tau=0.10).
+  - `C5` [Ouro-1.4B-Thinking evaluated across seven thresholds (tau in [10^-5, 0.40]) on MATH-500 (8K cap) and compared against Original Fixed-2/3/4, LoopOPD Fixed-2/4, and Original Ragged (tau in [0.05, 0.90]).]: Executed decode depth and response length jointly determine the accuracy-compute Pareto frontier: below two loops on MATH-500, lowering tau from 10^-4 to 10^-5 cuts depth from 1.56 to 1.40 loops but increases mean length from 3,733 to 4,544 tokens (+8.6% generation cost), RAD-OPD at tau=0.005 (75.0% at 1.975 loops) trails Fixed-2 (77.4%), and among tested RAD-OPD thresholds only tau=0.40 lies on the joint token-loop frontier.
+  - `C6` [MATH-500 (8K cap) ablations at updates 48 and 96, and training trajectory across updates {0, 96, 128, 160, 192}.]: RAD-OPD's differentiable KV-reuse path changes layer gradients (key-projection l2 diff 0.06356; update-1 grad norm 3.563 vs. 2.261) while its independent accuracy gain over Detach remains unresolved at 48 updates (+0.4 pp [-3.0, 4.0]), single-threshold training (tau=0.05) outperforms four-threshold training by +6.0 pp [2.4, 9.6] at update 48, 4K vs. 8K rollout caps and 8- vs. 4-threshold coverage show differences spanning zero at update 96, and accuracy peaks at update 128 before depth drift degrades accuracy and cost through update 192.
+- **Internal Counterfactual Deltas vs B* (Quality / Speedup / Cost / VOI):**
+  - `C2` vs `strong_prior` (Untrained Original Ouro-1.4B-Thinking under Ragged KV at higher exit threshold (tau=0.40), operating in the same average token-loop budget (~21K). | Regime=Same model architecture/init, same 9 benchmarks (2,156 responses), same FP32 vLLM-RLT 0.2.0 backend, same decoding hyperparameters and seeds; compared directly at matched ~21K average token-loop cost (direct same-budget rival).): 9-benchmark macro Pass@1 (%), 8 held-out paired Pass@1 deltas, mean decode loops, and generation cost (K token-loops): 52.6% macro Pass@1 (84.2% MATH-500), 2.55 loops, 20.9K cost (7,578 total token-loops on MATH-500) -> 43.6% macro Pass@1 (79.6% MATH-500), 2.40 loops, 21.1K cost (7,685 total token-loops on MATH-500) (RAD-OPD (tau=0.10) trails untrained Original Ouro (tau=0.40) by -9.0 pp macro Pass@1 (-3.0 to -15.8 pp across all 8 held-out tasks, 7/8 CIs excluding zero; -4.6 pp on MATH-500) while using +0.2K higher macro token-loop cost (+107 token-loops on MATH-500; -796 on HumanEval [78, 1497], other 7/8 tasks span zero).) [quality_delta=-9.0 pp macro Pass@1 (-3.0 to -15.8 pp on all 8 held-out tasks), compute_delta=+0.2K macro generation token-loops (21.1K vs. 20.9K; -0.15 decode loops)] (Table 1, Sec. 5.2, Fig. 3)
+  - `C5` vs `same_budget` (Original Fixed-2 and LoopOPD Fixed-2 static baselines vs. low-threshold RAD-OPD (tau=0.005 to 0.10) on MATH-500; and Ragged-Aware training at tau=0.40 vs. RAD-OPD at tau=0.10 on MATH-500. | Regime=Same MATH-500 benchmark (500 questions, 8K cap); Fixed-2 runs BF16 vLLM 0.26 while RAD-OPD and Ragged-Aware run FP32 vLLM-RLT. Ragged-Aware baseline is only reported on MATH-500, not held-out tasks.): MATH-500 Pass@1 (%), mean decode loops, generation/total token-loops: Original Fixed-2: 77.4% (2.00 loops, 6.2K gen cost); LoopOPD Fixed-2: 78.0% (2.00 loops, 6.4K gen cost); Ragged-Aware (tau=0.40): 81.6% (7,547 total token-loops) -> RAD-OPD tau=0.005: 75.0% (1.975 loops); RAD-OPD tau=0.10: 79.6% (2.357 loops, 7.2K gen / 7,685 total token-loops) (At matched ~2.0 loops, RAD-OPD (tau=0.005) trails Original Fixed-2 by -2.4 pp [-6.0, 1.4] at higher cost (Fig. 3b). At ~7.6K total token-loops, RAD-OPD (tau=0.10) trails Ragged-Aware training (tau=0.40) by -2.0 pp [-5.4, 1.2].) [quality_delta=-2.4 pp [-6.0, 1.4] vs. Fixed-2 at ~2 loops; -2.0 pp [-5.4, 1.2] vs. Ragged-Aware (tau=0.40), compute_delta=+1.0K gen cost (tau=0.10 vs. Fixed-2); +138 total token-loops vs. Ragged-Aware] (Sec. 5.2, Table 1, Fig. 3)
+  - `C2` vs `naive_one_line` (Untrained Original Ouro-1.4B-Thinking under Ragged KV at identical raw threshold tau=0.10. | Regime=Same model init, same 9 benchmarks, same FP32 vLLM-RLT backend and decoding seeds; matched raw threshold tau=0.10 (note RAD-OPD shifts exit distribution deeper, so compute is not matched).): 9-benchmark macro Pass@1 (%), per-task Pass@1, mean decode loops, generation cost (K token-loops): 13.8% macro Pass@1 (42.0% MATH-500), 2.00 loops, 17.3K cost -> 43.6% macro Pass@1 (79.6% MATH-500), 2.40 loops, 21.1K cost (+29.8 pp macro Pass@1 (+37.6 pp [33.2, 42.0] on MATH-500; +11.0 pp BeyondAIME to +47.5 pp AMC23 across all 8 held-out tasks, all CIs excluding zero) at +0.40 loops (+0.24-0.51 on held-out) and +3.8K (+22.0%) macro token-loops.) [quality_delta=+29.8 pp macro Pass@1 (+11.0 to +47.5 pp on held-out tasks), compute_delta=+3.8K macro generation token-loops (+0.40 decode loops), robustness_delta=Repetition stops on 8 held-out tasks reduced from 904 to 118 of 1,656 responses] (Table 1, Sec. 5.2, Sec. 5.3)
+  - `C6` vs `stripped_core` (RAD-OPD w/ Detach (stop-gradient applied to reused Ragged KV branch, forward activations identical). | Regime=Identical initial weights, first 192 ordered prompts (48 updates), four seeds per prompt, 8K rollout cap, frozen teacher, repetition mask, and optimizer on MATH-500 (eval tau=0.10); direct same-budget ablation.): MATH-500 Pass@1 (%), mean decode loops, mean token-loops per answer: 67.8% Pass@1 (339/500), 2.051 loops, 7,933 token-loops -> 68.2% Pass@1 (341/500), 2.137 loops, 8,240 token-loops (+0.4 pp [-3.0, 4.0] (41 gains, 39 losses; spans zero) while adding +0.087 decode loops and +308 token-loops; independent accuracy benefit of reused-KV gradients is unresolved at 48 updates and untested at update 128.) [quality_delta=+0.4 pp [-3.0, 4.0], compute_delta=+308 token-loops (+0.087 loops), robustness_delta=Limit stops identical (24.0%); repeat stops 3.2% vs. 4.2%] (Sec. 4.2, Sec. 5.4, Table 2)
+  - `C2` vs `strong_prior` (Fixed-2 LoopOPD (Wang et al., 2026) evaluated under Ragged KV at tau=0.10 (and tau=0.40). | Regime=Same 1.4B init, same 512 training prompts and 128 updates, same 9 benchmarks, same FP32 vLLM-RLT backend and decoding seeds (direct same-training-budget external prior; note executed depth shifts differ at matched tau).): 9-benchmark macro Pass@1 (%), mean decode loops, generation cost (K token-loops): tau=0.10: 13.8% Acc, 1.65 loops, 13.7K cost; tau=0.40: 49.5% Acc, 2.38 loops, 20.3K cost -> tau=0.10: 43.6% Acc, 2.40 loops, 21.1K cost; tau=0.40: 53.7% Acc, 2.97 loops, 23.5K cost (At tau=0.10, RAD-OPD outperforms LoopOPD by +29.8 pp macro Pass@1 while executing +0.75 more loops and +7.4K (+54.0%) more token-loops; at tau=0.40, +4.2 pp macro Pass@1 at +0.59 loops and +3.2K (+15.8%) more token-loops.) [quality_delta=+29.8 pp macro Pass@1 at tau=0.10; +4.2 pp at tau=0.40, compute_delta=+7.4K token-loops (+0.75 loops) at tau=0.10; +3.2K token-loops (+0.59 loops) at tau=0.40] (Sec. 5.1, Table 1, Fig. 3)
+  - `C3` vs `naive_one_line` (Untrained Original Ouro-1.4B-Thinking under Ragged KV at tau=0.40 (and tau=0.60 on MATH-500) vs. RAD-OPD at tau=0.40. | Regime=Same model init, same FP32 vLLM-RLT 0.2.0 backend, same decoding seeds and benchmarks; note Original Ouro at tau=0.60 is only compared on MATH-500 and omitted from the 8 held-out benchmarks in Table 1.): Pass@1 (%), mean decode loops, generation/total token-loops: Original tau=0.40: 52.6% macro Acc (84.2% MATH-500), 2.55 loops, 20.9K cost; Original tau=0.60 (MATH-500 only): ~87.6% Acc (~9,294 total token-loops) -> RAD-OPD tau=0.40: 53.7% macro Acc (87.0% MATH-500), 2.97 loops, 23.5K cost (8,327 total token-loops on MATH-500) (Vs. Original tau=0.40: +1.1 pp macro (+2.8 pp on MATH-500; 4 wins / 4 losses on 8 held-out tasks, only AIME 2025 +9.2 pp [0.8, 17.5] and OlympiadBench +3.9 pp [1.0, 6.7] exclude zero) at +0.33-0.48 more loops and +9.5-15.2% more token-loops. Vs. Original tau=0.60 on MATH-500: 3 fewer correct answers (~-0.6 pp) for 10.4% lower total token-loop cost.) [quality_delta=+1.1 pp macro vs. Original tau=0.40 (4/8 held-out wins); -0.6 pp (3 answers) vs. Original tau=0.60 on MATH-500, compute_delta=+9.5% to +15.2% token-loops vs. Original tau=0.40; -10.4% total token-loops vs. Original tau=0.60 on MATH-500] (Table 1, Sec. 5.2, Fig. 3)
+  - `C3` vs `strong_prior` (Untrained Original Ouro-1.4B-Thinking at Fixed-3 static depth (and Fixed-4 full depth) vs. RAD-OPD at tau=0.40. | Regime=Same 9 benchmarks, prompts, sampling temperature/top-p, and seeds; precision/backend mismatch exists (Fixed-3/4 run BF16 in vLLM 0.26 vs. RAD-OPD FP32 in vLLM-RLT 0.2.0).): 9-benchmark macro Pass@1 (%), 8 held-out Pass@1 delta, mean decode loops, generation cost (K token-loops): Fixed-3: 52.4% macro Acc, 3.00 loops, 24.3K cost; Fixed-4: 56.4% macro Acc, 4.00 loops, 31.5K cost -> RAD-OPD (tau=0.40): 53.7% macro Acc, 2.97 loops, 23.5K cost (Vs. Fixed-3: +1.3 pp macro (+1.2 pp [-1.3, 3.6] on 8 held-out tasks) at -3.5% ([0.9, 6.1]) held-out generation cost (-0.8K macro). Vs. Fixed-4: -2.7 pp macro (7/8 held-out CIs span zero; BeyondAIME drops -14.0 pp [-23.0, -5.0] from 30.0% to 16.0%) at -21.4% to -28.3% fewer token-loops across all 8 held-out tasks (-8.0K macro).) [quality_delta=+1.2 pp [-1.3, 3.6] vs. Fixed-3 (8 held-out); -2.7 pp macro vs. Fixed-4 (-14.0 pp on BeyondAIME), compute_delta=-3.5% [0.9, 6.1] token-loops vs. Fixed-3; -21.4% to -28.3% token-loops vs. Fixed-4] (Table 1, Sec. 5.1, Sec. 5.2, Sec. 6)
+- **Empirical/Theoretical Evaluation Scope:** Ouro-1.4B-Thinking at raw threshold tau=0.10 improves Pass@1 by +11.0 to +47.5 pp across all 8 held-out benchmarks (macro 43.6% vs. 13.8%).; Forward KV-substitution sensitivity drops ~4x on 24 fixed MATH-500 traces, and the backward path measurably alters gradients.; Four-threshold rollouts (tau in {0.10, 0.20, 0.30, 0.40}) train a single checkpoint evaluated across multiple thresholds.; MATH-500 sweeps down to tau=10^-5 (Fig. 3) and 9-benchmark tables (Table 1) quantitatively demonstrate depth-length interaction and frontier reversals.
+- **Natural-Regime Relaxation Behavior (P2b):** Relaxing the raw-threshold comparison to allow the baseline to adjust its own exit threshold (Original Ouro from tau=0.10 to tau=0.40) reverses the headline ranking: untrained Original Ouro at tau=0.40 achieves 52.6% macro Pass@1 at 20.9K token-loops vs. RAD-OPD (tau=0.10)'s 43.6% at 21.1K token-loops (-9.0 pp; trailing on all 8 held-out tasks by 3.0-15.8 pp). Similarly, evaluating RAD-OPD on token-loop cost rather than raw decode loops removes all tau<=0.10 operating points from the MATH-500 Pareto frontier (Fig. 3b), leaving only tau=0.40 near Fixed-3 and Original tau=0.60.
+- **Boundary / Rate Insight (P2a=exogenous_reality):** Exposes a genuine operating-regime boundary in adaptive-depth reasoning models: because post-training shifts gate inputs deeper and low-depth halting lengthens reasoning traces, raw threshold matching overstates low-depth gains and the true accuracy-compute frontier requires jointly accounting for depth and response length.
+- **V-Channel Rule:** Weigh field consequence, conceptual/coupling depth, and net leverage over B*; simplicity removes unfair penalties only.
+[Claim Verification Facts (H)]
+- **Manuscript Visibility:** body_truncated=False, appendix_available=False, appendix_included=False
+- **Formal Proof & Logic:** Purely empirical manuscript with no formal theorems. Internal arithmetic and statistical reporting are rigorous and transparent (10,000 question-level paired bootstrap 95% CIs, explicit distinction between MATH-500 selection set and 8 held-out tasks, exact win/loss decompositions). Two minor structural/manuscript issues appear: Table 1 contains two blank placeholder rows labeled 'RAD-OPD (refresh)' reserving space for an uncompleted Layer-0 KV refresh experiment (observed directly in page_m2.jpg), and several referenced tables/figures/appendices (Tables 4-15, Fig. 8, Appendices A-J) are omitted from the visible text.
+- **Baseline & Budget Fairness:** Mixed parity. Positive: the authors commendably report the compute-matched comparison showing untrained Original Ouro at tau=0.40 outperforming RAD-OPD at tau=0.10 across all eight held-out tasks, and train Fixed-2 LoopOPD on the exact same 512 prompts and 128 updates. Caveats: (1) static Fixed-2/3/4 baselines run in BF16 under vLLM 0.26 while dynamic Ragged KV runs use FP32 under vLLM-RLT 0.2.0, confounding small static-vs-dynamic margins (e.g., RAD-OPD tau=0.40 vs. Fixed-3 at +1.2 pp [-1.3, 3.6]); (2) Original Ouro at tau=0.60 and the Ragged-Aware training baseline are only evaluated on MATH-500 and omitted from the 8 held-out benchmarks in Table 1; (3) LoopOPD and RAD-OPD shift depth distributions differently, so fixed-tau comparisons are not compute-matched.
+- **Leakage / Circularity:** Training prompts come from filtered DAPO-Math-17k (disjoint from evaluation sets), and MATH-500 is explicitly flagged with an asterisk as the checkpoint selection set among {96, 128, 160, 192}, with held-out statistics reported separately over the other 8 benchmarks. No test-set leakage detected; minor selection bias on MATH-500 (which is included in Table 1's 9-task macro average) and unadjusted multiple comparisons are transparently disclosed in Sec. 6.
+- **Compute & Artifacts:** Added burden lands on post-training compute (128 updates x 16 on-policy long rollouts up to 8K tokens plus 4-loop teacher scoring, ~7.36M tokens per 96 updates) and slightly higher executed depth/token-loops at fixed tau, while practical inference gains over strong baselines (Original tau=0.40, Fixed-3) are marginal or negative on 8 held-out benchmarks and end-to-end latency/memory savings are unmeasured (vLLM-RLT copies exit KV into deeper pages). Code availability: 'insufficient_spec' in the visible main body—no repository URL is provided, and essential training hyperparameters (optimizer type, learning rate, LR schedule, weight decay, batch/grad-accum details) are omitted from the main text (likely deferred to omitted Appendices A/E).
+- **Assumption Relaxation Check (P2b):** Relaxing the raw-threshold comparison to allow the baseline to adjust its own exit threshold (Original Ouro from tau=0.10 to tau=0.40) reverses the headline ranking: untrained Original Ouro at tau=0.40 achieves 52.6% macro Pass@1 at 20.9K token-loops vs. RAD-OPD (tau=0.10)'s 43.6% at 21.1K token-loops (-9.0 pp; trailing on all 8 held-out tasks by 3.0-15.8 pp). Similarly, evaluating RAD-OPD on token-loop cost rather than raw decode loops removes all tau<=0.10 operating points from the MATH-500 Pareto frontier (Fig. 3b), leaving only tau=0.40 near Fixed-3 and Original tau=0.60.
+- **Causal Replacement Ablations (P3):**
+  - [CONTRADICTED] `C6` Multi-threshold on-policy rollouts (tau in {0.10, 0.20, 0.30, 0.40}) vs `Single-threshold on-policy rollouts at tau=0.05 (at update 48, eval tau=0.10)` (eq_budget=unknown): Four-threshold trails Single-threshold by -6.0 pp [-9.6, -2.4] Pass@1 (68.2% vs. 74.2%) with cost within 0.5% (8,240 vs. 8,277 token-loops) and lower depth (2.137 vs. 2.310); note threshold value also differs, per-response logs are unavailable, and eval at tau=0.40 is omitted.
+  - [UNSUPPORTED] `C6` Differentiable Ragged KV replay (backpropagating through indexed reused KV entries) vs `Detach (stop-gradient on reused KV branch with identical forward activations)` (eq_budget=yes): +0.4 pp [-3.0, 4.0] Pass@1 on MATH-500 at update 48 (68.2% vs. 67.8%; 341 vs. 339 solved), +0.087 loops (2.137 vs. 2.051), +308 token-loops (8,240 vs. 7,933); untested at update 128 or tau=0.40.
+  - [UNSUPPORTED] `C6` 8K training rollout length cap vs `4K training rollout length cap over the same 384 prompts (96 updates)` (eq_budget=no): 8K cap (7.36M tokens) vs. 4K cap (5.08M tokens) changes MATH-500 Pass@1 by -0.4 pp [-3.8, 3.0] at tau=0.10 (73.8% vs. 74.2%; cost 7,983 vs. 7,861) and -1.2 pp [-3.8, 1.4] at tau=0.40 (84.6% vs. 85.8%; cost 8,685 vs. 8,338).
+  - [SCOPE_LIMITED] `C6` Four-threshold vs. eight-threshold rollout coverage ({0.10..0.40} vs. {0.10..1.00}) vs `Eight-threshold rollout sampling at update 96` (eq_budget=no): Eight-threshold changes MATH-500 Pass@1 by +0.4 pp [-3.0, 3.8] at tau=0.10 (74.2% vs. 73.8%) and +0.4 pp [-2.2, 3.0] at tau=0.40 (85.0% vs. 84.6%) while doubling rollouts (1,536 to 3,072) and training tokens (7.36M to 13.88M).
+  - [SUPPORTED] `C2` Ragged-aware dynamic distillation (RAD-OPD) vs. fixed-depth on-policy distillation vs `Fixed-2 LoopOPD trained on the identical 512 prompts for 128 updates` (eq_budget=yes): At tau=0.10, RAD-OPD improves 9-task macro Pass@1 by +29.8 pp (43.6% vs. 13.8%) at +0.75 loops and +7.4K cost; at tau=0.40, +4.2 pp (53.7% vs. 49.5%) at +0.59 loops and +3.2K cost.
+  - [SUPPORTED] `C4` KV-substitution compatibility independent of text divergence and exit depth shifts vs `Original Ouro replayed on identical fixed prefixes and fixed exit depths (24 MATH-500 traces)` (eq_budget=yes): Mean D_KL(p_ragged || p_full) drops ~4x across all four 512-token bins: 0.223->0.052, 0.239->0.060, 0.248->0.054, 0.182->0.048 nats (all 95% CIs strictly negative; improving on 23/24, 24/24, 21/21, 16/19 questions).
+- **Tracked Evidence Gaps (6-State + Impact; unobservable != contradicted):**
+  - [CONTRADICTED | localized_caveat | `C6`] At update 48 (eval tau=0.10), Single-Threshold (tau=0.05) reaches 74.2% Pass@1 vs. 68.2% for Four-Threshold (+6.0 pp [2.4, 9.6]) at within-0.5% token-loop cost, while 4K cap also matches/edges out 8K cap at update 96 (Table 2, Sec. 5.4). (Causal path: Single-threshold training (tau=0.05) beats four-threshold training by +6.0 pp [2.4, 9.6] at update 48 (eval tau=0.10) -> Multi-threshold rollout sampling is not shown to outperform single-threshold distillation at low threshold.)
+  - [UNSUPPORTED | localized_caveat | `C6`] Differentiable Ragged KV replay fails to show a statistically significant accuracy gain over Detach at 48 updates (68.2% vs. 67.8%, +0.4 pp [-3.0, 4.0], +0.087 loops) and is never evaluated at update 128 or tau=0.40 (Table 2, Sec. 5.4). (Causal path: Detach ablation removes gradient through reused KV -> MATH-500 Pass@1 changes by only +0.4 pp [-3.0, 4.0] at +308 token-loops at update 48 -> Core differentiable KV-reuse mechanism lacks demonstrated accuracy advantage over stop-gradient replay.)
+  - [SCOPE_LIMITED | localized_caveat | `C2`] At matched ~21K token-loop cost, untrained Original Ouro (tau=0.40) beats RAD-OPD (tau=0.10) by 3.0-15.8 pp across all eight held-out tasks (7/8 CIs exclude zero) and by 4.6 pp on MATH-500 (Table 1, Sec. 5.2, Fig. 3b). (Causal path: RAD-OPD shifts exit distribution deeper at tau=0.10 (2.40 loops, 21.1K cost) -> Untrained Original Ouro at tau=0.40 achieves higher Pass@1 (52.6% vs. 43.6%) at lower average cost (20.9K) -> Low-threshold RAD-OPD does not improve the accuracy-compute Pareto frontier over simply raising tau on the untrained model.)
+  - [SCOPE_LIMITED | localized_caveat | `C3`] Static vs. dynamic comparisons confound precision/backend (BF16 vLLM 0.26 vs. FP32 vLLM-RLT 0.2.0), omit wall-clock latency and KV-copy memory overhead, and omit Original tau=0.60 and Ragged-Aware baselines from held-out benchmarks (Sec. 5.1, Sec. 5.2, Sec. 6). (Causal path: Fixed-d baselines run BF16 vLLM 0.26 while dynamic policies run FP32 vLLM-RLT 0.2.0 and cost omits latency/memory -> Small accuracy/cost margins vs. Fixed-3 (+1.2 pp [-1.3, 3.6], -3.5% token-loops) and real deployment speedups remain unverified.)
+  - [SCOPE_LIMITED | localized_caveat | `C2`] Table 1 contains two blank placeholder rows for 'RAD-OPD (refresh)', main results rely on a single 1.4B Thinking model and single training seed, and non-Thinking Ouro yields mixed gains (+10.4 pp HumanEval to -4.0 pp GPQA-Diamond) (Table 1, Sec. 5.2, Sec. 6). (Causal path: Main experiments cover only a single 1.4B Thinking model (with single training seed) while non-Thinking Ouro gains are inconsistent (+10.4 to -4.0 pp) and Table 1 has blank placeholder rows -> Cross-model and cross-regime generality is limited and one planned variant ('RAD-OPD (refresh)') is incomplete.)
+  - [UNOBSERVABLE | none | `C1`] Appendices A-J and Tables 4-15 referenced in the main body are not included in the provided text, leaving optimizer hyperparameters, full per-task CIs, and non-Thinking breakdowns unobservable. (Causal path: Appendices A-J (Algorithm 1, paired CIs, LoopOPD details, non-Thinking Table 14, entropy stopping, threshold sweeps) are omitted from the staged manuscript text -> Secondary details and optimizer hyperparameters cannot be directly verified.)
+- **Scope / Framing Misalignments:**
+  - [scope_limited] RAD-OPD substantially improves low-threshold early-exit accuracy across mathematical, scientific, and coding benchmarks. -> Gains hold at fixed raw tau=0.10 (where depth increases from 2.00 to 2.40 loops and cost from 17.3K to 21.1K), but reverse completely when compared at matched compute against untrained Original Ouro at tau=0.40 (52.6% at 20.9K cost), and non-Thinking Ouro shows inconsistent gains (+10.4 pp on HumanEval to -4.0 pp on GPQA-Diamond, Table 14 omitted).
+  - [unsupported] Replays the recorded exit paths with differentiable key-value reuse to address cache mismatch. -> Differentiable KV reuse shows no statistically supported accuracy gain over stop-gradient Detach at 48 updates (+0.4 pp [-3.0, 4.0], +308 token-loops) and is never tested at the selected update-128 checkpoint; the fixed-prefix KL test does not separate reuse gradients from forward exposure.
+  - [scope_limited] Samples on-policy rollouts across multiple exit thresholds under Ragged KV to counter trajectory mismatch. -> At update 48 (eval tau=0.10), single-threshold training (tau=0.05) outperforms four-threshold training by +6.0 pp [2.4, 9.6] at equal cost (within 0.5%), while eight-threshold training adds +0.4 pp (spanning zero) at 2x rollout tokens; multi-threshold superiority over single-threshold across thresholds is not established.
+  - [scope_limited] Clarifies how executed depth and response length jointly govern the accuracy-compute trade-off. -> Compute is measured only via proxy token-loops (Avg Tok x Avg Loop), omitting real wall-clock latency, throughput, physical KV memory, and backend copy overhead (acknowledged in Sec. 6).
+[Isolated Defender Verification Table]
+- [CONTRADICTED | localized_caveat] `Q1` (C2): Table 1 and Sec. 5.2 directly contradict their own claim of grouping 'by compute regime rather than raw τ' by grouping strictly on raw τ and bolding RAD-OPD (τ = 0.10, 21.1K cost) as best in Low-Compute despite its cost exceeding both τ = 0.40 baselines (20.3K–20.9K), which also beat it by 5.9–9.0 pp macro Pass@1. Impact is localized_caveat because Table 1's underlying numbers are internally consistent, Sec. 5.2 explicitly reports the τ = 0.40 reversal, and independent contributions (C1 diagnostics, C4 fixed-prefix 4x KL reduction, C5 frontier analysis, and the τ = 0.40 MATH-500/Fixed-4 tradeoff) survive. [Table 1 caption & rows; Sec. 5.2: 'Dynamic policies are grouped by compute regime rather than raw τ, with our methods shaded and the best Pass@1 per dynamic regime in bold.' Table 1 places RAD-OPD (τ = 0.10: 43.6% Acc, 2.40 Loop, 21.1K Cost) in 'Low-Compute Regime' above Original Ouro (τ = 0.40: 52.6%, 2.55, 20.9K) and LoopOPD (τ = 0.40: 49.5%, 2.38, 20.3K) in 'Balanced / High-Accuracy Regime'. Sec. 5.2: 'raising original Ouro's threshold to τ = 0.40 reverses the ranking: original Ouro at τ = 0.40 outperforms the τ = 0.10 student by 3.0–15.8 points across all eight held-out tasks'.]
+- [UNSUPPORTED | localized_caveat] `Q2` (C6,C4): In the visible experimental setup, Detach is never evaluated at update 128, at τ = 0.40, or in the Sec. 5.3 fixed-prefix KL test, and the authors explicitly acknowledge that the independent accuracy benefit of reused-KV gradients remains unresolved at update 48 (+0.4 pp [-3.0, 4.0] at +308 token-loops). Likewise, the visible Table 2 ablations show single-threshold training (τ = 0.05) beating four-threshold training by +6.0 pp [2.4, 9.6] at matched cost and 4K rollouts matching or edging out 8K rollouts with 31% fewer tokens (while Appendix I on rollout threshold ranges is omitted). [Table 2; Sec. 5.3 ('though it does not separate reuse gradients from forward exposure'); Sec. 5.4 ('At update 48 (τ = 0.10), default solves 341 questions vs. 339 for Detach ... +0.4 [−3.0, 4.0] ... its independent accuracy benefit remains unresolved at 48 updates'; 'single-threshold training (τ = 0.05) reaches 74.2%, exceeding four-threshold training (68.2%) by 6.0 points ([2.4, 9.6])'; 'extending the rollout cap from 4K to 8K increases training tokens from 5.08 to 7.36M with paired differences of −0.4 [−3.8, 3.0] (τ = 0.10) and −1.2 [−3.8, 1.4] (τ = 0.40)'); Sec. 7 ('the independent benefit of gradients through reused KV remains uncertain').]
+- [UNSUPPORTED | localized_caveat] `Q4` (C1,C3,C5): No matched-precision or matched-backend control is present anywhere in the visible experimental setup, and Sec. 6 explicitly acknowledges the BF16 vLLM 0.26 vs. FP32 vLLM-RLT 0.2.0 discrepancy across all static-vs-dynamic comparisons. This unablated confounder clouds narrow static-vs-dynamic margins (such as RAD-OPD τ = 0.40 vs. Fixed-3 and τ = 0.005 vs. Fixed-2), though dynamic-vs-dynamic comparisons share FP32 vLLM-RLT 0.2.0. [Sec. 5.1: 'Fixed-depth runs use BF16 in vLLM 0.26 (Kwon et al., 2023), whereas Ragged KV uses FP32 in vLLM-RLT 0.2.0.' Sec. 6: 'the main Thinking comparison uses BF16 in vLLM for fixed depths and FP32 in vLLM-RLT for dynamic policies'. Sec. 5.2: '+1.2 points ([−1.3, 3.6])' and '−3.5% ([0.9, 6.1])' vs. Fixed-3; '−2.4 points [−6.0, 1.4]' for τ = 0.005 vs. Fixed-2.]
+- [SCOPE_LIMITED | localized_caveat] `Q3` (C3): RAD-OPD's τ = 0.40 empirical benefit holds only within a narrow proxy-metric subset—reducing estimated token-loops by 21.4–28.3% vs. Fixed-4 (with 7/8 held-out accuracy CIs spanning zero and a -14.0 pp BeyondAIME drop) and by 3.5% vs. Fixed-3 at statistically indistinguishable accuracy—while showing mixed 4-win/4-loss accuracy at +9.5–15.2% cost vs. Original Ouro (τ = 0.40). Real wall-clock latency, physical KV-copy memory overhead, and held-out evaluations of Original Ouro (τ = 0.60) and Ragged-Aware training (τ = 0.40) are absent from Table 1, limiting practical compute-efficiency value to the unmeasured-latency proxy token-loop regime. [Sec. 5.2 & Table 1 ('Against original Ouro at τ = 0.40, RAD-OPD gains on four held-out tasks and loses on four ... It uses 0.33–0.48 more loops and 9.5–15.2% more token-loops. Relative to original Fixed-3, mean generation cost across the eight held-out tasks falls by 3.5% ([0.9, 6.1]), with a Pass@1 difference of +1.2 points ([−1.3, 3.6]). ... BeyondAIME drops from 30.0% to 16.0% (−14.0 [−23.0, −5.0])'; 'three fewer correct answers than original Ouro at τ = 0.60'; 'Ragged-Aware training at τ = 0.40 reaches 81.6% at 7,547 token-loops'); Sec. 6 ('token-loops omit backend overhead and physical KV allocation, and end-to-end latency ... remain open questions').]
+- [UNOBSERVABLE | none] `Q5` (C1,C2,C3,C4,C6): Because appendix_included=False in the provided manuscript excerpt, Appendices A–J and Tables 4–15 (containing Algorithm 1, training hyperparameters, full paired bootstrap intervals, student fixed-depth checks, and non-Thinking per-task results) cannot be directly inspected and must be classified as unobservable with zero penalty impact. [Truncated/Omitted (appendix_included=False; main body cites Algorithm 1 in Appendix A, Appendices B–F/I–J, and Tables 4–15 across Sec. 3.2, 4.2, 5.1–5.4, and 6).]
+
+[Paper_B Manuscript Excerpt]
+## Abstract
+Looped language models apply a shared stack
+of layers repeatedly at each token position, and
+learned exit gates promise adaptive depth during
+generation. However, realizing real compute reduction requires halting early and letting deeper
+loops at later positions reuse an exited token’s
+last-computed keys and values (Ragged KV). Applying this cache policy directly to a pretrained
+looped model suffers from two key drawbacks:
+(i) cache mismatch, because deeper layers receive
+shallow key-value entries absent during full-depth
+training; and (ii) trajectory mismatch, because
+early halting alters both generated prefixes and
+downstream gate inputs. To address both issues,
+we propose Ragged-Aware Dynamic On-Policy
+Distillation (RAD-OPD), a cache-consistent and
+trajectory-matched post-training framework that
+adapts a looped model to dynamic early exit while
+keeping its native exit gate fixed. Specifically,
+the student samples on-policy rollouts across
+multiple exit thresholds under Ragged KV, replays the recorded exit paths with differentiable
+key-value reuse, and aligns its exit-depth predictions with a frozen full-depth teacher via reverse KL divergence. Across mathematical, scientific, and coding benchmarks, RAD-OPD substantially improves low-threshold early-exit accuracy
+and reduces sensitivity to key-value substitution,
+while clarifying how executed depth and response
+length jointly govern the accuracy–compute tradeoff.
+
+## Main Body
+1. Introduction
+
+Looped language models (LMs) apply a shared stack of
+Transformer layers repeatedly at each token position, scal-
+
+Preliminary work. Under review by the [VENUE] ([VENUE]). Do not distribute.
+
+Fixed depth
+Ragged KV
+
+Native Ouro KV
+Ragged KV
+
+100
+
+80
+
+Native: executes all 4 loops
+
+90
+
+70
+
+80
+
+0.50
+0.70
+0.90
+
+60
+
+70
+
+25.0
+pp
+
+35.4
+pp
+
+60
+
+50
+
+50
+
+0.15
+
+40
+
+40
+
+0.20
+
+30
+
+30
+
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+
+.05
+.20 .30 .40 .50
+.70
+.90
+Exit threshold τ
+
+(a) MATH-500.
+
+(b) BBH.
+
+Figure 1. Accuracy collapse of untrained Ouro under Ragged KV.
+(a) On MATH-500 (Ouro-1.4B-Thinking), Ragged KV at
+τ = 0.10 averages 1.99 loops yet trails Fixed-2 by 35.4 points. (b)
+On BBH (Ouro-1.4B), Native Ouro KV executes all four loops
+at each threshold, whereas Ragged KV averages 1.45–4.00 loops
+across ten thresholds and degrades sharply at low τ.
+
+ing depth without adding parameters (Dehghani et al., 2019;
+Geiping et al., 2025; Zhu et al., 2025). With a learned exit
+gate, a looped model can allocate fewer iterations to easy
+tokens and deeper recurrence to harder steps. While promising, converting shallow readout into real compute reduction
+remains challenging during autoregressive decoding: under
+native execution (e.g., Native Ouro KV (Zhu et al., 2025)),
+the engine still runs all four loops at each position to avoid
+missing deeper-loop key-value (KV) entries for subsequent
+tokens, simulating shallow readout without reducing decode
+compute. To skip remaining loops in practice, recent systems adopt Ragged KV (i.e., last-exited KV reuse), halting
+an exited token immediately so deeper loops at later positions read its last computed KV entry (Geiping et al., 2025;
+Mishra et al., 2026).
+
+As illustrated in Figure 1, however, applying Ragged KV
+directly to untrained Ouro causes severe accuracy degradation. On MATH-500 (Figure 1a), Ragged KV at τ = 0.10
+averages nearly the same decode depth as Fixed-2 (1.99 vs.
+2.00 loops), yet trails Fixed-2 by 35.4 points. Similarly, on
+BIG-Bench Hard (BBH, Figure 1b), fixing prompt depth
+and threshold at τ = 0.20 yields 65.93% accuracy under
+Native Ouro KV compared with 40.93% under Ragged KV.
+Prevailing pretraining and cross-loop distillation recipes
+(Zhu et al., 2025; Wang et al., 2026) supervise complete
+per-loop caches (or a fixed shallow depth) and never ob-
+
+serve prefixes generated under dynamic halting. Whether
+using full-depth recurrence or fixed-depth distillation, these
+methods share one design: they optimize predictions under
+uniform, complete KV histories rather than the mixed-depth
+caches and self-generated trajectories induced by dynamic
+early exit.
+
+Intuitively, effective post-training for dynamic early exit
+should be cache-consistent (i.e., aligning representations
+under the reused KV states encountered at inference) and
+trajectory-matched (i.e., supervising the student on its own
+early-exit rollouts across thresholds). However, applying
+pretrained or fixed-depth weights directly under Ragged KV
+violates both properties, introducing two key limitations:
+
+• Cache Mismatch. Pretrained looped models expect each
+loop d to attend over depth-d KV states. Substituting an
+exited token’s shallow KV perturbs later attention outputs,
+causing sharp accuracy losses even at fixed threshold and
+prefill depth (Figure 1b); this discrepancy is amplified
+across thousands of positions in long reasoning traces.
+• Trajectory Mismatch. Under aggressive early exit, perturbed hidden states shift sampled tokens and gate inputs,
+causing prefixes to diverge from full-depth trajectories.
+As a result, untrained Ouro at low thresholds collapses
+into premature Loop-1 exits, repetition, and truncation,
+trailing Fixed-2 at matched depth (Figure 1a).
+
+To address both limitations, we propose Ragged-Aware
+Dynamic On-Policy Distillation (RAD-OPD), a cacheconsistent and trajectory-matched post-training framework
+for looped LMs. The key idea is to train a student on (i)
+its own multi-threshold dynamic rollouts rather than fixeddepth prefixes and (ii) differentiable Ragged KV replay
+rather than complete per-loop caches, aligning each exitdepth prediction to a frozen full-depth teacher (Figure 2).
+Specifically, at each update the student samples Ragged KV
+rollouts at τ ∈{0.10, 0.20, 0.30, 0.40} and records tokens
+and exit depths ei. During replay, each layer constructs
+ceff
+
+i,d = c(min(d,ei))
+
+i
+by indexing the reused branch so later attention losses can backpropagate into earlier shallow KV entries, while the exit gate remains frozen. A frozen four-loop
+teacher scores the identical prefixes with complete per-loop
+KV, and we minimize the response-averaged reverse KL
+divergence DKL(pb,t∥qb,t) at each student readout depth.
+Multi-threshold rollouts counter trajectory mismatch, while
+differentiable Ragged KV replay addresses cache mismatch;
+together, they make early-exit adaptation cache-consistent
+and trajectory-matched.
+
+We evaluate RAD-OPD on Ouro-1.4B-Thinking
+across MATH-500 and eight held-out mathematical, scientific, and coding benchmarks. First, RAD-OPD substantially improves low-threshold early exit across all eight heldout tasks while clarifying how depth, length, and higherthreshold baselines govern the accuracy–cost trade-off (cf.
+
+Section 5.2). Second, a fixed-prefix KV perturbation test and
+exit-depth stratification show that RAD-OPD reduces sensitivity to KV substitution roughly fourfold and suppresses
+premature Loop-1 collapse despite frozen gate weights (cf.
+Section 5.3). Third, controlled ablations isolate reused-KV
+gradients, threshold coverage, rollout length, and update
+count (cf. Section 5.4). We highlight that RAD-OPD offers a cache-consistent and trajectory-matched post-training
+recipe for dynamic early exit in looped LMs.
+
+2. Related Work
+
+Adaptive Depth and Ragged KV in Looped LMs. Weightshared depth recurrence lets a single Transformer stack vary
+compute per token (Dehghani et al., 2019; Banino et al.,
+2021; Geiping et al., 2025; Bae et al., 2025; Zhu et al.,
+2025). In autoregressive decoding, halting early leaves missing deeper-loop KV entries. Whereas non-looped early-exit
+models such as CALM (Schuster et al., 2022) propagate exited hidden states through skipped projections, tied weights
+in looped LMs let deeper loops directly reuse an exited token’s last-computed KV entry, c(min(d,ei))
+
+i
+. This last-exited
+reuse rule—widely termed Ragged KV—appears across
+both serving systems and learning studies. On the inference
+and serving side, Huginn (Geiping et al., 2025) attends to the
+last available KV state under adaptive compute; Continuous
+Depth Batching (CDB) (Schwethelm et al., 2026) copies
+exit KV into skipped slots for dynamic batching; FlashLoop
+(Yang & Liu, 2026) reuses prior-loop KV for converged
+inactive tokens with residual quantization; SwiftLoop (Zhao
+et al., 2026) freezes token states via a hindsight-trained predictor while preserving exit-pass KV; and LoopServe (Cho
+et al., 2026) eliminates HBM copying via zero-copy exitstep aliasing at loop-step granularity. On the diagnostic and
+training side, Mishra et al. (2026) formalize Ragged KV
+for Ouro and study ragged-aware pretraining from scratch;
+Wu et al. (2026) show that realized compute savings often lag behind expected halting depth and compare hiding,
+state copying, and direct exit-KV reuse, finding that naive
+reuse degrades pretrained Ouro at low thresholds; AdaPonderLM (Song et al., 2026) embeds masked exit-KV reuse
+into pretraining with learned gates; DMO (Wei et al., 2026)
+evaluates exit-depth KV reuse fidelity on mixture-pretrained
+looped LMs; and FLUENT (Seo et al., 2026) evaluates
+practiced early-exit policies under Ragged KV in Crafter
+while using dense readout on language tasks. Other KV designs alter cache topology—such as recursion-wise masking
+or loop-1 sharing (Bae et al., 2025), fixed shared memory or KV replay (Conchello Vendrell et al., 2026; Monea
+et al., 2026; Licakova et al., 2026), or duo-causal attention
+(You et al., 2026)—rather than preserving per-loop KV with
+dynamic last-exited reuse. While effective for serving or
+pretraining from scratch, post-training a pretrained reasoning looped LM to mitigate cache mismatch and trajectory
+
+I. Inference Mechanism: Original vs. Ragged/Last Exit KV
+
+All four loops run and store 16 distinct KV states
+11 distinct KV states in 16 slots
+
+II. Training Framework: RAD-OPD Four-Threshold On-Policy Self-Distillation
+
+executed
+exit round
+target token / prediction
+frozen teacher model
+trainable student model
+
+Figure 2. Overview of RAD-OPD. Top: across four decode positions with depths (2, 3, 2, 4), Native Ouro computes 16 KV states, whereas
+
+Ragged KV computes 11 states and copies exit states into the five deeper slots. Bottom: the student samples rollouts at four thresholds,
+replays exits with differentiable Ragged KV reuse, and aligns predictions with a frozen four-loop teacher reading complete per-loop KV.
+
+Original Dynamic Exiting (Full-Depth Allocated KV)
+
+1
+
+1
+
+1
+
+1
+
+loop 1
+
+2
+
+2
+
+2
+
+2
+
+loop 2
+
+3
+
+3
+
+3
+
+3
+
+loop 3
+
+4
+
+4
+
+4
+
+4
+
+loop 4
+
+token3
+
+token4
+
+token1
+
+token2
+
+Trainable Student (Ragged KV Inference)
+
+4-Threshold On-Policy Rollouts
+Dynamic depth per token on yx,τ
+
+Dynamic early exits on token sequence
+
+token1token2 token3token4
+
+1
+
+1
+
+loop 1
+
+τ = 0.40
+
+(Deep)
+4
+4
+3
+4
+
+Each
+Trajectory
+
+2
+
+2
+
+loop 2
+
+τ = 0.30
+(Med-Deep)
+3
+4
+
+2
+3
+
+3
+
+2
+
+loop 3
+
+τ = 0.20
+(Med-Shallow)
+
+2
+3
+2
+
+3
+
+2
+
+loop 4
+
+4
+
+1
+2
+1
+1
+
+τ = 0.10
+(Shallow)
+
+p(token2)
+
+p(token3)
+
+p(token1)
+
+θ
+
+θ
+
+θ
+
+On-policy student rollouts
+
+per training step
+
+last-exited KV
+
+mismatch under aggressive Ragged KV decoding remains
+largely underexplored.
+
+On-Policy Distillation for Recurrent Computation. Because autoregressive learners encounter prefixes induced by
+their own policies (Ross et al., 2011), on-policy distillation
+queries a teacher on student-generated trajectories (Agarwal
+et al., 2024), often with reverse KL divergence (Gu et al.,
+2024). In looped LMs, Looped Latent Attention (O’Neill &
+Reid, 2026) shows that on-policy student-prefix distillation
+recovers long-generation accuracy lost under compressed
+cross-loop caches, and LoopOPD (Wang et al., 2026) distills
+full-depth predictions into fixed shallow loops on student
+prefixes. However, fixed-depth distillation never exposes
+the student to mixed-depth caches or dynamic stopping trajectories. To address these gaps, we propose RAD-OPD, a
+cache-consistent and trajectory-matched distillation framework combining multi-threshold on-policy rollouts with
+differentiable Ragged KV replay.
+
+3. Preliminaries
+
+We review the adaptive halting rule and cache policies in
+Section 3.1, and define compute accounting in Section 3.2.
+
+3.1. Adaptive Halting and Cache Policies
+
+Consider a looped LM with maximum depth D = 4,
+where h(d)
+
+j
+is the hidden state at position j after loop
+d ∈{1, . . . , D} and the native exit gate predicts conditional halting probability gj,d from h(d)
+
+j . With cumulative
+
+probability Fj(d) = 1 −Qd
+
+k=1(1 −gj,k), the readout depth
+
+Ragged / Last-Exit KV (Compute-Efficient Cache Reuse)
+
+1
+
+1
+
+1
+
+1
+
+loop 1
+
+2
+
+2
+
+2
+
+2
+
+loop 2
+
+2
+
+3
+
+2
+
+3
+
+loop 3
+
+2
+
+3
+
+2
+
+4
+
+loop 4
+
+token1
+
+token2
+
+token3
+
+token4
+
+Frozen Teacher (Full Loop Inference)
+
+Complete 4-loop dense inference
+
+1
+
+1
+
+1
+
+1
+
+1
+
+1
+
+loop 1
+
+Evaluate
+
+2
+
+2
+
+2
+
+2
+
+2
+
+2
+
+loop 2
+
+Prefix
+
+2
+
+3
+
+3
+
+3
+
+3
+
+3
+
+loop 3
+
+2
+
+4
+
+4
+
+4
+
+4
+
+4
+
+loop 4
+
+Teacher
+
+p(token4)
+
+q(token2)
+
+θ
+q(token3)
+
+θ
+q(token4)
+
+θ
+q(token1)
+
+Targets
+
+θ
+
+θ
+
+KL
+Gradient Update ∇θ
+
+rj at threshold τ ∈(0, 1] is:
+
+
+
+{d < D : Fj(d) ≥τ} ∪{D}
+
+rj = min
+
+,
+(1)
+
+where logits are read from h(rj)
+
+j
+. Under both dynamic policies, the full prompt (including any assistant prefix) is prefilled at depth four, and the first generated token is sampled
+from the final prompt position at loop four.
+
+Cache policies. Fixed-d runs d ∈{2, 3, 4} loops during
+prefill and decode. Each loop reads its own KV history.
+Native Ouro KV allows shallow readout via Equation 1 but
+still executes all four loops at each decode step. Under
+Ragged KV, execution halts at depth ei = ri, and at each
+layer and loop d the effective KV pair from earlier position
+i is:
+
+i,d = c(min(d,ei))
+
+i
+,
+c(k)
+
+i
+= (K(k)
+
+i
+, V (k)
+
+ceff
+
+i
+),
+(2)
+
+where c(k)
+
+i
+is position i’s KV pair at loop k. vLLM-RLT
+copies exit values into deeper pages, whereas PyTorch replay selects tensors by index, yielding identical attention
+inputs with potentially different physical memory.
+
+3.2. Compute Accounting
+
+For each benchmark, we estimate generation cost in tokenloops per answer from the mean generated length (Avg Tok)
+and the mean number of loops executed per decode position
+(Avg Loop):
+
+Cost = Avg Tok × Avg Loop.
+(3)
+
+Fixed-d executes d loops per position and Native Ouro KV
+executes four. For Ragged KV, we average the actual exit
+
+depths over all decode positions. Tables 1 and 14 report this
+estimate in thousands (K), using unrounded inputs. We average the resulting costs equally across benchmarks. Tables 6
+and 15 report total execution counts separately. Because
+Equations 1 and 2 couple halting with downstream KV states
+and response length T, untrained Ragged KV suffers from
+both cache mismatch and trajectory mismatch.
+
+4. Methodology
+
+This section presents RAD-OPD, a cache-consistent and
+trajectory-matched post-training method for dynamic early
+exit. We first describe multi-threshold on-policy rollout
+collection in Section 4.1. Then, in Section 4.2, we present
+differentiable Ragged KV replay and frozen-teacher alignment.
+
+4.1. Multi-Threshold On-Policy Rollouts
+
+To address trajectory mismatch across operating depths,
+RAD-OPD samples training sequences directly from the
+current student policy under Ragged KV. Both student
+and teacher are initialized from Ouro-1.4B-Thinking,
+with the teacher and all native exit-gate parameters frozen.
+
+Prompt pool and rollout sampling. We filter DAPO-Math-
+17k (Yu et al., 2025) using the frozen four-loop teacher,
+retaining 603 prompts on which at least two of four teacher
+samples are correct and terminate normally within 8,192
+new tokens. Each update takes four consecutive prompts
+(cycling as needed) and samples one Ragged KV rollout per
+prompt at each τ ∈{0.10, 0.20, 0.30, 0.40} with respective
+seeds {42, 43, 44, 45}, yielding 16 rollouts while recording
+tokens and exit depths. Sampling uses temperature 1.0,
+top-p 0.7, and an 8,192-token limit. Any suffix with eight
+consecutive copies of a 1–64 token span triggers repetition
+stopping; we mask the repeated suffix from its first copy
+and discard empty responses.
+
+4.2. Ragged-Aware Replay and Teacher Alignment
+
+To mitigate cache mismatch, RAD-OPD replays each
+recorded rollout under the exact mixed-depth cache generated at rollout time.
+
+Differentiable Ragged KV replay. Holding recorded text
+and exit depths fixed, each layer and depth d selects current
+KV for active positions (ei ≥d) and indexes the preceding
+effective KV for exited positions (ei < d), implementing
+Equation 2. Indexing preserves the autograd graph so later
+attention losses backpropagate through reused shallow KV
+entries. Our Detach ablation applies a stop-gradient solely
+to the reused branch while leaving forward activations identical; sampling and discrete exit decisions remain outside
+the gradient graph.
+
+Frozen teacher alignment. For each valid response b ∈B
+and position t ∈{1, . . . , Lb}, let pb,t be the student’s fullvocabulary distribution at its recorded readout depth under
+Ragged KV replay. The frozen teacher scores the identical
+prefix (x, y<t) at full depth four with complete per-loop KV,
+supplying its fourth-loop distribution qb,t directly (w = 0).
+We minimize the response-balanced reverse KL loss:
+
+Lb
+X
+
+L = 1
+
+1
+Lb
+
+X
+
+DKL(pb,t∥qb,t),
+(4)
+
+|B|
+
+t=1
+
+b∈B
+
+where B is the set of nonempty responses and Lb is the valid
+length after masking. Equal response weighting prevents
+long rollouts from dominating updates, and both streams
+predict the first answer token from the final prompt position
+at loop four (see Figure 2 and Algorithm 1 in Appendix A).
+
+5. Experiments
+
+We evaluate RAD-OPD through three research questions:
+accuracy and compute trade-offs (RQ1), the mechanisms of
+KV substitution and stopping decisions (RQ2), and sensitivity to training choices (RQ3).
+
+5.1. Experiment Setup
+
+Models and selection.
+We evaluate Ouro-1.4B-
+Thinking before and after RAD-OPD at fixed depths 2
+and 4 and under Ragged KV (τ = 0.10, 0.40). We also
+test original Ouro at depth 3. Among updates 96, 128, 160,
+and 192, update 128 had the highest accuracy and lowest dynamic token-loops at both thresholds on MATH-500
+(Hendrycks et al., 2021; Lightman et al., 2024). We reserve
+eight other tasks for evaluation. We train Fixed-2 LoopOPD
+(Wang et al., 2026) for 128 updates on the same 512 prompts
+and test both fixed depths and both thresholds (Appendix E).
+
+Benchmarks, sampling, and metrics. Evaluation covers nine Thinking benchmarks: MATH-500 (500), AIME
+2024–2026 (30 each), AMC23 (40), BeyondAIME (100)
+(ByteDance Seed, 2025), GPQA-Diamond (198) (Rein et al.,
+2024), English text-only OlympiadBench math (674) (He
+et al., 2024), and HumanEval (164) (Chen et al., 2021). We
+draw four answers per question on AIME 2024–2026 and
+AMC23 and one on the other five tasks (1,766 questions
+and 2,156 responses per complete setting). Table 1 covers
+23,716 responses across 11 complete settings (with student
+fixed-depth checks in Tables 4 and 11). The BBH analysis (Figure 1b) uses non-Thinking Ouro-1.4B (5 items
+× 27 tasks, 4 draws (Suzgun et al., 2023)). Within each
+benchmark, settings share prompts, temperature 1.0, topp 0.7, repetition stopping, and hash-fixed seeds (base 42),
+with an 8,192-token limit on MATH-500 and HumanEval
+and 16,384 on the other seven tasks (see Appendix B).
+Fixed-depth runs use BF16 in vLLM 0.26 (Kwon et al.,
+
+Table 1. Main Thinking results on Ouro-1.4B-Thinking across nine benchmarks (update 128 for students). Each benchmark reports
+
+Pass@1 (Acc, %) and generation cost (Cost, K token-loops, Equation 3), alongside macro-averaged Acc, mean executed decode loops
+(Loop), and Cost. Dynamic policies are grouped by compute regime rather than raw τ, with our methods shaded and the best Pass@1 per
+dynamic regime in bold. Daggers mark four draws per question and the star marks the selection set. Blank rows reserve space for Layer-0
+KV refresh. Per-task depth/length/cost breakdowns and student fixed-depth checks appear in Tables 4, 6, and 11; non-Thinking results
+appear in Table 14.
+
+500∗
+AIME
+
+2024†
+AIME
+
+2025†
+AIME
+
+2026†
+AMC
+
+MATH-
+
+23†
+
+GPQA-
+Diamond
+
+Olympiad
+
+Human
+
+Eval
+Average
+
+AIME
+
+Bench
+
+Method
+Policy
+
+Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc Cost Acc↑Loop↓Cost↓
+
+Static Depth Baselines (Reference)
+Original (Teacher)
+86.4 11.0 45.8 43.7 39.2 45.6 40.8 40.2 80.6 23.3 30.0 46.0 40.9 33.5 58.9 28.0 85.4 11.9
+56.4
+4.00
+31.5
+Fixed-3
+8.3 45.8 32.6 30.8 35.4 36.7 31.1 81.2 17.9 17.0 36.2 33.8 27.0 57.6 22.0 83.5
+8.6
+52.4
+3.00
+24.3
+6.2 19.2 24.6 21.7 24.7 19.2 23.6 63.1 14.2 12.0 23.8 20.7 18.2 48.8 16.0 75.6
+6.4
+39.7
+2.00
+17.5
+LoopOPD
+86.4 11.2 40.8 44.6 32.5 46.4 35.8 42.1 78.8 23.2 23.0 46.3 40.4 36.1 57.3 29.4 83.5 11.6
+53.2
+4.00
+32.3
+LoopOPD
+78.0
+6.4 23.3 25.2 22.5 24.8 20.8 23.5 63.1 14.9 12.0 24.9 21.7 19.5 50.1 16.8 79.9
+6.2
+41.3
+2.00
+18.0
+
+Dynamic Early Exit — Low-Compute Regime
+τ = 0.10 42.0
+9.4
+1.7 21.6
+0.8 21.5
+0.0 22.5 16.9 17.2
+0.0 22.7
+7.6 14.9 17.8 17.0 37.2
+8.8
+13.8
+2.00
+17.3
+LoopOPD
+τ = 0.10 40.4
+7.8
+0.8 16.6
+2.5 17.0
+1.7 16.0 21.2 13.5
+1.0 18.3
+5.1 12.1 14.7 14.4 36.6
+7.6
+13.8
+1.65
+13.7
+τ = 0.10 79.6
+7.2 30.8 29.8 25.8 29.3 20.0 27.7 64.4 17.0 11.0 31.3 30.8 22.0 50.9 19.0 79.3
+6.3
+43.6
+2.40
+21.1
+RAD-OPD (refresh)
+
+Dynamic Early Exit — Balanced / High-Accuracy Regime
+τ = 0.40 84.2
+7.1 46.7 28.1 34.2 29.7 33.3 27.5 78.8 15.3 19.0 31.3 39.4 23.6 55.8 18.5 82.3
+7.1
+52.6
+2.55
+20.9
+LoopOPD
+τ = 0.40 82.6
+6.9 40.8 27.4 33.3 28.0 30.8 26.6 72.5 15.9 18.0 29.7 32.8 23.0 54.5 18.2 80.5
+7.1
+49.5
+2.38
+20.3
+τ = 0.40 87.0
+7.9 43.3 31.3 43.3 33.5 34.2 31.4 76.2 17.0 16.0 34.8 38.4 25.9 59.6 21.2 84.8
+8.3
+53.7
+2.97
+23.5
+RAD-OPD (refresh)
+
+generation rather than truncation.
+• RAD-OPD substantially improves low-threshold early
+exit, yet increases depth and trails original Ouro at
+τ = 0.40. At τ = 0.10, RAD-OPD (update 128) improves Pass@1 on all eight held-out tasks by 11.0 (BeyondAIME) to 47.5 (AMC23) points, all intervals excluding zero (Table 4), while executing 0.24–0.51 additional
+decode loops and higher token-loops on six tasks. Compared with original Fixed-2, it scores higher on seven heldout tasks (positive intervals on AIME 2024 and GPQA-
+Diamond) at higher cost on all eight. Moreover, raising
+original Ouro’s threshold to τ = 0.40 reverses the ranking: original Ouro at τ = 0.40 outperforms the τ = 0.10
+student by 3.0–15.8 points across all eight held-out tasks
+(seven intervals exclude zero and HumanEval spans zero,
+Table 7). In token-loops, the τ = 0.10 student uses 796
+fewer on HumanEval ([78, 1497]), while intervals span
+zero on the other seven tasks.
+• At τ = 0.40, RAD-OPD costs less than Fixed-3 and
+Fixed-4 on average. Against original Ouro at τ = 0.40,
+RAD-OPD gains on four held-out tasks and loses on
+four. Only AIME 2025 (+9.2 [0.8, 17.5]) and Olympiad-
+Bench (+3.9 [1.0, 6.7]) exclude zero. It uses 0.33–0.48
+more loops and 9.5–15.2% more token-loops. Relative to
+original Fixed-3, mean generation cost across the eight
+held-out tasks falls by 3.5% ([0.9, 6.1]), with a Pass@1
+difference of +1.2 points ([−1.3, 3.6]). We resample
+paired questions within each task and weight tasks equally.
+Relative to original Fixed-4, token-loops fall by 21.4–
+28.3% on all eight tasks. Seven accuracy intervals span
+zero. BeyondAIME drops from 30.0% to 16.0% (−14.0
+
+2023), whereas Ragged KV uses FP32 in vLLM-RLT 0.2.0.
+We report Pass@1 (mean per-question correct fraction)
+and Pass@4 (Table 5), including truncated and repetitionstopped outputs, with 95% percentile intervals from 10,000
+question-level bootstrap resamples.
+
+5.2. (RQ1) Accuracy and Compute Trade-offs
+
+Table 1 summarizes nine-benchmark Pass@1 and per-task
+generation cost, while Figure 3 traces the full MATH-
+500 accuracy–compute trade-off across thresholds down
+to τ = 10−5. Because different training objectives and
+cache policies shift the exit-gate distribution, identical τ
+values do not correspond to identical compute; we therefore
+group dynamic policies by compute regime in Table 1 and
+compare all static and dynamic operating points directly
+on both decode-loop and generation-cost axes in Figure 3.
+Unless noted, we compare total token-loops including prefill
+(Table 6). Appendix B gives paired intervals.
+
+• Untrained Ragged KV at τ = 0.10 degrades severely
+across all benchmarks and rarely recovers with longer
+budgets. Original Ouro at τ = 0.10 trails Fixed-2 on all
+nine benchmarks (all paired 95% intervals below zero),
+with the largest gap on AMC23 (16.9% vs. 63.1%). Extending the cap from 8K to 16K recovers few answers at
+τ = 0.10: among 809 extended responses, 422 end in
+repetition, 279 hit the new limit, and 108 stop normally,
+converting 16 incorrect answers to correct (preserving all
+3 originally correct). In contrast, extending 713 responses
+at τ = 0.40 recovers 130 correct answers (preserving all
+15), showing low-threshold collapse stems from degraded
+
+Original Fixed-2/3/4
+LoopOPD Fixed-2/4
+Original Ragged
+LoopOPD Ragged
+RAD-OPD (Ours)
+
+Figure 3. MATH-500 accuracy–compute trade-offs on Ouro-1.4B-Thinking across static depths (Original Fixed-2/3/4 and LoopOPD
+
+Fixed-2/4) and dynamic Ragged KV thresholds (Original τ ∈[0.05, 0.90], LoopOPD τ ∈{0.10, 0.40}, and RAD-OPD at update 128
+across seven thresholds from τ = 10−5 to 0.40). Generation cost follows Equation 3 and excludes prefill.
+
+90
+
+.40
+
+.60
+
+.40
+
+Better
+
+MATH-500 Pass@1 (%)
+
+.40
+
+F3
+
+80
+
+F2
+
+10−3
+.005
+
+.10
+
+.05
+
+70
+
+10−4
+
+60
+
+50
+
+10−5
+
+.05
+.20
+
+40
+
+.10
+
+1.5
+2.0
+2.5
+3.0
+3.5
+4.0
+(a) Mean executed decode loops
+
+[−23.0, −5.0]).
+• Answer length changes which policies lie on the frontier. On MATH-500, update 96 at τ = 0.10 scores 73.8%
+at 2.291 loops versus 40.4% at 2.308 loops for original
+Ouro at τ = 0.20 (+33.4 points [29.0, 37.8]). At update
+128, the τ = 0.10 student reaches 79.6% at 2.357 loops.
+Original Ouro at τ = 0.40 uses more loops (2.490) but
+shorter answers and scores 84.2% at lower cost (7,578
+vs. 7,685 token-loops). Of the three student thresholds
+in Figure 8, only τ = 0.40 lies on the joint token-loop
+frontier. It scores 87.0% at 8,327 token-loops, three fewer
+correct answers than original Ouro at τ = 0.60 for 10.4%
+lower cost.
+• Below two loops, longer answers offset early exits. On
+MATH-500 (Figure 3), τ = 0.005 scores 75.0% at 1.975
+loops versus 77.4% for Fixed-2 (−2.4 points [−6.0, 1.4]).
+Lowering τ from 10−4 to 10−5 cuts depth from 1.56 to
+1.40 loops but lengthens answers from 3,733 to 4,544
+tokens, raising generation cost by 8.6%.
+• Fixed-depth gains are limited. RAD-OPD’s Fixed-4
+intervals span zero on all nine tasks, and Fixed-2 loses
+accuracy on BeyondAIME and OlympiadBench (Table 4).
+Relative to original Ouro, LoopOPD’s mean difference
+across tasks is +1.54 points [−0.40, 3.49] at two loops
+and −3.28 [−5.22, −1.39] at four (Table 11).
+
+Additional comparisons. On MATH-500, Ragged-Aware
+training at τ = 0.40 reaches 81.6% at 7,547 token-loops.
+RAD-OPD at τ = 0.10 scores 2.0 points lower [−5.4, 1.2]
+at similar cost. Entropy-based stopping yields much longer
+answers at similar depths (Appendix F). With non-Thinking
+Ouro, low-threshold gains vary across tasks, from +10.4
+points on HumanEval to −4.0 on GPQA-Diamond (Table 14).
+
+.40
+
+.60
+
+F4
+
+F4
+
+.40
+
+Better
+
+.40
+
+F3
+
+F2
+
+.10
+
+.005
+
+.05
+
+10−3
+
+10−4
+
+10−5
+
+.05
+
+.10
+
+.20
+
+6
+7
+8
+9
+10
+11
+(b) Generation cost (K token-loops)
+
+0.3
+
+0.22
+0.24
+0.25
+
+Loop-1 share (%)
+
+60
+
+Mean KL (nats)
+
+0.2
+
+0.18
+
+−23 pp
+
+40
+
+0.1
+
+0.06
+
+20
+
+0.0
+
+1
+2
+3
+4
+5
+6
+7
+8
+Token bin (×1k)
+
+0–0.5k
+0.5–1k
+1–1.5k
+1.5–2k
+Decode position
+
+(b) Loop-1 exits (τ = 0.10).
+
+(a) KV perturbation.
+
+Figure 4. Mechanisms behind RAD-OPD’s recovery. (a) Fixed-
+
+prefix KV perturbation test on 24 original MATH-500 traces (1,371
+positions): DKL(pragged∥pfull) decreases ≈4× across all bins.
+(b) On MATH-500 (τ = 0.10), RAD-OPD suppresses Loop-1
+exits across all 1,024-token bins with frozen gate weights.
+
+5.3. (RQ2) Mechanism Analysis
+
+To explain why RAD-OPD restores Ragged KV accuracy
+with frozen gate weights, we isolate KV-substitution robustness from stopping shifts.
+
+Fixed-prefix KV perturbation test.
+To separate KVsubstitution sensitivity from text divergence and deeper
+exits, we replay the first 24 SHA-256-sorted original MATH-
+500 traces (τ = 0.10) twice per model with identical depths:
+once under Equation 2 and once with full four-loop KV.
+We compute DKL(pragged∥pfull) every 32 decode positions
+through 2,048 (FP32 forwards, FP64 log-probabilities), averaging within then across questions per 512-position bin.
+As shown in Figure 4a, mean KL for original Ouro is
+0.223, 0.239, 0.248, and 0.182 nats, decreasing for RAD-
+OPD (update 128) to 0.052, 0.060, 0.054, and 0.048 nats
+(improving on 23/24, 24/24, 21/21, and 16/19 questions;
+paired 95% intervals [−0.235, −0.120], [−0.225, −0.138],
+
+Table 2. MATH-500 ablations (8K cap), grouped by update budget and threshold τ. P@1, length-limit stops (Limit), and repetition stops
+(Repeat) are percentages; Avg Tok is mean generated tokens and Cost is mean token-loops per answer. Best P@1 per block is bolded.
+
+Configuration
+P@1 (%)
+Avg Tok
+Limit (%)
+Repeat (%)
+
+Four-Threshold, No-Detach (default)
+68.2
+2.137
+3,639
+8,240
+24.0
+3.2
+Four-Threshold, w/ Detach
+67.8
+2.051
+3,643
+7,933
+24.0
+4.2
+Single-Threshold (τ = 0.05)
+74.2
+2.310
+3,382
+8,277
+20.4
+1.6
+
+Four-Threshold, 8K Cap (default)
+2.291
+3,282
+7,983
+19.2
+2.8
+Eight-Threshold, 8K Cap
+74.2
+2.210
+3,458
+8,105
+21.0
+2.4
+Four-Threshold, 4K Cap
+74.2
+2.262
+3,271
+7,861
+18.0
+2.8
+
+Four-Threshold, 8K Cap (default)
+84.6
+2.885
+2,850
+8,685
+12.6
+1.2
+Eight-Threshold, 8K Cap
+85.0
+2.790
+2,775
+8,204
+11.6
+1.2
+Four-Threshold, 4K Cap
+2.871
+2,744
+8,338
+10.6
+1.4
+
+Update 48 Ablations (Eval τ = 0.10)
+
+Update 96 Ablations (Eval τ = 0.10)
+
+Update 96 Ablations (Eval τ = 0.40)
+
+[−0.290, −0.129], and [−0.187, −0.084] nats). With prefixes and depths fixed, this roughly fourfold decrease reflects
+stronger representation compatibility under KV substitution,
+though it does not separate reuse gradients from forward
+exposure.
+
+Suppression of shallow exit collapse. Even with all 2,049
+gate parameters frozen (verified in FP32; see Appendix A),
+representation alignment reshapes gate inputs: on MATH-
+500 (τ = 0.10), Loop-1 exits decrease from 50.0% to 28.4%
+in the first 1,024 tokens and from 64.2% to 35.5% in the
+last bin (Figure 4b; see Appendix C). Pairing original and
+update-128 responses at τ = 0.10 yields 192 gains and 4
+losses (+37.6 [33.2, 42.0]): of 188 net additional solved
+questions, 105 stem from original limit stops and 48 from
+repetition stops, while cost decreases by 5,685 token-loops
+on newly solved questions (increasing by 2,681 on persistently incorrect ones). Across the eight held-out tasks at
+τ = 0.10, repetition stops decrease from 904 to 118 of
+1,656 responses, and original repetition (313) plus limit
+stops (117) account for 83.7% of 514 net additional correct
+responses. At τ = 0.40 on MATH-500 (36 gains, 22 losses),
+original limit/repetition stops contribute +31 net gains vs.
+−17 on originally normal stops. Together, these results
+show RAD-OPD restores dynamic decoding via both KVsubstitution tolerance and suppression of premature Loop-1
+collapse.
+
+5.4. (RQ3) Ablation Study and Training Trajectory
+
+Table 2 compares training choices on MATH-500. Appendix I varies the range of rollout thresholds. All four
+paired intervals for teacher extrapolation include zero (Table 10).
+
+Gradients through reused KV. We compare default RAD-
+OPD with Detach over 48 updates using identical initial
+weights, the first 192 ordered prompts, four seeds per
+prompt, rollout cap, teacher, mask, and optimizer while each
+student samples on-policy. On a fixed trace (4, 1, 4, 2, 3) of
+
+FP32 Ouro, detaching reused KV leaves logits identical
+while changing the first layer’s key-projection gradient by
+ℓ2 norm 0.06356. On update 1, both runs generate the identical 66,279 tokens, exits, and mean loss (0.10727), with
+gradient norms 3.563 (default) vs. 2.261 (Detach). At update 48 (τ = 0.10), default solves 341 questions vs. 339
+for Detach (41 gains, 39 losses; +0.4 [−3.0, 4.0]), both hitting the length limit on 120 questions while reuse gradients
+add 0.087 loops and 308 token-loops. Therefore, while the
+reused-KV backward path alters gradients, its independent
+accuracy benefit remains unresolved at 48 updates.
+
+Threshold coverage and rollout length. At update 48
+(τ = 0.10), single-threshold training (τ = 0.05) reaches
+74.2%, exceeding four-threshold training (68.2%) by 6.0
+points ([2.4, 9.6]), using 0.173 more loops and 257 fewer
+tokens per answer (cost within 0.5%; its pool prefix matches
+the main snapshot, though per-response logs are unavailable
+and both threshold count and values differ). At update 96,
+eight thresholds ({0.10, . . . , 0.40, 0.50, 0.60, 0.80, 1.00})
+add two solved questions per threshold (+0.4 points;
+[−3.0, 3.8] at τ = 0.10, [−2.2, 3.0] at τ = 0.40) with lower
+depth, but double rollouts from 1,536 to 3,072 (7.36 to
+13.88M tokens), confounding coverage with sampling volume. Across the same 384 prompts (96 updates), extending
+the rollout cap from 4K to 8K increases training tokens from
+5.08 to 7.36M with paired differences of −0.4 [−3.8, 3.0]
+(τ = 0.10) and −1.2 [−3.8, 1.4] (τ = 0.40); we keep fourthreshold 8K for selection.
+
+Training trajectory. Figure 5 tracks MATH-500 across 192
+updates (see Appendix D). From update 96 to 128, Pass@1
+increases by 5.8 points ([2.4, 9.4]) to 79.6% at τ = 0.10 as
+cost decreases from 7,983 to 7,685 token-loops; at τ = 0.40,
+accuracy peaks at 87.0% with cost decreasing from 8,685 to
+8,327. Further training reduces accuracy to 77.8% (2.392
+loops) at τ = 0.10 and 85.6% (2.964 loops) at τ = 0.40 by
+update 160; by update 192, depth increases further (2.418
+and 2.988 loops) while accuracy remains below update 128
+(−1.2 [−4.4, 2.0] at τ = 0.10, −0.8 [−3.2, 1.8] at τ =
+
+3.2
+
+Ragged τ=0.40
+
+Orig. Fixed-4
+
+Token-loops / ans (k)
+
+2.94
+
+Ragged τ=0.10
+
+Ragged τ=0.40
+Ragged τ=0.10
+
+2.8
+
+10
+
+70
+
+8.33k
+
+2.4
+
+8
+
+55
+
+2.36
+
+7.68k
+
+Ragged τ=0.40
+
+Orig. Fixed-2
+
+2.0
+
+Ragged τ=0.10
+
+40
+
+6
+
+0
+96
+128
+160
+192
+Training update
+
+0
+96
+128
+160
+192
+Training update
+
+0
+96
+128
+160
+192
+Training update
+
+(a) MATH-500 Pass@1.
+
+(b) Mean executed decode loops.
+
+(c) Token-loops per answer.
+
+Figure 5. MATH-500 trajectory across updates (0: original Ouro; shaded: selected update 128; fixed-depth checks omitted at update 160).
+
+Update 128 attains peak accuracy and minimum dynamic token-loop cost at both thresholds.
+
+0.40). These results show moderate distillation reaches the
+best trade-off before depth drift erodes compute reduction.
+
+6. Limitations
+
+We selected the Thinking checkpoint on MATH-500, and
+our bootstrap intervals condition on the observed training
+runs and generation seeds without adjusting for selection or
+multiple comparisons; intervals spanning zero cannot establish equivalence. The fixed-prefix KV test covers 24 traces
+(with shorter answers dropping out of later bins), matching
+average depth leaves individual token depths unconstrained,
+and automated graders can miss equivalent solutions (Appendix B). Finally, the main Thinking comparison uses
+BF16 in vLLM for fixed depths and FP32 in vLLM-RLT
+for dynamic policies, token-loops omit backend overhead
+and physical KV allocation, and end-to-end latency as well
+as transfer to architectures such as Huginn (Appendix J)
+remain open questions.
+
+7. Conclusion
+
+This paper studied dynamic early exit in looped LMs
+under Ragged KV, where pretrained models face cache
+mismatch and trajectory mismatch. To address both issues, we proposed RAD-OPD, a cache-consistent and
+trajectory-matched distillation framework that samples
+multi-threshold rollouts under Ragged KV, replays exits
+with differentiable KV reuse, and aligns predictions with
+a frozen full-depth teacher while freezing the exit gate.
+On Ouro-1.4B-Thinking, RAD-OPD improved lowthreshold accuracy across all eight held-out tasks and reduced fixed-prefix KV sensitivity, whereas the separate non-
+Thinking experiment showed less consistent gains. The
+Thinking student at τ = 0.10 executed more loops than
+original Ouro at the same threshold and trailed original
+Ouro at τ = 0.40, while at τ = 0.40 it used fewer tokenloops than full-depth Ouro with mixed accuracy changes
+including a decline on BeyondAIME, and the independent
+benefit of gradients through reused KV remains uncertain.
+

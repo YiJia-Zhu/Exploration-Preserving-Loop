@@ -1,0 +1,443 @@
+{
+  "research_area": "Looped language models test-time scaling",
+  "paper_core_claim": "Diagnosing depth-recurrent Looped Language Models (LoopLMs) as discrete-time dynamical systems reveals an architectural effectiveness-stability trade-off governed by normalization placement (internal vs. external normalization), where neither Prelude/Coda layers, L2 state-difference regularization, nor random loop sampling alone achieves stable fixed-point convergence. The paper introduces STARS, which combines random loop sampling with single-step JVP-based Jacobian Spectral Radius Regularization (JSRR), maintaining 100% accuracy up to 5,000 recurrent steps on synthetic 4-digit addition and increasing Ouro-1.4B's 5-benchmark math average from 70.46% to 74.18% at 4 loops and from 52.97% to 65.55% at 8 loops relative to standard SFT.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "empirical",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript conducts controlled diagnostic experiments on a 1-layer recurrent Transformer and proposes a regularization-plus-sampling training framework (STARS) evaluated by fine-tuning Ouro-1.4B for one epoch on 400K NuminaMath-1.5 samples across four A800 GPUs. Although motivated by the Lyapunov Linearization Theorem, it proves no new theorems and introduces no new benchmark suite.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior LoopLM work (Universal Transformers, Huginn, Ouro) scaled depth recurrence via weight sharing, auxiliary Prelude/Coda layers, or random loop sampling, while Deep Equilibrium Models (DEQ) stabilized implicit fixed-point networks using Jacobian Frobenius-norm regularization; however, modern LoopLMs trained with standard SFT still peak at nominal training depth and collapse when extrapolated to deeper test-time iterations.",
+    "claimed_breakthrough_delta": "Attribute LoopLM test-time scaling collapse to an effectiveness-stability trade-off driven by normalization placement, and replace Frobenius-norm regularization with a lightweight single-step power-iteration JVP approximation of Jacobian spectral radius regularization combined with random loop sampling (STARS) to achieve stable fixed-point convergence on synthetic arithmetic (100% accuracy to 5,000 loops) and both higher peak accuracy and substantially slower degradation at deeper recurrence on pre-trained LoopLM math benchmarks."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "In depth-recurrent Transformers trained at fixed depth T_train = 4, normalization placement (internal vs. external to the residual stream) rather than normalization operator type (LayerNorm, RMSNorm, SimpleNorm) determines latent trajectory stability, exposing an effectiveness-stability trade-off where internal normalization maintains early accuracy but suffers unbounded state drift and collapse while external normalization keeps latent states bounded but settles into low-accuracy attractors.",
+      "scope": "1-layer GPT-style recurrent Transformer (L = 1, d_model = 512, n_heads = 8, d_ff = 1024) trained on 100,000 randomly generated 4-digit by 4-digit addition problems across 12 combinations of 3 normalization operators and 4 placements (Pre-, Post-, Pre-Sandwich, Post-Sandwich), evaluated by sweeping T_test and projecting trajectories via 2D PCA.",
+      "assumptions": [
+        "Fixed training loop count T_train = 4 without recurrence regularization.",
+        "Single-layer L = 1 recurrent block isolates intrinsic recurrence dynamics representative of deeper LoopLMs."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 4.1",
+        "Sec. 4.2.1",
+        "Fig. 2",
+        "Finding 1",
+        "Finding 2"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "Common architectural and training remedies—adding non-recurrent Prelude/Coda layers, applying L2 regularization between adjacent hidden states, or using random loop sampling—do not individually resolve the effectiveness-stability deadlock: Prelude/Coda and L2 regularization have negligible effect (with L2 hurting random loop sampling), and random loop sampling improves retention but preserves drift in internal-norm models and risks training collapse in external-norm models under wider sampling ranges.",
+      "scope": "1-layer recurrent Transformer on 4-digit addition using LayerNorm in Pre-Sandwich and Post-Sandwich configurations, testing 4 Prelude/Coda combinations, 6 random loop distributions (Log-Normal, Poisson, Uniform; 2 settings each), L2 difference regularization (weights 0.1 and 0.01), and L2 combined with random loop sampling.",
+      "assumptions": [
+        "LayerNorm is representative of RMSNorm and SimpleNorm based on C1."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.2.2",
+        "Sec. 4.3.1",
+        "Sec. 4.3.2",
+        "Table 1",
+        "Fig. 3",
+        "Finding 3",
+        "Finding 4",
+        "Finding 5"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Combining single-step JVP-based Jacobian Spectral Radius Regularization (JSRR) with log-normal random loop sampling (STARS) on a Post-Sandwich LayerNorm recurrent Transformer yields asymptotically stable fixed-point convergence and maintains 100% accuracy across up to 5,000 test-time recurrent iterations on 4-digit addition.",
+      "scope": "1-layer Post-Sandwich LayerNorm Transformer trained on 100,000 4-digit addition samples with log-normal random loop sampling (mu = 2, sigma = 0.7, range [1, 100]), lambda = 0.1, learning rate 1e-4, evaluated up to 5,000 recurrent steps.",
+      "assumptions": [
+        "Single-step power iteration via PyTorch JVP provides a statistically valid optimization signal for constraining the Jacobian spectral radius across batches.",
+        "Regularizing the Jacobian at sampled states h^(t) serves as a proxy for stability at fixed points h*."
+      ],
+      "dependencies": [
+        "C1",
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 5",
+        "Eq. (3)",
+        "Eq. (4)",
+        "Sec. 6.1",
+        "Sec. 6.2",
+        "Fig. 5"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "Fine-tuning pre-trained Ouro-1.4B with STARS improves both peak performance and deep-recurrence robustness on zero-shot mathematical reasoning, raising 5-benchmark average accuracy to 74.18% at 4 loops (vs. 70.46% for SFT and 67.41% for base Ouro-1.4B) and retaining 65.55% at 8 loops (vs. 52.97% for SFT and 55.09% for base Ouro-1.4B), while reducing GSM8K peak-to-step-8 degradation from 20.47% to 8.26% and increasing GSM8K peak accuracy by 4.01% over base Ouro-1.4B.",
+      "scope": "Ouro-1.4B fine-tuned for 1 epoch on 400K NuminaMath-1.5 samples (log-normal mu = 1.7, sigma = 0.4, range [1, 16], lambda = 0.1, AdamW, cosine LR from 1e-6, 4x A800 GPUs), evaluated zero-shot via lm_eval on GSM8K, MATH500, ASDiv, SVAMP, and AMC23 across recurrent depths 1-9 (tabulated at 2, 4, 8).",
+      "assumptions": [
+        "STARS can stabilize a pre-trained LoopLM during SFT fine-tuning without altering its pre-trained normalization architecture."
+      ],
+      "dependencies": [
+        "C3"
+      ],
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 6.1",
+        "Sec. 6.2",
+        "Table 2",
+        "Fig. 1",
+        "Fig. 4"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "Both components of STARS—random loop sampling and JSRR—individually contribute to delaying post-peak performance degradation on mathematical reasoning benchmarks, with their combination (Ouro-STARS) generally showing slower degradation than either ablated variant alone.",
+      "scope": "Ablation of Ouro-1.4B comparing base Ouro, Ouro-Random Loop, Ouro-JSRR, and Ouro-STARS across recurrent steps 1-9 on GSM8K, MATH500, ASDiv, and SVAMP (visualized as bar charts in Fig. 4 right panel; additional analysis deferred to Appendix C).",
+      "assumptions": [
+        "Ablated variants share the same 400K NuminaMath-1.5 training subset and optimization budget."
+      ],
+      "dependencies": [
+        "C4"
+      ],
+      "source_spans": [
+        "Sec. 6.3",
+        "Fig. 4"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses an externally grounded capability bottleneck in depth-recurrent language models (LoopLMs such as Ouro-1.4B and Huginn): test-time depth extrapolation causes sharp accuracy collapse beyond training depth rather than monotonic scaling (Fig. 1, Table 2). Pre-paper practice relied on fixed-depth or random-depth SFT and auxiliary Prelude/Coda blocks without diagnosing trajectory divergence.",
+    "paradigm_and_structural_coupling": "Frames LoopLM depth scaling through discrete-time dynamical systems and couples two training primitives—random loop sampling (which spreads supervision across depths) and single-step JVP Jacobian regularization (which penalizes local state expansion)—after empirically diagnosing how normalization placement trades off drift against contraction. However, the theoretical link between 1-step JVP regularization at transient states and true non-symmetric Jacobian spectral radius at fixed points is heuristic, and the normalization-placement diagnosis from Sec. 4 is not structurally coupled into the pre-trained Ouro-1.4B fine-tuning experiments.",
+    "pre_paper_insight_and_cross_synthesis": "Synthesizes dynamical-systems stability diagnostics (attractor/PCA trajectory analysis and Lyapunov Jacobian criteria from DEQ/recurrent networks) with modern LLM test-time depth scaling, surfacing the empirical contrast between internal-norm unbounded drift and external-norm bounded non-benign collapse across 12 normalization designs. Within the recurrent-Transformer / DEQ lineage, Jacobian regularization and random depth sampling were previously known separately, making the contribution primarily a diagnostic framing plus a lightweight 1-step JVP adaptation.",
+    "stress_frontier_vs_sandbox": "Tests an extreme depth-extrapolation horizon (up to 5,000 steps) on the synthetic 4-digit addition sandbox, whereas on real pre-trained LoopLM math reasoning (Ouro-1.4B) scaling is evaluated only to 8-9 steps and still exhibits substantial post-peak decline (-8.63 pp AVG from 4 to 8 loops). Training burden increases via both JVP differentiation and higher expected loop depth under log-normal sampling (~5.9 vs. 4 loops), while wall-clock overhead, memory cost, and FLOP parity are omitted."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C4",
+      "baseline_type": "same_budget",
+      "baseline_description": "Ouro-1.4B-SFT: Standard supervised fine-tuning of Ouro-1.4B on the same 400K NuminaMath-1.5 subset (presumably at fixed nominal depth, though exact SFT loop count is not explicitly stated).",
+      "matched_constraints": "Same base model (Ouro-1.4B), same 400K NuminaMath-1.5 data subset, same zero-shot lm_eval protocol across 5 math benchmarks; however, compute parity per step is not matched because STARS samples log-normal depths in [1, 16] (mean ~5.9) plus JVP overhead, whereas SFT uses fixed depth without JVP.",
+      "metric": "5-benchmark Average Accuracy (%) at 4 and 8 recurrent steps (GSM8K, MATH500, ASDiv, SVAMP, AMC23)",
+      "baseline_value": "4 steps: 70.46% (GSM8K 80.06, MATH500 64.60, ASDiv 83.47, SVAMP 76.67, AMC23 47.50); 8 steps: 52.97% (GSM8K 60.05, MATH500 39.20, ASDiv 75.10, SVAMP 68.00, AMC23 22.50)",
+      "proposed_value": "4 steps: 74.18% (GSM8K 81.96, MATH500 67.40, ASDiv 84.73, SVAMP 84.33, AMC23 52.50); 8 steps: 65.55% (GSM8K 74.45, MATH500 54.80, ASDiv 82.52, SVAMP 81.00, AMC23 35.00)",
+      "net_delta_summary": "+3.72 pp AVG at 4 steps (74.18% vs 70.46%), +12.58 pp AVG at 8 steps (65.55% vs 52.97%), and +1.65 pp AVG at 2 steps (66.90% vs 65.25%); 4-to-8-step drop shrinks from -17.49 pp to -8.63 pp.",
+      "pareto_axes": {
+        "quality_delta": "+3.72 pp AVG at 4 steps; +12.58 pp AVG at 8 steps",
+        "latency_log_ratio": "N/A (identical inference architecture at matched recurrent steps)",
+        "compute_delta": "unknown (training FLOPs/wall-clock unreported; STARS incurs JVP + higher expected loop depth [1,16])",
+        "memory_delta": "unknown (training VRAM delta unreported; inference memory identical)",
+        "robustness_delta": "Depth-extrapolation drop (4->8 steps) reduced by 8.86 pp (-8.63 pp vs -17.49 pp)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 6.1",
+        "Sec. 6.2",
+        "Table 2",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Base Ouro-1.4B (pre-trained LoopLM without additional 400K NuminaMath-1.5 fine-tuning).",
+      "matched_constraints": "Same model architecture and evaluation suite, but mismatched training data budget (no 400K NuminaMath-1.5 math fine-tuning).",
+      "metric": "5-benchmark Average Accuracy (%) at 2, 4, and 8 recurrent steps; GSM8K peak-to-step-8 drop",
+      "baseline_value": "AVG: 64.52% (2 steps), 67.41% (4 steps), 55.09% (8 steps); GSM8K peak-to-step-8 drop: 20.47% (reported in Sec. 1)",
+      "proposed_value": "AVG: 66.90% (2 steps), 74.18% (4 steps), 65.55% (8 steps); GSM8K peak-to-step-8 drop: 8.26% (reported in Sec. 1)",
+      "net_delta_summary": "+2.38 pp (2 steps), +6.77 pp (4 steps), +10.46 pp (8 steps) AVG; note AMC23 at 8 steps is lower for STARS (35.00% vs 40.00%, -5.00 pp); Sec. 1 reports +4.01 pp GSM8K peak gain and 12.21 pp smaller peak-to-step-8 drop.",
+      "pareto_axes": {
+        "quality_delta": "+6.77 pp AVG at 4 steps; +10.46 pp AVG at 8 steps (-5.00 pp on AMC23 at 8 steps)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+1 epoch on 400K samples across 4x A800 GPUs",
+        "memory_delta": "N/A",
+        "robustness_delta": "4->8 step AVG drop -8.63 pp vs -12.32 pp",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 6.2",
+        "Table 2",
+        "Fig. 1",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Ouro-Random Loop (random loop sampling from Geiping et al., 2025 without JSRR) and Ouro-JSRR (JSRR without random loop sampling).",
+      "matched_constraints": "Direct same-setting ablation on Ouro-1.4B across 4 benchmarks (GSM8K, MATH500, ASDiv, SVAMP) for steps 1-9; AMC23 omitted and exact numeric values omitted from main body (bar charts only in Fig. 4 right panel; additional analysis deferred to Appendix C).",
+      "metric": "Zero-shot accuracy (%) across recurrent steps 1-9 on GSM8K, MATH500, ASDiv, SVAMP",
+      "baseline_value": "unknown (exact numerical values not tabulated in main body; plotted only in small bar charts in Fig. 4 right panel)",
+      "proposed_value": "unknown for steps 1,3,5,6,7,9 (Table 2 gives steps 2/4/8 for Ouro-STARS only)",
+      "net_delta_summary": "Visually in Fig. 4 (right), Ouro-Random Loop captures a substantial portion of the step 7-9 retention gain over base Ouro and Ouro-JSRR, while Ouro-STARS is visually highest or tied-highest across most steps; exact numerical delta over Ouro-Random Loop is unreported in main text.",
+      "pareto_axes": {
+        "quality_delta": "unknown (unquantified in main text)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "unknown (Ouro-STARS adds JVP cost over Ouro-Random Loop)",
+        "memory_delta": "unknown",
+        "robustness_delta": "Visually slower post-peak decline for Ouro-STARS vs Ouro-JSRR and slight visual edge over Ouro-Random Loop",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 6.3",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "strong_prior",
+      "baseline_description": "DEQ-style Jacobian Frobenius-norm regularization (Bai et al., 2021) combined with random loop sampling.",
+      "matched_constraints": "Cited directly in Sec. 5 as the prior Jacobian regularization baseline that JSRR improves upon, but never executed on either 4-digit addition or Ouro-1.4B.",
+      "metric": "Accuracy across recurrent steps and latent stability",
+      "baseline_value": "unknown",
+      "proposed_value": "100% up to 5,000 steps (4-digit addition); 74.18% at 4 steps / 65.55% at 8 steps AVG (Ouro-1.4B)",
+      "net_delta_summary": "unknown (not empirically compared despite being criticized in Sec. 5 as overly restrictive).",
+      "pareto_axes": {
+        "quality_delta": "unknown",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "unknown",
+        "memory_delta": "unknown",
+        "robustness_delta": "unknown",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Post-Sandwich LayerNorm with Log-Normal Set 2 random loop sampling (mu = 2.0, sigma = 0.7, range [1, 100]) without JSRR, and Pre-Sandwich LayerNorm with random loop sampling or L2 state-difference regularization.",
+      "matched_constraints": "Same 1-layer Transformer and 100K 4-digit addition dataset; however, Pre-Sandwich + random loop sampling is only plotted out to ~100 steps in Fig. 3 rather than the 5,000-step horizon used for STARS in Fig. 5.",
+      "metric": "Exact-match accuracy (%) vs. recurrent steps on 4-digit addition",
+      "baseline_value": "Post-Sandwich + Log-Normal Set 2 collapses to ~0% accuracy (Fig. 3 right); Pre-Sandwich + Log-Normal Set 2 stays near ~100% up to ~100 steps with drifting PCA trajectory (Fig. 3 right); L2 regularization collapses after training horizon (Fig. 3 bottom-left)",
+      "proposed_value": "Post-Sandwich + STARS stays at 100% accuracy from early steps up to 5,000 recurrent steps with compact convergent PCA trajectory (Fig. 5)",
+      "net_delta_summary": "Prevents training collapse of Post-Sandwich under wide [1, 100] log-normal sampling (~0% -> 100%) and sustains 100% accuracy to 5,000 steps.",
+      "pareto_axes": {
+        "quality_delta": "+100 pp vs collapsed Post-Sandwich Log-Normal Set 2",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "unknown (adds 1-step JVP per training step)",
+        "memory_delta": "unknown",
+        "robustness_delta": "Sustains 100% accuracy to 5,000 recurrent steps (50x max training depth)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 4.3.1",
+        "Sec. 4.3.2",
+        "Sec. 6.1",
+        "Sec. 6.2",
+        "Table 1",
+        "Fig. 3",
+        "Fig. 5"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "baseline_type": "strong_prior",
+      "baseline_description": "External non-looped small LLMs (Gemma3-1b-it, Llama-3.2-3B-Instruct, Qwen2.5-3B-Instruct, Qwen3-1.7B, Qwen3-4B) and other looped LLMs (Recurrent-Llama-3.2, Recurrent-OLMo-2-0425).",
+      "matched_constraints": "Mismatched training data, parameter counts, and pre-training corpora; external reference points only (not fine-tuned on NuminaMath-1.5).",
+      "metric": "5-benchmark Average Accuracy (%)",
+      "baseline_value": "Qwen2.5-3B-Instruct: 67.76%; Qwen3-1.7B: 66.75%; Qwen3-4B: 66.29%; Llama-3.2-3B-Instruct: 58.04%; Gemma3-1b-it: 48.82%; Recurrent-OLMo-2-0425 (8 loops): 21.57%; Recurrent-Llama-3.2 (8 loops): 19.61%",
+      "proposed_value": "Ouro-1.4B-STARS: 74.18% (4 loops), 65.55% (8 loops)",
+      "net_delta_summary": "At 4 loops, Ouro-1.4B-STARS exceeds all listed standard models (+6.42 pp over Qwen2.5-3B-Instruct) and looped models (+52.61 pp over Recurrent-OLMo-2-0425), though comparison is not matched on fine-tuning data.",
+      "pareto_axes": {
+        "quality_delta": "+6.42 pp AVG over strongest reference standard LLM (Qwen2.5-3B-Instruct) at 4 loops",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "Mismatched pre-training and fine-tuning recipes",
+        "memory_delta": "1.4B parameters vs 1B-4B reference models",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 6.2",
+        "Table 2"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Single-step power iteration via JVP on a random vector approximates the dominant eigenvalue modulus (spectral radius rho(J)) of a high-dimensional non-symmetric Transformer Jacobian J in R^(D x D) with D = M * d.",
+      "Penalizing ||J^(t) v_1^(t)||_2^2 toward zero at arbitrary sampled trajectory states h^(t) substitutes for the Lyapunov condition rho(J(h*)) < 1 at actual fixed points h* without measuring rho(J) or ||h^(t+1) - h^(t)||."
+    ],
+    "origin": "canonical_testbed",
+    "relaxation_delta_vs_baseline": "If power iteration is only one step (or zero steps on a random isotropic vector v_0) in high dimension D, concentration of measure causes ||J v||_2^2 to approximate normalized Frobenius-norm quantities (||J||_F^2 / D or ||J^2||_F^2 / ||J||_F^2) rather than the true spectral radius rho(J)^2—collapsing the theoretical distinction between JSRR and the DEQ Frobenius-norm baseline B* (Bai et al., 2021) that Sec. 5 rejects. Conversely, if true fixed-point convergence (rho(J(h*)) < 1) does not hold on pre-trained Ouro-1.4B, STARS exhibits post-peak accuracy decay (-8.63 pp AVG from 4 to 8 steps) rather than monotonic scaling, while still outperforming fixed-depth SFT (-17.49 pp).",
+    "boundary_scientific_value": "The normalization-placement sensitivity on 4-digit addition exposes a genuine qualitative stability dichotomy (unbounded residual drift vs. bounded contraction), but the untested gap between 1-step JVP estimation and true spectral radius leaves open whether JSRR's gains arise from spectral-radius control or from an implicit Frobenius-norm contraction penalty."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C1",
+      "target": "Normalization placement (Pre, Post, Pre-Sandwich, Post-Sandwich) vs. operator type (LayerNorm, RMSNorm, SimpleNorm)",
+      "replacement_baseline": "Full 3 x 4 factorial grid (12 architectures) on 4-digit addition",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Operator changes produce negligible trajectory differences; switching between internal (Pre / Pre-Sandwich) and external (Post / Post-Sandwich) placement flips dynamics from unbounded PCA drift + delayed collapse to bounded PCA trajectories + rapid post-T_train drop (Fig. 2).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 4.2.1",
+        "Fig. 2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "target": "Non-recurrent Prelude and Coda layers; L2 hidden-state difference regularization; Random loop sampling distributions",
+      "replacement_baseline": "Only-recurrent baseline; no L2 / L2 weights 0.1 & 0.01 / L2+RandomLoop; 3 loop distributions x 2 parameter sets",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Prelude/Coda and L2 regularization fail to stop collapse (L2+RandomLoop underperforms pure RandomLoop); Random Loop Sampling retains accuracy past training horizon in Pre-Sandwich while collapsing in Post-Sandwich under wide ranges (Fig. 3).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 4.2.2",
+        "Sec. 4.3.1",
+        "Sec. 4.3.2",
+        "Table 1",
+        "Fig. 3"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "target": "JSRR component within STARS on Ouro-1.4B",
+      "replacement_baseline": "Ouro-Random Loop (random loop sampling without JSRR)",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Only shown as small grouped bars in Fig. 4 (right) without numeric values in main body (deferred to omitted Appendix C); visually Ouro-Random Loop already achieves much of the step 7-9 retention, with STARS showing small visual gains on some steps/benchmarks.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 6.3",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "target": "Random loop sampling component within STARS on Ouro-1.4B",
+      "replacement_baseline": "Ouro-JSRR (JSRR without random loop sampling)",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Only shown as small grouped bars in Fig. 4 (right) without numeric values in main body; visually Ouro-JSRR degrades substantially faster at steps 7-9 than Ouro-STARS and Ouro-Random Loop.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 6.3",
+        "Fig. 4"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "target": "Single-step JVP spectral radius estimator (JSRR) vs. DEQ Frobenius-norm Jacobian regularization or multi-step power iteration",
+      "replacement_baseline": "DEQ Hutchinson Frobenius-norm regularization (Bai et al., 2021) or k-step power iteration (k > 1)",
+      "equivalent_budget_preserved": "no",
+      "observed_delta": "Not evaluated in any visible experiment or ablation.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 5",
+        "Sec. 6.3"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "STARS constrains latent states to approach asymptotically stable fixed points via efficient Jacobian Spectral Radius Regularization with random loop sampling, enabling STARS to maximize effectiveness while ensuring rigorous stability.",
+      "supported_scope": "On 4-digit addition (1-layer Post-Sandwich Transformer), STARS maintains 100% accuracy to 5,000 steps with compact 2D PCA trajectories (Fig. 5). On Ouro-1.4B math reasoning, STARS mitigates 4-to-8-step AVG decay (-8.63 pp vs -17.49 pp for SFT) and improves 4-step AVG (+3.72 pp over SFT).",
+      "gap_evidence": "Neither the Jacobian spectral radius rho(J) nor fixed-point residuals ||h^(t+1) - h^(t)|| are measured in either task; single-step JVP estimation in high dimensions is not rigorously shown to bound rho(J) < 1; and on Ouro-1.4B accuracy still drops materially from step 4 to step 8 (-8.63 pp AVG, -17.50 pp on AMC23), contradicting 'rigorous stability' / fixed-point convergence in the LLM regime.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Experiments on arithmetic tasks show that STARS achieves reliable test-time scaling, and on complex mathematical reasoning it substantially mitigates performance degradation as recurrence depth increases while also improving peak performance.",
+      "supported_scope": "4-digit addition achieves flat 100% accuracy up to 5,000 steps (Fig. 5); Ouro-1.4B-STARS achieves 74.18% AVG at 4 steps (+3.72 pp over SFT, +6.77 pp over base Ouro) and 65.55% at 8 steps (+12.58 pp over SFT, +10.46 pp over base Ouro) in Table 2.",
+      "gap_evidence": "On arithmetic, accuracy is already 100% at minimal depth and stays flat (stability/retention rather than monotonic accuracy gain with test-time compute); on math reasoning, STARS still degrades monotonically after step 4-5, and its advantage specifically over the strongest same-data ablation (Ouro-Random Loop) is not numerically tabulated in the main body.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Through latent dynamics analysis, we find an inherent trade-off between stability and effectiveness in existing architectures and strategies.",
+      "supported_scope": "Controlled 1-layer Transformer study on 4-digit addition across 12 norm configs, Prelude/Coda, L2 regularization, and 6 random loop distributions (Sec. 4, Figs. 2-3).",
+      "gap_evidence": "Latent dynamics / PCA trajectory and normalization-placement diagnostics are conducted solely on a 1-layer randomly initialized Transformer on 4-digit addition, with no latent trajectory analysis on pre-trained multi-layer LoopLMs (e.g., Ouro-1.4B or Huginn).",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "No formal theorems are proven; Sec. 5 cites the textbook Lyapunov Linearization Theorem for motivation. Two logical/mathematical gaps exist in Sec. 5: (1) for high-dimensional non-symmetric Transformer Jacobians J in R^(D x D), a single-step JVP power iteration from a random vector v_0 yields a ratio/trace-like Frobenius norm quantity rather than an unbiased or tight estimator of the spectral radius rho(J), undermining the stated theoretical advantage over DEQ Frobenius-norm regularization (Bai et al., 2021); (2) penalizing ||J^(t) v_1^(t)||_2^2 toward 0 at arbitrary transient states h^(t) is neither necessary nor sufficient for rho(J(h*)) < 1 at a fixed point h*, and no empirical measurements of rho(J) or ||h^(t+1) - h^(t)|| are provided. Additionally, Algorithm 1 referenced in Sec. 5 is missing from the main text, leaving stop-gradient/detach details of v_1^(t,i) unobservable.",
+    "baseline_fairness_status": "Main Table 2 compares Ouro-1.4B-STARS against base Ouro-1.4B (not fine-tuned on NuminaMath-1.5), Ouro-1.4B-SFT (fine-tuned on 400K NuminaMath-1.5, but with unspecified loop depth and lower expected per-step compute than log-normal [1, 16] sampling + JVP), weak un-fine-tuned Recurrent-Llama/OLMo baselines (~16-22% AVG), and non-looped standard LLMs (mismatched training data). Critically, the strongest same-data external prior—random loop sampling (Ouro-Random Loop, following Geiping et al., 2025)—is omitted from Table 2 and only shown in small bar plots without numeric values (Fig. 4 right), and DEQ Frobenius-norm Jacobian regularization (Bai et al., 2021) is cited in Sec. 5 but never benchmarked. Also, Sec. 1 cites peak-to-step-8 GSM8K deltas (+4.01% peak, 20.47% vs 8.26% drop) referencing step-5 peaks from Fig. 1/4 against un-fine-tuned Ouro-1.4B rather than Ouro-1.4B-SFT.",
+    "leakage_or_circularity_check": "None observed; Ouro-1.4B is fine-tuned on NuminaMath-1.5 and evaluated zero-shot on standard benchmarks (GSM8K, MATH500, ASDiv, SVAMP, AMC23) via lm_eval, though potential pre-existing overlap between NuminaMath-1.5 and math benchmarks applies equally to Ouro-1.4B-SFT and Ouro-1.4B-STARS.",
+    "compute_and_artifact_status": "Added burden lands exclusively at training time (single-step JVP differentiation plus log-normal random loop sampling up to 16 steps vs. fixed 4-step SFT, with zero inference-time architecture overhead at matched loop count). However, training wall-clock time, FLOPs, and GPU memory overhead of JSRR vs. SFT and Random Loop are completely unreported. Code link is anonymized ('[ANONYMIZED_URL]' in Abstract), and because Algorithm 1, exact SFT baseline hyperparameters, batch size, sequence length, and v_1 stop-gradient implementation are omitted from the main text, reconstruction from the main text alone has notable spec gaps ('insufficient_spec' without the omitted repo/Algorithm 1). Single-run results without seeds or confidence intervals are reported (particularly noisy for 40-problem AMC23, where scores jump in 2.50% increments).",
+    "clarity_and_spec_status": "Intuition-before-formalism flow is clear and well-structured across Sec. 1-5, and Figs. 1, 2, 3, and 5 clearly illustrate the qualitative phenomena. However, key specifications are missing or ambiguous: Algorithm 1 is referenced in Sec. 5 but absent; Sec. 5 does not specify whether v_1^(t,i) is detached from autograd, how v_0 is initialized/normalized, or whether JSRR uses one JVP (Hutchinson) or two JVPs (one power step plus norm evaluation); Table 2 omits steps 5 and 9 despite Sec. 1 reporting peak-to-step-8 numbers anchored at step 5; Sec. 6.1 omits batch size, context length, and Ouro-1.4B-SFT training hyperparameters; and Fig. 4's small bar charts lack numerical tables in the main text (deferred to omitted Appendix C).",
+    "evidence_gaps": [
+      {
+        "claim_id": "C3",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "1-step JVP estimator without spectral-radius measurement or DEQ Frobenius baseline -> Unverified whether JSRR actually bounds rho(J(h*)) < 1 or outperforms Frobenius-norm regularization -> Weakens mechanistic attribution of C3 and C4",
+        "detail": "Sec. 5 criticizes DEQ Frobenius-norm regularization (Bai et al., 2021) and motivates JSRR via Lyapunov spectral radius rho(J(h*)) < 1, but never measures rho(J) or fixed-point residuals and never compares JSRR empirically against Frobenius-norm regularization or multi-step power iteration.",
+        "source_spans": [
+          "Sec. 5",
+          "Sec. 6.2",
+          "Sec. 6.3"
+        ]
+      },
+      {
+        "claim_id": "C5",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Omitted Appendix C and un-tabulated Fig. 4 right panel -> Exact quantitative gap between Ouro-STARS and Ouro-Random Loop is not observable in the main body -> Leaves isolated contribution of JSRR over random loop sampling unquantified in visible text",
+        "detail": "Exact numerical results for the Ouro-1.4B ablation variants (Ouro-Random Loop and Ouro-JSRR) are absent from Table 2 and main text, shown only as small bar charts in Fig. 4 (right) with additional analysis deferred to omitted Appendix C.",
+        "source_spans": [
+          "Sec. 6.3",
+          "Table 2",
+          "Fig. 4"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Omitted Algorithm 1 -> Exact power-iteration step count, normalization, and detach/stop-gradient formulation of JSRR are not visible -> Prevents full verification of Eq. (3) implementation",
+        "detail": "Sec. 5 references Algorithm 1 for the complete STARS procedure, but Algorithm 1 is omitted from the visible manuscript.",
+        "source_spans": [
+          "Sec. 5",
+          "Eq. (3)"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Post-peak accuracy decline from 4 to 8 steps (-8.63 pp AVG) and single pre-trained model family (Ouro-1.4B) -> STARS mitigates degradation rather than achieving monotonic test-time depth scaling or cross-architecture generalization -> Limits scope of C4",
+        "detail": "On Ouro-1.4B math benchmarks, STARS still drops from 74.18% AVG at 4 loops to 65.55% at 8 loops (including -17.50 pp on AMC23, below base Ouro's 40.00%), and evaluation covers only one pre-trained LoopLM without applying Sec. 4's Post-Sandwich normalization design or reporting multi-seed variance.",
+        "source_spans": [
+          "Sec. 6.1",
+          "Sec. 6.2",
+          "Table 2",
+          "Fig. 4"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Unreported training FLOPs/wall-clock/VRAM and unspecified SFT baseline loop count -> Compute parity between STARS (log-normal [1, 16] + JVP) and Ouro-1.4B-SFT is unverified -> Confounds gain-per-compute comparison in Table 2",
+        "detail": "Sec. 6.1 and Table 2 omit the training cost overhead of JVP and deeper sampled loops (mean ~5.9 vs. nominal 4) as well as the exact training hyperparameters of Ouro-1.4B-SFT.",
+        "source_spans": [
+          "Sec. 6.1",
+          "Sec. 6.2",
+          "Table 2"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Diagnostic experiments restricted to 1-layer Transformer on 4-digit addition -> Norm-placement and PCA trajectory findings are not directly verified on multi-layer pre-trained LoopLMs -> Constrains generality of C1-C2",
+        "detail": "All latent trajectory PCA analyses and normalization-placement ablations (Sec. 4) are conducted exclusively on a 1-layer randomly initialized Transformer on 4-digit addition, with no latent trajectory diagnostics shown for Ouro-1.4B.",
+        "source_spans": [
+          "Sec. 4.1",
+          "Sec. 4.2",
+          "Sec. 4.3",
+          "Fig. 2",
+          "Fig. 3"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": false
+  }
+}

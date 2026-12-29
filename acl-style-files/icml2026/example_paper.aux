@@ -1,0 +1,178 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
+\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
+\global\let\oldcontentsline\contentsline
+\gdef\contentsline#1#2#3#4{\oldcontentsline{#1}{#2}{#3}}
+\global\let\oldnewlabel\newlabel
+\gdef\newlabel#1#2{\newlabelxx{#1}#2}
+\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
+\AtEndDocument{\ifx\hyper@anchor\@undefined
+\let\contentsline\oldcontentsline
+\let\newlabel\oldnewlabel
+\fi}
+\fi}
+\global\let\hyper@last\relax 
+\gdef\HyperFirstAtBeginDocument#1{#1}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{dehghani2019universal,geiping2025huginn,zhu2025ouro}
+\citation{zhu2025ouro}
+\citation{geiping2025huginn,mishra2026ragged}
+\citation{zhu2025ouro,wang2026loopopd}
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:motivation_math}{{1a}{1}{MATH-500.\relax }{figure.caption.1}{}}
+\newlabel{sub@fig:motivation_math}{{a}{1}{MATH-500.\relax }{figure.caption.1}{}}
+\newlabel{fig:motivation_bbh}{{1b}{1}{BBH.\relax }{figure.caption.1}{}}
+\newlabel{sub@fig:motivation_bbh}{{b}{1}{BBH.\relax }{figure.caption.1}{}}
+\newlabel{fig:motivation}{{1}{1}{Accuracy collapse of untrained Ouro under Ragged KV. (a) On MATH-500 (\texttt {Ouro-1.4B-Thinking}), Ragged KV at $\tau =0.10$ averages 1.99 loops yet trails Fixed-2 by 35.4 points. (b) On BBH (\texttt {Ouro-1.4B}), Native Ouro KV executes all four loops at each threshold, whereas Ragged KV averages 1.45--4.00 loops across ten thresholds and degrades sharply at low $\tau $.\relax }{figure.caption.1}{}}
+\newlabel{sec:intro}{{1}{1}{}{section.1}{}}
+\citation{dehghani2019universal,banino2021pondernet,geiping2025huginn,bae2025mor,zhu2025ouro}
+\citation{schuster2022calm}
+\citation{geiping2025huginn}
+\citation{schwethelm2026cdb}
+\citation{yang2026flashloop}
+\citation{zhao2026swiftloop}
+\citation{cho2026loopserve}
+\citation{mishra2026ragged}
+\citation{wu2026halting}
+\citation{song2026adaponder}
+\citation{wei2026dmo}
+\citation{seo2026fluent}
+\citation{bae2025mor,conchello2026melt,monea2026shared,licakova2026kvreplay,you2026tah2}
+\citation{ross2011dagger}
+\citation{agarwal2024gkd}
+\citation{gu2024minillm}
+\citation{oneill2026lla}
+\citation{wang2026loopopd}
+\newlabel{sec:related}{{2}{2}{}{section.2}{}}
+\citation{yu2025dapo}
+\newlabel{fig:framework}{{2}{3}{Overview of RAD-OPD. Top: across four decode positions with depths $(2,3,2,4)$, Native Ouro computes 16 KV states, whereas Ragged KV computes 11 states and copies exit states into the five deeper slots. Bottom: the student samples rollouts at four thresholds, replays exits under cache-consistent Ragged KV reuse, and aligns predictions with a frozen four-loop teacher reading complete per-loop KV.\relax }{figure.caption.2}{}}
+\newlabel{sec:prelim}{{3}{3}{}{section.3}{}}
+\newlabel{sec:prelim-cache}{{3.1}{3}{}{subsection.3.1}{}}
+\newlabel{eq:exit_rule}{{1}{3}{}{equation.3.1}{}}
+\newlabel{eq:ragged_kv}{{2}{3}{}{equation.3.2}{}}
+\newlabel{sec:prelim-cost}{{3.2}{3}{}{subsection.3.2}{}}
+\newlabel{eq:cost}{{3}{3}{}{equation.3.3}{}}
+\newlabel{sec:method}{{4}{3}{}{section.4}{}}
+\newlabel{sec:method-rollout}{{4.1}{3}{}{subsection.4.1}{}}
+\citation{hendrycks2021math,lightman2024verify}
+\citation{wang2026loopopd}
+\citation{schwethelm2026cdb}
+\newlabel{sec:method-replay}{{4.2}{4}{}{subsection.4.2}{}}
+\newlabel{eq:loss}{{4}{4}{}{equation.4.4}{}}
+\newlabel{sec:method-l0}{{4.3}{4}{}{subsection.4.3}{}}
+\newlabel{eq:l0_refresh}{{5}{4}{}{equation.4.5}{}}
+\newlabel{sec:experiments}{{5}{4}{}{section.5}{}}
+\newlabel{sec:exp-setup}{{5.1}{4}{}{subsection.5.1}{}}
+\citation{bytedance2025beyondaime}
+\citation{rein2024gpqa}
+\citation{he2024olympiadbench}
+\citation{chen2021humaneval}
+\citation{suzgun2023bbh}
+\citation{kwon2023vllm}
+\newlabel{tab:main_results}{{1}{5}{Main Thinking results on \texttt {Ouro-1.4B-Thinking} across nine benchmarks (update 128 for students). Each task reports Pass@1 (\textbf {Acc}, \%) and generation cost (\textbf {Cost}, K token-loops, Equation~\ref {eq:cost}), with macro-averaged \textbf {Acc}, mean decode loops (\textbf {Loop}), and \textbf {Cost}. \texttt {Original Fixed-4} serves as the full-depth upper bound, while \texttt {Fixed-3} and \texttt {Fixed-2} anchor the $\sim $3-loop and $\sim $2-loop budget groups alongside dynamic Ragged KV policies aligned by target depth (ours shaded; best Pass@1 per group bold). Daggers mark four draws/question, the star marks selection, blanks reserve pending runs, and full breakdowns appear in Tables~\ref {tab:static_ref}, \ref {tab:ci}, \ref {tab:compute}, \ref {tab:loopci}, and~\ref {tab:plain}.\relax }{table.caption.3}{}}
+\newlabel{sec:exp-main}{{5.2}{5}{}{subsection.5.2}{}}
+\citation{schwethelm2026cdb}
+\newlabel{tab:main_results_26b}{{2}{6}{Cross-scale Thinking results on \texttt {Ouro-2.6B-Thinking} across nine benchmarks (update 128 for \texttt {RAD-OPD-L0}), comparing the full-depth upper bound (\texttt {Fixed-4}) against static references (\texttt {Fixed-3}/\texttt {Fixed-2}), untrained \texttt {Original} Ragged KV, and \texttt {RAD-OPD-L0} under target $\sim $3-loop and $\sim $2-loop budgets. Formatting follows Table~\ref {tab:main_results}; blank cells reserve pending evaluations.\relax }{table.caption.4}{}}
+\newlabel{fig:main_pareto}{{3}{6}{Accuracy--compute frontier comparison of \texttt {RAD-OPD-L0} and \texttt {RAD-OPD} against static (\texttt {Fixed-2/3/4}) and dynamic Ragged KV baselines on MATH-500 (\texttt {Ouro-1.4B-Thinking}, update 128) across decode loops (a) and generation cost (b). Curves sweep \texttt {Original} ($\tau \in [0.05,0.90]$), \texttt {LoopOPD} ($\{0.10,0.40\}$), \texttt {RAD-OPD} (seven $\tau \in [10^{-5},0.40]$), and \texttt {RAD-OPD-L0} ($\{0.10,0.25,0.254,0.26,0.40,0.50,0.60\}$); cost excludes prefill (Equation~\ref {eq:cost}).\relax }{figure.caption.5}{}}
+\newlabel{fig:analysis_probe}{{4a}{6}{KV perturbation.\relax }{figure.caption.6}{}}
+\newlabel{sub@fig:analysis_probe}{{a}{6}{KV perturbation.\relax }{figure.caption.6}{}}
+\newlabel{fig:analysis_loop1}{{4b}{6}{Loop-1 exits ($\tau =0.10$).\relax }{figure.caption.6}{}}
+\newlabel{sub@fig:analysis_loop1}{{b}{6}{Loop-1 exits ($\tau =0.10$).\relax }{figure.caption.6}{}}
+\newlabel{fig:analysis}{{4}{6}{Mechanisms behind RAD-OPD and RAD-OPD-L0. (a) Fixed-prefix KV perturbation test on 24 MATH-500 traces (1,371 positions): refreshing Layer 0 alone cuts KL roughly fivefold without training (far outperforming a Layer-1 refresh control), and RAD-OPD-L0 reaches the lowest KL across all bins. (b) On MATH-500 ($\tau =0.10$), RAD-OPD suppresses premature Loop-1 exits across all 1,024-token bins despite frozen gate weights.\relax }{figure.caption.6}{}}
+\newlabel{fig:ablation_components}{{5}{7}{Component ablation on MATH-500 (update 128) across executed decode loops (a) and generation cost (b). Starting from \texttt {Full} (RAD-OPD-L0, with both OPD and train/inference Layer-0 refresh), we ablate distillation (\texttt {w/o OPD}), Layer-0 refresh (\texttt {w/o L0}), and train-time refresh (\texttt {w/o Train L0}). Only \texttt {Full} pushes the frontier into the $\leq 2$-loop, sub-6K range, beating Fixed-2 at $\tau =0.254$.\relax }{figure.caption.7}{}}
+\newlabel{tab:ablation}{{3}{7}{MATH-500 training ablations at update 48 on \texttt {Ouro-1.4B-Thinking} (8K cap), aligned by target depth ($\sim $2 and $\sim $3 loops) with each row's evaluated $\tau $ shown explicitly. \texttt {Full} denotes RAD-OPD-L0 (shaded) and \texttt {w/o L0} removes Layer-0 refresh; indented rows vary one training choice from their parent (\texttt {Wide-$\tau $} trains on $\{10^{-5}, 0.10, 0.40, 0.70\}$). Best Pass@1 per group is bolded; blank cells mark pending runs, dashes (\texttt {--}) mark unevaluated sweeps, and update-96 checks appear in Table~\ref {tab:ablation_legacy}.\relax }{table.caption.8}{}}
+\newlabel{sec:exp-mech}{{5.3}{7}{}{subsection.5.3}{}}
+\newlabel{fig:steps_acc}{{6a}{8}{MATH-500 Pass@1.\relax }{figure.caption.9}{}}
+\newlabel{sub@fig:steps_acc}{{a}{8}{MATH-500 Pass@1.\relax }{figure.caption.9}{}}
+\newlabel{fig:steps_depth}{{6b}{8}{Mean decode loops.\relax }{figure.caption.9}{}}
+\newlabel{sub@fig:steps_depth}{{b}{8}{Mean decode loops.\relax }{figure.caption.9}{}}
+\newlabel{fig:steps_cost}{{6c}{8}{Token-loops per answer.\relax }{figure.caption.9}{}}
+\newlabel{sub@fig:steps_cost}{{c}{8}{Token-loops per answer.\relax }{figure.caption.9}{}}
+\newlabel{fig:steps}{{6}{8}{MATH-500 trajectory across updates (0: original Ouro; fixed-depth checks omitted at update 160). Accuracy peaks and dynamic token-loop cost reaches its minimum around update 128 at both thresholds.\relax }{figure.caption.9}{}}
+\newlabel{sec:exp-ablation}{{5.4}{8}{}{subsection.5.4}{}}
+\newlabel{sec:limitations}{{6}{8}{}{section.6}{}}
+\newlabel{sec:conclusion}{{7}{8}{}{section.7}{}}
+\newlabel{main-text-end}{{7}{8}{}{section.7}{}}
+\bibdata{example_paper}
+\bibcite{agarwal2024gkd}{{1}{2024}{{Agarwal et~al.}}{{Agarwal, Vieillard, Zhou, Stanczyk, Ramos, Geist, and Bachem}}}
+\bibcite{bae2025mor}{{2}{2025}{{Bae et~al.}}{{Bae, Kim, Bayat, Kim, Ha, Schuster, Fisch, Harutyunyan, Ji, Courville, and Yun}}}
+\bibcite{banino2021pondernet}{{3}{2021}{{Banino et~al.}}{{Banino, Balaguer, and Blundell}}}
+\bibcite{bytedance2025beyondaime}{{4}{2025}{{ByteDance Seed}}{{}}}
+\bibcite{chen2021humaneval}{{5}{2021}{{Chen et~al.}}{{Chen, Tworek, Jun, Yuan, Pinto, et~al.}}}
+\bibcite{cho2026loopserve}{{6}{2026}{{Cho et~al.}}{{Cho, Kim, Moon, Choi, and Kwon}}}
+\bibcite{cobbe2021verifiers}{{7}{2021}{{Cobbe et~al.}}{{Cobbe, Kosaraju, Bavarian, Chen, Jun, Kaiser, Plappert, Tworek, Hilton, Nakano, Hesse, and Schulman}}}
+\bibcite{conchello2026melt}{{8}{2026}{{Conchello~Vendrell et~al.}}{{Conchello~Vendrell, Padr{\'e}s~Masdemont, Grillo, Ros-Giralt, Behboodi, and Massoli}}}
+\bibcite{dehghani2019universal}{{9}{2019}{{Dehghani et~al.}}{{Dehghani, Gouws, Vinyals, Uszkoreit, and Kaiser}}}
+\bibcite{geiping2025huginn}{{10}{2025}{{Geiping et~al.}}{{Geiping, McLeish, Jain, Kirchenbauer, Singh, Bartoldson, Kailkhura, Bhatele, and Goldstein}}}
+\bibcite{gu2024minillm}{{11}{2024}{{Gu et~al.}}{{Gu, Dong, Wei, and Huang}}}
+\bibcite{he2024olympiadbench}{{12}{2024}{{He et~al.}}{{He, Luo, Bai, Hu, Thai, Shen, Hu, Han, Huang, Zhang, Liu, Qi, Liu, and Sun}}}
+\bibcite{hendrycks2021math}{{13}{2021}{{Hendrycks et~al.}}{{Hendrycks, Burns, Kadavath, Arora, Basart, Tang, Song, and Steinhardt}}}
+\bibcite{kwon2023vllm}{{14}{2023}{{Kwon et~al.}}{{Kwon, Li, Zhuang, Sheng, Zheng, Yu, Gonzalez, Zhang, and Stoica}}}
+\bibcite{licakova2026kvreplay}{{15}{2026}{{Licakova et~al.}}{{Licakova, Schmidinger, Hauzenberger, B{\"o}ck, and Hochreiter}}}
+\bibcite{lightman2024verify}{{16}{2024}{{Lightman et~al.}}{{Lightman, Kosaraju, Burda, Edwards, Baker, Lee, Leike, Schulman, Sutskever, and Cobbe}}}
+\bibcite{mishra2026ragged}{{17}{2026}{{Mishra et~al.}}{{Mishra, Padr{\'e}s~Masdemont, Conchello~Vendrell, Ros-Giralt, Behboodi, and Massoli}}}
+\bibcite{monea2026shared}{{18}{2026}{{Monea et~al.}}{{Monea, Ramji, El-Kurdi, Lastras, Artzi, Godey, and Fernandez~Astudillo}}}
+\bibcite{oneill2026lla}{{19}{2026}{{O'Neill \& Reid}}{{O'Neill and Reid}}}
+\bibcite{rein2024gpqa}{{20}{2024}{{Rein et~al.}}{{Rein, Hou, Stickland, Petty, Pang, Dirani, Michael, and Bowman}}}
+\bibcite{ross2011dagger}{{21}{2011}{{Ross et~al.}}{{Ross, Gordon, and Bagnell}}}
+\bibcite{schuster2022calm}{{22}{2022}{{Schuster et~al.}}{{Schuster, Fisch, Gupta, Dehghani, Bahri, Tran, Tay, and Metzler}}}
+\bibcite{schwethelm2026cdb}{{23}{2026}{{Schwethelm et~al.}}{{Schwethelm, Rueckert, and Kaissis}}}
+\bibcite{seo2026fluent}{{24}{2026}{{Seo et~al.}}{{Seo, Kim, and Kim}}}
+\bibcite{sheng2025verl}{{25}{2025}{{Sheng et~al.}}{{Sheng, Zhang, Ye, Wu, Zhang, Zhang, Peng, Lin, and Wu}}}
+\bibcite{song2026adaponder}{{26}{2026}{{Song et~al.}}{{Song, Li, Wang, Zeng, Song, Wang, Xu, He, and Lin}}}
+\bibcite{suzgun2023bbh}{{27}{2023}{{Suzgun et~al.}}{{Suzgun, Scales, Sch{\"a}rli, Gehrmann, Tay, Chung, Chowdhery, Le, Chi, Zhou, and Wei}}}
+\bibcite{wang2026loopopd}{{28}{2026}{{Wang et~al.}}{{Wang, Qian, Li, Yao, and Wang}}}
+\bibcite{wei2026dmo}{{29}{2026}{{Wei et~al.}}{{Wei, Huang, Sheng, Wu, Wu, and Wang}}}
+\bibcite{wu2026halting}{{30}{2026}{{Wu et~al.}}{{Wu, Heo, and Tan}}}
+\bibcite{yang2026flashloop}{{31}{2026}{{Yang \& Liu}}{{Yang and Liu}}}
+\bibcite{you2026tah2}{{32}{2026}{{You et~al.}}{{You, Fu, Feng, Lv, Ning, Ding, and Wang}}}
+\bibcite{yu2025dapo}{{33}{2025}{{Yu et~al.}}{{Yu, Zhang, Zhu, Yuan, Zuo, et~al.}}}
+\bibcite{zhao2026swiftloop}{{34}{2026}{{Zhao et~al.}}{{Zhao, Wan, and Chen}}}
+\bibcite{zhu2025ouro}{{35}{2025}{{Zhu et~al.}}{{Zhu, Wang, Hua, Zhang, Li, et~al.}}}
+\bibstyle{icml2026}
+\citation{sheng2025verl}
+\newlabel{sec:training_checks}{{A}{11}{Impact Statement}{appendix.A}{}}
+\newlabel{alg:training}{{1}{11}{Training with RAD-OPD\relax }{algorithm.1}{}}
+\newlabel{sec:scoring}{{B}{12}{Impact Statement}{appendix.B}{}}
+\newlabel{tab:uniform}{{4}{12}{Historical Thinking evaluation with a uniform 8,192-token cap. Entries are Pass@1 (\%). F2 and F4 denote fixed depths. Both students here use update 96. Table~\ref {tab:main_results} uses update 128 and extends the cap on seven tasks. Some original Ouro samples appear in both tables.\relax }{table.caption.12}{}}
+\newlabel{tab:ci}{{5}{12}{Paired Pass@1 differences (percentage points) with 95\% bootstrap confidence intervals. Each column subtracts the original Ouro score from the RAD-OPD score in the same execution mode.\relax }{table.caption.13}{}}
+\newlabel{tab:multi}{{6}{13}{Pass@4 (\%) over four draws. Both students use update 128. Decimals give the threshold.\relax }{table.caption.14}{}}
+\newlabel{tab:compute}{{7}{14}{Compute for Table~\ref {tab:main_results} and Ouro Fixed-3. Depth is weighted by decode positions. Lengths include the first generated token.\relax }{table.caption.15}{}}
+\newlabel{tab:policyci}{{8}{15}{The top panel reports RAD-OPD minus Ouro (F2 and F4 denote fixed depths). The bottom panel gives nine-task mean Pass@1 (\%) at matched thresholds. Differences are in points with paired 95\% bootstrap intervals.\relax }{table.caption.16}{}}
+\newlabel{sec:depth_length}{{C}{16}{Impact Statement}{appendix.C}{}}
+\newlabel{fig:difficulty}{{7}{16}{MATH-500 exit-depth stratification by problem difficulty level and generation position. Each paired bar shows original Ouro on the left and RAD-OPD (update 128) on the right. Counts below difficulty levels indicate problem totals; colored counts below position bins indicate questions still generating tokens in each bin.\relax }{figure.caption.17}{}}
+\newlabel{sec:dynamics}{{D}{17}{Impact Statement}{appendix.D}{}}
+\newlabel{fig:dynamics}{{8}{17}{Training dynamics over 192 updates. Top: per-update metrics and trailing seven-update means; markers on the depth panel indicate MATH-500 evaluation depths at $\tau \in \{0.10,0.40\}$. Bottom: checkpoint Pass@1 trajectories on MATH-500.\relax }{figure.caption.18}{}}
+\newlabel{tab:bbh-native}{{9}{17}{BBH with Native Ouro KV (N) and Ragged KV (R). Scores give Pass@1 and Pass@4 in percent. Native executes four loops irrespective of its readout. Ragged executes up to the reported exit loop.\relax }{table.caption.19}{}}
+\newlabel{tab:latency}{{10}{18}{Controlled single-H100 FP32 vLLM-RLT latency and memory benchmark on 64 MATH-500 prompts (\texttt {Ouro-1.4B-Thinking}, 16 concurrent slots). Wall time excludes 4.0--5.4\,s engine startup; \textbf {Preempt} counts engine KV preemptions; \textbf {Peak} and \textbf {KV} report peak GPU memory and allocated physical KV cache.\relax }{table.caption.20}{}}
+\citation{wang2026loopopd}
+\newlabel{sec:controls}{{E}{19}{Impact Statement}{appendix.E}{}}
+\newlabel{tab:static_ref}{{11}{19}{Full static-depth reference baselines on \texttt {Ouro-1.4B-Thinking} across nine benchmarks (update 128 for students), supplementing the \texttt {Original Fixed-4/3/2} rows retained in Table~\ref {tab:main_results}. Formatting and compute accounting follow Table~\ref {tab:main_results}.\relax }{table.caption.21}{}}
+\newlabel{tab:checkpoints}{{12}{19}{Thinking checkpoint selection on MATH-500. Decimal headings give Ragged KV thresholds. P@1 and the fixed-depth columns give percentages. Cost includes prefill and decoding in token-loops per answer. Update 160 was evaluated only with dynamic depth.\relax }{table.caption.22}{}}
+\newlabel{tab:steering}{{13}{19}{Teacher extrapolation at update 48 on MATH-500. Columns headed by $w$ give Pass@1 (\%). The last column gives paired differences in percentage points for $w=0.25$ relative to $w=0$. Only the latter was evaluated at $\tau =0.05$.\relax }{table.caption.23}{}}
+\newlabel{tab:ablation_legacy}{{14}{20}{Additional MATH-500 training sensitivity at update 96 (8K eval cap; Cost includes prefill as in Table~\ref {tab:compute}). Best P@1 per block is bolded.\relax }{table.caption.24}{}}
+\newlabel{tab:loopci}{{15}{20}{Fixed-depth Pass@1, LoopOPD minus Ouro (points, 95\% intervals). We resample questions within tasks and weight tasks equally.\relax }{table.caption.25}{}}
+\newlabel{tab:fixedchecks}{{16}{21}{Fixed-depth MATH-500 Pass@1 (\%) and token-loops. At update 96 the variants change rollout length or threshold count and sampling volume. At 192, FP32 minus BF16 gives $-2.8$ points $[-6.6,0.8]$ and $-0.2$ $[-2.6,2.2]$. Hardware and model loading also varied.\relax }{table.caption.26}{}}
+\newlabel{tab:fp32_checks}{{17}{21}{Matched-precision FP32 MATH-500 controls in vLLM-RLT 0.2.0 (500 paired questions, 8K cap, generation cost per Equation~\ref {eq:cost}). Paired differences compare each student row against the matched-depth Original FP32 baseline (with RAD-OPD-L0 at $\tau =0.254$ compared against Original Fixed-2 FP32; 95\% bootstrap CIs from 10,000 resamples).\relax }{table.caption.27}{}}
+\citation{mishra2026ragged}
+\newlabel{sec:budget}{{F}{22}{Impact Statement}{appendix.F}{}}
+\newlabel{fig:budget}{{9}{22}{MATH-500 on the Thinking model. Each staircase gives the highest observed Pass@1 within the indicated budget for one set of weights. Circles mark Ragged KV thresholds and squares mark fixed depths. We label selected operating points. No intermediate policies are assumed.\relax }{figure.caption.28}{}}
+\newlabel{tab:budget}{{18}{22}{MATH-500 measurements for Figure~\ref {fig:budget} and alternative policies. Rule gives fixed depth (F) or gate threshold $\tau $. We report Pass@1 (\%), decode loops, generated tokens, and token-loops per answer. RAD and RA both use 128 updates.\relax }{table.caption.29}{}}
+\citation{cobbe2021verifiers}
+\newlabel{sec:plain}{{G}{23}{Impact Statement}{appendix.G}{}}
+\newlabel{tab:plain}{{19}{23}{Non-Thinking \texttt {Ouro-1.4B} and its RAD-OPD student at the prespecified update 128. The evaluation follows Table~\ref {tab:main_results}. Cost (K) is Avg Tok $\times $ Avg Loop in thousands of token-loops per answer (Equation~\ref {eq:cost}). Daggers mark four draws per question. Bold marks the higher Pass@1 in each pair, including ties. BBH is reported separately.\relax }{table.caption.30}{}}
+\newlabel{tab:plaincosts}{{20}{23}{Mean token-loops per answer for the non-Thinking evaluation, including prefill. RAD denotes RAD-OPD at update 128. BBH uses five sampled items per task (27 tasks, seed 1234) and four draws per item.\relax }{table.caption.31}{}}
+\newlabel{sec:plainsteps}{{H}{24}{Impact Statement}{appendix.H}{}}
+\newlabel{tab:plainsteps}{{21}{24}{MATH-500 along the 128-update run. Step 0 denotes initial weights. F4, F2, .10, and .40 give Pass@1 (\%) under the indicated policies. Each cost measures token-loops per answer. Loops counts executed decode depth. Each row uses the same 500 questions and generation seeds.\relax }{table.caption.32}{}}
+\newlabel{tab:plainshort}{{22}{24}{Independent 48-update run. Ouro and RAD 48 report Pass@1 (\%). We pair question identifiers, sample indices, and seeds. The last column reports the student gain in percentage points. BBH-270 uses ten new questions per task. For MATH-500 at 0.30 we use the same-device baseline.\relax }{table.caption.33}{}}
+\newlabel{tab:plainmulti}{{23}{25}{Non-Thinking Pass@4 (\%) for AIME, AMC23, and BBH at update 128 and initialization. The last two columns give BBH Pass@1 (\%) and mean decode depth.\relax }{table.caption.34}{}}
+\newlabel{sec:threshold-range}{{I}{26}{Impact Statement}{appendix.I}{}}
+\newlabel{fig:threshold-range}{{10}{26}{MATH-500 on \texttt {Ouro-1.4B-Thinking} with wider RAD-OPD rollout thresholds. Lines connect updates 96 and 128. All four policies use the same weights at each update and one paired draw per question. Cost is in thousands of token-loops per answer, excluding prefill (Equation~\ref {eq:cost}).\relax }{figure.caption.35}{}}
+\citation{geiping2025huginn}
+\newlabel{sec:huginn}{{J}{27}{Impact Statement}{appendix.J}{}}
+\newlabel{tab:huginn}{{24}{27}{Exploratory comparison of \texttt {Huginn-0125} on 32 paired MATH-500 problems. Boxed counts answers with an extractable final box (unextractable answers count as incorrect); Loops excludes the first generated token, whereas Length includes it.\relax }{table.caption.36}{}}
+\newlabel{sec:late-threshold}{{K}{28}{Impact Statement}{appendix.K}{}}
+\newlabel{tab:late-threshold}{{25}{28}{Two-stage ablation on MATH-500 with \texttt {Ouro-1.4B-Thinking}. The two-stage run replaces the training threshold 0.20 with 0.001 for 32 updates. We pair one draw per question by seed and cap each answer at 8,192 new tokens. Cost is in thousands of token-loops per answer and excludes prefill (Equation~\ref {eq:cost}). We evaluated the main run at update 160 only with dynamic depth.\relax }{table.caption.37}{}}
+\gdef \@abspage@last{28}

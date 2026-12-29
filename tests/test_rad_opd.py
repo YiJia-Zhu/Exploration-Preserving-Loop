@@ -272,6 +272,22 @@ class RadOpdTests(unittest.TestCase):
                                    torch.autograd.grad(expected.sum(), states)[0])
 
     @unittest.skipUnless(find_spec('verl'), 'requires verl')
+    def test_optimizer_load_is_opt_in_and_precedes_adam_update(self):
+        import os
+        from ep_loop.fastpath.verl_training import FSDPEngine, OuroOPDEngine
+
+        for flag in ('0', '1'):
+            calls = []
+            with self.subTest(flag=flag), patch.dict(os.environ, EP_LOOP_DEFER_OPTIMIZER_LOAD=flag), \
+                    patch.object(FSDPEngine, '__init__', return_value=None), \
+                    patch.object(FSDPEngine, 'optimizer_step', side_effect=lambda: calls.append('step') or 0.5):
+                engine = OuroOPDEngine(config={'algorithm': {}})
+                engine.to = lambda device, **kwargs: calls.append((device, kwargs))
+                self.assertEqual(engine.optimizer_step(), 0.5)
+                load = ('cuda', dict(model=False, optimizer=True, grad=False))
+                self.assertEqual(calls, [load, 'step'] if flag == '1' else ['step'])
+
+    @unittest.skipUnless(find_spec('verl'), 'requires verl')
     def test_verl_microbatches_match_opd_loss_and_gradients(self):
         from ep_loop.fastpath.verl_training import (
             FSDPEngine, OuroOPDEngine, build_batch, reverse_kl, student_topk_reverse_kl,

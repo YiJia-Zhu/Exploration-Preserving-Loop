@@ -1,0 +1,418 @@
+{
+  "research_area": "Multimodal On-Policy Knowledge Distillation",
+  "paper_core_claim": "The paper decomposes multimodal on-policy reverse-KL distillation into unimodal language-prior matching and visual-grounding matching via a teacher visual-information-gain target, observing nearly orthogonal gradients on visually dependent tokens, and introduces Visual Gradient Steering (VGS) with gradient-norm scaling and selective language-preservation regularization. Distilling a GRPO-trained Qwen3-VL-8B-Instruct teacher on Vision-SR1-47K into 2B and 4B students improves 7-benchmark average greedy accuracy over standard monolithic on-policy distillation (+2.37 pp for 2B, +1.56 pp reported for 4B) and over GRPO + standard distillation (+1.79 pp for 2B).",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "empirical",
+    "compute_regime": "heavy_compute",
+    "rationale": "The manuscript proposes a new optimization objective (Visual Gradient Steering) motivated by an empirical gradient-geometry analysis and evaluates it via post-training distillation and RL fine-tuning on multi-billion-parameter VLMs (2B, 4B, and an 8B GRPO teacher) over 47k multimodal queries.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior on-policy distillation methods (e.g., GKD, MiniLLM) transfer reasoning capabilities by minimizing a single monolithic reverse-KL divergence on student rollouts, while existing VLM distillation pipelines either restrict on-policy distillation to text-only data (e.g., Qwen3-VL) or apply monolithic multimodal KL or auxiliary visual feature/attention alignment objectives.",
+    "claimed_breakthrough_delta": "Decomposing multimodal on-policy distillation via Bayes' rule reveals that language-prior and visual-grounding gradients become nearly orthogonal (~92 deg) on visually dependent tokens while standard monolithic distillation acts as a static ~42-50 deg bisector; explicitly steering gradients toward the visual subspace with norm normalization and selective language preservation yields higher multimodal reasoning accuracy than monolithic on-policy distillation in both pure distillation and GRPO+distillation regimes."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Decomposing multimodal log-likelihood via Bayes' rule separates on-policy VLM distillation into unimodal Language Prior Matching (L_Lang) and Visual Grounding Matching (L_Vis, targeting q*_T combining student unimodal prior with teacher visual information gain); across 10 equal-frequency Visual Dependency Score (VDS) quantiles, the angle between grad(L_Lang) and grad(L_Vis) increases monotonically from ~60 deg (Bin 0) to ~92 deg (Bin 9, obtuse >90 deg in high-VDS bins), while grad(L_Standard) acts as a passive bisector maintaining ~42 deg offset from grad(L_Vis) and ~50 deg offset from grad(L_Lang) at Bin 9.",
+      "scope": "Empirical gradient-angle analysis on on-policy validation rollouts binned into 10 equal-frequency VDS quantiles (Bins 0-9), reporting mean and +/-0.5 STD.",
+      "assumptions": [
+        "Both teacher and student expose token-level vocabulary distributions under identical multimodal (I, x) and unimodal text-only (x) prompts with a shared vocabulary.",
+        "Per-token local softmax normalization of log p_S(·|tau_<t, x) + log q_T(·|tau_<t, I, x) - log q_T(·|tau_<t, x) adequately approximates the sequence-level Bayes visual likelihood target q*_T."
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 3.2",
+        "Eq. 5-12",
+        "Fig. 2",
+        "Fig. 3"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "Visual Gradient Steering with constant gradient-norm scaling eta_VGS(gamma) and selective top-30% VDS Language Preservation regularization (L_VGS-LP, gamma=2.0, lambda=0.01) outperforms standard monolithic on-policy distillation across 7 vision-language reasoning benchmarks in both greedy decoding (Acc@1) and 16-sample stochastic decoding (Acc@16, T=1.0), achieving 46.10% vs 43.74% Acc@1 (+2.37 pp reported) and 46.14% vs 45.07% Acc@16 (+1.07 pp) for 8B->2B, and 58.12% vs 56.64% Acc@1 (+1.56 pp reported) and 57.27% vs 56.86% Acc@16 (+0.50 pp reported) for 8B->4B, with minimal training overhead.",
+      "scope": "Qwen3-VL-8B-Instruct teacher fine-tuned with GRPO for 2 epochs on Vision-SR1-47K, distilled into Qwen3-VL-2B-Instruct (eta=0.41) and Qwen3-VL-4B-Instruct (eta=0.36) on Vision-SR1-47K; evaluated on MMMU-Pro-4, LogicVista, MathVerse-VD, MathVerse-VO, VisualPuzzles, MathVision, and VlmsAreBlind.",
+      "assumptions": [
+        "Visual grounding is the primary optimization bottleneck relative to the student's language prior.",
+        "The gradient-norm ratio ||grad L_Standard|| / ||grad L_Standard + gamma grad L_Vis|| remains sufficiently stable across training to be replaced by a fixed per-model constant eta(gamma).",
+        "Teacher and student share unified formatting prompts and tokenizers."
+      ],
+      "dependencies": [
+        "C1",
+        "C4"
+      ],
+      "source_spans": [
+        "Abstract",
+        "Sec. 4",
+        "Sec. 5",
+        "Sec. 6",
+        "Sec. 9",
+        "Eq. 13-18",
+        "Table 1",
+        "Fig. 1",
+        "Fig. 6a"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Under the Asymmetric Maturity Hypothesis, steering gradients toward the visual subspace improves multimodal reasoning accuracy (up to ~46.1% at gamma=2.0 vs ~43.7% standard), whereas symmetrically steering toward the unimodal language prior with Visual Preservation (L_Lang-Steer, gamma_lang in {1.0, 2.0, 3.0}, lambda=0.01) reduces 7-benchmark average accuracy below standard distillation (~43.1% at 1.0, ~43.0% at 2.0, ~42.1% at 3.0).",
+      "scope": "Controlled inverse-steering comparison on Qwen3-VL-2B-Instruct averaged across the 7 Table 1 multimodal reasoning benchmarks at steering magnitudes 1.0, 2.0, and 3.0.",
+      "assumptions": [
+        "The base instruction-tuned VLM student already possesses a comparatively mature language prior while lagging in visual perception."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 3.2",
+        "Sec. 7",
+        "Eq. 19-21",
+        "Fig. 5"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "Applying the Language Preservation regularizer l_LP (lambda=0.01) selectively to tokens in the top 30% of the VDS distribution (VDS_t > Q_0.7, Bins 7-9) mitigates the language-prior divergence ('unlearning') induced by aggressive visual steering (gamma=2.0) while preserving accelerated minimization of visual grounding divergence L_Vis and maintaining linguistic fluency.",
+      "scope": "Training loss curves (steps 0-600) for L_Vis and L_Lang averaged over all bins and over Bins 7-9 comparing L_Standard, L_VGS (gamma=1.0, 2.0), and L_VGS-LP (gamma=2.0, lambda=0.01).",
+      "assumptions": [
+        "Destructive interference between visual and language gradients is concentrated in the top 30% VDS tokens where gradient angles approach or exceed 90 deg."
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 1",
+        "Sec. 4",
+        "Eq. 16-18",
+        "Fig. 4"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "Combining GRPO reinforcement learning with VGS-LP distillation regularization (alpha=0.3) outperforms both pure GRPO (47.20% vs 44.83% Acc@1, +2.37 pp; 46.57% vs 45.68% Acc@16, +0.89 pp) and GRPO + Standard-KD (47.20% vs 45.41% Acc@1, +1.79 pp; 46.57% vs 45.22% Acc@16, +1.35 pp), while preventing the generation-length growth observed in pure GRPO (~330 tokens vs teacher ~265 tokens).",
+      "scope": "Qwen3-VL-2B-Instruct trained on Vision-SR1-47K for 300 steps across three configurations (GRPO, GRPO+Standard-KD, GRPO+VGS) and evaluated on the 7 multimodal benchmarks.",
+      "assumptions": [
+        "On-policy distillation and GRPO share student-sampled trajectories and combine additively with fixed weight alpha=0.3."
+      ],
+      "dependencies": [
+        "C2",
+        "C4"
+      ],
+      "source_spans": [
+        "Sec. 8",
+        "Sec. 9",
+        "Eq. 22",
+        "Table 2",
+        "Fig. 6b"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses an externally grounded representation and optimization bottleneck in distilling multimodal reasoning into small VLMs (2B-4B), where prior work either restricted on-policy distillation to text-only data or used monolithic multimodal KL. Challenges the implicit consensus that standard reverse-KL on-policy distillation transfers visual grounding and language priors equally well.",
+    "paradigm_and_structural_coupling": "Couples a Bayes-rule logit decomposition (analogous to visual contrastive decoding applied to KL distillation targets), an empirical gradient-orthogonality diagnosis, norm-preserved gradient steering, and top-30% VDS selective language preservation into a cohesive optimization rule rather than passive accounting or pure runtime engineering. However, the core target construction relies on a token-level heuristic approximation to sequence-level Bayes' rule and shares structural kinship with logit-space visual contrastive objectives.",
+    "pre_paper_insight_and_cross_synthesis": "The empirical finding that language-prior and visual-grounding gradients rotate from ~60 deg to >90 deg with increasing VDS while standard KL bisects them (~42-50 deg)—paired with the asymmetric inverse-steering curve in Fig. 5—provides a concrete, non-obvious mechanistic explanation within the VLM post-training/distillation lineage, bridging multi-task gradient geometry (angle/norm normalization) with visual contrastive information gain.",
+    "stress_frontier_vs_sandbox": "Evaluates across 7 established visual math, logic, and multidisciplinary benchmarks plus a GRPO+distillation regime, but remains confined to a single model family (Qwen3-VL), a single 47k training dataset, and a single self-trained 8B teacher with no cross-family, off-the-shelf teacher, or text-only fluency stress tests. Added training burden lands on extra unimodal student and teacher forward passes (plus LP backward pass) per step, whose exact overhead is deferred to omitted Appendix C while the main text claims 'minimal training overhead'."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Standard monolithic on-policy reverse-KL distillation (L_Standard) from GRPO-trained Qwen3-VL-8B-Instruct into Qwen3-VL-2B-Instruct.",
+      "matched_constraints": "Direct same-constraint rival: identical teacher, initial 2B student, Vision-SR1-47K dataset, prompt format, and training setup (Sec. 5.2); VGS adds extra unimodal text-only forward passes per step.",
+      "metric": "7-benchmark average Acc@1 (greedy) / Acc@16 (T=1.0)",
+      "baseline_value": "43.74% Acc@1 / 45.07% Acc@16 (Initial 2B: 31.32% Acc@1; 8B Teacher: 61.37% Acc@1)",
+      "proposed_value": "46.10% Acc@1 / 46.14% Acc@16",
+      "net_delta_summary": "+2.37 pp reported (+2.36 pp diff of printed averages) Acc@1; +1.07 pp Acc@16; wins on 7/7 benchmarks in both metrics (largest greedy gains: VisualPuzzles +3.68 pp, LogicVista +3.35 pp).",
+      "pareto_axes": {
+        "quality_delta": "+2.37 pp Acc@1, +1.07 pp Acc@16",
+        "latency_log_ratio": "1.0x (identical inference architecture and prompt)",
+        "compute_delta": "Additional unimodal text-only student and teacher forward passes (and LP backward pass); exact overhead unobservable (deferred to omitted Appendix C)",
+        "memory_delta": "N/A (not reported)",
+        "robustness_delta": "+1.07 pp across 16 stochastic samples (T=1.0)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Fig. 1a",
+        "Fig. 6a",
+        "Sec. 6"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Standard monolithic on-policy reverse-KL distillation (L_Standard) from GRPO-trained Qwen3-VL-8B-Instruct into Qwen3-VL-4B-Instruct.",
+      "matched_constraints": "Direct same-constraint rival: identical teacher, initial 4B student, Vision-SR1-47K dataset, prompt format, and training setup (Sec. 5.2); VGS adds unimodal forward passes.",
+      "metric": "7-benchmark average Acc@1 (greedy) / Acc@16 (T=1.0)",
+      "baseline_value": "56.64% Acc@1 / 56.86% Acc@16 (Initial 4B: 46.68% Acc@1; 8B Teacher: 61.37% Acc@1)",
+      "proposed_value": "58.12% printed (58.19% mean of 7 printed rows) Acc@1 / 57.27% printed (57.37% mean of 7 printed rows) Acc@16",
+      "net_delta_summary": "+1.56 pp reported (+1.48 pp diff of printed averages; +1.55 pp mean of printed rows) Acc@1; +0.50 pp reported (+0.41 pp diff of printed averages; +0.50 pp mean of rows) Acc@16; wins on 6/7 benchmarks in Acc@1 (-0.44 pp on VisualPuzzles) and 7/7 in Acc@16.",
+      "pareto_axes": {
+        "quality_delta": "+1.56 pp reported Acc@1, +0.50 pp reported Acc@16",
+        "latency_log_ratio": "1.0x (identical inference model)",
+        "compute_delta": "Additional unimodal student and teacher forward passes; exact overhead unobservable (omitted Appendix C)",
+        "memory_delta": "N/A (not reported)",
+        "robustness_delta": "+0.50 pp reported across 16 stochastic samples (T=1.0)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Table 1",
+        "Fig. 1b",
+        "Fig. 6a",
+        "Sec. 6"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "VDS-reweighted monolithic on-policy distillation (upweighting L_Standard on high-VDS tokens without constructing q*_T via unimodal student logits) and external vision-focused MLLM distillation baselines cited in Sec. 10 (visual embedding distillation, attention alignment).",
+      "matched_constraints": "Omitted comparable alternatives within the same distillation setting (unexecuted in manuscript).",
+      "metric": "7-benchmark average Acc@1 / Acc@16",
+      "baseline_value": "unknown",
+      "proposed_value": "46.10% Acc@1 (2B) / 58.12% printed Acc@1 (4B)",
+      "net_delta_summary": "unknown (not empirically compared).",
+      "pareto_axes": {
+        "quality_delta": "unknown",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "unknown",
+        "memory_delta": "N/A",
+        "robustness_delta": "unknown",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 10",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "stripped_core",
+      "baseline_description": "Symmetric Language Steering (L_Lang-Steer with Visual Preservation regularizer l_VP, lambda=0.01, and norm scaling eta_Lang) at steering strengths gamma_lang in {1.0, 2.0, 3.0} on Qwen3-VL-2B.",
+      "matched_constraints": "Diagnostic control with matched steering magnitudes, regularizer weight (0.01), and norm scaling.",
+      "metric": "7-benchmark average Acc@1 (read from Fig. 5 bar chart)",
+      "baseline_value": "~43.7% (Standard, gamma=0); ~43.1% (gamma_lang=1.0), ~43.0% (gamma_lang=2.0), ~42.1% (gamma_lang=3.0)",
+      "proposed_value": "~45.4% (gamma=1.0), ~46.1% (gamma=2.0), ~46.0% (gamma=3.0)",
+      "net_delta_summary": "Visual steering improves by ~+1.7 to +2.4 pp over Standard, whereas language steering degrades accuracy by ~-0.6 to -1.6 pp below Standard (~+3.1 pp gap between visual and language steering at strength 2.0).",
+      "pareto_axes": {
+        "quality_delta": "~+3.1 pp at steering strength 2.0 (~46.1% vs ~43.0%)",
+        "latency_log_ratio": "1.0x",
+        "compute_delta": "Matched (symmetric formulation)",
+        "memory_delta": "Matched",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "Excludes the hypothesis that generic unimodal language-prior upweighting explains the gain of VGS."
+      },
+      "source_spans": [
+        "Sec. 7",
+        "Eq. 19-21",
+        "Fig. 5"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "same_budget",
+      "baseline_description": "Pure GRPO (alpha=0) and GRPO + Standard On-Policy Distillation (alpha=0.3) on Qwen3-VL-2B-Instruct.",
+      "matched_constraints": "Direct same-constraint rivals on Vision-SR1-47K for 300 steps with identical GRPO rollouts and matching alpha=0.3 for distillation variants (GRPO+VGS adds unimodal forward passes).",
+      "metric": "7-benchmark average Acc@1 (greedy) / Acc@16 (T=1.0) and generation length",
+      "baseline_value": "Pure GRPO: 44.83% Acc@1 / 45.68% Acc@16 (~330 tokens); GRPO+Standard: 45.41% Acc@1 / 45.22% Acc@16 (~265 tokens)",
+      "proposed_value": "GRPO+VGS: 47.20% Acc@1 / 46.57% Acc@16 (~260-265 tokens)",
+      "net_delta_summary": "+1.79 pp Acc@1 and +1.35 pp Acc@16 over GRPO+Standard (wins 5/7 Acc@1, 7/7 Acc@16); +2.37 pp Acc@1 and +0.89 pp Acc@16 over Pure GRPO (though Pure GRPO exceeds GRPO+VGS on MathVision Acc@1/16 and MMMU-Pro-4 Acc@16) while constraining response length near the teacher average (~265 tokens).",
+      "pareto_axes": {
+        "quality_delta": "+1.79 pp Acc@1 / +1.35 pp Acc@16 vs GRPO+Standard; +2.37 pp Acc@1 / +0.89 pp Acc@16 vs Pure GRPO",
+        "latency_log_ratio": "~1.25x fewer generated tokens than Pure GRPO (~265 vs ~330 tokens at step 300); ~1.0x vs GRPO+Standard",
+        "compute_delta": "Additional unimodal forward passes vs GRPO+Standard; exact overhead unobservable (omitted Appendix C)",
+        "memory_delta": "N/A",
+        "robustness_delta": "+1.35 pp Acc@16 vs GRPO+Standard; +0.89 pp Acc@16 vs Pure GRPO",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 8",
+        "Sec. 9",
+        "Eq. 22",
+        "Table 2",
+        "Fig. 6b"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Asymmetric Modality Maturity: the student's unimodal language prior is already strong enough that reallocating gradient updates toward visual information gain improves reasoning without impairing language capability (Sec. 3.2, Sec. 7).",
+      "Shared-vocabulary logit access and well-calibrated unimodal distributions p_S(·|x) and q_T(·|x) when images are stripped from multimodal prompts, plus training-time stability of the gradient-norm ratio eta_VGS(gamma) (Sec. 3.1, Sec. 4)."
+    ],
+    "origin": "exogenous_reality",
+    "relaxation_delta_vs_baseline": "When the student's baseline visual maturity increases (4B vs 2B student), VGS's margin over standard on-policy distillation narrows from +2.37 pp Acc@1 / +1.07 pp Acc@16 to +1.56 pp / +0.50 pp (reported), while remaining positive on average. Conversely, if the student had a weak language prior or if teacher unimodal text-only logits were poorly calibrated (e.g., refusing image-dependent prompts without images), VGS's visual target q*_T and VDS binning would suffer degradation that standard monolithic distillation avoids; if teacher and student do not share vocabularies, both token-level reverse-KL methods break without vocabulary alignment.",
+    "boundary_scientific_value": "Exposes a genuine capacity-dependent modality-imbalance regime (stronger gains at larger teacher-student visual gap 8B->2B vs 8B->4B, and opposite sign under language steering in Fig. 5), though boundaries across other VLM families, off-the-shelf teachers, and text-only reasoning retention remain unprobed."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C3",
+      "target": "Visual steering direction (+gamma * l_Vis + lambda * l_LP)",
+      "replacement_baseline": "Symmetric Language Steering (+gamma_lang * l_Lang + lambda * l_VP) with matched magnitudes {1.0, 2.0, 3.0}, lambda=0.01, and analogous norm scaling eta_Lang",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Average 7-benchmark Acc@1 on 2B drops from ~46.1% (VGS, gamma=2.0) and ~43.7% (Standard) to ~43.0% (gamma_lang=2.0) and ~42.1% (gamma_lang=3.0).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 7",
+        "Eq. 19-21",
+        "Fig. 5"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "Selective top-30% VDS Language Preservation regularizer (lambda * l_LP, lambda=0.01)",
+      "replacement_baseline": "Unregularized VGS (lambda=0, gamma=2.0)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Prevents L_Lang divergence during training (step-600 all-bins L_Lang reduced from ~0.82 to ~0.60; Bins 7-9 reduced from ~1.70 to ~1.22) while keeping L_Vis nearly unchanged (~0.36 all bins, ~1.02 Bins 7-9); downstream benchmark accuracy delta of removing l_LP is not reported in visible text (deferred to omitted Appendix B.3).",
+      "status": "scope_limited",
+      "source_spans": [
+        "Sec. 4",
+        "Fig. 4",
+        "Sec. 5.2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "target": "Constant gradient-norm scaling factor eta_VGS(gamma) (0.41 for 2B, 0.36 for 4B)",
+      "replacement_baseline": "Unnormalized VGS (eta=1), dynamic per-step Eq. 15 normalization, or learning-rate-matched Standard distillation",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Not reported in visible main body; justification and sensitivity analysis deferred to omitted Appendices A and B.3.",
+      "status": "unobservable",
+      "source_spans": [
+        "Sec. 4",
+        "Eq. 15",
+        "Sec. 5.2"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "target": "Decomposed visual target q*_T (requiring student unimodal pass p_S(·|x))",
+      "replacement_baseline": "Simple VDS-reweighted monolithic distillation (upweighting l_Standard on high-VDS tokens using only teacher VDS)",
+      "equivalent_budget_preserved": "unknown",
+      "observed_delta": "Not tested.",
+      "status": "unsupported",
+      "source_spans": [
+        "Sec. 3.1",
+        "Sec. 4",
+        "Table 1"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "target": "VGS-LP distillation regularizer in GRPO (alpha=0.3)",
+      "replacement_baseline": "Standard monolithic distillation regularizer (alpha=0.3) and Pure GRPO (alpha=0)",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "GRPO+VGS achieves 47.20% Acc@1 / 46.57% Acc@16 vs GRPO+Standard 45.41% / 45.22% (+1.79 / +1.35 pp) and Pure GRPO 44.83% / 45.68% (+2.37 / +0.89 pp).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 8",
+        "Eq. 22",
+        "Table 2",
+        "Fig. 6b"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "VGS consistently outperforms the standard monolithic baseline across all seven vision-language benchmarks (Sec. 6 / Table 1 caption) and significantly outperforms it across multiple distillation settings with minimal training overhead (Abstract).",
+      "supported_scope": "Qwen3-VL-8B (GRPO-trained) -> 2B and 4B on Vision-SR1-47K across 7 multimodal benchmarks (Table 1) and GRPO+VGS on 2B (Table 2), showing positive average gains across all three configurations.",
+      "gap_evidence": "On 4B, VGS underperforms Standard on VisualPuzzles Acc@1 (-0.44 pp: 40.31% vs 40.75%); evaluation is restricted to one model family (Qwen3-VL), one dataset (Vision-SR1-47K), and one self-trained teacher; GRPO+VGS is tested only at 2B; and 'minimal training overhead' is unverified in the visible text (deferred to omitted Appendix C).",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Steering the gradient update strictly enforces visual grounding without degrading linguistic fluency (Sec. 1 Contributions).",
+      "supported_scope": "Fig. 4b shows that adding l_LP prevents L_Lang training-loss divergence observed under unregularized VGS (gamma=2.0) on multimodal rollouts.",
+      "gap_evidence": "No text-only reasoning, language-modeling perplexity, or fluency benchmark is evaluated, and even with l_LP, unimodal L_Lang remains higher than L_Standard throughout training (~0.60 vs ~0.52 overall; ~1.22 vs ~1.10 on Bins 7-9 in Fig. 4b).",
+      "status": "unsupported"
+    },
+    {
+      "claim_in_abstract": "Mathematical decomposition of monolithic on-policy distillation reveals near-orthogonality between language and visual gradients (Abstract, Sec. 3).",
+      "supported_scope": "Bayes' rule decomposes sequence log-likelihood (Eq. 5), and empirical gradient-angle plots (Fig. 3) show near-orthogonal angles (~92 deg) at Bin 9.",
+      "gap_evidence": "The transition from sequence-level Bayes' rule (Eq. 9-10) to token-level locally normalized softmax targets (Eq. 11) is a heuristic approximation rather than an exact sequence-level equivalence, and the exact model/dataset/checkpoint used for Fig. 3 is omitted from Sec. 3.2.",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "No formal theorems are claimed. Bayes' rule in Eq. 5 and Eq. 8 holds exactly at the sequence level, but Eq. 9-11 applies local per-token softmax normalization Z*(tau_<t) as a heuristic approximation rather than preserving the globally normalized sequence distribution. Critically, Sec. 3.1 and Sec. 4 do not explicitly specify whether a stop-gradient is applied to p_S^theta(·|tau_<t, x) inside q*_T (nor whether gradients stop at rollout sampling), which changes the actual gradient of L_Vis substantially. Eq. 21 (l_VP) contains a clear notation typo omitting image conditioning I from p_S^theta(·|tau_<t, x) and q*_T(·|tau_<t, x). Minor arithmetic/transcription inconsistencies appear in Table 1: 2B MMMU-Pro-4 prints +2.14 vs 48.07-45.83=+2.24 (likely 45.83 typo for 45.93, which matches the printed 43.74 mean), and 4B prints VGS averages 58.12 / 57.27 whereas the arithmetic mean of its 7 printed rows is 58.19 / 57.37 (matching the printed +1.56 / +0.50 mean of deltas rather than 58.12-56.64=1.48 and 57.27-56.86=0.41).",
+    "baseline_fairness_status": "Comparisons against Standard On-Policy Distillation (Table 1) and Pure GRPO / GRPO+Standard-KD (Table 2) are fair and matched on teacher, base students, dataset (Vision-SR1-47K), prompt format, and RL mixing weight (alpha=0.3), and the inverse Language Steering control (Fig. 5) is symmetrically constructed. However, no external vision-focused MLLM distillation baselines cited in Sec. 10 (embedding or attention distillation), no off-policy KD baseline, and no simpler VDS-reweighted monolithic KL baseline are empirically compared, and GRPO+VGS is evaluated only on the 2B student.",
+    "leakage_or_circularity_check": "None observed (teacher GRPO and student distillation use Vision-SR1-47K while evaluation uses 7 separate multimodal reasoning benchmarks, though explicit decontamination checking between Vision-SR1-47K and the 7 benchmarks is not documented).",
+    "compute_and_artifact_status": "Added burden lands exclusively at training time via extra unimodal text-only forward passes for both student and teacher (plus LP backward pass, and potentially unimodal student backward pass depending on stop-grad in q*_T), with zero inference-time overhead; because rollout generation is shared and text-only passes omit image tokens, training overhead may be modest, but exact wall-clock/FLOPs measurements are deferred to omitted Appendix C. Gain-per-cost is reasonable for offline post-training of small reasoning VLMs. Code availability: 'public_repo' (anonymized repository URL provided in Abstract), though within the visible manuscript alone, full training hyperparameters, prompt template, stop-gradient specification, and Appendix A-C details are omitted.",
+    "clarity_and_spec_status": "Intuition-before-formalism and visual exposition (Figs. 1-6) are clear and easy to follow. However, key implementation specifications are missing from the visible main body: stop-gradient placement on p_S^theta(·|x) inside q*_T, exact rollout/checkpoint provenance for Fig. 3, step-count discrepancy between Fig. 4 (0-600 steps) and Fig. 6 (0-300 steps), batch size/LR/optimizer hyperparameters (deferred to Appendix B), and the Eq. 21 conditioning typo.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C2",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Table 1 numerical entries -> 4B VisualPuzzles Acc@1 (-0.44 pp) and summary-row arithmetic slips -> contradicts prose claim of winning 'all seven' benchmarks at 4B greedy and introduces minor 0.07-0.10 pp table discrepancies while leaving headline average gains intact.",
+        "detail": "In Table 1, 4B VGS trails Standard on VisualPuzzles Acc@1 (40.31% vs 40.75%, -0.44 pp) despite Sec. 6 claiming gains across all seven benchmarks; 4B printed VGS averages (58.12 / 57.27) differ from the mean of the 7 printed rows (58.19 / 57.37), and 2B MMMU-Pro-4 prints +2.14 rather than 48.07-45.83=+2.24.",
+        "source_spans": [
+          "Table 1",
+          "Sec. 6"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Unspecified stop-gradient on p_S^theta(·|x) in Eq. 10-11, local-vs-sequence normalization leap, Eq. 21 typo, and missing Fig. 3 provenance -> incomplete formal/implementation closure for the gradient-geometry diagnosis.",
+        "detail": "Sec. 3.1-4 omit whether stop-gradient is applied to p_S^theta(·|tau_<t, x) inside q*_T (and use local softmax normalization as an approximation to sequence-level Eq. 9-10), Eq. 21 drops image conditioning I in l_VP, and Sec. 3.2 does not specify which model scale or validation split generated Fig. 3.",
+        "source_spans": [
+          "Sec. 3.1",
+          "Sec. 3.2",
+          "Eq. 9-11",
+          "Eq. 21",
+          "Fig. 3"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Single model family (Qwen3-VL), single dataset (Vision-SR1-47K), single GRPO-trained teacher, single-seed training, and omission of external vision-KD or VDS-reweighting baselines -> limits generality of claims across MLLM architectures and alternative visual distillation methods.",
+        "detail": "All experiments evaluate only Qwen3-VL students (2B/4B) distilled from one self-trained 8B teacher on Vision-SR1-47K with single-run metrics (no multi-seed variance or CIs), omitting empirical comparisons to cited vision-focused MLLM distillation baselines (Sec. 10) or simpler VDS-reweighted monolithic KL.",
+        "source_spans": [
+          "Sec. 5.1",
+          "Sec. 6",
+          "Sec. 8",
+          "Sec. 10",
+          "Table 1",
+          "Table 2"
+        ]
+      },
+      {
+        "claim_id": "C4",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Absence of text-only fluency evaluation and absence of VGS vs VGS-LP downstream benchmark accuracy ablation in visible text -> leaves linguistic-fluency preservation and downstream benefit of l_LP unverified.",
+        "detail": "Fig. 4b only shows that l_LP prevents training-loss divergence of L_Lang (which still stays above L_Standard), with no text-only fluency/reasoning benchmarks reported and no downstream accuracy ablation of l_LP visible in the main body.",
+        "source_spans": [
+          "Sec. 1",
+          "Sec. 4",
+          "Fig. 4",
+          "Sec. 5.2"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Appendices A, B, and C omitted from visible manuscript -> computational overhead comparison, constant-eta justification, and hyperparameter sensitivity ablations cannot be inspected.",
+        "detail": "Quantitative verification of 'minimal training overhead' (Appendix C), gradient-norm stability for constant eta_VGS(gamma) (Appendix A), and hyperparameter/sensitivity ablations (Appendix B.1-B.4) are deferred to unincluded appendices.",
+        "source_spans": [
+          "Abstract",
+          "Sec. 4",
+          "Sec. 5.1",
+          "Sec. 5.2",
+          "Sec. 6"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": false
+  }
+}

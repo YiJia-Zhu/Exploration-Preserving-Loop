@@ -1,0 +1,1079 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+
+
+## Main Body
+Introduction
+
+Large Language Models (LLMs) based on the Transformer architecture (Vaswani et al., 2017) have revolutionized natural language processing, demonstrating remarkable capabilities across a wide range of tasks
+(Brown et al., 2020; Önden and Alnour, 2023; Touvron et al., 2023). However, their practical deployment,
+
+especially for applications involving long sequences or interactive sessions, is often burdened by substantial
+computational requirements during inference. A critical bottleneck arises from the Key-Value (KV) cache, a
+mechanism inherent to autoregressive generation in Transformers (Sheng et al., 2023). This cache stores the
+keys and values of previous tokens, avoiding redundant computations but growing linearly with the input and
+generated sequence length. For long contexts, the KV cache can consume tens or even hundreds of gigabytes
+of memory, rapidly exceeding the capacity of modern hardware accelerators and necessitating strategies for
+efficient management.
+
+To address this memory challenge, several KV cache management techniques have been proposed. These
+range from simple heuristics like keeping only the most recent tokens (Xiao et al., 2024), to more sophisticated methods that leverage insights into attention patterns. Approaches like H2O, SnapKV, TOVA, and
+KeyFormer Zhang et al. (2023); Li et al. (2024); Oren et al. (2024); Adnan et al. (2024) use signals such as
+past attention scores or attention sinks to identify and retain important tokens, while attention-free variants
+leverage key-vector statistics (Devoto et al., 2024; Park et al., 2025; Liang et al., 2025).
+Others employ
+quantization to reduce the memory footprint (Sharma et al., 2025; Dettmers et al., 2022; Xiao et al., 2023)
+or use low-rank approximations to represent the cache state more compactly (Singhania et al., 2024; Ribar
+et al., 2024). Among these complementary directions, eviction, selectively discarding tokens deemed less
+useful from the cache, is the focus of this work.
+
+While these hand-crafted policies have advanced the state of the art, they are fundamentally built on heuristics
+
+KVP
+
+Future Attention Importance
+
+I'm planning a trip to Rome next month. I want to
+visit the Colosseum, the Vatican Museums, and
+the Trevi Fountain. What's the best order to visit
+these
+attractions
+to
+minimize
+travel
+time?
+<|im_end|>Also, should I book tickets in advance
+for these places?<|im_end|>
+
+I'm planning a trip to Rome next month. I want to
+visit the Colosseum, the Vatican Museums, and
+the Trevi Fountain. What's the best order to visit
+these
+attractions
+to
+minimize
+travel
+time?
+<|im_end|>Also, should I book tickets in advance
+for these places?<|im_end|>
+
+I'm planning a trip to Rome next month. I want to
+visit the Colosseum, the Vatican Museums, and
+the Trevi Fountain. What's the best order to visit
+these
+attractions
+to
+minimize
+travel
+time?
+<|im_end|>Also, should I book tickets in advance
+for these places?<|im_end|>
+
+Figure 1 Future token importance for KV cache eviction.
+Effective KV cache eviction requires identifying
+tokens that will receive little or no future attention. (center) We roll out a sample KV cache and measure the true
+cumulative future attention for each token, then rank tokens by this importance and color them accordingly (bright
+= high rank, white = low). (right) Importance estimated by the fixed sink-and-recency heuristic of StreamingLLM
+deviates substantially from true importance ranking. (left) Our learned policy closely recovers the complex, non-local
+structure of future attention despite using only past keys and values, without access to queries, attention scores, or
+future tokens. We expand the comparison with all strategies in Figure 14.
+
+that serve as indirect proxies for a token’s future importance. They assume that what was important before
+will remain important. This assumption might not always hold, as the informational needs of generation are
+dynamic and content-dependent. A token’s true value is determined by its utility to future decoding steps,
+a quantity these methods do not directly optimize for. Consequently, they are prone to suboptimal eviction
+decisions, leading to an irrecoverable loss of critical information and degraded generation quality. Even posthoc compression methods based on attention signals are fundamentally backward-looking and have additional
+drawbacks: they require repeated computation of attention statistics, which introduces significant overhead;
+and they are not compatible with efficient implementations like FlashAttention (Dao et al., 2022), limiting
+their practicality.
+
+In this work, we move beyond hand-crafted policies and reframe KV cache eviction as a Reinforcement
+Learning (RL) problem: learning an attention-free policy that selects which tokens to evict. We formulate
+this learning problem as a ranking task, where the agent orders tokens by their predicted future utility. As
+qualitatively illustrated in Figure 1, a learned policy can successfully approximate a token’s future utility,
+a complex, non-local structure, where simple heuristics fail. Such a ranking enables a highly efficient and
+flexible strategy: eviction is performed by discarding the lowest-ranked entries to meet any memory budget.
+As a reward signal, we define the ranking successful if for any given cache size, the most valuable information
+is retained, thus minimizing performance degradation.
+
+We introduce KV Policy (KVP), a framework that trains a distinct, lightweight RL agent for each KV head
+
+in the model. This per-head specialization allows each policy to adapt to the unique attention patterns of
+its corresponding head. The agents are trained efficiently on pre-computed generation traces without any
+additional inference, using only the key and value vectors as input and requiring no architectural changes to
+the underlying LLM. To train the agents, we introduce a reward that evaluates the quality of the policy’s
+sorting for all possible cache budgets. For every cache budget, we measure how much relevant information in
+the future would be erroneously evicted with the candidate sorting when only the top tokens from the cache
+are kept.
+
+Evaluated across two different model families on long-context synthetic benchmark RULER (Hsieh et al.,
+2024) and a multi-turn natural language benchmark OASST2-4k (Köpf et al., 2023), KVP significantly
+outperforms strong heuristic baselines, demonstrating that learning specialized policies to predict the future
+utility of tokens is a powerful and scalable paradigm for KV cache eviction.
+Evaluation in a zero-shot
+generalization setting on downstream benchmarks from the EleutherAI Evaluation Harness (Gao et al., 2024)
+shows that KVP retains strong performance out of distribution, even to 32× longer context lengths.
+
+In summary, our main contributions are:
+
+• We reframe KV cache eviction as a learning problem: ranking cache entries by their predicted future
+utility.
+
+• We introduce KVP, a system of lightweight, per-head RL agents that learn specialized sorting policies
+using only keys and values without any attention information.
+
+• We propose a reward that evaluates eviction policies across all cache budgets without any LLM inference.
+
+• We show that KVP substantially improves long-context performance over strong baselines, scaling to
+contexts up to 128K tokens, and generalizes to unseen domains.
+
+2
+Related Work
+
+Attention-Based Eviction. Eviction-based approaches aim to choose a subset of the KV cache. Early
+methods used simple heuristics like First-In-First-Out (FIFO) or Least Recently Used (LRU) (Xiao et al.,
+2024). More recent work leverages the inherent sparsity in attention patterns. Techniques like StreamingLLM
+(Xiao et al., 2024) and H2O (Zhang et al., 2023) observe that initial tokens ("attention sinks") and recent
+
+tokens often capture most of the required context, allowing for the eviction of intermediate tokens. Others,
+such as KeyFormer (Adnan et al., 2024) and related works (Cai et al., 2024; Chari and Durme, 2025; Devoto et al., 2025), explicitly analyze attention scores or structures to identify and retain important tokens,
+sometimes using the current query to inform eviction (Zhang et al., 2025a; Li et al., 2024; Lee et al., 2024a).
+Although our work is an eviction methodology, it departs from this paradigm by instead learning a forwardlooking, query-independent policy to directly predict a token’s future utility, rather than inferring it from past
+
+attention or the current query.
+
+Memory Hierarchy Management. Some approaches utilize system memory (CPU RAM) as a secondary
+cache layer (Chen et al., 2024b; Sheng et al., 2023) to the GPU memory. Recent sparse retrieval approaches,
+such as IceCache (Anonymous, 2025), ArkVale (Chen et al., 2024a), MagicPig (Chen et al., 2025), and
+InfiniGen (Lee et al., 2024b), manage these hierarchies by offloading KV entries to slower memory and
+retrieving them only when needed, possibly in pages (Tang et al., 2024). While this allows for larger cache
+sizes, it introduces significant latency (a reload cost) when accessing offloaded entries. Policies for deciding
+what and when to offload are often heuristic.
+While our work focuses on eviction, the learned ranking
+it produces provides a principled, data-driven signal for such hierarchical management: the lowest-ranked
+entries are natural candidates for being moved to slower memory, representing a powerful synergy between
+the two approaches.
+
+Representation Compression. Instead of removing entries, another line of work focuses on reducing the
+memory required per entry. Quantization techniques reduce the numerical precision (e.g., to 8-bit integers
+or lower) of keys and values, cutting memory usage, often with minimal performance impact (Sharma et al.,
+2025; Dettmers et al., 2022; Xiao et al., 2023), while low-rank approximation methods represent the key
+and value matrices using lower-dimensional projections (Chang et al., 2025; Singhania et al., 2024; Ribar
+et al., 2024). State merging approaches like MorphKV (Ghadia et al., 2025) identify and combine similar KV
+pairs into new, synthetic representations. These techniques are orthogonal and complementary to eviction
+strategies, as one could utilize our approach to filter out the least useful tokens and then apply MorphKV’s
+merging logic to the remaining high-utility tokens.
+
+Learned Approaches. Applying machine learning to directly optimize cache management policies is less
+common than heuristic approaches. While learning has been used extensively for general caching problems
+(Afrin et al., 2024; Shuja et al., 2020; Wang and Friderikos, 2020), its application specifically to the dynamic
+
+nature of the Transformer KV cache is emerging (Chari et al., 2025; Cetin et al., 2024; Nawrot et al., 2024;
+Ge et al., 2024). Some recent works, such as Gisting Token (Deng et al., 2025) and Activation Beacon (Zhang
+et al., 2025b), learn to compress context into compact summary tokens or condensed activations. Our work
+differs by learning a fine-grained ranking over all tokens rather than a summary; however, these approaches
+are complementary, as KVP could identify which tokens are best suited for summarization. Our approach
+is distinguished by utilizing RL to train a lightweight, per-head policy. A novel reward signal, the eviction
+error across all cache budgets, ensures robust performance under varying memory limits. Furthermore, the
+per-head rankings and future attention estimates from KVP could directly inform a dynamic, non-uniform
+budget allocation, a promising direction for future work. Closer to our setting, LOCRET (Huang et al.,
+2025) injects retaining heads into each attention layer that take [Q, K, V ] as input; since query vectors are
+not stored in the KV cache, this couples eviction to the LLM’s forward pass, whereas KVP operates solely
+on cached keys, values, and positions and can be applied as a drop-in post-hoc module. The concurrent work
+JudgeQ (Liu et al., 2026) is methodologically the closest learned baseline: it uses the same future-attention
+signal as KVP, but trains learnable query embeddings via supervised MSE regression on attention maps inside
+the LLM, still requiring full forward passes, while KVP trains fully offline on pre-collected traces. Similar in
+
+philosophy, the concurrent work Jegou and Jeblick (2026) approximates KV importance scores estimated by
+(Kim et al., 2025), that requires two LLM forward passes.
+
+Overall, while prior work has addressed KV cache constraints through heuristics, memory hierarchies, or
+compression, our approach introduces an RL framework that casts eviction as a ranking problem. By training
+lightweight, per-head policies to predict tokens’ future utility and optimizing them with a global, budgetagnostic reward, we offer an adaptive, offline, query-independent solution. Crucially, this method is also
+complementary to many existing techniques, and may provide a principled signal for memory offloading,
+context gisting, or dynamic budget allocation.
+
+3
+KV Policy (KVP)
+
+We consider the problem of KV cache eviction: given n tokens X = {xi}i∈[n] and a budget b, select a subset
+
+S⋆⊂X
+maximizing some downstream performance reward R as
+
+S⋆
+
+b ∈arg max|S|=b,S⊂X R(S).
+(3.1)
+
+Because generation is autoregressive and budgets vary over time, the solution must handle arbitrary n and all
+b ∈[n]. For a general reward R, this is a hard combinatorial selection problem. Rather than tackle it in full
+generality, we design our reward so that the optimum is tractable by construction, satisfying (i) uniqueness:
+each S⋆
+
+b is unique, ensured via simple tie-breaking; and (ii) nestedness: S⋆
+
+b ⊂S⋆
+
+b+1 for all b. Nestedness does
+not hold for arbitrary task rewards, but holds in our setting because the reward (Section 3.1.1) is additive
+over tokens. Under these conditions, KV cache eviction is equivalent to KV cache ranking with proof deferred
+to Appendix A.1.
+
+Proposition 1. Assume (i) uniqueness of each S⋆
+
+b and (ii) nestedness: S⋆
+
+b ⊂S⋆
+
+b+1 for all b. Then, there
+exists a total order (ranking) π such that
+
+S⋆
+
+b = { i ∈[n] : π(i) ≤b }
+for all b.
+
+Equivalently, there exists a scoring function whose top-b elements realize S⋆
+
+b for every b.
+
+Following proposition 1, we reformulate eviction as learning a single budget-agnostic scoring function. For a
+given budget b, we sort the cache entries from most to least valuable for future decoding using the learned
+scoring function and retain the top-b. A high-quality ranking preserves critical information across all budgets,
+minimizing degradation.
+
+We use RL to learn this scoring function. We parameterize a stochastic ranking policy and directly optimize
+
+the true discrete end-to-end reward using policy-gradient methods. We analyze this choice against differentiable relaxations of sorting (Prillo and Eisenschlos, 2020; Grover et al., 2019; Blondel et al., 2020) in
+Section 4.2.
+
+We employ a lightweight RL agent, governed by parameters θ, to define the scoring function f(; θ).
+To
+capture the specialized functions of different attention mechanisms, we train a distinct agent for each KV
+head in the LLM. To this end, we introduce KVP, a framework for efficiently training lightweight, per-head
+RL agents to perform this ranking. In the remaining of this section, we first discuss the agent architecture,
+the reward, and finally the learning process.
+
+3.1
+KV Cache Eviction Agent
+
+We follow the Plackett-Luce model (Plackett, 1975) to formulate learning to sort as an RL problem. Given
+
+a set of tokens {xi}i∈[N], we learn a parametric scoring function f(xi; θ) which assigns a score to each token
+xi. This scoring function induces a stochastic sorting policy πθ which samples permutation σ = (σ1, . . . , σN)
+sequentially as:
+
+N
+Y
+
+exp (f(xσi; θ))
+PN
+
+
+(3.2)
+
+πθ(σ|x1, . . . , xN) =
+
+j=i exp
+
+f(xσj; θ)
+
+i=1
+
+At each step i, the next element σi is sampled proportionally to its score, normalized over the remaining
+tokens. This process defines a valid distribution over all permutations. The scoring function f(; θ) together
+with the sampling policy, forms our KV cache eviction agent. We next specify the parameterization of f(; θ).
+
+Scoring Function The representation for token xi is the concatenation of its key vector ki, value vector
+vi, and its original position posi as xi = (ki, vi, posi).
+We define the scoring function f(; θ) as a small
+MLP parametrized with θ as f(xi; θ) = MLPθ(ki, vi, posi). Crucially, the policy relies only on information
+available in the cache and does not require access to future information, previous attention scores or any
+query embedding.
+
+Efficient Parallel Sampling with Gumbel-Sort While Equation (3.2) defines the distribution, sequential
+sampling is inefficient. Fortunately, a permutation can be sampled from this distribution in a single step
+using the Gumbel-Sort (Mena et al., 2018).
+Given the scores f(xi; θ), we generate i.i.d.
+noise samples
+gi ∼Gumbel(0, 1). A permutation σ is then sampled by sorting the perturbed scores:
+
+σ = argsorti∈[N] (f(xi; θ) + gi)
+(3.3)
+
+This procedure is non-autoregressive, fully parallelizable on modern hardware, and allows us to sample an
+entire permutation with just one forward pass of the scoring model and a fast sort operation. This is critical
+for efficient training.
+
+3.1.1
+Global Reward for Offline RL
+
+A key component of our framework is a reward signal that globally evaluates the quality of an agent’s
+entire ranked output, directly optimizing for the efficient preservation of information across all possible cache
+budgets. More importantly we define this reward in a way to enable training without any additional LLM
+inference.
+
+Consider the input set of n tokens X = {xi}i∈[n] and f future tokens xn+1, . . . , xn+f in the training data,
+and let A(xi, xj) denote the attention from xj to xi. For models with Grouped-Query Attention (Ainslie
+et al., 2023), the attention score A(xi, xj) is the maximum attention value across all queries within that
+group. Given the permutation σ, a cache of budget b retains the top-b tokens σ1, . . . , σb and evicts the rest.
+The per-budget cost is the total future-attention importance of the evicted tokens,
+
+n+f
+X
+
+n
+X
+
+Cb(σb+1, . . . , σn; X) =
+
+A(xσi, xj),
+(3.4)
+
+j=n+1
+
+i=b+1
+
+and the total cost of a ranking is the area under this cost-vs-budget curve, which equivalently rewrites as a
+rank-weighted sum:
+
+n+f
+X
+
+n−1
+X
+
+n
+X
+
+Cb =
+
+A(xσb, xj),
+(3.5)
+
+C(σ; X) =
+
+b ·
+
+j=n+1
+
+b=0
+
+b=1
+
+since σb is evicted at all b budgets smaller than its rank. To make training scale-invariant, we normalize by
+the cost of the optimal ranking σ⋆= arg minσ C(σ; X), and define the per-budget reward
+
+b · Pn+f
+
+j=n+1 A(xσb, xj)
+
+Rb(σb; X) = −
+
+C(σ⋆; X)
+.
+(3.6)
+
+The total reward equals the negated normalized AUC,
+
+n
+X
+
+Rb = −C(σ; X)
+
+C(σ⋆; X) ≤−1,
+(3.7)
+
+R(σ; X) =
+
+b=1
+
+with equality at σ⋆. Maximizing R minimizes the normalized AUC. Figures plot the per-budget cost −Rb ≥0,
+the contribution of σb to the normalized AUC (lower is better).
+
+Algorithm 1 RL Training on Pre-Computed KV Traces
+
+1: Input: Static dataset of pre-computed traces over m sequences each with length nj, j ∈[m] denoted as
+X j = {xj
+
+i}i∈nj containing Q, K, V tensors.
+2: while training not converged do
+3:
+Sample a data item j ∼Unif(m) and a context length n ∼Unif(nj).
+4:
+Sample K permutations from the agent
+
+1, . . . , σk
+n ∼πθ(σ|xj
+
+σk
+
+1, . . . , xj
+n), k ∈[K]
+
+1, . . . , σk
+n; X j) using equation 3.7.
+6:
+Update θ using equation 3.8.
+7: end while
+
+5:
+Calculate reward R(σk
+
+3.2
+Per-Head RL Agent and Efficient Training
+
+A significant advantage of our method is its training efficiency.
+The agents are trained entirely offline,
+obviating the need for live LLM inference within the RL optimization loop. This is possible because our
+reward is computed using the static future tokens, rather than dynamically generated text. First, we generate
+a dataset by running the base LLM on a training corpus. For each sample, we store the full sequence of
+queries, keys, and values. The attention matrices are not stored due to their prohibitive size.
+
+During training, we sample a sequence and a cache size to be evicted from. We update the parameters θ of the
+agent using a policy gradient algorithm. Since our reward R(σ) is a terminal reward assigned only after the
+entire permutation σ is generated, the objective is J(θ) = Eσ∼πθ[R(σ)]. We use the REINFORCE algorithm
+with a Leave-One-Out (RLOO) baseline (Williams, 1992; Ahmadian et al., 2024) to reduce variance. For an
+episode (permutation) σk within a batch of K episodes, the baseline ¯R is the average terminal reward of all
+other episodes in the batch. Considering the advantage, R(σk) −¯R, the gradient is thus estimated as:
+
+n
+X
+
+K
+X
+
+∇θJ(θ) ≈1
+
+i
+
+h
+
+(R(σk) −¯R)
+
+∇θ log πθ(σk
+
+.
+(3.8)
+
+i |X)
+
+K
+
+i=1
+
+k=1
+
+We summarize the training in Alg. 1 and defer the further implementation details to Section A.2. Training
+
+per-head agents from offline traces is highly scalable. At inference, the learned policy for each head ranks its
+KV entries, and the trailing entries are evicted based on the budget.
+
+4
+Evaluation
+
+We conduct a comprehensive evaluation of KVP across multiple language modeling benchmarks and a wide
+
+range of cache budgets. Our results show that KVP consistently shows stronger downstream performance
+relative to existing heuristics, including methods that exploit privileged, query-specific information. This
+results confirm that high-quality KV cache eviction policy can be trained entirely offline and deployed at
+inference time using only static token features (keys, values, and positions). We also provide ablation studies
+to analyze the design choices behind KVP.
+
+Base Model and Datasets. Our experimental setup is centered on Qwen2.5-7B-Chat (Yang et al., 2024;
+Wang et al., 2024). We include further evaluation using Phi-4 14B (Abdin et al., 2025) in the Appendix,
+
+Figure 13. We train and evaluate our KVP agents using two distinct long-context benchmarks: RULER-
+4k (Hsieh et al., 2024), a synthetic dataset designed to probe long-context reasoning with sequences of
+approximately 4500 tokens; and OASST2-4k, a subset of the OpenAssistant Conversations Dataset (Köpf
+et al., 2023) featuring multi-turn dialogues of similar length.
+
+To assess generalization, we evaluate on extended context lengths using RULER-128K, as well as the Gov-
+Report summarization and Passage Retrieval (English and Chinese) tasks from the LongBench benchmark
+(Bai et al., 2023). We further perform zero-shot evaluation on four standard downstream tasks from the
+
+EleutherAI Language Model Evaluation Harness (Gao et al., 2024): BoolQ (Clark et al., 2019), a reading
+
+RULER
+
+OASST2
+
+3.70
+
+KVP
+
+90
+
+3.68
+
+Dataset Perplexity
+
+80
+
+3.66
+
+3.64
+
+70
+
+KVP
+
+3.62
+
+60
+
+3.60
+
+50
+
+0
+3000
+4000
+
+0
+500
+1500
+2500
+3000
+3500
+
+Figure 2 Overall in-distribution accuracy on the RULER-4k benchmark (Left) and perplexity on the OASST2-4k test
+set (Right), as a function of the absolute KV cache size. KVP achieves the highest accuracy and lowest perplexity
+across most of the possible cache sizes.
+
+comprehension task; ARC-Challenge (Clark et al., 2018), requiring multi-step science reasoning; MMLU
+(Hendrycks et al., 2021), testing expert-level knowledge; and HellaSwag (Zellers et al., 2019), a commonsense
+
+reasoning task. Importantly, KVP is not trained or fine-tuned on any of these generalization tasks. We defer
+further implementation details to Section A.2.
+
+Baselines. We benchmark KVP against both attention-based and attention-free KV cache management
+techniques. The first category includes state-of-the-art methods like TOVA (Oren et al., 2024) and SnapKV
+(Li et al., 2024). These methods leverage attention scores to identify important tokens, which introduces
+
+computational overhead by tying the eviction strategy to the attention calculation step. The second, more
+efficient category of attention-free baselines, to which our own KVP agents belong, operates independently of
+the attention mechanism. This group includes a Random eviction baseline, the recency-based StreamingLLM
+(Xiao et al., 2024), and several approaches that prune tokens based on their key embeddings. These include
+
+methods based on statistical patterns (LagKV (Liang et al., 2025)), vector similarity (KeyDiff (Park et al.,
+2025)), and L2 norm (K-Norm (Devoto et al., 2024)). Additionally, we report a comparison against the
+concurrent learned baseline JudgeQ (Liu et al., 2026) in Section A.4, where KVP consistently outperforms
+JudgeQ across RULER-128K, LongBench passage retrieval (EN/ZH), and BoolQ. To ensure a fair comparison,
+we adapt all baselines to our ranking-based framework by converting their binary keep/evict decisions into a
+full token permutation, enabling consistent evaluation.
+
+Budgeting and Compression Schedule.
+For all online evaluations, we follow one of two consistent
+compression protocols. For short-context benchmarks (RULER-4K, OASST2-4k, BoolQ, ARC-Challenge,
+GovReport), we use a single compress-after-prefill schedule: the context is processed by the LLM to populate the initial KV cache, the specified compression method is then applied once to reduce the cache to the
+target budget, and the model finally generates the response autoregressively using the compressed cache. For
+long-context benchmarks (RULER-128K, LongBench passage retrieval), a single-shot prefill would exceed the
+available memory, so we instead adopt a chunked prefill-compress loop: the input is processed in fixed-size
+chunks, and after each chunk the compression method is re-applied to the union of the previously kept cache
+and the newly prefilled tokens, keeping the total cache size at the target budget throughout. Generation then
+
+proceeds from the compressed cache as in the short-context protocol. Both protocols therefore evaluate the
+same underlying eviction policy; the chunked variant additionally stresses repeated application of that policy
+across the prefill. To isolate the performance of the core ranking strategy, we apply a uniform compression
+budget across all heads and layers for all methods. This ensures a fair comparison focused purely on the
+quality of the eviction strategy itself, rather than on budget allocation heuristics. While head-specific or
+layer-specific budgeting is an orthogonal and promising direction for further performance improvements, our
+approach provides a clear and interpretable evaluation of the underlying policies.
+
+Inference Efficiency. Our KVP agents make their ranking decisions using only the Key and Value vectors,
+and their position in the context.
+This makes KVP highly efficient, as it avoids re-computing attention
+
+scores. In contrast, attention-based baselines are evaluated using the attention scores generated during the
+prefill stage, giving them access to information about how the final user message, for example, attends to the
+rest of the context. Our method is therefore benchmarked against baselines that have access to more direct,
+query-specific information at the time of compression. We highlight in all the figures the attention-based
+baselines with dashed lines. Please refer to Section A.3 for FLOPs estimation and wall-clock benchmarks.
+
+Absolute vs.
+Relative Cache Size. A final methodological note concerns our use of cache size. We
+report performance as a function of absolute KV cache size (i.e., the number of tokens retained) rather
+than a relative compression ratio. This decision is motivated by practical application: practitioners operate
+under fixed memory constraints, making an absolute token budget a more direct and interpretable measure
+of resource cost. In contrast, a compression ratio’s impact on memory is dependent on the initial context
+length, making it a less stable metric for cross-scenario comparison.
+
+4.1
+Downstream Performance
+
+We apply the strategies to a live LLM, reducing the KV cache to a target budget after the prefill before
+
+measuring performance on several downstream benchmarks.
+
+RULER benchmark. We evaluate performance on the RULER-4k benchmark using its official text-based
+accuracy metric, which requires generating the correct answer for long-context reasoning tasks. This tests
+whether the methods preserve the specific, often non-local, information needed for complex problem-solving.
+Figure 2 (left) shows that KVP consistently outperforms all baselines, retaining higher accuracy as the
+cache budget shrinks. This result is a direct consequence of its learned policy: unlike heuristics that might
+discard old but crucial clues, KVP learns to identify and keep these high-value tokens, regardless of their
+position, enabling the model to succeed at the task. A detailed breakdown of performance across all RULER
+subtasks, along with their corresponding eviction error curves, is provided in Figure 20, further highlighting
+the robustness of our method. This result is particularly noteworthy given that RULER’s structure heavily
+favors strategies that can use the final question to identify relevant context; an advantage held by attentionbased baselines but not by KVP.
+
+OASST2 benchmark. We evaluate the efficacy of KV cache compression by its impact on perplexity (PPL),
+a measure of the model’s next-token prediction capability. An effective compression method should minimize
+PPL degradation. As shown in Figure 2 (right), KVP achieves lower perplexity than baselines that rely
+solely on KV embeddings, except for LagKV at the very smallest budgets. Furthermore, it often outperforms
+methods that use additional information across nearly all cache sizes. In contrast, heuristic approaches like
+StreamingLLM exhibit a sharp increase in PPL as the cache budget decreases, confirming the brittleness of
+
+their fixed-rule strategies. The superior performance of KVP demonstrates a direct link between our training
+objective and the preservation of the model’s downstream capabilities. These findings are further corroborated
+by PPL results on the RULER benchmark (Appendix Figure 16), where KVP maintains a similar advantage.
+
+Generalization to longer contexts. We stress-test the policy by evaluating at a context length 32× longer
+than the one seen during training: on RULER-128K (Figure 3), KVP trained at ∼4K preserves its lead over
+every heuristic and attention-based baseline at every cache budget. This length extrapolation indicates that
+the learned ranking captures intrinsic, length-agnostic properties of token utility rather than artifacts of the
+training context.
+
+Zero-shot generalization. LLMs are widely regarded as general-purpose computational systems and their
+utility depends on robust performance in out-of-domain scenarios. Even though KVP enables efficient training of domain-specific policies using only unlabeled sequences, we evaluate its zero-shot generalization performance on a set of standard downstream tasks. Specifically, we test agents trained on RULER-4k (KVPR)
+and on OASST2 (KVPS) on BoolQ, on the GovReport summarization task and the passage retrieval task of
+the LongBench benchmark, reporting performance at varying KV cache sizes. Importantly, the “prefill” stage
+does not include the question in BoolQ and GovReport, so as to better reflect real-world scenarios where a
+given text is compressed for different questions not known in advance. Results on ARC-Challenge, MMLU,
+and HellaSwag are presented in Section A.7. This evaluation is designed to assess whether policies optimized
+for long-context efficiency maintain performance on short and long-context benchmarks that probe factual
+knowledge, multi-step reasoning, and commonsense inference.
+
+RULER 128K
+
+KVP
+
+25
+
+20
+
+15
+
+10
+
+5
+
+102
+103
+104
+
+Figure 3 Mean accuracy on RULER-128K across the 13 subtasks, as a function of the absolute KV cache size. Trained
+on sequences of ∼4K tokens, KVP extrapolates to a 32× longer context and still dominates every baseline at every
+budget. Evaluated under chunked prefill-compress with physical tensor compaction.
+
+BOOLQ
+
+85.0
+
+75.0
+
+Uncompressed
+KVPS
+
+KVPR
+
+65.0
+
+20
+40
+60
+80
+100
+
+Figure 4 Left: average test accuracy on BoolQ (higher is better). Right: L-Rouge score on the GovReport summarization task from LongBench (higher is better). Both reported as a function of the absolute KV cache size, with both
+KVPR and KVPS shown; KVPS (OASST2-trained) holds a consistent advantage on both, reflecting its conversational
+training distribution.
+
+The results, presented in Figures 4 and 5, demonstrate that KVP consistently achieves competitive performance. Across the diverse benchmarks, both KVPR and KVPS rank at or near the top, outperforming
+heuristic baselines, with gentle degradation as the cache budget shrinks.
+A clean specialization pattern
+emerges, aligned with each agent’s training distribution: KVPS (trained on conversational OASST2 dialogues) holds the advantage on BoolQ (a reading-comprehension yes/no QA task) and on the GovReport
+summarization task, while KVPR (trained on RULER) holds the advantage on LongBench passage retrieval
+in both English and Chinese, a transfer made non-trivial by the fact that LongBench is a separate benchmark
+sourced from real long-context documents, yet KVPR’s policy carries over because the relevant token-utility
+structure transfers. This specialization is a feature, not a limitation: it shows that practitioners can train
+KVP on representative data for their target workload and obtain a policy tailored to it, while still inheriting the broad robustness visible across all benchmarks. This success preserves the model’s core capabilities,
+confirming that KVP is not a specialized tool with significant trade-offs, but a robust technique that can be
+enabled by default to provide memory savings while minimizing degradation to the model’s general utility.
+
+LONGBENCH PASSAGE RETRIEVAL ZH
+
+LONGBENCH PASSAGE RETRIEVAL EN
+
+100.0
+
+KVPR
+
+KVPR
+
+KVPS
+
+KVPS
+
+60.0
+
+Retrieval Score
+
+Retrieval Score
+
+60.0
+
+50.0
+
+40.0
+
+40.0
+
+30.0
+
+20.0
+
+20.0
+
+10.0
+
+0.0
+
+0.0
+
+50
+100
+500
+20000
+
+50
+100
+500
+20000
+
+Figure 5 Passage retrieval score on the LongBench benchmark, English (Left) and Chinese (Right) splits, as a function
+of the absolute KV cache size. Both KVPR and KVPS are shown; KVPR (RULER-trained) holds the advantage
+on the retrieval task, consistent with the retrieval-style structure of its training distribution. Evaluated under the
+chunked prefill-compress protocol with physical tensor compaction.
+
+OASST2
+
+OASST2
+
+0.05
+
+0.0200
+
+KVP
+
+RL Agent
+Ranking (Soft-Sort)
+W. Ranking (Soft-Sort)
+
+Listwise (ListNet)
+Pairwise (RankNet)
+Regression (Pointwise)
+
+0.0175
+
+0.04
+
+0.0150
+
+0.0125
+
+0.03
+
+−Rb
+
+−Rb
+
+0.0100
+
+0.02
+
+0.0075
+
+0.0050
+
+0.01
+
+0.0025
+
+0.00
+
+0.0000
+
+0
+500
+1500
+2500
+3000
+KV Cache Size
+
+0
+500
+1500
+2500
+3000
+KV Cache Size
+
+(a) Effectiveness of the reward: The methods split
+into two clusters: attention-aware policies that use query
+information at inference (dashed lines) form a low-cost
+group, while attention-free heuristics cluster at higher
+cost. KVP joins the top-tier cluster, matching TOVA and
+SnapKV despite not using their privileged information, by
+learning to predict future attention. A full visualization
+for all the layers is in Figures 21 and 22.
+
+(b) RL vs. Supervised Learning-to-Rank: KVP (RL)
+attains the lowest cost across nearly the entire budget
+range. Magnitude-sensitive losses devote capacity to the
+few attention sinks that dominate the loss; the magnitudeinvariant Soft-Sort surrogate matches RL in the bulk of
+
+the curve, yet exhibits a pronounced spike at the left, because a rank-only loss penalizes every swap equally even
+if the top tokens dominate the cost at tight budgets.
+
+Figure 6 Cost per-budget (−Rb) on the OASST2 test set for a representative head (layer 10, head 0).
+
+4.2
+Ablations
+
+To validate the core design choices of KVP, we conduct two key ablation studies. First, we analyze our
+proposed reward function, as defined in Equation (3.7). Second, we study our use of RL instead of supervised
+surrogates of sorting.
+
+Is the reward function R effective? To confirm the reward R enables effective learning of eviction policies,
+we measure the negative per-budget reward, −Rb, on unseen test data. This value is the contribution of σb
+to the normalized AUC C(σ)/C(σ⋆), which our agent is trained to minimize across all budgets simultaneously.
+The results in Figure 6a show a clear separation between methods: while attention-aware methods that use
+query information at inference time (dashed lines) form a distinct, low-loss cluster, heuristics without attention scores form a high-loss cluster. This is rather expected as the target, future attention scores, are highly
+related to past attention. Crucially, KVP performs within this top-tier group, achieving a loss comparable
+to methods like TOVA and SnapKV without using their privileged information. This demonstrates that our
+
+offline RL training successfully distills the principles of attention-based ranking into an efficient, static policy.
+Furthermore, the analysis reveals the importance of policy specialization across heads. A fixed heuristic like
+StreamingLLM can be effective for certain heads (see layer 22, head 0 in Figure 22) but detrimental for
+
+others (see layer 19, head 0 in Figure 21). Even KeyDiff, a strong attention-free heuristic, exhibits hard
+failure modes (see layer 2, head 0 in Figure 22). This result, together with a comprehensive sweeps across all
+layers and heads in Figures 21 and 22, confirms that KVP learns diverse patterns that cannot be captured
+with a single heuristic.
+
+Is RL necessary?
+Since our global reward reduces to a rank-weighted sum of per-token importances
+(Equation (3.7)), a natural question is whether a supervised learning-to-rank objective could replace RL.
+
+We therefore compare KVP against a suite of supervised baselines trained with the same network, data,
+
+and input features: (i) Pointwise Regression on the per-token importance ui = Pn+f
+
+j=n+1 A(xi, xj); (ii) Pairwise RankNet (Burges et al., 2005); (iii) Listwise ListNet (Cao et al., 2007); (iv) a Soft-Sort surrogate
+
+that minimizes a length-normalized MSE between predicted and ground-truth ranks through a differentiable
+sorter (Blondel et al., 2020); and (v) a Weighted Soft-Sort variant that rescales per-token rank errors by the
+ground-truth importance. We use sane defaults and normalizations for all five.
+
+Figure 6b shows a clean tradeoff driven by the heavy-tailed (Zipfian) distribution of attention. Magnitudesensitive losses (Regression, Pairwise, Listwise, and Weighted Soft-Sort) devote capacity to the few attention
+
+sinks that dominate the loss: they are competitive at the smallest budgets, where retaining sinks is sufficient,
+but their cost stays well above RL throughout the rest of the curve because they have not learned the ordering
+of the non-sink tokens. The magnitude-invariant Soft-Sort surrogate exhibits the opposite failure mode: it
+tracks RL closely across the bulk of the curve but spikes sharply at tight budgets (the left of Figure 6b)—
+exactly where the most important tokens live—because a rank-only loss penalizes every swap equally and
+therefore cannot distinguish among the top-ranked tokens whose ordering drives the cost when the budget
+is tight. Weighted Soft-Sort, which might appear to combine the strengths of both, collapses back to the
+magnitude-sensitive regime: re-introducing magnitude as a per-token weight re-amplifies the sinks.
+
+A rank-dependent rescaling that bridges the two failure modes almost certainly exists in principle, but its
+shape depends on the per-head and per-input importance distribution, which varies widely across heads
+(Section A.5) and would need to be re-tuned for every head and cache. Optimizing the eviction-cost AUC
+
+directly via policy gradients sidesteps this entirely: each swap is penalized in proportion to its contribution
+to the budget AUC, so the learning signal is cost-weighted and distribution-agnostic by construction.
+
+5
+Conclusions
+
+We introduced KVP, framing KV cache eviction as a learnable sorting task. By training lightweight, per-head
+
+policies to rank entries by future utility via an inference-free RL objective, we enable adaptive memory management without architectural changes. Our evaluations span short and long-context benchmarks, including
+RULER at 128K tokens and LongBench passage retrieval, and show that KVP consistently outperforms
+heuristic baselines while preserving the underlying model’s capabilities, validating that learned sorting policies are more robust than handcrafted importance proxies. More broadly, our findings indicate that effective
+KV cache compression does not need to rely on either privileged access to inference-time attention or carefully
+hand-tuned heuristics, but can instead be realized by a compact, head-specific policy learned once and offline.
+
+Limitations and future work. KVP makes several simplifying design choices that open avenues for future
+work. We apply a uniform compression budget across heads and layers, so adaptive, non-uniform allocation
+is a natural next step. Because we train a separate agent per head, cross-head dependencies are not modeled;
+joint end-to-end optimization of all policies could capture them, at the cost of requiring online LLM inference
+during training. Our reward similarly avoids inference, using future attention as a proxy for task-level utility
+rather than a direct downstream signal; incorporating task feedback into training is a promising extension.
+Furthermore, KVP’s scoring depends only on static token features (keys, values, positions), so scores of
+already-cached tokens remain valid as the sequence grows and only newly generated tokens need scoring; the
+approach is therefore architecturally compatible with continuous decoding-time compression. Finally, our
+current implementation lacks an optimized end-to-end inference pipeline, and we therefore report policy-level
+wall-clock costs rather than full-system latency.
+

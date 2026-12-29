@@ -1,0 +1,83 @@
+{
+  "resolutions": [
+    {
+      "charge_id": "Q1",
+      "verification_status": "scope_limited",
+      "impact": "localized_caveat",
+      "evidence_span": "Abstract ('reducing average generation length by 66% and achieving a 2.5x speedup in end-to-end latency compared to the speculative decoding baseline, without compromising accuracy'); Sec. 1; Sec. 4.2 ('up to 54% and 53% reduction on GSM8K and ARC-Challenge for Qwen3-4B-Thinking-2507, and up to 66% and 64% reduction for DeepSeek-R1-Distill-Llama-8B ... up to 2.5x speedup with DeepSeek-R1-Distill-Llama-8B on GSM8K'); Sec. 6; Table 1 (Qwen3-4B AIME: 206.1 vs 187.3; DeepSeek-8B GSM8K: 75.3 vs 79.3, 333 vs 976, 112.6 vs 276.9; ARC-Challenge: 50.3 vs 59.2)",
+      "affected_claims": [
+        "C2"
+      ],
+      "resolution_note": "The Abstract, Sec. 1, and Sec. 6 omit 'up to' on the 66% reduction and present peak single-setting figures (DeepSeek-8B GSM8K: -65.9% tokens, 2.46x latency vs. EAGLE3, with -4.0pp accuracy vs. EAGLE3 / -1.1pp vs. Vanilla) as general headlines, whereas across all six benchmarks vs. EAGLE3 macro-average token reduction and total-latency speedup are 33.1%/1.29x on Qwen3-4B (including a 0.91x slowdown on AIME) and 54.9%/1.79x on DeepSeek-8B (with -8.9pp vs. EAGLE3 but +0.4pp vs. Vanilla on ARC-Challenge). Meaningful token and latency savings still remain on 11 of 12 model-benchmark pairs (including up to 2.93x latency speedup on DeepSeek-8B HumanEval+ and -68.1%/-68.2% tokens on DeepSeek-8B MATH500/AIME)."
+    },
+    {
+      "charge_id": "Q2",
+      "verification_status": "unsupported",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 2 (Fig. 1a); Sec. 4.1 ('baselines: Vanilla ... NoThink ... DEER ... and EAGLE3'); Table 1 (DeepSeek-8B GSM8K Lat: Vanilla 629.4, DEER 484.8, EAGLE3 276.9, SpecExit 112.6)",
+      "affected_claims": [
+        "C2"
+      ],
+      "resolution_note": "In the visible full experimental setup (Sec. 4.1, Table 1, App. A.1), DEER is evaluated only on standard non-speculative decoding, with neither DEER+EAGLE3 nor any heuristic early-exit control on top of EAGLE3 tested, so direct SpecExit-vs-DEER latency comparisons conflate EAGLE3's speculative drafting speedup (e.g., 2.27x on DeepSeek-8B GSM8K without early exit) with SpecExit's early exit. However, Table 1 and Sec. 4.2 still evaluate SpecExit directly against EAGLE3 itself across all 12 settings to isolate marginal early-exit gains."
+    },
+    {
+      "charge_id": "Q3",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 3.2 ('These dimensions are orthogonal to the vocabulary classification weights, ensuring that signal regression does not interfere with the convergence of speculative decoding training'; Eqs. 1-6); Fig. 3; Table 1 (Qwen3-4B AIME: 17769 tok / 206.1 lat vs EAGLE3 19792 / 187.3; MATH500: 4777 / 367.9 vs 6670 / 395.7)",
+      "affected_claims": [
+        "C1",
+        "C2"
+      ],
+      "resolution_note": "Eqs. (1)-(6) jointly backpropagate token and signal losses into the shared hidden state h with no orthogonality constraint, and neither draft acceptance rate nor an EAGLE3-only training curve is reported (Fig. 3 plots SpecExit alone). Table 1 contradicts zero-overhead/non-interference on Qwen3-4B AIME (10.0% slower latency despite 10.2% fewer tokens) and MATH500 (7.0% lower latency despite 28.4% fewer tokens), though net end-to-end latency reductions over EAGLE3 survive on 11 of 12 benchmark settings."
+    },
+    {
+      "charge_id": "Q4",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 3.2 (Dynamic Weighting: 'assigns higher weights to tasks with smaller gradient magnitudes'; Eq. 6: 'lambda_j = ||grad_theta L_j|| / sum_k ||grad_theta L_k||'; Signal Annotation: 'REMAINING reasoning length is defined as the number of tokens from the initial <think> marker to the earliest valid insertion point of </think>')",
+      "affected_claims": [
+        "C1"
+      ],
+      "resolution_note": "Sec. 3.2 contains two direct internal contradictions: Eq. (6) sets lambda_j proportional to ||grad_theta L_j||, up-weighting larger gradients in direct inversion of the preceding prose (with no fixed-weight ablation), and 'REMAINING reasoning length' is defined as the step-invariant count from initial <think> to earliest valid </think> rather than remaining tokens from the current step. Because this is an empirical framework whose trained checkpoints still converge (Fig. 3) and deliver verified Table 1 efficiency gains, these formalization errors constitute a localized caveat rather than a thesis-fatal disqualifier."
+    },
+    {
+      "charge_id": "Q5",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 1 ('without altering the target model's outputs'); Table 1 (DeepSeek-8B ARC-Challenge: Vanilla 49.9 vs EAGLE3 59.2; AIME: Qwen3-4B 86.7 vs 80.0, DeepSeek-8B 36.7 vs 30.0; Qwen3-4B HumanEval+: 90.9 / 5079 tok vs EAGLE3 87.2 / 5178); Table 2 & Figs. 5a/6a (Vanilla Qwen3-4B HumanEval+: 88.40 / 5133 tok)",
+      "affected_claims": [
+        "C2"
+      ],
+      "resolution_note": "Table 1 shows large unexplained Vanilla-vs-EAGLE3 accuracy divergences (+9.3pp on DeepSeek-8B ARC-Challenge, -6.7pp on AIME for both models, -3.7pp on Qwen3-4B HumanEval+) despite Sec. 1's unaltered-output statement, and Vanilla Qwen3-4B HumanEval+ shifts between Table 1 (90.9%, 5,079 tok) and Table 2/Figs. 5a-6a (88.40%, 5,133 tok) with no decoding parameters or multi-seed variance reported. Single-run variance therefore confounds fine-grained accuracy-parity claims and inflates SpecExit's apparent AIME gains over EAGLE3 (+10.0pp/+6.7pp vs. +3.3pp/0.0pp vs. Vanilla), while primary token and latency reductions remain intact."
+    },
+    {
+      "charge_id": "Q6",
+      "verification_status": "contradicted",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 4.3 ('removing smoothing increases the volatility of cognitive signals, leading to inconsistent early exits and increased token consumption'; 'confidence-only variant yields the largest token reduction'); Table 2 (Avg Tok: NoSmooth 7074, Momentum 5071, Sliding Window 8177, Paragraph Mean 7953, SpecExit* EWMA 8469); Fig. 5b; App. A.1 (Stop Threshold)",
+      "affected_claims": [
+        "C3",
+        "C4"
+      ],
+      "resolution_note": "App. A.1, Fig. 5, and Table 2 evaluate each signal and smoothing baseline at a single unmatched threshold without Pareto or iso-token controls, and SpecExit* (EWMA) uses more average tokens than every other smoothing method in Table 2 (8,469 vs. 5,071-8,177), directly contradicting Sec. 4.3's claim that NoSmooth causes 'increased token consumption' (7,074 vs. 8,469; higher only by 63 tokens on AIME). In Fig. 5b's text-only extraction, bar values (44%-56% vs. 64%-79%) lack legend-color bindings so the SpecExit-Confidence vs. SpecExit-Remain ordering cannot be confirmed from text alone, but the unmatched-threshold confounder and Table 2 prose contradiction are directly verified."
+    },
+    {
+      "charge_id": "Q7",
+      "verification_status": "unsupported",
+      "impact": "localized_caveat",
+      "evidence_span": "Sec. 3.2 (Data Construction); Sec. 4.1 ('trained using the same dataset as SpecExit'); Fig. 3 (100,000 steps); Sec. 5 ('demand substantial retraining cost'); App. A.1 (Implementation Details; only qualitative visualization tail past Fig. 9 trimmed)",
+      "affected_claims": [
+        "C1",
+        "C2"
+      ],
+      "resolution_note": "With the full main body (Secs. 3.2, 4.1) and complete Appendix A.1 (Implementation Details) visible (only the qualitative visualization tail past Fig. 9 is trimmed), the manuscript never discloses the training dataset identity, sample size, domain coverage, or whether a held-out validation split was used to tune the stopping thresholds (0.8, 0.3, 200) and EWMA alpha (0.1). It also omits the offline compute cost of iterative paragraph-wise </think> annotation and 100,000-step draft-model training despite critiquing training-based methods for retraining cost in Sec. 5."
+    }
+  ],
+  "routing_override": {
+    "override": false,
+    "new_contribution_type": null,
+    "new_evidence_paradigm": null,
+    "evidence_reason": "None"
+  }
+}

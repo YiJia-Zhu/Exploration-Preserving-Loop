@@ -1,0 +1,470 @@
+{
+  "research_area": "Early-Exit Neural Networks & Calibration",
+  "paper_core_claim": "Per-exit confidence calibration is theoretically and empirically insufficient for optimizing adaptive compute in early-exit neural networks (EENNs) because it ignores inter-exit structure and downstream compute cost. Formulating exiting as Early-Exit Failure Prediction (EEFP)—predicting whether the current exit is correct or all subsequent exits will also fail—yields an AUROC-based evaluation metric (EEFP score) that tracks end-to-end EENN cost-accuracy trade-offs and a lightweight post-hoc MLP confidence-correction module that outperforms post-hoc calibration on vision classification benchmarks.",
+  "routing_hypotheses": {
+    "is_benchmark_paper": false,
+    "contribution_type": "strict_novelty_ruler",
+    "evidence_paradigm": "hybrid",
+    "compute_regime": "light_or_medium_compute",
+    "rationale": "The manuscript pairs a formal analysis of calibration and partition refinement in EENNs with a new evaluation metric (EEFP AUROC) and a post-hoc MLP exiting method tested on standard image classification benchmarks; no new dataset or benchmark suite is constructed. Experiments train or fine-tune medium-scale vision backbones (ResNet-34, ViT-Tiny/Small, EfficientNet-B2, MSDNet) plus tiny 2-layer MLP post-hoc heads.",
+    "overridable_with_evidence": true
+  },
+  "prior_baseline_context": {
+    "prior_intuition": "Prior EENN literature widely equated reliable threshold-based exiting with per-exit confidence calibration (measured via ECE and improved via post-hoc methods like temperature scaling), assuming lower calibration error yields better accuracy-compute trade-offs. Separately, failure prediction (Corbiere et al., 2019) and model cascade studies noted limits of confidence calibration in single or sequential classifiers.",
+    "claimed_breakthrough_delta": "Demonstrates formally that per-exit calibration requires an inter-exit grouping refinement chain (Phi_1 <= ... <= Phi_M) to guarantee group-conditional anytime excess-risk reduction and that confidence calibration fails to control log-loss risk, introduces the structure-aware EEFP binary target and AUROC metric that correctly ranks EENNs where ECE fails (including deliberately overconfident models), and shows a post-hoc 2-layer MLP trained on the EEFP target improves accuracy across 25%-75% FLOPs budgets over post-hoc calibration and single-exit correctness MLPs at ~0.001% FLOPs overhead."
+  },
+  "claims": [
+    {
+      "id": "C1",
+      "statement": "Per-exit calibration alone does not guarantee meaningful adaptive computation in EENNs: canonically calibrated EENNs are trivial (all exits identical; Prop. 3.2), non-canonical calibration allows non-triviality (Prop. 3.3) with group-conditional log-loss excess risk equal to I[y, x | Phi_m(x)] (Prop. 3.6), an inter-exit partition refinement chain Phi_1 <= ... <= Phi_M is sufficient to yield group-conditional anytime excess-risk reduction E[Delta(f^m, x) - Delta(f^e, x) | Phi_m(x)] = I[y, Phi_e(x) | Phi_m(x)] >= 0 (Thm. 3.7), and confidence calibration fails to bound log-loss excess risk for K >= 3 (Prop. 3.8) while bounding 0-1 excess risk without ensuring inter-exit refinement (Lemma 3.9).",
+      "scope": "Theoretical K-class classification EENNs f^1, ..., f^M : X -> Delta^{K-1} under log-loss and 0-1 loss with abstract grouping functions Phi_m.",
+      "assumptions": [
+        "i.i.d. data distribution x ~ P(x), y ~ P(y | x)",
+        "Uniform per-exit computational overhead lambda_1 = ... = lambda_M",
+        "First-order calibration of each exit f^m with respect to grouping function Phi_m",
+        "K >= 3 for Proposition 3.8"
+      ],
+      "dependencies": [],
+      "source_spans": [
+        "Sec. 2.1",
+        "Sec. 2.2",
+        "Sec. 3.1",
+        "Sec. 3.2",
+        "Prop. 3.2",
+        "Prop. 3.3",
+        "Prop. 3.6",
+        "Thm. 3.7",
+        "Prop. 3.8",
+        "Lemma 3.9"
+      ]
+    },
+    {
+      "id": "C2",
+      "statement": "Defining optimal stopping at exit m as otimes_m = 1 if y_m = y or (forall e >= m, y_e != y) and 0 otherwise (Eq. 2) yields a structure-aware failure prediction target whose expected stopping probability is non-decreasing with exit depth under partition refinement Phi_1 <= ... <= Phi_M (Prop. 4.1), and evaluating exits via EEFP(m) = AUROC({c_{n,m}, otimes_{n,m}}_{n=1}^N) (Eq. 5) reflects end-to-end EENN cost-accuracy performance across standard and deliberately miscalibrated models where ECE fails.",
+      "scope": "Theoretical proof under group-conditional calibration with refinement (Prop. 4.1, App. A); empirical correlation checked on ResNet-34 and ViT-Tiny (TinyImageNet), MSDNet (CIFAR-100, including T*0.3 overconfident and T*3.0 underconfident decalibrated variants), ViT-Small and EfficientNet-B2 (ImageNet-1k), ResNet-34 (DomainNet), and three other early-exit training frameworks.",
+      "assumptions": [
+        "Access to true labels and predictions of all M exits on a held-out evaluation/validation set to compute otimes_{n,m}",
+        "Aggregate (permutation-invariant) treatment of future exits e > m without weighting by specific depth of eventual correction",
+        "In Prop. 4.1, stochastic collision probability P(y_m = y | x) = sum_{y'} P(y=y'|x) f^m_{y'}(x) and factored product prod_{e=m}^M P(y_e != y | x)"
+      ],
+      "dependencies": [
+        "C1"
+      ],
+      "source_spans": [
+        "Sec. 4.1",
+        "Sec. 4.3",
+        "Prop. 4.1",
+        "Sec. 5.1",
+        "Sec. 5.4",
+        "Fig. 2",
+        "Fig. 3",
+        "Fig. 4",
+        "Table 1",
+        "App. A",
+        "App. B"
+      ]
+    },
+    {
+      "id": "C3",
+      "statement": "Post-hoc EEFP Confidence Correction—training a frozen-backbone 2-layer MLP (hidden dim 128) per exit with binary cross-entropy to predict otimes_m from top-k (k=5) softmax probabilities across exits 1..m (Eqs. 3-4)—consistently improves accuracy at 25%, 50%, and 75% FLOPs budgets over uncalibrated baselines, post-hoc calibration (temperature, vector, and matrix scaling), and same-architecture MLPs trained on single-exit correctness targets (CCCT), while adding ~0.001% FLOPs overhead (~61K FLOPs on ResNet-34).",
+      "scope": "Supervised image classification on TinyImageNet (ResNet-34, ViT-Tiny), CIFAR-100 (MSDNet), and ImageNet-1k (ViT-Small, EfficientNet-B2); extended calibration and CCCT comparisons on ResNet-34 / TinyImageNet.",
+      "assumptions": [
+        "Pre-trained and frozen EENN backbone",
+        "Held-out labeled validation set available for fitting post-hoc correctors and selecting exit thresholds via Huang et al. (2018) quantile heuristic",
+        "Inference uses per-exit thresholds allocated geometrically across exits for target FLOPs budgets"
+      ],
+      "dependencies": [
+        "C2"
+      ],
+      "source_spans": [
+        "Sec. 4.2",
+        "Sec. 5.1",
+        "Sec. 5.5",
+        "Fig. 1",
+        "Fig. 2",
+        "Fig. 3",
+        "Table 1",
+        "Table 4",
+        "App. C",
+        "App. D",
+        "App. E",
+        "Table 7",
+        "Table 9"
+      ]
+    },
+    {
+      "id": "C4",
+      "statement": "Within EEFP Confidence Correction, applying a top-k softmax truncation (k=5) improves accuracy over using all class probabilities (k=200), and conditioning the meta-classifier on the history of prior exits' probabilities for the current top-k classes (g^m_h) improves accuracy over the historyless variant (g^m) at 50% and 75% FLOPs budgets while the historyless variant is slightly higher at 25% FLOPs.",
+      "scope": "Ablation experiments on ResNet-34 trained on TinyImageNet across k in {1, 2, 5, 10, 200} and history vs. no-history variants.",
+      "assumptions": [
+        "Same frozen ResNet-34 EENN backbone and held-out validation split on TinyImageNet"
+      ],
+      "dependencies": [
+        "C3"
+      ],
+      "source_spans": [
+        "Sec. 5.2",
+        "Sec. 5.3",
+        "Table 2",
+        "Table 3",
+        "App. D",
+        "Table 8",
+        "Table 9"
+      ]
+    },
+    {
+      "id": "C5",
+      "statement": "EEFP Confidence Correction retains advantages under distribution shift (outperforming temperature scaling in 10 of 15 out-of-domain budget cells on DomainNet while EEFP tracks relative accuracy) and generalizes across other early-exit training methods (Gradient Equilibrium, Zero Time Waste, and Early-Exit Distillation).",
+      "scope": "ResNet-34 EENN trained on DomainNet Real and evaluated on Real, Clipart, Infograph, Painting, Quickdraw, and Sketch (App. F, Table 10); three early-exit training frameworks evaluated at 25%/50%/75% FLOPs (App. G, Table 11, where dataset/backbone text is truncated).",
+      "assumptions": [
+        "Post-hoc corrector and calibration trained only on the in-domain Real validation split for DomainNet OOD tests"
+      ],
+      "dependencies": [
+        "C2",
+        "C3"
+      ],
+      "source_spans": [
+        "App. F",
+        "Table 10",
+        "App. G",
+        "Table 11"
+      ]
+    }
+  ],
+  "novelty_lenses": {
+    "problem_necessity_and_consequence": "Addresses a real, externally grounded problem in adaptive inference (optimizing accuracy-compute trade-offs in EENNs) by challenging the pre-paper consensus that lowering per-exit calibration error (ECE) directly improves early-exit performance, specifically highlighting wasted compute on 'futile' samples that no deeper exit can classify correctly (Fig. 1).",
+    "paradigm_and_structural_coupling": "Reframes early-exit confidence scoring from isolated single-exit calibration to inter-exit failure prediction (stopping when correct OR all deeper exits fail), coupling an information-theoretic refinement analysis (Sec. 3) to a post-hoc binary meta-classifier and AUROC metric (Sec. 4); however, the theoretical refinement condition (Phi_1 <= ... <= Phi_M) is not enforced or measured by the empirical MLP algorithm, making the formal theory diagnostic rather than directly instantiated by the corrector.",
+    "pre_paper_insight_and_cross_synthesis": "Surfaces a concrete counter-intuitive empirical phenomenon—deliberately overconfident models (T*0.3) and EEFP-corrected models with much higher ECE (0.15-0.35 vs. 0.02) achieve better accuracy-FLOPs curves than well-calibrated exits (Figs. 2-4)—by synthesizing classifier calibration theory, failure prediction (Corbiere et al., 2019), and early-exit adaptive computation.",
+    "stress_frontier_vs_sandbox": "Tests across five vision architectures (including ImageNet-1k), deliberately decalibrated models, DomainNet OOD shifts (where gains hold on 10/15 OOD cells and reverse on Infograph), and three EENN training frameworks, with negligible inference overhead (~0.001% FLOPs); however, all tests remain in supervised image classification with no NLP/LLM experiments and no comparisons against non-calibration learned gating or conformal exiting methods."
+  },
+  "internal_counterfactual_comparisons": [
+    {
+      "claim_id": "C3",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Post-hoc temperature scaling calibration per exit head (Guo et al., 2017) on MSDNet (CIFAR-100), ViT-Small (ImageNet-1k), and EfficientNet-B2 (ImageNet-1k).",
+      "matched_constraints": "Direct same-constraint rival: identical frozen EENN backbones, identical held-out validation set for post-hoc fitting, 3 post-hoc seeds, same Huang et al. (2018) quantile threshold protocol at 25%/50%/75% FLOPs.",
+      "metric": "Top-1 Accuracy (%) at 25% / 50% / 75% FLOPs; mean ECE; mean EEFP AUROC",
+      "baseline_value": "MSDNet-CIFAR100: 71.92±0.00 / 75.30±0.00 / 75.46±0.00 (ECE 0.02, EEFP 0.83±0.00); ViT-Small-IN1k: 39.40±0.00 / 72.04±0.00 / 80.34±0.00 (ECE 0.02, EEFP 0.82±0.00); EffNet-B2-IN1k: 33.70±0.01 / 62.99±0.01 / 77.49±0.00 (ECE 0.02, EEFP 0.76)",
+      "proposed_value": "MSDNet-CIFAR100: 73.27±0.05 / 75.66±0.05 / 75.58±0.03 (ECE 0.15±0.00, EEFP 0.86±0.00); ViT-Small-IN1k: 40.18±0.01 / 72.45±0.04 / 80.41±0.01 (ECE 0.15±0.00, EEFP 0.84±0.00); EffNet-B2-IN1k: 34.50±0.04 / 63.46±0.03 / 77.57±0.01 (ECE 0.15±0.00, EEFP 0.76)",
+      "net_delta_summary": "MSDNet: +1.35 / +0.36 / +0.12 pp (EEFP +0.03, ECE +0.13); ViT-Small: +0.78 / +0.41 / +0.07 pp (EEFP +0.02, ECE +0.13); EffNet-B2: +0.80 / +0.47 / +0.08 pp (EEFP +0.00 at 2 decimals, ECE +0.13). Largest gains occur at the low 25% FLOPs budget and narrow to ~0.07-0.12 pp at 75% FLOPs.",
+      "pareto_axes": {
+        "quality_delta": "+0.78 to +1.35 pp at 25% FLOPs; +0.36 to +0.47 pp at 50% FLOPs; +0.07 to +0.12 pp at 75% FLOPs",
+        "latency_log_ratio": "N/A (evaluated at matched FLOPs budgets; visual Figs. 2-3 show lower FLOPs at matched accuracy)",
+        "compute_delta": "+0.0013% FLOPs (+61,212 over 4,653,372,423 FLOPs on ResNet-34; Table 4)",
+        "memory_delta": "N/A (small 2-layer MLP per exit, hidden dim 128, not measured in bytes)",
+        "robustness_delta": "N/A (in-distribution)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5.1",
+        "Sec. 5.5",
+        "Table 1",
+        "Table 4",
+        "App. D",
+        "Table 7"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "stripped_core",
+      "baseline_description": "CCCT (Confidence Correctors with Confidence Target): identical 2-layer MLP (hidden dim 128) with identical top-5 exit history inputs, trained with single-exit correctness target otimes'_m = 1[y_m = y] instead of EEFP target otimes_m.",
+      "matched_constraints": "Exact capacity-, input-, data-, and budget-matched causal control on ResNet-34 / TinyImageNet (3 post-hoc seeds).",
+      "metric": "Top-1 Accuracy (%) at 25% / 50% / 75% FLOPs; ECE",
+      "baseline_value": "CCCT top-5: 49.12±0.04 / 63.49±0.06 / 66.58±0.02 (ECE 0.01±0.00); CCCT top-200: 49.27±0.02 / 63.25±0.08 / 66.35±0.04 (ECE 0.05±0.00, EEFP 0.75±0.00)",
+      "proposed_value": "Ours top-5: 50.67±0.01 / 64.06±0.06 / 67.03±0.03 (ECE 0.26±0.00, EEFP 0.78); Ours top-200: 50.57±0.07 / 63.36±0.03 / 66.39±0.06 (ECE 0.26±0.00, EEFP 0.76)",
+      "net_delta_summary": "At top-5, EEFP target beats CCCT by +1.55 pp (25% FLOPs), +0.57 pp (50% FLOPs), and +0.45 pp (75% FLOPs) despite higher ECE (0.26 vs. 0.01). At top-200, deltas are +1.30 / +0.11 / +0.04 pp.",
+      "pareto_axes": {
+        "quality_delta": "+1.55 / +0.57 / +0.45 pp at 25% / 50% / 75% FLOPs (top-5)",
+        "latency_log_ratio": "1.0x (identical MLP architecture and inference cost)",
+        "compute_delta": "0 FLOPs difference",
+        "memory_delta": "0 parameter difference",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "Rules out MLP extra parameter count and exit-history features alone as the sole source of gain over calibration."
+      },
+      "source_spans": [
+        "App. E",
+        "Table 9",
+        "Table 2"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Extended post-hoc calibration baselines (Temperature Scaling, Vector Scaling, Matrix Scaling; Guo et al., 2017) on ResNet-34 / TinyImageNet.",
+      "matched_constraints": "Direct same-constraint rivals on identical frozen ResNet-34 / TinyImageNet EENN (3 post-hoc seeds).",
+      "metric": "Top-1 Accuracy (%) at 25% / 50% / 75% FLOPs",
+      "baseline_value": "Baseline EENN: 48.20 / 62.44 / 65.66 (EEFP 0.73); Temp. Scaling: 48.91±0.01 / 62.98±0.01 / 65.73±0.00 (EEFP 0.74); Vector Scaling: 48.94±0.03 / 62.81±0.02 / 66.04±0.01; Matrix Scaling: 37.06±0.19 / 54.79±0.05 / 62.31±0.15 (ECE 0.19, EEFP 0.70)",
+      "proposed_value": "Ours (With History, top-5): 50.67±0.01 / 64.06±0.06 / 67.03±0.03 (ECE 0.26±0.00, EEFP 0.78)",
+      "net_delta_summary": "Beats best calibration baseline (Temp/Vector Scaling) by +1.73 / +1.08 / +0.99 pp across 25% / 50% / 75% FLOPs, and beats Matrix Scaling by +13.61 / +9.27 / +4.72 pp.",
+      "pareto_axes": {
+        "quality_delta": "+1.73 / +1.08 / +0.99 pp over strongest calibration baseline",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+0.0013% FLOPs over baseline EENN (Table 4)",
+        "memory_delta": "N/A",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 5.3",
+        "Table 3",
+        "App. D",
+        "Table 8",
+        "App. E",
+        "Table 9"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "baseline_type": "naive_one_line",
+      "baseline_description": "Deliberately decalibrated MSDNet on CIFAR-100 via scalar temperature multipliers (Overconfident T*0.3 vs. Calibrated T*1.0 vs. Underconfident T*3.0).",
+      "matched_constraints": "Diagnostic control on identical frozen MSDNet / CIFAR-100 comparing ECE vs. EEFP as performance indicators.",
+      "metric": "Visual cost-accuracy curve, per-exit ECE, and per-exit EEFP AUROC across Inference FLOPs (0 to 4e8)",
+      "baseline_value": "Calibrated (T*1.0): ECE ~0.01-0.03 across exits, EEFP ~0.78-0.89",
+      "proposed_value": "Overconfident (T*0.3): ECE ~0.18-0.34 (worse calibration), EEFP ~0.79-0.92 (higher EEFP), higher accuracy curve over ~0.5e8-2.5e8 FLOPs; Underconfident (T*3.0): ECE ~0.42-0.66, EEFP ~0.77-0.86, lowest accuracy curve",
+      "net_delta_summary": "Visually (Fig. 4, page_m3.jpg), Overconfident T*0.3 dominates Calibrated T*1.0 on cost-accuracy despite ~10x higher ECE, and EEFP strictly preserves the true ranking (Overconfident > Calibrated > Underconfident) across exits.",
+      "pareto_axes": {
+        "quality_delta": "Overconfident > Calibrated > Underconfident visually across ~0.5e8-2.5e8 FLOPs (exact numeric values not tabulated)",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "0 FLOPs difference",
+        "memory_delta": "0 parameter difference",
+        "robustness_delta": "N/A",
+        "voi_exclusion_note": "Empirically falsifies the monotonic link between lower ECE and better EENN cost-accuracy trade-offs."
+      },
+      "source_spans": [
+        "Sec. 5.4",
+        "Fig. 4",
+        "App. B"
+      ]
+    },
+    {
+      "claim_id": "C5",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Temperature scaling calibration vs. EEFP C.C. under OOD domain shift on DomainNet (ResNet-34 trained on Real, tested on 5 unseen domains).",
+      "matched_constraints": "Direct same-constraint OOD evaluation: identical frozen ResNet-34 trained on Real, post-hoc models fitted on Real validation split (3 seeds).",
+      "metric": "Top-1 Accuracy (%) at 25% / 50% / 75% FLOPs; ECE; EEFP",
+      "baseline_value": "Calibrated OOD — Clipart: 17.86/29.35/36.35 (EEFP 0.62); Infograph: 5.76/11.00/14.47 (EEFP 0.61); Painting: 17.30/26.65/33.89 (EEFP 0.64); Quickdraw: 1.39/1.88/2.42 (EEFP 0.55); Sketch: 9.32/17.54/22.68 (EEFP 0.59)",
+      "proposed_value": "Ours OOD — Clipart: 18.97/30.27/36.47 (EEFP 0.66); Infograph: 5.61/10.51/14.26 (EEFP 0.60); Painting: 18.16/27.61/33.73 (EEFP 0.66); Quickdraw: 1.48/2.00/2.38 (EEFP 0.54); Sketch: 9.58/18.08/23.09 (EEFP 0.62)",
+      "net_delta_summary": "Ours outperforms Temperature Scaling in 10 of 15 OOD cells (e.g., Clipart +1.11/+0.92/+0.12 pp; Sketch +0.26/+0.54/+0.41 pp; Painting +0.86/+0.96/-0.16 pp; Quickdraw +0.09/+0.12/-0.04 pp) and underperforms on all 3 Infograph budgets (-0.15/-0.49/-0.21 pp), where EEFP correspondingly drops below Calibration (0.60 vs. 0.61).",
+      "pareto_axes": {
+        "quality_delta": "In-domain Real: +0.53 / +0.57 / +0.06 pp over Calibration",
+        "latency_log_ratio": "N/A",
+        "compute_delta": "+0.0013% FLOPs",
+        "memory_delta": "N/A",
+        "robustness_delta": "Wins 10/15 OOD cells vs. Calibration; loses 3/3 on Infograph (-0.15 to -0.49 pp) and 75% FLOPs on Painting (-0.16 pp) and Quickdraw (-0.04 pp)",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "App. F",
+        "Table 10"
+      ]
+    },
+    {
+      "claim_id": "C3",
+      "baseline_type": "strong_prior",
+      "baseline_description": "Non-calibration EENN exiting and learned gating baselines cited in Sec. 6 (e.g., learned gating Regol et al. 2024, monotonicity recalibration Jazbec et al. 2023, anytime-valid / risk-control exiting Schuster et al. 2022 & Jazbec et al. 2024a/b, Bayesian exits Meronen et al. 2024).",
+      "matched_constraints": "Cited in Related Work (Sec. 6) as alternative post-hoc or uncertainty-based exiting mechanisms, but not executed in experiments.",
+      "metric": "Top-1 Accuracy (%) at 25% / 50% / 75% FLOPs",
+      "baseline_value": "unknown",
+      "proposed_value": "Reported in Table 1 / Table 3",
+      "net_delta_summary": "Not compared empirically; paper restricts quantitative comparisons to uncalibrated max-softmax, post-hoc calibration (temperature/vector/matrix scaling), and CCCT.",
+      "pareto_axes": {
+        "quality_delta": "unknown",
+        "latency_log_ratio": "unknown",
+        "compute_delta": "unknown",
+        "memory_delta": "unknown",
+        "robustness_delta": "unknown",
+        "voi_exclusion_note": "N/A"
+      },
+      "source_spans": [
+        "Sec. 6",
+        "Sec. 5.1"
+      ]
+    }
+  ],
+  "assumption_perturbation_audit": {
+    "applicable": true,
+    "strictest_assumptions": [
+      "Uniform per-exit compute cost (lambda_1 = ... = lambda_M) and permutation-invariant future-exit aggregation in otimes_m (Eq. 2), which treats an eventual correct prediction at exit m+1 identically to one at the final exit M.",
+      "Abstract per-exit grouping functions satisfying exact partition refinement Phi_1 <= ... <= Phi_M (Thm. 3.7, Prop. 4.1) and, in Sec. 4.1, factored conditional independence of {y_e != y} across exits given x."
+    ],
+    "origin": "canonical_testbed",
+    "relaxation_delta_vs_baseline": "If per-exit compute costs become highly non-uniform (e.g., model cascades where later models jump by orders of magnitude in cost, Sec. 6), both uncalibrated/calibrated confidence thresholding and the unweighted binary EEFP target otimes_m fail to weight marginal compute vs. marginal accuracy gain; the authors explicitly note that predicting whether much larger downstream cascade models will fail also requires a stronger meta-classifier. If partition refinement Phi_1 <= ... <= Phi_M is relaxed (as in real EENNs), both calibrated exits and EEFP lose formal anytime monotonicity guarantees, though empirically EEFP C.C. still outperforms calibration on standard vision EENNs and 10/15 DomainNet OOD cells while reversing on Infograph (Table 10).",
+    "boundary_scientific_value": "Exposes a genuine structural distinction between single-exit calibration and sequential adaptive stopping: relaxing inter-exit ordering clarifies why lower ECE does not imply better cost-accuracy trade-offs, while relaxing uniform exit cost reveals a real scope boundary between internal-exit EENNs and heterogeneous model cascades."
+  },
+  "causal_replacement_ablations": [
+    {
+      "claim_id": "C3",
+      "target": "EEFP stopping target otimes_m = 1[y_m = y or forall e >= m y_e != y] in meta-classifier training",
+      "replacement_baseline": "CCCT: identical 2-layer MLP (hidden dim 128) and top-k history inputs trained with single-exit correctness target otimes'_m = 1[y_m = y]",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "On ResNet-34 / TinyImageNet (top-5), replacing EEFP target with CCCT drops accuracy by -1.55 pp at 25% FLOPs (50.67 -> 49.12), -0.57 pp at 50% (64.06 -> 63.49), and -0.45 pp at 75% (67.03 -> 66.58), while lowering ECE from 0.26 to 0.01.",
+      "status": "supported",
+      "source_spans": [
+        "App. E",
+        "Table 9"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "Exit-history input features g^m_h (Eq. 4) using top-k class probabilities across exits 1..m",
+      "replacement_baseline": "Historyless meta-classifier g^m (Eq. 3) using only current exit m's top-k probabilities",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "On ResNet-34 / TinyImageNet, removing history changes accuracy by +0.15 pp at 25% FLOPs (50.67 -> 50.82), -0.64 pp at 50% (64.06 -> 63.42), and -0.80 pp at 75% (67.03 -> 66.23), and lowers EEFP from 0.78 to 0.77.",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 5.3",
+        "Table 3",
+        "App. D",
+        "Table 8"
+      ]
+    },
+    {
+      "claim_id": "C4",
+      "target": "Top-k probability truncation (k=5)",
+      "replacement_baseline": "Sweeping k in {1, 2, 10, 200 (all classes)} with same 2-layer MLP hidden dim 128",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "On ResNet-34 / TinyImageNet, k=5 (50.67 / 64.06 / 67.03, EEFP 0.78) outperforms k=1 (48.81 / 62.82 / 66.45, EEFP 0.74), k=2 (49.86 / 63.79 / 66.94, EEFP 0.78), k=10 (50.67 / 63.91 / 66.86, EEFP 0.78), and full k=200 (50.57 / 63.36 / 66.39, EEFP 0.76).",
+      "status": "supported",
+      "source_spans": [
+        "Sec. 5.2",
+        "Table 2",
+        "App. E",
+        "Table 9"
+      ]
+    },
+    {
+      "claim_id": "C2",
+      "target": "EEFP meta-classifier scoring vs. raw/calibrated confidence on alternate EENN training regimes",
+      "replacement_baseline": "Baseline uncalibrated EENN and temperature-scaled EENN on Gradient Equilibrium, Zero Time Waste, and Early-Exit Distillation",
+      "equivalent_budget_preserved": "yes",
+      "observed_delta": "Ours improves over Temperature Scaling by +1.31/+0.98/+0.59 pp (Gradient Equilibrium), +1.66/+0.58/+0.86 pp (Zero Time Waste), and +1.22/+0.77/+0.79 pp (Early-Exit Distillation) at 25%/50%/75% FLOPs, though the dataset and backbone description in App. G is truncated.",
+      "status": "scope_limited",
+      "source_spans": [
+        "App. G",
+        "Table 11"
+      ]
+    }
+  ],
+  "hype_and_scope_alignment": [
+    {
+      "claim_in_abstract": "Calibration alone is not sufficient for EENNs to exploit adaptive computation.",
+      "supported_scope": "Supported theoretically by Prop. 3.2, Prop. 3.6, Thm. 3.7, Prop. 3.8, and Lemma 3.9, and empirically by Figs. 2-4, Table 1, and Table 9 (including CCCT achieving ECE 0.01 yet underperforming EEFP C.C., and overconfident T*0.3 outperforming calibrated MSDNet).",
+      "gap_evidence": "Minor formal inconsistencies in auxiliary Prop. 3.3 (proof shifts from pointwise Def. 2.1 to average calibration) and Prop. 3.8 boundary condition (requires c >= 1/(K-1) rather than all c in (0, 1) to preserve modal class when K >= 3), while the core insufficiency thesis and Thm. 3.7 hold.",
+      "status": "supported"
+    },
+    {
+      "claim_in_abstract": "Extensive experiments demonstrate that our approach achieves superior cost-accuracy trade-offs compared to calibration, and EEFP more reliably reflects overall EENN performance.",
+      "supported_scope": "Substantiated across 5 image classification backbones (ResNet-34, ViT-Tiny, ViT-Small, EfficientNet-B2, MSDNet) on CIFAR-100, TinyImageNet, ImageNet-1k, DomainNet (10/15 OOD cells), and 3 additional EENN training methods against post-hoc calibration (temperature/vector/matrix scaling) and CCCT.",
+      "gap_evidence": "Scope is limited to supervised vision classification (no NLP/LLM early-exit tests despite Sec. 1 and Sec. 7 framing), does not compare against non-calibration EENN exiting/gating methods cited in Sec. 6 (e.g., Regol et al. 2024; Jazbec et al. 2023/2024a/b), and on EfficientNet-B2 / ImageNet-1k reported EEFP ties with Calibration at 2 decimals (0.76 vs. 0.76) while accuracy gains at 75% FLOPs narrow to +0.07 to +0.12 pp.",
+      "status": "scope_limited"
+    },
+    {
+      "claim_in_abstract": "Early-Exit Failure Prediction (EEFP) accounts for both prediction correctness and the cost of further computation.",
+      "supported_scope": "Accounts for whether continuing computation is futile (all later exits fail) via binary target otimes_m under uniform exit cost lambda_1 = ... = lambda_M.",
+      "gap_evidence": "As acknowledged in Sec. 4.1, otimes_m is permutation-invariant over future exits and does not weight the actual marginal compute cost of waiting until exit m+1 vs. exit M.",
+      "status": "scope_limited"
+    }
+  ],
+  "technical_validity_audit": {
+    "proof_and_logic_status": "Core results Prop. 3.2, Prop. 3.6, Thm. 3.7, and Lemma 3.9 are mathematically sound (with minor notational shorthand between group-conditioned entropy H[y | Phi_m(x)=u] and conditional mutual information). Three localized formal flaws exist: (1) Prop. 3.3 assumes all exits are calibrated w.r.t. the same Phi under Def. 2.1, which requires f^m_y(x) = P(y | Phi(x)) pointwise and thus forces f^m to be constant on each equivalence class [x]_Phi and identical across exits; the proof's value-swapping construction silently relies on weaker average calibration E[f^m(x) | Phi(x)] = P(y | Phi(x)) and an unstated assumption P(x)=P(x'). (2) Prop. 3.8 states 'for any c in (0, 1)' and K >= 3, but redistributing 1 - c - eps across K - 2 non-modal classes while preserving max_y f^m_y(x) = c requires (1 - c - eps)/(K - 2) <= c, i.e., c > 1/(K - 1) (e.g., fails for K=3, c=0.4). (3) Sec. 4.1's generative formula P(otimes_m = 1 | x) = P(y_m = y | x) + prod_{e=m}^M P(y_e != y | x) models stochastic categorical sampling rather than the deterministic argmax predictions used in Eq. (5)/experiments and implicitly assumes conditional independence of {y_e != y} across exits given x despite sharing the random true label y (and App. A Step 1 divides by P(y_m != y | x) without excluding 0); however, Prop. 4.1's monotonicity inequality for the failure term holds directly by event inclusion even without the independence factorization.",
+    "baseline_fairness_status": "Direct, same-constraint parity is well-maintained against post-hoc calibration (temperature, vector, matrix scaling) and the capacity-matched CCCT ablation on identical frozen backbones and held-out validation splits. However, the paper omits empirical comparisons to cited non-calibration EENN exiting/gating policies from Sec. 6 (e.g., learned gating Regol et al. 2024, monotonicity recalibration Jazbec et al. 2023, risk-control/conformal exiting Schuster et al. 2022 & Jazbec et al. 2024a/b), limiting superiority claims to the post-hoc calibration replacement scope. Additionally, reported standard deviations in Tables 7-11 reflect 3 random initializations of the post-hoc calibrator/MLP on a single frozen EENN backbone rather than multiple end-to-end EENN training seeds.",
+    "leakage_or_circularity_check": "No test-set leakage observed: App. C.2-C.4 specify training post-hoc calibrators/C.C. on a held-out validation set excluded from EENN training and determining thresholds on a validation set disjoint from the test set. One protocol ambiguity exists: App. C.3-C.4 do not explicitly confirm whether the validation split used to tune exit-specific quantile thresholds (Huang et al., 2018) is disjoint from the validation split used to train the C.C. MLPs and temperature scalers, which could mildly affect threshold calibration on both methods.",
+    "compute_and_artifact_status": "Added runtime burden is minimal: a 2-layer MLP (hidden dim 128, top-5 history) per exit adds ~640n + 128 MACs at exit n and +61,212 FLOPs (+0.0013%) total on ResNet-34 (Table 4), well within real-time edge/vision inference budgets, and requires only post-hoc training on a frozen backbone using the same validation set as calibration. Wall-clock latency and GPU memory overhead are not measured (only theoretical FLOPs). Code is stated as available at an anonymized URL ('reconstructible_without_url' to 'public_repo' pending link resolution), though several exact hyperparameters are missing: held-out validation split sizes, MLP optimizer/learning rate/epochs/activation, exact number of exits M per architecture, and the value(s) of q in App. C.4.",
+    "clarity_and_spec_status": "Narrative flow and intuition-before-formalism (especially Fig. 1 and the motivation in Secs. 1, 3, and 4) are clear, and Figs. 2-4 cleanly visualize cost-accuracy, ECE, and EEFP side by side. Minor clarity/spec gaps include: (a) Sec. 2.1 and Sec. 4.2 describe a single global confidence threshold tau, whereas App. C.4 actually evaluates with exit-specific quantile thresholds via Huang et al. (2018); (b) App. F prose states 'temperature scaling actually decreases ECE on unseen domains' whereas Table 10 shows temperature scaling increases ECE on unseen domains (e.g., Clipart 0.04 -> 0.18, Painting 0.04 -> 0.20, Sketch 0.04 -> 0.23); (c) Table 1 caption says 'for ImageNet experiments' even though it also includes MSDNet on CIFAR-100; (d) exact MLP training hyperparameters and dataset split sizes are omitted from App. C.",
+    "evidence_gaps": [
+      {
+        "claim_id": "C1",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "Def. 2.1 pointwise calibration -> Prop. 3.3 proof permutes distinct f^m(x) within [x]_Phi -> Contradicts Def. 2.1 constancy on [x]_Phi unless weakened to average calibration; independent main result Thm. 3.7 (using exit-specific Phi_1..Phi_M) remains intact.",
+        "detail": "Prop. 3.3's proof (Sec. 3.1) swaps distinct values f^m(x) != f^m(x') within an equivalence class of a shared Phi, which violates Def. 2.1 (f^m_y(x) = P(y | Phi(x)) for all x) and additionally assumes P(x) = P(x').",
+        "source_spans": [
+          "Sec. 2.2",
+          "Def. 2.1",
+          "Sec. 3.1",
+          "Prop. 3.3"
+        ]
+      },
+      {
+        "claim_id": "C1",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Prop. 3.8 redistributes 1 - c - eps across K - 2 non-modal classes -> Breaks argmax/confidence c when c < 1/(K - 1) -> Boundary-corner restriction on c in Prop. 3.8.",
+        "detail": "Prop. 3.8 (Sec. 3.2) asserts arbitrary log-loss excess risk for any c in (0, 1) and K >= 3, but preserving max_y f^m_y(x) = c under the construction requires c > 1/(K - 1).",
+        "source_spans": [
+          "Sec. 3.2",
+          "Prop. 3.8"
+        ]
+      },
+      {
+        "claim_id": "C2",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "Sec. 4.1 factors P(forall e >= m, y_e != y | x) into prod_{e=m}^M P(y_e != y | x) and uses stochastic sampling -> Ignores shared true label y and deterministic argmax used in Eq. (5)/experiments -> Stylized generative assumption in Prop. 4.1 (though event-inclusion monotonicity still holds).",
+        "detail": "The generative formula in Sec. 4.1 and App. A assumes conditional independence of {y_e != y} across exits given x and stochastic categorical sampling, whereas actual EENNs share the true label y and use deterministic argmax predictions.",
+        "source_spans": [
+          "Sec. 4.1",
+          "Prop. 4.1",
+          "Sec. 4.3",
+          "App. A"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "unsupported",
+        "impact": "localized_caveat",
+        "causal_path": "Only calibration methods and CCCT are evaluated empirically -> Cited non-calibration learned gating/risk-control exiting methods (Sec. 6) are untested -> Comparative standing beyond calibration replacement is unestablished.",
+        "detail": "Experiments do not benchmark EEFP C.C. against cited non-calibration EENN exiting policies such as learned gating (Regol et al., 2024), monotonicity recalibration (Jazbec et al., 2023), or risk-control exiting (Schuster et al., 2022; Jazbec et al., 2024a/b).",
+        "source_spans": [
+          "Sec. 5.1",
+          "Sec. 6",
+          "Table 1",
+          "Table 9"
+        ]
+      },
+      {
+        "claim_id": "C3",
+        "status": "scope_limited",
+        "impact": "localized_caveat",
+        "causal_path": "All experiments use vision classification backbones and 3 post-hoc seeds on a single frozen EENN -> No NLP/LLM benchmarks, wall-clock latency, or multi-backbone-seed variance -> Scope limited to vision FLOPs-accuracy under single-backbone variance.",
+        "detail": "Despite citing NLP and LLM reasoning in Sec. 1 and Sec. 7, empirical validation is restricted to vision classification datasets, reports FLOPs rather than wall-clock latency, and averages variance over 3 post-hoc seeds on one frozen backbone per setting without clarifying whether threshold-tuning and corrector-training validation splits are disjoint.",
+        "source_spans": [
+          "Sec. 1",
+          "Sec. 5.1",
+          "Sec. 7",
+          "App. C.2",
+          "App. C.3",
+          "App. C.4",
+          "App. D"
+        ]
+      },
+      {
+        "claim_id": "C5",
+        "status": "contradicted",
+        "impact": "localized_caveat",
+        "causal_path": "App. F prose claims temperature scaling decreases ECE on unseen domains -> Table 10 shows temperature scaling increases ECE on every unseen DomainNet split -> Localized text-table sign slip without invalidating Table 10 accuracy/EEFP findings.",
+        "detail": "App. F states '(1) temperature scaling actually decreases ECE on unseen domains', whereas Table 10 reports higher ECE for Calibrated than Baseline on Clipart (0.18 vs. 0.04), Infograph (0.31 vs. 0.11), Painting (0.20 vs. 0.04), and Sketch (0.23 vs. 0.04).",
+        "source_spans": [
+          "App. F",
+          "Table 10"
+        ]
+      },
+      {
+        "claim_id": "C5",
+        "status": "unobservable",
+        "impact": "none",
+        "causal_path": "Uniform cohort character budget truncated the prose of App. G -> Dataset, architecture, and setup details for Table 11 are omitted -> Cannot verify exact experimental setting of Table 11.",
+        "detail": "The introductory prose of Appendix G describing the dataset, architecture, and training details for Table 11 (Gradient Equilibrium, Zero Time Waste, Early-Exit Distillation) was omitted by truncation.",
+        "source_spans": [
+          "App. G",
+          "Table 11"
+        ]
+      }
+    ]
+  },
+  "visibility": {
+    "body_truncated": false,
+    "appendix_available": true,
+    "appendix_included": true
+  }
+}

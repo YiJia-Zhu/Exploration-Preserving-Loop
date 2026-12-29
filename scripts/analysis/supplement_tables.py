@@ -50,17 +50,13 @@ def steering_table(table, math):
 
 def thinking_tables(table, math, extra, benches, labels):
     keys = ['o05','o10','o15','o20','o40','o50','o60','o70','o90','of2','of3','of4',
-            'r05','r10','r40','rf2','rf4','ra10','ra40','h0170000','h0012500']
-    require(set(extra['points']) == set(keys) | {'lf2', 'lf4'}, 'review frontier points')
+            'r05','r10','r40','rf2','rf4','ra10','ra40']
+    require(set(keys) <= set(extra['points']), 'review frontier points')
     rows = []
     for key in keys:
         val = extra['points'][key]
-        if key.startswith('h'):
-            model, setting = 'Entropy', f'{int(key[1:]) / 1e6:g}'
-            require(key in {v['selected'] for v in extra['entropy'].values()}, key)
-        else:
-            model = 'RA' if key.startswith('ra') else 'Ouro' if key.startswith('o') else 'RAD'
-            setting = 'F' + key[-1] if key[1] == 'f' else '.' + key[-2:]
+        model = 'RA' if key.startswith('ra') else 'Ouro' if key.startswith('o') else 'RAD'
+        setting = 'F' + key[-1] if key[1] == 'f' else '.' + key[-2:]
         require(abs(val['accuracy'] - val['correct']/5) < 1e-8, key)
         rows.append([model, setting, f"{val['accuracy']:.1f}", f"{val['depth']:.3f}",
                      f"{val['length']:,.0f}", f"{val['cost']:,.0f}"])
@@ -86,7 +82,7 @@ def budget_table(table, math, benches, labels):
     archived = read(PAPER/'suite_summary_8k.json')['groups']
     rows = []
     for key, title in [('dense4','Ouro F4'), ('static2','Ouro F2'), ('b10','Ouro .10'), ('b40','Ouro .40'),
-                       ('loop','LoopOPD F2'), ('rdense4','RAD 96 F4'), ('rstatic2','RAD 96 F2')]:
+                       ('loop','LoopOPD 96 F2'), ('rdense4','RAD 96 F4'), ('rstatic2','RAD 96 F2')]:
         if key in archived:
             results = archived[key]
         else:

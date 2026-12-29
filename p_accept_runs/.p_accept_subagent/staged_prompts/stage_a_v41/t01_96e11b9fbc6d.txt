@@ -1,0 +1,1063 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Looped Language Models (LoopLMs) enable efficient latent reasoning through depth recurrence,
+yet exhibit unreliable test-time scaling behavior: performance often peaks at a certain iteration depth and then collapses with further recurrence. Through latent dynamics analysis, we
+find an inherent trade-off between stability and
+effectiveness in existing architectures and strategies.
+By conceptualizing reasoning as uncertainty reduction, we propose that convergence
+toward stable fixed points while preserving effectiveness represents a promising way. To this
+end, we propose STARS (STAbility-driven Recurrent Scaling), a training framework that constrains latent states to approach asymptotically
+stable fixed points. This is realized via efficient
+Jacobian Spectral Radius Regularization with random loop sampling, enabling STARS to maximize effectiveness while ensuring rigorous stability. Experiments on arithmetic tasks show that
+STARS achieves reliable test-time scaling, and
+on complex mathematical reasoning it substantially mitigates performance degradation as recurrence depth increases while also improving
+peak performance. Code is available at: [ANONYMIZED_URL]
+
+## Main Body
+1. Introduction
+
+Enhancing the complex reasoning capabilities of Large Language Models (LLMs) through test-time scaling (Zhang
+et al., 2024; 2025b), which involves allocating additional
+
+Performance Deterioration
+
+Performance Peak
+
+Figure 1.
+Performance of Ouro-1.4B (Zhu et al., 2025b) on
+GSM8K across different recurrent steps.
+
+computational resources during inference, has become a
+prominent research focus. The dominant paradigm for testtime scaling relies on generating extensive outputs, typically
+through chain-of-thought reasoning (Wei et al., 2022) or
+by sampling multiple candidate solutions and selecting the
+optimal one (Wang et al., 2022; Yao et al., 2024). Recently,
+looped language models (LoopLMs) (Geiping et al., 2025;
+Zhu et al., 2025b) have gained attention as a promising alternative paradigm. By employing depth-recurrence with
+shared parameters, such models emulate human-like latent
+reasoning processes (Zhu et al., 2025a). Its advantages
+include improved computational efficiency, as increased reasoning effort does not entail longer context windows during
+inference. Moreover, continuous latent representations may
+offer higher information bandwidth than discrete tokens.
+Ideally, such architectures should allow for test-time scalable reasoning without expanding the model’s parameter
+count, where increased recurrent iterations lead to progressively refined latent representations (Geiping et al., 2025).
+
+However, our study reveals that if improperly designed, the
+current LoopLMs often suffer from unreliable scaling behavior. Experiments demonstrate that instead of achieving
+progressive improvements with more computation, performance often exhibits a peak at a certain iteration depth and
+deteriorates sharply or even collapses entirely as iterations
+further increase (Figure 1). This phenomenon indicates that
+direct supervised fine-tuning fails to equip the model with
+a test-time scalable reasoning capability through depth recurrence. Instead, the model tends to overfit to the specific
+recurrent iteration during training.
+
+To demystify these scaling failures, we pivot to a dynamical systems perspective to conduct a systematic diagnostic
+study of LoopLM’s latent trajectories. This analysis allows
+
+us to uncover a fundamental, yet previously overlooked,
+irreconcilable trade-off between effectiveness and stability
+in current designs. We find that the stability of the latent
+trajectory is largely determined by where normalization is
+placed. Internal normalization (e.g., Pre-Norm) maintains
+information flow (effectiveness) but causes hidden states to
+grow exponentially, leading to trajectory divergence. Conversely, External normalization (e.g., Post-Norm) ensures
+bounded states (stability) but often fails to perform deep
+reasoning. Our experiments show that common remedies,
+such as auxiliary Prelude/Coda layers, L2 regularization, or
+random loop sampling, cannot totally resolve this deadlock.
+
+A key insight of this paper is that test-time scalable latent reasoning must satisfy both effectiveness and stability.
+We argue that reasoning is an iterative process of reducing
+uncertainty and refining thoughts. In terms of dynamics,
+this means the hidden states should converge toward an
+effective and stable fix point. If a system is effective but
+unstable, the thoughts become chaotic; if it is stable but
+ineffective, the thoughts remain shallow. To achieve this,
+we propose STARS (STAbility-driven Recurrent Scaling), a
+unified training framework that integrates Jacobian Spectral
+Radius Regularization (JSRR) with random loop sampling.
+According to the Lyapunov Linearization Theorem, the stability of a nonlinear system is determined by the spectral
+radius of its Jacobian matrix. STARS mathematically compels the model to converge toward asymptotically stable
+fixed points by constraining this spectral radius during training. To ensure that the framework is practical for large-scale
+LLMs, we avoid the prohibitive cost of direct eigenvalue
+calculation. Instead, STARS employs a lightweight and
+efficient estimation scheme by combining single-step power
+iteration with Jacobian-vector products (JVP). By applying
+random loop sampling, STARS optimizes both effectiveness
+and stability of latent trajectories on a global scale, enabling
+more robust test-time scaling.
+
+We evaluate the effectiveness of our proposed method
+through two experimental setups: basic arithmetic tasks
+on randomly initialized Transformers (Vaswani et al., 2017)
+and fine-tuning pre-trained LoopLM on complex mathematical reasoning tasks. Results show that on arithmetic
+tasks, our method achieves fully reliable test-time scaling.
+On mathematical reasoning tasks, it demonstrates more robust performance compared to baselines. For instance, on
+GSM8K, while Ouro-1.4B experiences a 20.47% drop from
+its peak performance after 8 recurrent steps, our method
+degrades by only 8.26%. Moreover, our approach improves
+peak performance by 4.01% on GSM8K at the same time.
+
+2. Related Work
+
+Test time scaling and latent reasoning.
+Test-time compute scaling is a critical frontier for enhancing LLM rea-
+
+soning (Zhang et al., 2025b). Conventional approaches
+primarily rely on explicit reasoning, where models generate natural language intermediate steps such as Chain-of-
+Thought prompting (Wei et al., 2022) to solve complex tasks.
+Further gains have been achieved through search-based
+strategies, including majority voting (Wang et al., 2022),
+Tree-of-Thoughts (ToT) (Yao et al., 2024), and Monte Carlo
+Tree Search (MCTS) (Yang et al., 2022), which allow the
+exploration of multiple reasoning paths. However, these
+methods remain inherently constrained by the bandwidth
+and efficiency of natural language generation. Inspired by
+the human tendency to reason through internal steps rather
+than producing immediate verbal outputs (Zelikman et al.,
+2024), recent work has pursued latent reasoning, which
+shifts computation from discrete tokens into latent representations (Zhu et al., 2025a). This approach is more computationally efficient and better suited for abstract reasoning.
+Coconut (Hao et al., 2024) employing continuous thought
+tokens derived from previous hidden states is a typical technique. Approaches such as SIM-CoT (Wei et al., 2025) and
+others (Mohtashami et al., 2023; Shen et al., 2025; Cheng &
+Van Durme, 2024; Zhang et al., 2025a) share similar ideas.
+Nevertheless, these approaches essentially remain forms of
+test-time scaling along the sequential dimension.
+
+Recurrent Transformers and LoopLM.
+Unlike methods
+that scale sequence length, a newer paradigm of latent reasoning focuses on scaling model depth through recurrence
+and parameter sharing. Universal Transformer (Dehghani
+et al., 2018) pioneered dynamic recurrence across layers,
+establishing depth-adaptive computation as an alternative
+to fixed-depth transformers. Subsequent research (Giannou
+et al., 2023; Yang et al., 2023; Fan et al., 2024) have investigated their potential benefits through theoretical and
+small-scale empirical analyses. Recent studies (Geiping
+et al., 2025; Zhu et al., 2025b; Du et al., 2025; McLeish
+et al., 2025) have extended the recurrent Transformer architecture into language models. Huginn (Geiping et al.,
+2025) trained a 3.5B model from scratch, while Ouro (Zhu
+et al., 2025b) introduced a more capable LoopLM, enabling
+it to compete with mainstream open-source LLMs. As a
+typical latent reasoning approach, LoopLM is expected to
+demonstrate test-time scaling. However, we find that rather
+than producing progressive gains with increased computation, performance typically peaks at a specific iteration
+depth and declines sharply beyond it. This phenomenon
+is especially pronounced in Ouro models. Existing studies
+lack a thorough analysis of LoopLM training design, particularly regarding latent dynamics. While DEQ (Bai et al.,
+2019; 2021) examined the dynamics of looped networks,
+their architectures and training algorithms differ from standard language models. Therefore, investigating the latent
+dynamics in modern LoopLMs is crucial to address their
+unreliable scaling behavior.
+
+3. Preliminaries
+
+3.1. Looped Language Models
+
+In contrast to traditional deep architectures that stack distinct
+layers, a looped language model leverages weight-sharing
+by iteratively applying a recurrent block ML. The architecture is defined as:
+
+F(t)(·) = lmhead ◦coda ◦ML ◦· · · ◦ML
+
+◦prelude(·),
+
+|
+{z
+}
+t iterations
+
+where ◦denotes function composition and,
+
+• prelude : RM×|V | →RM×d maps a sequence of M
+tokens to d-dimensional embeddings as a preprocess of
+the input text.
+• ML : RM×d →RM×d denotes a stack of L causal
+transformer layers (TθL ◦· · · ◦Tθ1) with hidden size d.
+• coda : RM×d →Rd transforms the final iterative representations for the output layer.
+• lmhead : Rd →R|V | projects the output back to the
+vocabulary of size V for generation.
+
+For a special case where t = 1, the architecture reduces to a
+standard non-looped model F(1) ≡F. For a training batch
+D = {x(i)}N
+
+i=1, we define the standard cross-entropy loss
+at t iterations as:
+
+Mi−1
+X
+
+N
+X
+
+SFT = 1
+
+−log p(t)
+
+x(i)
+
+ℓ+1 | x(i)
+
+1:ℓ
+
+
+θ
+
+N
+
+i=1
+
+ℓ=1
+
+where the conditional probability is given by p(t)
+
+θ (· | x1:ℓ) =
+softmax(lmhead(h(t)
+
+ℓ)). Here, x1:ℓrepresents the prefix of
+length ℓ, and h(t)
+
+ℓ
+denotes the hidden state at position ℓafter
+t recursive iterations.
+
+3.2. Latent Reasoning as a Dynamical System
+
+The iterative computation in LoopLM naturally defines a
+discrete-time dynamical system in latent space. For a given
+input x, after initial embedding, the recurrent transformation
+yields the evolution
+
+h(t+1) = Φθ(h(t)),
+t = 0, 1, 2, . . . ,
+(2)
+
+where h(t) ∈RD (D = M · d) denotes the flattened latent state at iteration t and Φθ := ML is the deterministic
+nonlinear map parametrized by θ. The trajectory is the sequence (h(0), h(1), . . . ). From this perspective, test-time
+scaling corresponds to extending the trajectory length of
+the system, increasing the number of iterations t without
+changing parameters. The success of such scaling therefore
+depends on the long-term behavior of the trajectory.
+
+Attractor and fixed points.
+In dynamical systems theory,
+an attractor describes the long-term evolution of a system.
+
+Formally, a set A ⊂RD is an attractor for the dynamics
+induced by Φθ if there exists a neighbourhood U ⊃A such
+that, for every state h(t) ∈U, limt→∞dist
+
+h(t), A
+
+
+
+= 0,
+where dist(·, A) denotes the distance to A. Intuitively, attractors are regions of latent space toward which the model’s
+internal representations evolve during reasoning. A fixed
+point is a particularly important type of attractor. A state
+h⋆∈RD is a fixed point if Φθ(h⋆) = h⋆. Once the latent trajectory reaches such a state, further applications of
+the recurrent block leave the representation unchanged. In
+LoopLM, fixed points correspond to stable internal representations that signify the completion of the reasoning process.
+A fixed point h⋆is locally asymptotically stable if there
+exists ϵ > 0 such that for every h(t) with ∥h(t) −h⋆∥< ϵ,
+limt→∞h(t) = h⋆. Such stable fixed points are desirable
+for reasoning tasks, as they guarantee convergence rather
+than oscillation or divergence when inference is extended.
+
+4. Recurrent Dynamics of LoopLM
+
+To delve into the core factors governing the intrinsic dynamics of LoopLM, this section presents a series of systematic
+diagnostic experiments. Section 4.1 first outlines the specific experimental setup. Subsequently, Section 4.2 analyzes
+the impact of critical architectural components on reasoning
+instability in recurrent models. Finally, Section 4.3 explores
+potential strategies for scalable latent reasoning.
+
+(1)
+
+4.1. Experimental Setup
+
+Our study is grounded in a controlled environment designed
+to make latent dynamics observable. We utilize multi-digit
+addition as an idealized testbed for analyzing iterative algorithmic reasoning.
+
+Task description.
+The models are trained on 4-digit by
+4-digit addition problems (e.g., “1234 + 5678 = 6912”)
+using a vocabulary consisting of digits, arithmetic operators,
+and special tokens. The training dataset comprises 100,000
+samples which are randomly generated, a scale sufficient
+to preclude rote memorization and compel the model to
+learn a generalized addition algorithm. The choice of 4-
+digit addition balances computational constraints with task
+complexity: while 2-digit addition offers a trivial sample
+space (104 combinations), 4-digit addition presents a vastly
+larger space (108 combinations), providing a sufficiently
+complex landscape for analysis and posing a non-trivial
+challenge for non-pretrained Transformers.
+
+Model architecture.
+We employ a standard GPT-style
+Transformer block (Vaswani et al., 2017; Radford et al.,
+2019) as a minimal recurrent unit (L = 1), realizing the
+looped model through the recursive iteration of this unit.
+This architectural choice eliminates confounding variables
+
+Figure 2. Left: Structural Diagrams. Right: Visualization showing accuracy evolution and latent state dynamics.
+
+associated with deep, heterogeneous stacked layers, enabling us to isolate performance variations as direct consequences of iteratively applying a single, well-defined state
+transition function. The unit hyperparameters are set to
+dmodel = 512, nheads = 8, and dff = 1024.
+
+Evaluation details.
+For the static architecture analysis,
+models are trained with a fixed loop iteration count of
+Ttrain = 4. During evaluation, we sweep the test-time iteration count (Ttest) across a broad spectrum. Our primary
+focus is to characterize the evolution of system stability
+and internal state trajectories when Ttest diverges from, and
+specifically exceeds, the training horizon Ttrain. We then
+perform PCA on the sequence of latent states and project
+them onto a two-dimensional space spanned by the first two
+principal components for visualization.
+
+4.2. Static Architecture Analysis
+
+4.2.1. IMPACTS OF NORM STRUCTURE DESIGN
+
+The architectural configuration of the recurrent unit fundamentally dictates the evolution of information flow. We conduct a comparative analysis of three normalization variants
+Layer Normalization (Ba et al., 2016), RMSNorm (Zhang &
+Sennrich, 2019), and SimpleNorm (defined as normalization
+without learnable affine parameters) across four structural
+positions. Our choice of normalization placement: Pre-,
+Post-, Pre-Sandwich, and Post-Sandwich (see Figure 2), is
+primarily motivated by its substantial impact on training
+stability and model performance, as established in prior research (Xiong et al., 2020; Bai et al., 2021). This yields a
+total of twelve distinct architecture combinations.
+
+Based on these formulations, we categorize the architectures
+into two distinct system types: internal normalization system, where the residual connection remains outside the normalization scope (Pre-Norm and Pre-SandwichNorm), and
+external normalization system, where the residual stream
+is encapsulated within the final normalization scope (Post-
+Norm and Post-SandwichNorm).
+
+Our experiments reveal an inherent design dilemma within
+recurrent Transformer architectures. As visualized in Figure
+2, the specific choice of normalization operator exerts minimal influence on the model’s latent dynamics; conversely,
+the structural placement of the normalization layer is the
+determining factor, precipitating two distinct failure modes.
+
+Finding 1: The specific normalization operator has
+negligible impact on model dynamics, whereas the
+structural placement of the layer dictates the system’s
+evolutionary behavior.
+
+In the internal normalization system, we observe that while
+performance is maintained throughout the training horizon
+and brief subsequent extrapolations, it deteriorates as test
+iterations increase. The PCA trajectories exhibit massive
+scaling, indicating that the hidden states gradually drift away
+from the effective structural manifold, resulting in performance collapse. Specifically, in the Pre-Norm formulation
+(xl+1 = xl + f(Norm(xl))), the residual connection establishes an information highway (He et al., 2016), transmitting
+the previous state to the next timestamp without attenuation.
+However, the update vector f(Norm(xl)) is directly accumulated onto the backbone stream. Without a constraint
+mechanism after the residual addition, the norm of the hidden state tends to grow without bound. This creates a positive feedback loop where the state magnitude amplifies
+linearly with iterations, eventually diverging from the functional data manifold. Conversely, in external normalization
+system, although the model sustains performance for only
+a short duration during testing, the latent dynamics remain
+bounded, as evidenced by the compact scale of the PCA
+projections. As test iterations progress, both system types
+eventually converge towards attractor. Consequently, current normalization architectures impose a trade-off between
+system stability and effective information propagation, with
+neither paradigm achieving test-time scalable latent reasoning.
+
+Figure 3. Left: The top panel analyzes the impact of adding non-recurrent layers, while the bottom panel assesses the effect of introducing
+
+L2 regularization. Right: This panel evaluates the random loop strategy across distributions and parameter sets (detailed in Table 1).
+
+Finding 2: Internal normalization system allows
+strong information to flow through the residual backbone. This maintains early performance, but can lead
+to instability and divergent states. External normalization system constrains the residual stream, which
+ensures stable boundaries, but causes the system to
+settle into poor states that degrade its performance.
+
+4.2.2. IMPACTS OF PRELUDE AND CODA LAYERS
+
+A natural consideration is whether incorporating nonrecurrent layers before and after the recurrent block, similar
+to the approach in Huginn (Geiping et al., 2025), can alleviate these limitations. To investigate this, we add Prelude
+and Coda layers into our experiments. The added Prelude
+and Coda layers utilize the same block architecture as the
+recurrent unit but do not participate in the loop iterations.
+
+Given our previous finding that the specific normalization
+type has negligible impact, we fix LayerNorm as the normalization operator for this analysis. We conduct experiments using two structural baselines Pre-Sandwich and
+Post-Sandwich across four configurations: only-recurrent,
+with-prelude, with-coda, and with-both.
+
+As visualized in Figure 3, for the internal normalization
+system, the addition of a prelude layer marginally slows
+performance degradation, but the effect is negligible; the trajectory’s drift scale remains immense, and accuracy rapidly
+collapses to zero. For the external normalization system,
+while a coda layer leads to a more concentrated set of final
+attractor, these prove to be non-benign fixed points that offer
+no performance benefit.
+
+Finding 3: The inclusion of Prelude and Coda layers does not alter the system’s dynamical tendencies.
+Although these layers likely contribute to a deeper
+semantic understanding of the input and output spaces,
+their impact on the system’s stability is negligible.
+
+Table 1. Hyperparameter settings for random loop distributions.
+
+Range indicates the clipping bounds [min, max].
+
+Distribution
+Set 1 Configuration
+Set 2 Configuration
+
+Log-Normal
+µ = 2.62, σ = 0.60
+µ = 2.00, σ = 0.70
+range: [1, 40]
+range: [1, 100]
+
+Poisson
+λ = 5
+λ = 10
+range: [1, 30]
+range: [1, 30]
+
+Uniform
+range: [1, 10]
+range: [1, 40]
+
+4.3. Attempted Methods for Scalable Latent Reasoning
+
+4.3.1. RANDOM LOOP SAMPLING
+
+The random loop sampling strategy aims to decouple model
+performance from a fixed training step count Ttrain, by dynamically sampling the number of recurrent iterations for
+each batch. This approach was previously employed in
+training recurrent models (Geiping et al., 2025); however,
+a systematic analysis of its impact and insights into its underlying mechanics were not provided. To address this gap,
+we build upon this method by conducting a detailed investigation. Specifically, we experiment with three distinct
+distributions (Log-Normal, Poisson, and Uniform), each
+with two different parameter configurations, applied to our
+two representative architectures: Pre-Sandwich and Post-
+Sandwich (others are detailed in Appendix C).
+
+As illustrated in the Figure 3, sampling iterations during
+training contributes to performance retention.
+For Pre-
+Sandwich models, the random loop sampling strategy proves
+highly effective. Across all combinations, performance retention persists far beyond the iteration range encountered
+during training. However, this does not alter the fundamental nature of external normalization system, and state drift
+still occurs. For Post-Sandwich models, compared to the
+trajectory plots in previous experiments, the set of attractors
+it eventually converges to is more compact, but the training
+process is unstable, and sometimes the model even fails
+to learn to solve the task. Furthermore, based on the log-
+
+normal and uniform combinations, a wider sampling range
+and a higher mean are not necessarily better. For example,
+when encountering a wider sampling range, Post-Sandwich
+models are prone to training collapse and fail to learn the
+task. However, the Post-Sandwich architecture holds greater
+potential due to its inherent tendency to converge to an attractor. If this convergence can be guided toward an effective attractor, the system could simultaneously achieve both
+stability and effectiveness.
+
+Finding 4: Overall, sampling loop counts during training significantly enhances performance retention and
+generalization capabilities. However, it does not fundamentally transform the effective stability of the system and is sensitive to the size of the sampling range.
+
+4.3.2. L2 REGULARIZATION
+
+To curb the continuous drift in internal normalization system
+and enhance the effective stability of external normalization
+system, a natural idea is to introduce a regularization term
+defined as the L2 norm of the difference between hidden
+states across adjacent iterations. However, as depicted in
+the lower panel of the Figure 3, the impact of L2 regularization is minimal. It provides only marginal improvements in
+performance retention and drift mitigation for internal normalization system, while its effect on external normalization
+system is virtually non-existent. Furthermore, we evaluated
+the combination of the random loop sampling strategy with
+L2 regularization. Contrary to expectations, this combination yields no enhancement and actually underperforms
+compared to the pure random loop sampling.
+
+Finding 5: The introduction of an L2 regularization
+between hidden states yields negligible benefits and
+demonstrates poor synergy when combined with the
+random loop sampling strategy.
+
+5. Jacobian Spectral Radius Regularization
+
+Building on our previous experimental findings, we propose that effective test-time scalable latent reasoning must
+satisfy both effectiveness and stability. This requirement
+stems from the nature of reasoning as an iterative process of
+uncertainty reduction and thought refinement. This implies
+that hidden states should converge toward a stable and effective fixed point. Systems that are effective but unstable
+produce chaotic reasoning trajectories, whereas systems that
+are stable but ineffective yield shallow thoughts. To address
+this, we introduce STARS (STAbility-driven Recurrent Scaling), a training framework that combines Jacobian Spectral
+Radius Regularization (JSRR) with random loop sampling.
+
+According to the Lyapunov Linearization Theorem for
+discrete-time dynamical systems, the local stability of a
+
+nonlinear system defined by h(t+1) = Φθ(h(t)) at a fixed
+point h⋆is governed by the properties of its Jacobian matrix,
+denoted as:
+
+J(h⋆) = ∇hΦθ(h)|h=h⋆
+To determine stability, we examine the set of eigenvalues
+{λ1, λ2, . . . , λn} of J(h⋆). The critical metric is the spectral radius, denoted by ρ(J(h⋆)), which is defined as the
+maximum absolute value (modulus) of these eigenvalues:
+
+ρ(J(h⋆)) = max
+
+i {|λi|}
+
+Specifically, if the spectral radius satisfies: ρ(J(h⋆)) < 1,
+the fixed point is asymptotically stable. Under this condition,
+any small perturbations introduced to the system will decay
+exponentially over successive iterations. And if the spectral
+radius is smaller, the convergence rate also becomes faster.
+
+Previous works (Bai et al., 2019; 2021) often regularize using the Frobenius norm ∥J∥F . However, while the spectral
+radius and the norm satisfy ρ(J) ≤∥J∥, directly constraining the norm is overly restrictive and may excessively compress the model’s expressive capacity. In contrast, regularizing the spectral radius provides a mathematically precise
+means to achieve stability.
+
+Direct eigenvalue computation of J ∈RD×D is infeasible
+for large D. We therefore adopt an efficient spectral radius
+estimator based on the power iteration method. Starting
+from a randomly initialized vector v, the power iteration
+procedure repeatedly updates v ←
+Jv
+∥Jv∥, eventually converging to the dominant eigenvector of J. The corresponding spectral radius can then be estimated by: ρ(J) ≈∥Jv∥2.
+To integrate this approach into large-scale model training,
+we use only a single-step power iteration with the Jacobianvector product technique in Pytorch, enabling efficient and
+memory-aware computation without explicit construction
+of the full Jacobian matrix.
+
+We adopt a single-step update for two reasons: 1) multistep iteration introduces complex gradient dependencies
+that can lead to abnormal gradients; 2) It is computationally
+lightweight, and experiments show it provides effective supervisory signals. Although the single-step estimate may
+be noisy for individual samples, its optimization direction
+remains statistically accurate across batches.
+
+While the ultimate goal is to optimize the spectral radius
+at the fixed point h⋆, identifying the exact location of the
+fixed point during training is computationally prohibitive.
+Consequently, we adopt a proxy approach: for a specific
+iteration t within the LoopLM execution, we regulate the
+squared spectral radius of the Jacobian at the current state
+h(t). For a batch of N samples, the JSRR loss at iteration t
+is formulated as:
+
+N
+X
+
+JSRR = 1
+
+J(t,i)v(t,i)
+
+2 ,
+(3)
+
+N
+
+i=1
+
+Table 2. We report Accuracy (%) on various mathematical benchmarks. Best results for LoopLMs are bolded.
+
+Model
+Recurrents
+GSM8K
+MATH500
+ASDiv
+SVAMP
+AMC23
+AVG
+
+Standard Language Models
+Gemma3-1b-it (Team et al., 2025)
+-
+42.76
+41.20
+72.45
+62.67
+25.00
+48.82
+
+Llama-3.2-3B-Instruct (Grattafiori et al., 2024)
+-
+71.11
+42.40
+82.04
+79.67
+15.00
+58.04
+
+Qwen2.5-3B-Instruct (Team et al., 2024)
+-
+74.91
+68.20
+76.18
+87.00
+32.50
+67.76
+
+Qwen3-1.7B (Yang et al., 2025)
+-
+75.82
+65.80
+85.64
+89.00
+17.50
+66.75
+
+Qwen3-4B (Yang et al., 2025)
+-
+80.36
+63.00
+86.59
+89.00
+12.50
+66.29
+
+Looped Language models
+
+2
+15.01
+14.60
+30.50
+18.67
+00.00
+15.76
+4
+14.03
+14.60
+41.65
+18.67
+5.000
+18.79
+8
+13.04
+14.00
+21.33
+42.17
+7.500
+19.61
+
+2
+17.89
+9.000
+29.33
+31.97
+00.00
+17.64
+4
+17.13
+9.800
+38.13
+38.67
+2.500
+21.25
+8
+17.97
+11.40
+40.00
+38.48
+00.00
+21.57
+
+2
+76.88
+54.80
+74.27
+81.67
+35.00
+64.52
+4
+75.21
+59.60
+76.57
+75.67
+50.00
+67.41
+8
+58.23
+40.80
+70.07
+66.33
+40.00
+55.09
+
+2
+76.04
+55.80
+82.08
+82.33
+30.00
+65.25
+4
+80.06
+64.60
+83.47
+76.67
+47.50
+70.46
+8
+60.05
+39.20
+75.10
+68.00
+22.50
+52.97
+
+2
+75.89
+56.40
+82.56
+79.67
+40.00
+66.90
+4
+81.96
+67.40
+84.73
+84.33
+52.50
+74.18
+8
+74.45
+54.80
+82.52
+81.00
+35.00
+65.55
+
+Recurrent-Llama-3.2 (McLeish et al., 2025)
+
+Recurrent-OLMo-2-0425 (McLeish et al., 2025)
+
+Ouro-1.4B (Zhu et al., 2025b)
+
+Ouro-1.4B-SFT
+
+Ouro-1.4B-STARS (Ours)
+
+where J(t,i) = ∂h(t+1)
+
+i
+is the Jacobian of the i-th sample,
+
+i
+∂h(t)
+
+and v(t,i)
+
+1
+is the one-step dominant eigenvector estimate of
+the i-th sample at iteration t.
+
+However, directly constraining the spectral radius at only a
+single iteration t is suboptimal, as it neglects the stability
+properties across the entire inference trajectory. Therefore,
+we propose to integrate JSRR with the random loop sampling strategy introduced earlier. This ensures that spectral
+radius regularization is applied across a diverse set of states
+encountered during iterative inference, promoting global
+stability over the support set of the latent dynamics. Our
+final training objective is defined as the expectation of the
+combined loss over the recurrent depth distribution P:
+
+h
+
+i
+
+(1 −λ) · L(t)
+
+SFT + λ · L(t)
+
+LSTARS = Et∼P
+
+,
+(4)
+
+JSRR
+
+where λ is a balancing hyperparameter. By sampling the
+loop length t from the distribution P, this formulation encourages the model to achieve high performance on the training data while maintaining a small spectral radius across the
+entire trajectory. The complete procedure of our algorithm
+is presented in Algorithm 1.
+
+6. Experiments
+
+In this section, we conduct experiments to demonstrate the
+effectiveness of our proposed method. We mainly focus
+on two tasks: the arithmetic task mentioned in Section 4
+and complex mathematical reasoning benchmarks of a pretrained LoopLM model, exemplified by Ouro. Furthermore,
+we conduct rigorous ablation and analysis studies.
+
+6.1. Experimental Setup
+
+Multi-digits addition task.
+We follow the experimental
+setup described in Section 4 and adopt a Post-Sandwich
+LayerNorm structure due to our previous findings. For the
+random loop configurations, we employ log-normal random
+loop sampling (µ = 2, σ = 0.7, range = [1, 100]) with a
+weight λ = 0.1. The training is conducted with a learning
+rate of 1 × 10−4.
+
+Mathematical
+reasoning
+task.
+We
+employ
+Ouro-
+1.4B (Zhu et al., 2025b) which is a pre-trained LoopLM
+as our base model, specifically targeting its unreliable
+scaling behavior in test-time scaling. We fine-tuned the
+model on a random subset of NuminaMath-1.5 (Li et al.,
+2024) dataset containing 400K samples due to the computational resource constraints. The training configuration
+involved log-normal random loop sampling (µ = 1.7, σ =
+
+Figure 4. Comparative analysis of our method against baselines and its ablation variants across mathematical reasoning benchmarks. The
+
+left panel illustrates accuracy versus recurrent steps for Ouro, Ouro-SFT, and Ouro-STARS. The right panel details an ablation study
+evaluating the base Ouro model, Ouro with a Random Loop, Ouro with JSRR, and Ouro-STARS.
+
+Figure 5. Performance and state evolution on the multi-digit ad-
+
+dition task. The left panel displays the performance curve across
+recurrent steps, demonstrating the model’s stability. The right
+panel illustrates the PCA-projected hidden state dynamics.
+
+0.4, range = [1, 16]) and the weight λ = 0.1. The model
+was trained for one epoch across four NVIDIA A800 GPUs
+using AdamW (Loshchilov & Hutter, 2017) and a cosine
+learning rate scheduler starting at 1 × 10−6. Subsequently,
+we use the lm eval harness (Gao et al., 2024) to evaluate model’s performance in a zero-shot setting across five
+mathematical benchmarks: GSM8K (Cobbe et al., 2021),
+MATH500 (Lightman et al., 2023), ASDiv (Miao et al.,
+2020), SVAMP (Patel et al., 2021), and AMC23 (Yang et al.,
+2025).
+
+6.2. Main Results
+
+Multi-digits addition task.
+As illustrated in Figure 5,
+with the integration of our proposed STARS, the model
+demonstrates notable robustness in performance. Regardless of the number of recurrent iterations, accuracy consistently remains at 100%, indicating that the model has stably
+learned the task. From a dynamical systems perspective, the
+latent states converge successfully to a stable fixed point
+with a relatively fast convergence rate. This ensures reliable
+reasoning even as the number of recurrent steps increases.
+
+Mathematical reasoning task.
+Table 2 summarizes the
+performance of our framework in comparison to base Ouro-
+1.4B model and a standard Supervised Fine-Tuning (SFT)
+baseline across the five mathematical reasoning benchmarks.
+
+We also compare with existing open-source small models.
+As anticipated and consistent with prior observations on
+recurrent models, both the base Ouro-1.4B and the SFT
+baseline exhibit significant performance degradation when
+the number of recurrent steps is extended beyond the nominal training depth (e.g., scaling from 4 to 8 recurrents).
+Specifically, the SFT baseline’s average accuracy plummets
+from 70.46% at 4 steps to a collapse at 52.97% at 8 steps.
+In contrast, Ouro-1.4B-STARS (Ours) achieves the highest
+overall in-distribution performance, peaking at an average
+accuracy of 74.18% at 4 recurrent steps. More critically,
+when subjected to significant depth-scaling to 8 recurrent
+steps, our framework maintains a remarkably robust average
+accuracy of 65.55%. As shown in the right panel of Figure
+4, our method exhibits a slower decline in performance after
+reaching its peak as recurrent steps increase, demonstrating
+more stable scaling behavior.
+
+6.3. Ablation Study
+
+To thoroughly validate the effectiveness and quantify the
+individual contributions of each component in our proposed
+framework, we conduct a comprehensive ablation study. We
+evaluate performance across four representative mathematical reasoning benchmarks: GSM8K, MATH500, ASDiv,
+and SVAMP. Specifically, we compare the original Ouro-
+1.4B base model against three key variants: one integrated
+only with random loop sampling (Ouro-Random Loop), one
+with only JSRR (Ouro-JSRR), and the full STARS combining both strategies (Ouro-STARS). As shown in the right
+panel of Figure 4, the results demonstrate that STARS generally exhibits a slower decline in performance compared
+to the ablated variants, with each component, random loop
+sampling and JSRR, contributing to this delayed degradation. We provide additional analysis in Appendix C.
+
+7. Conclusion
+
+In this paper, we identify and diagnose the unreliable scaling behavior in current LoopLMs from a dynamic systems
+
+perspective, attributing it to an inherent trade-off between
+reasoning effectiveness and latent trajectory stability. To
+resolve this, we propose STARS, a unified training framework that enforces asymptotic stability via Jacobian Spectral
+Radius Regularization alongside random loop sampling. Experimental results on both synthetic tasks and mathematical
+reasoning benchmarks demonstrate that STARS enables
+more reliable test-time scaling over greater recurrent depths
+compared to prior methods.
+

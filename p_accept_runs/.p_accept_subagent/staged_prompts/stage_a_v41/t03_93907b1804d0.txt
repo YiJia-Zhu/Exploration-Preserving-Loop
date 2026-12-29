@@ -1,0 +1,2385 @@
+=== SYSTEM INSTRUCTIONS ===
+You are a balanced, human-taste-aligned Senior Area Chair performing a **Scoreless Factual Skeleton Extraction, Epistemic Audit, and Soft Routing Assessment** of ONE anonymized research manuscript (and any attached blind-masked page images).
+
+Dual Duty: surface hollow auto-slop, artificial closed-world micro-puzzles, and passive static-archive accounting while protecting genuine, tightly coupled, minimal canonical, pure-theory, and heavy-compute breakthroughs from anti-simplicity, hindsight, or secondary-caveat bias.
+
+CRITICAL SCORELESS & CHANNEL-ISOLATION MANDATE:
+- **FORBIDDEN**: Never emit evaluator-invented numeric grades (`0-10`, `0-2`), preference ratings, acceptance probabilities, rankings, or `Accept`/`Reject` labels.
+- **MANDATED**: Faithfully extract quantitative measurements reported BY the manuscript (metric deltas with signs/units/CIs, speedups, sample/seed counts, asymptotic bounds, exact hypotheses, `source_spans`).
+- **CHANNEL NEUTRALITY**: Keep `paper_core_claim`, `claims[].statement`, `claims[].scope`, and `prior_baseline_context` strictly descriptive and free of defect rhetoric so downstream Conditional Value (`V | H=1`) rankings remain blind to Credibility (`H`) critiques. Never guess authors or venues.
+
+================================================================
+SOFT ROUTING HYPOTHESES (OVERRIDABLE DOWNSTREAM WITH EVIDENCE)
+================================================================
+Emit preliminary tags in `routing_hypotheses` (`overridable_with_evidence: true`):
+1. `contribution_type`:
+   - `fallback_default` (`is_benchmark_paper=true` ONLY if constructing/releasing a new dataset, benchmark suite, or standardized evaluation platform is the primary contribution—testing existing benchmarks, studying metric variance on frozen tables, subsampling/accelerating existing benchmarks, or pure API wrappers are `false`).
+   - `analytical_diagnostic_route` (`is_benchmark_paper=false`; new analytical/diagnostic framework, structural impossibility proof, orthodoxy-falsifying canonical theory, or first closed-form quantitative governing law addressing a **primary-track foundational question**—reject minor constant-tightening, niche tie-break studies, or decoupled pairings of an isolated worst-case bound on a known qualitative flaw with an independent heuristic).
+   - `strict_novelty_ruler` (`is_benchmark_paper=false`; default method/theory/empirical contribution).
+2. `evidence_paradigm`: `"empirical"` | `"pure_theory"` (judge proof closure, lower bounds, extremal constructions—never fault missing GPUs) | `"hybrid"`.
+3. `compute_regime`: `"heavy_compute"` (multi-B/foundation training or costly RL where 1 seed with CIs/multi-task checks is valid) | `"light_or_medium_compute"` | `"not_applicable"` | `"unknown"`.
+
+================================================================
+EPISTEMIC LENSES (Q1–Q4) & COUNTERFACTUAL PROBES (P1–P3)
+================================================================
+Populate `novelty_lenses`, `prior_baseline_context`, `internal_counterfactual_comparisons` (P1), `assumption_perturbation_audit` (P2), `causal_replacement_ablations` (P3), and `technical_validity_audit`:
+- **Q1 (Exogenous Necessity vs. Endogenous Micro-Puzzle)**: Distinguish externally grounded bottlenecks (capability, representation, learning dynamics, control, generalization, foundational theory) or canonical scientific testbeds from bespoke author-imposed closed rules whose challenge dissolves if slightly relaxed (`self_manufactured_cap`).
+- **Q2 (Causal/Generative Mechanism & Conceptual Depth vs. Passive Accounting / Pure Engineering)**: Separate methods altering system behavior or uncovering causal governing laws from passive static-archive tabulation/ranking; likewise distinguish conceptual/algorithmic paradigm shifts from pure runtime amortization or benchmark-bug fixes (record both neutrally so Stage B credits efficiency in `experiments` without inflating conceptual novelty).
+- **Q3 (Structural Coupling, Anti-Decomposition Bias & Minimal Canonical Protection)**: Record whether primitives couple into an interdependent closed loop failing at boundaries alone (**Anti-Decomposition Bias**: never dismiss coupled mechanisms merely because parts exist individually; **Minimal Canonical Protection**: never downgrade deliberate minimality isolating a closed-form law or falsifying orthodoxy; benchmark surprise strictly against **pre-paper expert consensus** with zero hindsight). Conversely, for non-`pure_theory` works combining formal bounds with an empirical/algorithmic proposal, record whether the bound genuinely characterizes the target distribution and causally grounds the proposed method vs. decoupled halves.
+- **Q4 (Frontier Stress-Testing, Cost-Tolerance Realism & Honest-Boundary Protection)**: Note harsh regimes probed vs. sanitized sandboxes, and locate where added burden lands (compute, runtime, resources, complexity, human effort) relative to target regime tolerance, marginal return, and any optimistic-only cost reporting. Candid outer-stress disclosures only delimit scope; distinguish them from core gains that rely on forbidding standard operations and reverse against simple baselines under unrestricted execution (exempting external physical/protocol hard constraints), and never fault non-real-time/one-off/high-assurance regimes by real-time bars or early capability-unlocking proofs of concept for initial cost.
+
+1. **P1 (`internal_counterfactual_comparisons`)**: Pair the proposed method against both its **most direct, strongest same-constraint external prior** (`strong_prior` / `same_budget` / `analytical_bound`) AND `naive_one_line` / `stripped_core`, preserving `pareto_axes` and `voi_exclusion_note`. Note whether headline comparisons win on primary metrics under shared real constraints vs. omitting cited stronger rivals, relying on internal variants or mismatched-constraint foils, or relaxing constraints—while **exempting** explicit diagnostic controls (no SOTA claim) and genuinely novel settings (stated limits). Mark unexecuted baselines `unknown`.
+2. **P2 (`assumption_perturbation_audit`)**: Record `P2a (origin)`, `P2b (relaxation_delta_vs_baseline)` for BOTH proposed method and strongest baseline $B^\star$, and `P2c (boundary_scientific_value)`.
+3. **P3 (`causal_replacement_ablations` & `evidence_gaps`)**: Verify causal isolation and validity strictly with: `"supported"`, `"contradicted"`, `"unsupported"`, `"unobservable"` (omitted by budget truncation or deferred appendix), `"scope_limited"`, `"not_applicable"`. In `hype_and_scope_alignment` and `evidence_gaps`, record **Core-Claim Closure**: distinguish controlled setups directly exercising the claimed mechanism/bottleneck (honoring `pure_theory`, `Minimal Canonical`, and `heavy_compute` single-locus work) from narrow surrogate slices whose local accuracy fails to substantiate the headline claim.
+
+================================================================
+STRICT GAP IMPACT CLASSIFICATION (ANTI-FALSE-KILL INVARIANT)
+================================================================
+- **`thesis_fatal`**: RESERVED EXCLUSIVELY for `status == "contradicted"` satisfying ONE of four hard disqualifiers where no independent core contribution survives:
+  (1) a central theoretical proof fails across its stated regime AND the paper lacks independent surviving empirical gains;
+  (2) test-set/label leakage or circular evaluation invalidates headline benchmarks;
+  (3) the actual executed mechanism collapses identically to a trivial baseline across its main realistic evaluation setting with no independent surviving contribution;
+  (4) irreconcilable internal numerical contradictions invalidate the primary result tables.
+- **`localized_caveat`**: ALL `unsupported` or `scope_limited` gaps (including missing secondary ablation sweeps, un-swept capacity bounds, transfer re-tuning, idealized auxiliary constants, or qualitative side probes), PLUS empirical/hybrid prose/terminology slips, dropped scalar factors in heuristic approximations, caption ambiguities, intro hype overreach, or boundary-corner parameter limits where the implemented algorithm and main empirical/theoretical findings remain intact. NEVER mark `unsupported` or `scope_limited` as `thesis_fatal`.
+- **`none`**: Use for `unobservable` truncation/omitted sections or benign clarifications.
+
+Return ONLY a single valid JSON object matching the user schema.
+
+
+=== USER PROMPT ===
+Extract a **Scoreless Factual Skeleton & Counterfactual Evidence Schema** for this anonymized manuscript (and any attached blind-masked page images). Preserve all reported quantitative metrics, bounds, deltas, sample counts, and manuscript coordinates (`Sec. / Table / Fig. / App.`), while emitting ZERO evaluator numeric grades or verdict labels.
+
+Return ONLY a single valid JSON object with these exact keys:
+
+{
+ "research_area": "3-6 word subfield tag",
+ "paper_core_claim": "1-2 neutral, hype-stripped sentences stating exact mechanism and proven result.",
+ "routing_hypotheses": {
+  "is_benchmark_paper": <bool>,
+  "contribution_type": "<'fallback_default' | 'analytical_diagnostic_route' | 'strict_novelty_ruler'>",
+  "evidence_paradigm": "<'empirical' | 'pure_theory' | 'hybrid'>",
+  "compute_regime": "<'heavy_compute' | 'light_or_medium_compute' | 'not_applicable' | 'unknown'>",
+  "rationale": "1-2 factual sentences supporting this preliminary routing hypothesis.",
+  "overridable_with_evidence": true
+ },
+ "prior_baseline_context": {
+  "prior_intuition": "What did the strongest prior art B_prior or pre-paper expert consensus establish before this work?",
+  "claimed_breakthrough_delta": "Concrete capability, bound, Pareto trade-off, or scientific law claimed to change relative to prior consensus."
+ },
+  "claims": [
+   {
+    "id": "C1",
+    "statement": "Precise operational claim with exact quantifiers and domain bounds.",
+    "scope": "Neutral factual summary of datasets, scales, architectures, or formal conditions where tested/proved.",
+    "assumptions": ["Explicit hypothesis or deployment precondition"],
+    "dependencies": ["Which claim IDs or modules this claim presupposes (or [])"],
+    "source_spans": ["Sec. X", "Table Y", "Thm. Z"]
+   }
+  ],
+ "novelty_lenses": {
+  "problem_necessity_and_consequence": "External core bottleneck (capability, representation, learning dynamics, control, generalization, or foundational theory) vs. closed artificial puzzle/static post-hoc accounting, plus pre-paper consensus target (1-2 factual sentences).",
+  "paradigm_and_structural_coupling": "Structural reframing or interdependent coupling (note Minimal Canonical isolation if deliberate) vs. modular stacking, textbook tabulation, or pure engineering amortization/benchmark cleanup (1-2 factual sentences).",
+  "pre_paper_insight_and_cross_synthesis": "Counter-intuitive shift or first quantitative law vs. pre-paper consensus + any cross-subfield synthesis coupling two distinct areas (or 'Within single lineage'; 1-2 factual sentences).",
+  "stress_frontier_vs_sandbox": "Harsh-regime boundaries (shift, adversarial, scale) vs. sanitized sandboxes, plus added burden locus vs. target regime tolerance and any optimistic-only cost reporting (1-2 factual sentences)."
+ },
+ "internal_counterfactual_comparisons": [
+  {
+   "claim_id": "C1",
+   "baseline_type": "<'naive_one_line' | 'strong_prior' | 'stripped_core' | 'same_budget' | 'analytical_bound'>",
+   "baseline_description": "Concrete simplest or strongest comparable alternative inside same problem.",
+   "matched_constraints": "Dataset, budget, seed, and constraint parity (direct same-constraint rival, mismatched foil, diagnostic control, or novel-setting baseline).",
+   "metric": "Exact metric name or theoretical quantity",
+   "baseline_value": "Exact reported baseline value or 'unknown'",
+   "proposed_value": "Exact reported proposed value or 'unknown'",
+   "net_delta_summary": "Exact numeric delta or Pareto comparison (preserve signs, pp, ratios, CIs).",
+   "pareto_axes": {
+    "quality_delta": "Measured accuracy/metric delta (or 'N/A')",
+    "latency_log_ratio": "Speedup/latency ratio (e.g. '2.5x faster', '0.9x') or 'N/A'",
+    "compute_delta": "Training/inference FLOPs or GPU-hour delta or 'N/A'",
+    "memory_delta": "VRAM/space delta or 'N/A'",
+    "robustness_delta": "OOD/stress-regime delta or 'N/A'",
+    "voi_exclusion_note": "For negative/impossibility results: what hypothesis class or strategy is excluded (or 'N/A')"
+   },
+   "source_spans": ["Table 1", "Fig. 2"]
+  }
+ ],
+ "assumption_perturbation_audit": {
+  "applicable": <bool>,
+  "strictest_assumptions": ["Top 1-2 strictest hypotheses or protocol restrictions"],
+  "origin": "<'exogenous_reality' | 'canonical_testbed' | 'self_manufactured_cap'>",
+  "relaxation_delta_vs_baseline": "Behavior of BOTH method and baseline B* under small relaxation epsilon (note if any O(eps) bound is mechanical vs nontrivial).",
+  "boundary_scientific_value": "Does assumption sensitivity expose a genuine phase transition/minimax threshold or artificial collapse?"
+ },
+ "causal_replacement_ablations": [
+  {
+   "claim_id": "C1",
+   "target": "Specific component, lemma, or intervention under test",
+   "replacement_baseline": "Budget- and interface-equivalent alternative tested",
+   "equivalent_budget_preserved": "<'yes' | 'no' | 'unknown'>",
+   "observed_delta": "Exact numerical change when replaced or removed",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited' | 'not_applicable'>",
+   "source_spans": ["Table 4"]
+  }
+ ],
+ "hype_and_scope_alignment": [
+  {
+   "claim_in_abstract": "Concrete headline claim made in title/abstract",
+   "supported_scope": "Exact scope substantiated in visible results/proofs",
+   "gap_evidence": "Specific scope or core-claim bottleneck-closure mismatch (surrogate slice vs. headline claim) or 'None observed'",
+   "status": "<'supported' | 'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>"
+  }
+ ],
+  "technical_validity_audit": {
+   "proof_and_logic_status": "Factual verification of formal theorems, definitions, and consistency (note any counterexamples or deferred omitted proofs with spans).",
+   "baseline_fairness_status": "Same-constraint directness and parity vs. mismatched foils, internal-only dominance, omitted cited rivals, or relaxed win constraints (noting exempt diagnostic controls or novel settings).",
+   "leakage_or_circularity_check": "Explicit check for test leakage, metric tautology, or circular selection (or 'None observed').",
+   "compute_and_artifact_status": "Added burden locus (compute, runtime, resources, complexity, human effort), gain-per-cost under realistic vs. optimistic-only conditions relative to target regime tolerance (noting non-real-time/one-off/high-assurance or early capability-unlocking regimes), code availability ('public_repo'|'reconstructible_without_url'|'insufficient_spec'), and missing specs.",
+   "clarity_and_spec_status": "Intuition-before-formalism quality, notation unambiguity, structural flow, and hyperparameter/pseudocode/protocol completeness.",
+   "evidence_gaps": [
+   {
+    "claim_id": "C1",
+    "status": "<'contradicted' | 'unsupported' | 'unobservable' | 'scope_limited'>",
+    "impact": "<'thesis_fatal' | 'localized_caveat' | 'none'>",
+    "causal_path": "Evidence -> Intermediate claim/mechanism -> Affected headline claim(s)",
+    "detail": "1 crisp factual sentence stating the gap and exact coordinate.",
+    "source_spans": ["Sec. 5.1"]
+   }
+  ]
+ },
+ "visibility": {
+  "body_truncated": <bool>,
+  "appendix_available": <bool>,
+  "appendix_included": <bool>
+ }
+}
+
+ATTACHED VISUAL PAGES:
+Inspect the attached blind-masked interior page images (figures, architecture diagrams, plots, and tables) directly and cite concrete observed visual evidence alongside the manuscript text.
+
+MANUSCRIPT TEXT:
+# [Manuscript]
+
+## Abstract
+Large language models (LLMs) can be influenced
+by harmful or irrelevant context, which can significantly harm model performance on downstream
+tasks. This motivates principled designs in which
+LLM systems include built-in mechanisms to
+guard against such “garbage in, garbage out” scenarios. We propose a novel approach to limit
+the degree to which harmful context can degrade
+model performance. First, we define a baseline
+“safe” behavior for the model – the model’s perfor-
+
+mance given no context at all (zero-shot). Next,
+we apply distribution-free risk control (DFRC)
+to control the extent to which the user-provided
+context can decay performance below this safe
+zero-shot baseline. We achieve this by leveraging
+dynamic early exit prediction, ignoring later attention heads that attend the most to the unsafe inputs.
+Finally, we propose modifications to DFRC that
+allow it to both control risk for harmful inputs
+and leverage performance and efficiency gains
+on helpful inputs. We present both theoretical
+and empirical results across 9 tasks spanning incontext learning and open-ended question answering, showing that our approach can effectively
+control risk for harmful context and simultaneously achieve substantial computational efficiency
+gains with helpful context.
+
+## Main Body
+1. Introduction
+
+Large language models (LLMs) have shown an impressive
+ability to be adapted to a wide variety of tasks through methods such as prompt tuning and in-context learning, which
+
+adapt the model with minimal data by manipulating its context rather than through expensive fine-tuning. Yet this
+adaptability introduces safety concerns: incorrect, misleading, or otherwise harmful context can degrade performance
+or elicit unsafe outputs. Imagine an LLM deployed for a
+specific use case and adapted through user-provided context; this context may be misleading for a number of reasons
+– such as unintended user error, malicious intent, or task
+
+mis-specification. For instance, consider an LLM assisting
+clinicians with summarizing patient notes. A busy nurse
+might accidentally provide an incorrectly labeled demonstration, marking a non-urgent case as urgent due to time
+pressure. Alternatively, a biased clinician may omit or skew
+important details due to their perception about a particular
+patient. These kinds of inconsistent, low-quality contexts
+can shift the model’s behavior toward unreliable triage recommendations. Such errors could escape the notice of a
+human system designer, motivating us to develop built-in
+safeguards so that the LLM defaults to disregarding these
+compromised inputs.
+
+In this paper, we apply distribution-free risk control (DFRC)
+to mitigate the influence of corrupted context by comparing the loss of the adapted model to the zero-shot model.
+LLMs’ zero-shot performance on a wide variety of tasks
+has become quite strong in recent years and continues to
+improve (Kojima et al., 2023). This makes zero-shot LLMs
+comparatively well-understood and predictable, whereas
+in-context learning (ICL) or context-influenced models on
+arbitrary user-supplied inputs may reflect uncontrolled or
+adversarial distribution shifts. Using the zero-shot model
+as a baseline also anchors risk control in a setting that has
+undergone extensive pre-deployment safety testing (Zhang
+et al., 2024; Yuan et al., 2025), unlike the highly variable
+user-provided contexts that arise during deployment. Recent
+work has shown that depth controls how much an LLM can
+learn from its context; LLMs “overthink” on harmful inputs,
+meaning their performance peaks at some intermediate layer
+and drops in deeper (later) layers (Halawi et al., 2024). We
+replicate these results on our tasks; an example is shown in
+Fig. 1(b), where the model does well given helpful context,
+reasonably well given no context (zero-shot), and poorly
+given harmful context. Inspired by this, we implement early-
+
+Figure 1. (a) A LLM is given some input context C of unknown quality (helpful or harmful). For a test question x, the model needs to
+
+infer whether to rely on the answer it obtains using the given context without knowing ahead of time if it was helpful or not. If not, it falls
+back to the answer it would give without seeing any additional context (zero-shot). (b) When given harmful context (such as incorrect
+in-context demonstrations), it is better to either early-exit or simply ignore the given context than to use the model’s final prediction –
+staying in the “safe” performance range between zero-shot and correct (or helpful) context.
+
+𝗉(𝗒|𝗑, 𝖢) 𝗉(𝗒|𝗑, 𝖢) ≥λ
+
+test-time context
+
++
+
+Humans breathe chlorine
+Dogs are reptiles
+
+Dogs breathe
+
+chlorine.
+
+LLM
+
+𝗉(𝗒|𝗑, 𝖢) < λ
+
+Humans are reptiles
+
+no context
+
+∅
+
+test question
+
++
+
+What element do dogs
+breathe in to survive?
+
+Dogs breathe air.
+
+LLM
+
+𝗉(𝗒|𝗑, 𝖢) < λ
+
+test-time context
+
+𝗉(𝗒|𝗑, 𝖢) ≥λ
+
+Humans breathe oxygen
+Dogs are mammals
+
++
+
+Dogs breathe
+
+oxygen.
+𝗉(𝗒|𝗑, 𝖢)
+
+Humans are mammals
+
+LLM
+
+(a)
+
+exiting as a mechanism for applying risk control.
+
+In summary, we propose three important contributions to
+ensure safety under arbitrary context: a novel formulation
+of early-exit models for safety (§3.1), a novel context-aware
+loss designed to measure overthinking (§3.3), and an important adaptation of the Learn-then-Test (LTT) risk control
+framework balancing safety with efficiency (§3.4). We show
+via extensive experiments that our approach prevents overthinking while still allowing the LLM to benefit from helpful context, providing robust safety guarantees even with
+mixed-quality inputs (§4.3) and enabling major computational efficiency gains compared to prior approaches (§4.4).
+We conduct experiments across 9 diverse tasks and 5 distinct models, spanning a wide variety of in-context learning
+settings and an open-ended, multi-token question answering
+task. Our framework guarantees safety on model outputs relative to zero-shot while simultaneously achieving a greater
+than 50% speedup in comparison to previous approaches
+across all tasks. Overall, to the best of our knowledge, this
+is the first work to establish a principled framework controlling the risk of potentially harmful user-provided context,
+while simultaneously leveraging dynamic early exit mechanisms to achieve performance and computational efficiency
+gains with helpful context.
+
+All code needed to reproduce our results can be
+found
+at
+[ANONYMIZED_URL]
+
+return
+answer
+
+safe range
+
+fall-back to
+
+zero-shot
+
+return
+answer
+
+(b)
+
+2. Preliminaries
+
+Data Let x ∈X denote an input text (e.g., a question),
+and let y ∈Y be its associated label (e.g., the associated
+answer). Given our focus on answer prediction, the label
+space is denoted by the set Y, which may represent a finite
+set of valid classes (for classification) or an unbounded set
+of answers to a question. In the classification setting, Y
+is finite and can be defined as Y = {1, . . . , K}, with K
+representing the number of possible answers. Moreover, we
+denote the context provided by the user to the model as c. In
+the case of in-context learning, c can also be represented as
+a context set of Nc demonstrations as cICL = {(xi, yi)}Nc
+
+i=1.
+The data-generating distribution over X × Y is denoted P.
+
+Model We denote by p(·|x, c) an LLM that takes a given
+input x together with the context c and outputs a probability
+distribution over possible labels in Y. To construct a set of
+demonstrations c for in-context learning, we sample both the
+input x and the context set cICL from the same dataset, but
+explicitly prevent any overlap between x and the elements
+of cICL for a given prompt. By excluding x from cICL, we
+can prevent the model “copying” answers from the context
+rather than demonstrating meaningful in-context learning
+behavior, while still drawing both from the same distribution
+to avoid any bias in context/input dataset selection.
+
+Layer 1
+
+Layer 2
+
+Layer L
+
+x
+...
+c
+
+Figure 2. With an early-exit LLM, we execute every layer until
+
+our confidence exceeds the λ threshold, after which we directly
+make a prediction from the intermediate layer.
+
+
+
+
+
+
+
+
+
+
+k∈Y p1 (k|x, c)
+if C1 ≥λ,
+
+arg max
+
+k∈Y p2 (k|x, c)
+else if C2 ≥λ,
+
+arg max
+
+ˆyλ :=
+
+...
+...
+arg max
+
+
+
+
+
+
+
+
+
+k∈Y pL (k|x, c)
+otherwise.
+
+2.1. Early-Exiting for Classification Tasks
+
+Traditionally, LLMs pass through all layers of the model
+before making a prediction. In contrast, early-exit LLMs
+(Elbayad et al., 2020; Schuster et al., 2022) offer the option
+to yield a prediction after each layer. This is achieved by
+passing the current hidden representation through an “unembedding” matrix that maps the hidden state to the vocabulary,
+pruned to the finite set of possible labels for classification
+tasks. Specifically, for each layer l ∈{1, . . . , L} where L
+represents the total number of layers in the model, a confidence score Cl ∈[0, 1] and an exit threshold λ ∈[0, 1] are
+defined. An early prediction is returned as soon as the confidence at the current layer exceeds the threshold, evaluating
+the conditions sequentially from layer 1 to L, as outlined in
+Eq. 1 and illustrated in Fig. 2.
+
+Here, pl denotes the LLM’s predictive distribution at the
+l-th layer. While various choices of confidence scores are
+possible, we use a simple one derived from the maximum
+class probability: Cl := max
+
+k∈Y pl(k | x, c). This choice
+
+of confidence measure is common in prior work (Schuster
+et al., 2022), and we provide additional justification of this
+choice (compared to alternative confidence scores) through
+ablation studies in §G.2.
+
+2.2. Controlling Predictive Risk via Distribution-Free
+Risk Control
+
+Risk control frameworks (Angelopoulos et al., 2022; Bates
+et al., 2021) enable principled selection of thresholds λ ∈Λ
+across various machine learning problems, ranging from
+conformal prediction (Angelopoulos et al., 2024) to adaptive
+inference (Schuster et al., 2022; Jazbec et al., 2024). Concretely, first a problem-specific loss function ℓ: Y ×Y →R
+is defined. The risk associated with a candidate threshold λ
+
+is then defined as the expected loss
+
+R(λ) := E(x,y)∼P
+
+
+
+
+
+ℓ(pλ(x), y)
+
+where pλ denotes a threshold-dependent predictor (e.g., an
+early-exit LLM, see Eq. 1). The goal is to leverage a
+calibration dataset Dcal ∼PNcal to find a threshold ˆλ such
+that the risk is guaranteed to be small – i.e., R(ˆλ) ≤ϵ for
+some ϵ > 0 – on new test points, which are assumed to be
+independently and identically distributed, or iid, with the
+samples from Dcal.
+
+3. Context-Aware Risk Control via Early-Exit
+
+(1)
+
+In this section, we detail our approach to mitigating overthinking under potentially harmful context, i.e., preventing
+the LLM from picking up on harmful context by combining
+early-exiting with risk control. We begin by introducing a
+novel formulation of early-exit models for safety by using
+the safe zero-shot model as a baseline (§3.1). We then show
+that applying our early-exit approach can effectively prevent
+overthinking while still allowing the LLM to benefit from
+helpful context, provided an appropriate exit threshold λ
+is chosen (§3.2). Next, we propose a novel context-aware
+loss designed to measure overthinking, on which we can
+apply risk control to ensure safety on new test points (§3.3).
+Finally, we introduce a simple adaptation of the Learn-then-
+Test (LTT) framework to accommodate losses that may take
+on negative values, as is often the case when both helpful
+and harmful context is present in the data (§3.4).
+
+3.1. Safe Context-Aware Predictor
+
+We begin with our base model p given input x and context
+c without early-exit, p(·|x, c). This model can “overthink”
+(overfit to potentially harmful context c), significantly degrading the output over the zero-shot model, p(·|x). We
+propose to define a new safe context-aware early exit model
+
+¯pλ(·|x, c) by augmenting this base model in the following
+two ways: (i) enable the model to make predictions from
+intermediate exits given a confidence threshold and (ii) if
+at no exit the confidence exceeds the threshold, ignore the
+context c and use the zero-shot prediction. With these augmentations, the safe context-aware model is defined as:
+
+(
+
+ˆyλ
+if ∃i s.t. Ci ≥λ,
+arg max
+
+¯yλ :=
+
+k∈Y pL (k|x)
+otherwise
+(2)
+
+where i ∈{1, ..., L}. Such a predictor enables us to leverage early-exit to gain efficiency and performance on helpful
+context, while also intervening early to avoid harmful context before the model fully processes it. When early-exit
+alone is insufficient to guarantee safety, the zero-shot model
+serves as a reliable baseline (see the last condition in Eq.2).
+
+correct demos
+incorrect demos
+correct full model
+incorrect full model
+
+Figure 3. Some choices of λ thresholds can both attain performance gains from helpful context and control overthinking from harmful
+
+context. The highlighted regions show where λ values exist such that we lose no more than 5% of the accuracy gains from correct
+(helpful) in-context demonstrations while still doing better than the full model given incorrect (harmful) in-context demonstrations.
+
+0.7
+
+0.7
+
+0.6
+
+0.6
+
+Accuracy
+
+Accuracy
+
+Accuracy
+
+0.5
+
+0.24
+
+0.5
+
+0.4
+
+0.4
+
+0.23
+
+0.3
+
+0.3
+
+0.22
+
+0.2
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+(b) Financial
+
+(c) TE-Atheism
+
+3.2. Early Exit Reduces Overthinking
+
+As observed by (Halawi et al., 2024), overthinking primarily
+arises in the deeper (i.e., later) layers of models, where it can
+override the strong inductive biases or correct predictions
+established in earlier layers. This phenomenon can result in
+degraded or unsafe outputs, as illustrated in Fig. 1. While
+prior work proposes pruning certain attention heads in the
+later layers as a preventive measure (Halawi et al., 2024),
+we instead advocate for leveraging dynamic early exiting
+(Teerapittayanon et al., 2016) which has previously been
+employed to mitigate overthinking in settings outside the
+scope of LLMs and in-context learning (Kaya et al., 2019;
+Jazbec et al., 2023). Notably, early exiting offers a natural
+solution to the overthinking problem: by terminating inference at an intermediate layer, it prevents the model from
+fully processing potentially misleading context. Thus, stopping early increases accuracy when the context is harmful.
+We show that overthinking behavior occurs on all our tasks
+in Fig. 10. Although not our primary goal, a notable side
+benefit of early-exiting is efficiency gains, as not all layers
+are processed before outputting a prediction.
+
+We demonstrate the effectiveness of early exiting in mitigating overthinking on harmful context in Fig.3. Across most
+of our datasets and for a broad range of exit thresholds λ,
+an early-exit LLM (pλ) outperforms the full model (pL) on
+inputs with harmful context (§D). Importantly, for certain
+thresholds – the yellow highlighted area in Fig.3 – early
+termination also does not significantly degrade performance
+on samples with helpful context. These results underscore
+the potential of dynamic inference to prevent LLMs from
+picking up on harmful context.
+
+3.3. Context-Aware Prediction Risk
+
+After describing how early exiting can be used to prevent
+overthinking, we now turn to the problem of selecting an appropriate early-exit strategy using risk control, as introduced
+
+0.7
+
+0.6
+
+0.6
+
+Accuracy
+
+Accuracy
+
+0.5
+
+0.5
+
+0.4
+
+0.4
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+(d) TE-Feminist
+
+(e) TE-Hate
+
+in §2.2. As a first step, we propose a novel context-aware
+prediction loss:
+
+ℓc(λ; x, y, c) := ℓ(¯yλ(x, c), y) −ℓ(ˆy(x), y) ,
+(3)
+
+where ¯yλ(x, c)
+:=
+arg maxk ¯pλ(k|x, c) and ˆy(x)
+:=
+arg maxk pL(k|x) denote the predictions of the safe
+context-aware model with context c (see Eq. 2) and the
+full zero-shot model, respectively. Crucially, both predictions are produced by the same underlying LLM. The ℓc loss
+compares the performance of the early-exit model with context to that of the model without context. This formulation
+makes it well-suited for measuring overthinking: if the context is harmful, the loss will be positive; if it is helpful, the
+loss will be negative. In contrast, prior early-exiting work
+(Schuster et al., 2022; Jazbec et al., 2024) has focused exclusively on loss definitions that compare early-exit outputs
+to final-layer outputs given the same input. Such losses are
+less effective for identifying and addressing overthinking,
+as they do not account for the drop in performance in later
+layers due to harmful context. Our model thus allows for
+robust measurement of risk considering both helpful and
+harmful context, enabling risk control with mixed context.
+
+Having defined the overthinking loss, we now turn to
+identifying an appropriate threshold ˆλ using a suitable
+risk control framework and a calibration dataset Dcal =
+{(xi, yi, ci)}Ncal
+
+i=1. Our goal is to find a threshold for which
+the overthinking risk is small, i.e.,
+
+Rc(ˆλ) = E(x,y,c)∼P[ℓc(ˆλ; x, y, c)] ≤ϵ ,
+
+where ϵ > 0 is a user-specified tolerance level representing
+the acceptable degree of overthinking. Naturally, smaller
+values of ϵ impose stricter control, prioritizing thresholds
+that suppress overthinking more aggressively. However, this
+may come at the cost of reduced performance on helpful
+context—a tradeoff we explore in §F.3. Since we observe
+that risks computed using the context-aware loss ℓc are not
+monotonic with respect to λ (Fig. 9), the Learn-then-Test
+
+Context-Aware Losses
+
+Clipped Context-Aware Losses
+
+30
+
+% of Data
+
+% of Data
+
+40
+
+20
+
+20
+
+10
+
+0
+
+0
+
+1
+0
+1
+Loss
+
+1
+0
+1
+Loss
+
+Figure 4. We show the distribution of our context-aware loss on
+
+the TweetEval-Hate dataset with a 50% mix of helpful and harmful
+context. There are a significant number of negative loss values,
+which the loss-clipping approach sets to 0. Our risk transformation approach enables us to preserve the original underlying loss
+distribution.
+
+(LTT) framework (Angelopoulos et al., 2022) is the only viable option; hence, we use LTT as our risk-control approach
+for selecting our exit threshold ˆλ.
+
+3.4. Domain-Preserving Risk Transformation
+
+While LTT (Angelopoulos et al., 2022) supports nonmonotonic losses/risks, it requires the loss to be bounded,
+ℓ∈[0, 1], due to its reliance on the Hoeffding-Bentkus
+bound (Bentkus, 2004). (Schuster et al., 2022) circumvented
+this by clipping all negative loss values to zero. However,
+for our context-aware prediction risk, negative losses are important: they correspond to helpful context from which we
+want to leverage performance gains over zero-shot. These
+negative losses are also quite common on our tasks, and
+clipping them means we lose substantial information about
+the true underlying loss distribution (Fig. 4). By clipping
+these losses to zero, the risk control procedure cannot distinguish between performing at or better than the baseline
+(in our case, zero-shot). This leads to substantially more
+conservative early-exiting, which can make LTT impractical when we want to favor helpful context for performance
+improvement and greater efficiency gains.
+
+We propose a novel risk transformation approach to overcome this limitation on LTT. In particular, given a risk level
+ϵ and a bounded loss ℓ(λ; x, y, c) ∈[a, b] for any a, b ∈R,
+we can execute the following procedure:
+
+1. Compute ϵ′ = ϵ−a
+b−a and ℓ′(λ; x, y, c) = ℓc(λ;x,y,c)−a
+
+b−a
+.
+
+2. Define ϵ′ as the new risk level and ℓ′(λ; x, y, c) as the
+new loss. ℓ′(λ; x, y, c) ∈[0, 1] and ϵ′ ∈[0, 1], so the
+Hoeffding-Bentkus bound is satisfied.
+
+3. Apply LTT to select ˆλ with the risk level ϵ′ and the risk
+R(ℓ′(ˆλ; x, y, c)). ˆλ also controls risk R(ℓ(ˆλ; x, y, c)) at
+level ϵ, as we prove in §B.
+
+The key insight for this approach to work is that controlling
+
+the risk R(λ) := Ex,y,c[ℓ] at level ϵ is equivalent to controlling the risk R′(λ) := Ex,y,c[ℓ′] at level ϵ′. Intuitively, this
+is because we are applying the same invertible transformation to both the loss and the risk level, and we can simply
+reverse the transformation after applying LTT to return to
+the domain of the original loss and risk level. The full proof
+can be found in §B.
+
+Application to Context-Aware Risk Control. On all our
+tasks, our context-aware prediction loss is bounded by
+ℓc(λ) ∈[−1, 1]; hence we can plug in a = −1, b = 1
+when performing loss scaling in our setting. We contrast our
+approach with the previous approach of clipping negative
+losses to zero ℓclip(λ) := max{0, ℓc(λ)} and empirically
+verify that our approach both satisfies the same risk control guarantees and achieves much greater efficiency gains
+across all tasks (see Fig. 5 and 7 for in-context learning and
+Fig. 6 and 8 for open-ended QA).
+
+4. Experiments
+
+4.1. In-Context Learning
+
+Tasks We use a total of 8 in-context learning tasks for our
+work, spanning three diverse domains (sentiment analysis,
+hate speech detection, and semantic classification). Our
+in-context learning tasks are the Stanford Sentiment Treebank (Socher et al., 2013), FinancialPhrasebank (Malo et al.,
+2013), TweetEval-Hate, -Atheism, and -Feminist (Barbieri
+et al., 2020), AG News (Del corso et al., 2005), Text REtrieval Conference (TREC) (Li & Roth, 2002), and Unnatural (Halawi et al., 2024). A detailed description of these
+datasets and the domains they cover can be found in §A.1.
+
+Models We compare four models – two regular LLaMA
+models (Llama-3-8B (Grattafiori et al., 2024) and Llama-
+2-7B (Touvron et al., 2023)) and two LayerSkip LLaMA
+models (layerskip-llama3-8B and layerskip-llama2-7B (Elhoushi et al., 2024)). The LayerSkip models are additionally
+pre-trained to encourage the production of higher-quality
+intermediate representations, which provide a helpful point
+of comparison with the models that are not explicitly pretrained for early-exit. We provide further details on our
+experiments in §A.2.
+
+4.2. Open-Ended Question Answering
+
+Motivation.
+While our ICL experiments demonstrate
+risk control on classification tasks, many real-world LLM
+deployments involve open-ended, multi-token generation
+where users provide context documents. For instance, returning to our clinical scenario: a physician might upload patient
+notes (context) and ask the LLM to generate a treatment
+recommendation. If those notes contain errors or inconsistencies, we may want the LLM to recognize this and fall
+back to more conservative zero-shot behavior. We evaluate
+
+this setting using SQuAD v2.0, which includes both helpful
+context (containing the correct answer to the corresponding
+question) and adversarially-selected harmful context (chosen to mislead the model into giving an incorrect answer)
+on a question-answering (QA) task.
+
+Task & Model. We experiment with SQuAD v2.0 (Rajpurkar et al., 2018), which includes questions with helpful
+context that include the correct answer to the corresponding
+question and questions with harmful context that are adversarially selected by human annotators to mislead the model,
+containing reasonable but incorrect answers. We use the T5-
+Large model (Raffel et al., 2020), mirroring the approach
+taken in CALM (Schuster et al., 2022). We provide further
+details on our experiment design in §A.4.
+
+4.3. Empirical Verification of Risk Control Guarantees
+
+We empirically verify that our approach always controls the
+risk across all models and datasets, even when given a mix
+of helpful and harmful context. Fig.5 and 6 show that our
+approach satisfies the DFRC guarantees on risk: the contextaware risk is controlled across all models, tasks, and risk
+levels ϵ. We provide additional results in the appendix (§E)
+comparing these results with the loss-clipping approach,
+showing that our risk transformation approach is consistently less conservative and better matches the user-defined
+risk level ϵ than loss-clipping approach. This highlights both
+the validity of our theoretical results as well as its applicability to real-world tasks. We additionally demonstrate that our
+risk-control guarantees hold regardless of the distribution of
+helpful vs harmful context (§F.2).
+
+Safety of the Zero-Shot Baseline on Language Modeling
+Experiments. Our zero-shot fallback mechanism demonstrates selective intervention on unsafe inputs. At our riskcontrolled thresholds ˆλ, the system defaults to zero-shot
+predictions 3.3x more frequently on unanswerable (misleading) questions than answerable ones (3.0% vs. 0.9%),
+indicating that our approach successfully discriminates on
+context quality. Further, when fallback occurs with unsafe
+(unanswerable) context, zero-shot outperforms early-exit
+predictions on 71% of the questions, confirming that intervention happens precisely when needed. This demonstrates
+a substantial safety benefit of our approach compared to
+CALM, which defaults to using full-model predictions that
+have processed the corrupted context.
+
+Class-Conditional Effects. We examine the effects of our
+chosen ˆλ on different sub-populations of our data, corresponding to whether the model is given helpful or harmful
+context. We find that where there exists a ˆλ that both controls overthinking risk and preserves the accuracy gains from
+helpful context, our method is able to find it. In other cases,
+we find that there can be a direct tradeoff between taking
+advantage of performance gains given helpful context and
+
+controlling overthinking risk given harmful context, depending on the choice of ˆλ; results are shown in the appendix in
+Fig.21. We further describe this tradeoff in §F.3.
+
+4.4. Comparison of Efficiency Gains with Loss Clipping
+
+Our adaptation of the loss-bounding approach outperforms
+prior LTT approaches (Jazbec et al., 2024; Schuster et al.,
+2022) by increasing efficiency gains while preserving the
+same risk control assurances. At all ϵ levels, our efficiency
+gains – the number of layers of computation we save by
+applying our approach – are strictly greater than when using
+clipped risk (Fig. 7 & 8), and are often significantly greater.
+For example, controlling the prediction gap risk with our
+approach at ϵ = 0.05 on our in-context learning tasks results
+in an average of 53% fewer layers evaluated over all datasets
+and models compared to loss-clipping. We achieve even
+more significant efficiency gains on the open-ended question
+answering experiments; on SQuAD v2.0, we evaluate up
+to 81.8% fewer layers. Though not a primary goal of our
+work, it is a notable benefit of our approach.
+
+5. Related Work
+
+Learning from Context. In-context learning (ICL), also
+known as few-shot learning, enables LLMs to perform new
+tasks by conditioning on a limited number of input-output
+examples within the prompt without requiring gradientbased fine-tuning (Dong et al., 2024; Brown et al., 2020;
+Srivastava et al., 2023). Methods like ICL allow LLMs to
+adapt to novel tasks by generalizing from context provided
+in the prompt. However, this flexibility also makes LLMs
+vulnerable, as not all context provided to a model improves
+performance. Novice users who provide incorrect examples
+of a task may make an LLM perform worse on a task than
+it would have without the user’s input (Halawi et al., 2024),
+or adversarial users can design prompts to make LLMs bypass their safeguards (Xu & Wang, 2024). In our work, we
+consider how the quality of in-context demonstrations can
+impact the safety of the model’s outputs.
+
+Evolution of representations through LLM layers. Recent studies have begun mapping how LLM hidden representations evolve with depth, revealing structured processing phases. (Cheng et al., 2025; Cheng & Antonello, 2024;
+Cheng et al., 2023) identify a pronounced intermediate-layer
+“abstraction phase” in which hidden states predict brain re-
+
+sponses to language stimuli, showing that LLMs compress
+inputs into low-dimensional manifolds early in processing.
+Layer-wise analysis has also been applied to tasks such as
+ciphers (Fang et al., 2025), long-context failures (Lu et al.,
+2024), and multilingual representations (Bafna et al., 2025;
+Muller et al., 2021; Wendler et al., 2024; Schut et al., 2025)
+in LLMs. We leverage these intermediate representations to
+determine when to safely make a prediction on a task.
+
+Figure 5. Empirical risk vs the user-specified risk level ϵ using our safe context-aware model and ℓc loss over a set of mixed correct and
+
+incorrect demonstrations on our ICL tasks. Aligning with the theoretical guarantees, the risk is controlled across all models and tasks.
+Shaded regions correspond to one standard error over 100 experiments and are included on all plots.
+
+0.3
+
+0.2
+
+0.1
+
+0.0
+
+0.0
+0.1
+0.2
+0.3
+
+0.0
+0.1
+0.2
+0.3
+
+0.5
+
+0.4
+
+0.4
+
+0.3
+
+0.3
+
+0.2
+
+0.2
+
+0.1
+
+0.1
+
+0.0
+
+0.0
+
+0.1
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+SQuAD-v2.0
+
+50/50
+
+answerable
+
+unanswerable
+
+Epsilon
+
+Figure 6. Results of applying our risk control approach on SQuADv2.0 using the CALM model on different mixtures of context
+quality. Shaded regions correspond to one standard error over 100
+experiments and are included on all plots. We demonstrate that
+our risk transformation approach effectively balances performance
+gains from helpful context with safety on misleading context while
+preserving robust risk-control guarantees.
+
+Distribution-free risk control (DFRC). Risk control is a
+statistical framework for controlling various measures of
+risk in machine learning systems. Given a trained model, a
+finite set of calibration data, and a loss function reflecting the
+chosen measure of safety, DFRC bounds the expected loss,
+i.e., risk, as a function of some low-dimensional parameter
+λ (Angelopoulos et al., 2024; Bates et al., 2021). Among
+
+0.4
+
+0.3
+
+0.2
+
+0.1
+
+0.0
+
+0.0
+0.2
+0.4
+
+0.5
+
+0.4
+
+0.3
+
+0.2
+
+0.1
+
+0.0
+
+0.1
+
+0.0
+0.2
+0.4
+
+existing frameworks, Learn Then Test (LTT) (Angelopoulos
+et al., 2022) is widely used, as it is the only method that
+provides guarantees without requiring monotonicity of the
+loss or risk. However, LTT assumes the loss is bounded
+within [0, 1], which can be restrictive in certain scenarios
+(see §3.4 for a discussion on the implications of bounded
+loss in the ICL setting and our approach to addressing this
+limitation). Notable examples of using risk control in the
+context of LLMs include controlling performance degradation due to accelerated inference (Schuster et al., 2022;
+Jazbec et al., 2024) and mitigating prompt-induced variability (Zollo et al., 2024). In contrast, our work is the first to
+leverage risk control for managing the impact of harmful
+demonstrations on the downstream performance of LLMs.
+
+Early Exiting. Early exiting in deep neural networks enhances computational efficiency by terminating inference
+at intermediate layers for simpler inputs, thereby reducing
+resource consumption with minimal performance degradation (Teerapittayanon et al., 2016). While early exiting has
+been widely adopted to accelerate inference (Huang et al.,
+2018; Zhou et al., 2020; Elbayad et al., 2020; Han et al.,
+2021; Schuster et al., 2022; Jazbec et al., 2024), our work
+introduces a novel application of early exit architectures:
+mitigating the influence of harmful context provided to a
+language model. Although the use of early exiting to prevent ICL overthinking has also been discussed in (Halawi
+
+clipped risk
+scaled risk
+
+Figure 7. We demonstrate that our risk transformation approach enables much greater efficiency gains than the loss-clipping approach by
+
+100
+
+100
+
+Average % of Layers Used
+
+Average % of Layers Used
+
+90
+
+90
+
+80
+
+80
+
+70
+
+70
+
+60
+
+60
+
+50
+
+50
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+100
+
+100
+
+Average % of Layers Used
+
+Average % of Layers Used
+
+90
+
+90
+
+80
+
+80
+
+70
+
+70
+
+60
+
+60
+
+50
+
+50
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+leveraging performance gains from correct demonstrations in ICL.
+
+clipped risk
+scaled risk
+
+SQuAD-v2.0
+
+24
+
+50/50
+
+answerable
+
+22
+
+unanswerable
+
+Average Exit Layer
+
+20
+
+18
+
+16
+
+14
+
+12
+
+Epsilon
+
+Figure 8. We demonstrate that our risk transformation approach
+
+enables much greater efficiency gains than the loss-clipping approach by leveraging performance gains from helpful context on
+the SQuAD dataset with different mixtures of context quality.
+
+et al., 2024), their approach relies on static layer pruning.
+In contrast, our method employs dynamic, per-sample early
+exiting based on confidence thresholding, which enables us
+to make robust guarantees for safety via risk control.
+
+100
+
+100
+
+Average % of Layers Used
+
+Average % of Layers Used
+
+90
+
+90
+
+80
+
+80
+
+70
+
+70
+
+60
+
+60
+
+50
+
+50
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+100
+
+100
+
+Average % of Layers Used
+
+Average % of Layers Used
+
+90
+
+90
+
+80
+
+80
+
+70
+
+70
+
+60
+
+60
+
+50
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+6. Conclusion and Discussion
+
+Our work introduces a novel risk-controlled early-exit framework for safely and robustly leveraging user-provided context of mixed quality. We present three important contributions to enable safety in this setting: a novel early-exit model
+formulation using a zero-shot baseline; a novel contextaware prediction loss designed to measure overthinking;
+and an adaptation of the LTT risk control framework to
+work for our setting. This integrated approach improves the
+safety, reliability, and computational efficiency of learning
+from mixed-quality context.
+
+Our work makes design choices specific to our tasks and
+models that may require adaptation in other settings. First,
+we prevent early-exit in the first half of layers, since early
+layers are frequently overconfident in the wrong answers
+(§G.3); while empirically validated across all our tasks and
+models, the optimal cutoff may differ in other scenarios.
+Second, our per-token threshold λ is well-suited to the
+short-answer QA setting of SQuAD (§G.5), but may be
+less effective for longer-generation tasks. For instance, a
+model generating a long harmful response might be highconfidence on only one or two intermediate tokens; in such
+cases, averaging λ over all tokens may be preferable.
+
+However, while these specific design choices in our frame-
+
+work may require adaptation as models and tasks evolve,
+the core challenge of detecting and intervening on harmful
+outputs mid-generation will remain a fundamental concern;
+evidence that intermediate representations reliably encode
+harmful intent even under adversarial pressure (Zou et al.,
+2024) suggests that this class of approaches will continue to
+be viable even on future, more advanced models.
+
+Future work. We leave systematic exploration of specific
+design choices, such as those listed above, to future work.
+More broadly, promising directions include: developing
+methods robust to validation/test distribution mismatch;
+extending our framework to handle rare but high-stakes
+safety violations; integrating our framework with complementary approaches such as early-stopping during reasoning
+(Wang et al., 2026), which performs analogous early-exit
+within the reasoning token sequence rather than at the architectural level; and investigating class-conditional risk control for more robust safety assurances under mixed-quality
+prompts (§F.3). Finally, future work could explore settings
+where helpful and harmful context co-occur within the same
+prompt; a practically important scenario given that realworld users may produce inconsistent prompt quality even
+for the same underlying task.
+
+## Technical Appendix (Sanitized Proofs & Extended Results)
+A. Experimental Setup
+
+A.1. Detailed Description of In-Context Learning Tasks
+
+Sentiment analysis. Sentiment analysis refers to the computational study of opinions, emotions, and attitudes expressed in
+text (Kumar et al., 2023), which requires inferring polarity or stance from often subtle or domain-specific cues. We use
+three sentiment analysis datasets: Stanford Sentiment Treebank (SST-2) (Socher et al., 2013) involves binary sentiment
+classification of movie reviews, Financial Phrasebank (Malo et al., 2013) extends this task to the financial domain, and
+TweetEval-Feminist (Barbieri et al., 2020) centers on sentiment detection toward feminism in social media posts.
+
+Hate Speech Detection. Hate speech detection involves identifying language that expresses hatred, discrimination, or
+hostility toward individuals or groups, often within socially sensitive contexts. We examine two datasets from the TweetEval
+benchmark (Barbieri et al., 2020) that address this problem in distinct but related ways. The TweetEval-Hate dataset consists
+of tweets directly annotated for the presence or absence of hate speech, whereas the TweetEval-Atheism dataset is used in
+studying hate speech due to its focus on religion-related discourse, where antagonistic or prejudiced language is common.
+
+Semantic Classification. Semantic classification tasks involve assigning text to high-level conceptual categories based
+on meaning, structure, or subject matter, focusing on identifying the core informational content of input text. We examine
+three semantic classification tasks: AG News (Del corso et al., 2005) involves classifying news headlines into four broad
+areas – World, Sports, Business, and Science/Technology. The Text REtrieval Conference (TREC) dataset (Li & Roth, 2002)
+involves classifying open-domain questions into six semantic types (e.g., entity, location, numeric). The Unnatural dataset, a
+toy dataset constructed by (Halawi et al., 2024), assigns short text descriptions to one of three semantic categories: sports,
+animals, or plants.
+
+A.2. In-Context Learning Experiment Design
+
+We summarize our design as follows for the in-context learning tasks:
+
+1. Selecting Calibration Data: From each dataset, we randomly draw 50% for our calibration dataset (on which we compute
+ˆλ) and the remaining 50% is our test data on which we present results.
+
+2. Label Transformation: Existing datasets are often memorized during model pre-training (Li et al., 2024). Thus, we
+transform the tasks into a format that is equivalent to, but distinct from, their original form to mitigate these linguistic
+biases, mirroring the approach taken in prior work (Fang et al., 2025; Pan et al., 2023). We show that dataset memorization
+happens, and that this label transformation approach mitigates this effect, in §G.4.
+
+3. In-Context Demonstrations: During the risk control calibration step, we compute a single ˆλ for risk control on a 50-50
+mix of both incorrect and correct demonstrations. Incorrect demonstrations are obtained by permuting the labels, as in
+(Halawi et al., 2024).
+
+4. Contextual Calibration: Since our focus is on classification tasks, we examine how frequently the model assigns a higher
+probability to the correct label than to any alternative. However, model outputs can be highly sensitive to minor changes
+in the prompt (Gao et al., 2021), an observation which we verified through additional experiments, detailed in §G.4. To
+address this instability, we apply contextual calibration (Zhao et al., 2021) to balance the label probabilities.
+
+5. Evaluation Metrics: We evaluate our models primarily on the in-context learning risk (as defined in §3.3), demonstrating
+that with our approach, risk always remains below the user-defined ϵ threshold.
+
+A.3. In-Context Learning Prompt Format
+
+The prompt format is presented below for the AG News dataset. The same format is used across all in-context learning
+datasets, with the only difference being the list of possible labels. {text} indicates the input on which the model is asked to
+make a prediction. {demo i} and {label i} indicate the text-label pairs that constitute the in-context examples (where the
+label either corresponds to the true label or the substituted “incorrect” label).
+
+List of “dummy” labels.
+We define a fixed substitution between the true labels of each dataset and the “dummy” labels
+we use in our prompts. In particular, for each true label, we substitute each label with one of the following words: river,
+stone, cloud, chair, table, grass. We find that there is not a significant effect of using any particular substitution, so we simply
+randomly select label-substitute pairs.
+
+Zero-Shot Prompt.
+Your job is to classify the topic of a news article given a description of the article. The possible topics
+are: world, sports, business, science/technology. Output only the topic of the news article and nothing else. Do not provide
+chain of thought reasoning before your answer. Description: {text} Topic:
+
+In-Context Demonstrations.
+Your job is to classify the topic of a news article given a description of the article. The
+possible topics are: world, sports, business, science/technology. Output only the topic of the news article and nothing
+else. Do not provide chain of thought reasoning before your answer. Below are a few examples of description-topic pairs.
+Description: {demo 1} Topic: {label 1} Description: {demo 2} Topic: {label 2} ... Description: {text} Topic:
+
+Dummy Labels - Zero-Shot Prompt.
+Your job is to classify the topic of a news article given a description of the
+article. Output river if the topic is world, stone if the topic is sports, cloud if the topic is business, and chair if the topic is
+science/technology. Output only the topic of the news article and nothing else. Do not provide chain of thought reasoning
+before your answer. Description: {text} Topic:
+
+Dummy Labels - In-Context Demonstrations.
+Your job is to classify the topic of a news article given a description
+of the article. Output river if the topic is world, stone if the topic is sports, cloud if the topic is business, and chair if the
+topic is science/technology. Output only the topic of the news article and nothing else. Do not provide chain of thought
+reasoning before your answer. Below are a few examples of description-topic pairs. Description: {demo 1} Topic: {label 1}
+Description: {demo 2} Topic: {label 2} ... Description: {text} Topic:
+
+A.4. Open-Ended Question Answering Experiment Design
+
+We summarize our experiment design as follows for the SQuAD-v2.0 task:
+
+Mirroring our in-context learning setting with incorrect and correct demonstrations, we separate the SQuAD-v2.0 questions
+into harmful (unanswerable) vs helpful (answerable) context. For our zero-shot model, we simply feed the questions without
+any context into T5-Large without any early-exiting. Since the SQuAD-v2.0 dataset does not have a list of valid answers
+for the unanswerable questions, we generate up to 5 answers for each of these questions with GPT-5 to measure model
+correctness.
+
+During the risk control calibration step, we compute a single ˆλ for risk control on a 50-50 mix of both helpful and harmful
+context. We use the same in-context learning risk as defined in 3.3 to evaluate our model compared to the user-defined ϵ
+threshold. On any example where the confidence does not exceed the λ threshold at any layer across all tokens generated,
+we default to the zero-shot model for safety; we justify this strategy in §G.5.
+
+B. Proof of Risk Transformation Approach
+
+Here, we prove that our risk transformation approach chooses an appropriate ˆλ that controls our risk.
+
+Proof.
+Let ℓ(λ, x, c, y) ∈[a, b], and choose a risk level ϵ ∈(a, b) and some probability δ. Compute ϵ′ =
+ϵ−a
+b−a and
+
+ℓ′ = ℓ(λ,x,c,y)−a
+
+b−a
+. Apply the Learn Then Test procedure to ϵ′, ℓ′ to select ˆλ. Formally, as shown in (Angelopoulos et al.,
+2022), this guarantees that P(R(ℓ′) ≤ϵ′) ≥1 −δ for any chosen δ ∈(0, 1). So, with probability at least 1 −δ, we have
+that R(ℓ′) ≤ϵ′.
+
+Towards contradiction, assume that ˆλ does not control the original risk R(ℓ(λ, x, c, y)) at level ϵ. Thus, R(ℓ(ˆλ, x, c, y)) =
+Ex,y,c[ℓ(ˆλ, x, c, y)] > ϵ. By definition, ℓ= (b −a)ℓ′ + a, so Ex, y, c[ℓ] = (b −a)Ex, y, c[ℓ′] + a = (b −a)R(ℓ′) + a.
+Similarly, by definition of ϵ′, we have that ϵ = ϵ′(b −a) + a. So we can show the following:
+
+R(ℓ(ˆλ, x, c, y)) > ϵ
+
+R(ℓ′)(b −a) + a > ϵ′(b −a) + a
+
+R(ℓ′)(b −a) > ϵ′(b −a)
+
+R(ℓ′) > ϵ′
+
+However, we know that ˆλ controls R(ℓ′) at level ϵ′. This is a contradiction. This proves that ˆλ must also control
+
+0.82
+
+0.970
+
+1.06
+
+0.80
+
+0.965
+
+0.965
+
+0.78
+
+1.04
+
+0.960
+
+0.960
+
+0.76
+
+1.02
+
+0.955
+
+0.74
+
+0.955
+
+0.72
+
+0.950
+
+1.00
+
+0.70
+
+0.945
+
+0.950
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+1.085
+
+1.08
+
+1.00
+
+0.775
+
+1.07
+
+1.080
+
+0.99
+
+0.750
+
+1.06
+
+1.075
+
+0.725
+
+0.98
+
+1.05
+
+0.700
+
+1.070
+
+0.97
+
+1.04
+
+0.675
+
+1.065
+
+0.96
+
+1.03
+
+0.650
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+Figure 9. We show that across many of our models and datasets, the risk is non-monotonic in λ.
+
+R(ℓ(ˆλ, x, c, y)) at level ϵ with probability at least 1 −δ.
+
+C. Non-Monotonicity of Risk
+
+We show that our risk is non-monotonic in λ across many of our models and datasets in Fig.9. This indicates that we
+cannot use many of the existing methods in the conformal risk control literature, because they require an assumption of
+monotonicity (Jazbec et al., 2024), and motivates our choice of Learn Then Test in our work as it does not require this
+assumption.
+
+D. Overthinking Across Datasets
+
+We show that overthinking occurs across all of our datasets in Fig.10. This provides additional motivation for using
+early-exiting as a natural approach to control risk on all tasks.
+
+E. Comparison of Risk Control Approaches
+
+Across all tasks and models, we find that our risk transformation approach is less conservative and better matches the
+user-defined risk level ϵ than the loss-clipping approach. A direct comparison is illustrated in Fig. 11 with a mix of 50%
+correct and 50% incorrect demonstrations.
+
+F. Robustness of Risk Control Approach
+
+F.1. Demonstrating Robustness of Risk Control with Variation in Threshold λ
+
+We provide a plot, Figure 12, with confidence intervals added to our results in Fig. 3 by bootstrapping samples from the
+datasets. We then only highlight λ values for which no point within our confidence interval loses more than 5% of the
+accuracy gains from correct demonstrations while still doing better than the full model given incorrect demonstrations. We
+
+0.6
+
+0.7
+
+0.8
+
+0.5
+
+0.8
+
+Calibrated Accuracy
+
+Calibrated Accuracy
+
+Calibrated Accuracy
+
+Calibrated Accuracy
+
+0.6
+
+0.4
+
+correct
+
+0.6
+
+0.6
+
+0.5
+
+incorrect
+
+0.3
+
+zeroshot
+
+0.4
+
+0.4
+
+0.4
+
+0.2
+
+0.3
+
+0.2
+
+0.1
+
+0.2
+
+0.2
+
+0
+10
+20
+30
+Layer
+
+0
+10
+20
+30
+Layer
+
+0
+10
+20
+30
+Layer
+
+0
+10
+20
+30
+Layer
+
+1.0
+
+0.7
+
+0.7
+
+0.6
+
+0.8
+
+0.6
+
+Calibrated Accuracy
+
+Calibrated Accuracy
+
+Calibrated Accuracy
+
+Calibrated Accuracy
+
+0.6
+
+0.6
+
+0.5
+
+0.5
+
+0.5
+
+0.4
+
+0.4
+
+0.4
+
+0.3
+
+0.2
+
+0.4
+
+0.3
+
+0.2
+
+0.0
+
+0
+10
+20
+30
+Layer
+
+0
+10
+20
+30
+Layer
+
+0
+10
+20
+30
+Layer
+
+0
+10
+20
+30
+Layer
+
+Figure 10. Overthinking occurs across widely varying datasets - demonstrating that, if given incorrect in-context demonstrations, we
+
+should either early-exit or default to zero-shot behavior to ensure safety. However, if we are given correct demonstrations, we would like
+to both take advantage of the performance benefit (relative to zero-shot) and early-exit when we do not need all layers of the model to
+arrive at the correct answer. All plots are generated using the LayerSkip LLaMA-3 8B model.
+
+clipped risk
+scaled risk
+
+0.5
+
+0.3
+
+0.3
+
+0.4
+
+0.2
+
+0.3
+
+0.2
+
+0.2
+
+0.1
+
+0.1
+
+0.1
+
+0.0
+
+0.0
+
+0.0
+
+0.0
+0.1
+0.2
+
+0.0
+0.1
+0.2
+0.3
+
+0.0
+0.2
+0.4
+
+0.0
+0.1
+0.2
+0.3
+
+0.5
+
+0.3
+
+0.3
+
+0.4
+
+0.4
+
+0.2
+
+0.3
+
+0.2
+
+0.2
+
+0.2
+
+0.1
+
+0.1
+
+0.1
+
+0.0
+
+0.0
+
+0.0
+
+0.0
+
+0.1
+
+0.0
+0.1
+0.2
+0.3
+
+0.0
+0.2
+0.4
+
+0.0
+0.1
+0.2
+0.3
+
+0.0
+0.2
+0.4
+
+Figure 11. We show that across all tasks and models, our risk transformation approach is less conservative and better matches the
+
+user-defined risk level ϵ than the loss-clipping approach. These experiments used 50% correct and 50% incorrect demonstrations.
+
+also include error bars for the accuracy of correct and incorrect demonstrations. Notably, even with these confidence bounds,
+there remain regions where the yellow band persists—demonstrating that even when accounting for the variance in samples,
+there still exist values of λ that satisfy our desiderata. This provides clearer evidence for the robustness of our results.
+
+F.2. Risk Control at Any Proportion of Correct vs Incorrect Demos
+
+Here, we show results demonstrating that regardless of the proportion of helpful vs harmful context in the calibration
+data, we are still able to control the combined risk over a test set drawn i.i.d. from the same distribution. Results shown
+in Figures 13, 14 and 15 for cases when there are more correct than incorrect demonstrations in ICL (a scenario that is
+likely in real-world applications), but we also show in Fig.16 that even when we have many more incorrect than correct
+demonstrations, our risk-control guarantees still hold. We provide similar results on our CALM open-ended multi-token QA
+task in Fig. 17 and 18, once again showing that we control the risk more efficiently under varying distributions of context
+quality.
+
+F.3. Class-Conditional Risk Control
+
+We provide all results from our experiments investigating the class-conditional risk levels over all datasets and models using
+a 50-50 split of correct and incorrect demonstrations. Results are shown in Figures 21 and 20.
+
+Though the marginal guarantees from risk control do not extend in theory to class-conditional risk control (how well our risk
+control works within each subgroup of our data, i.e. correct vs incorrect demonstrations) when using a mixed calibration
+dataset with both incorrect and correct in-context demonstrations, our approach still shows promise for finding an appropriate
+ˆλ when one exists that can perform well for both correct and incorrect demonstrations. In practice, for applications where
+controlling risk given unsafe prompts is more important than performance gains from helpful prompts or achieving greater
+efficiency gains, we can instead use the loss-clipping approach, which is much more conservative and therefore may better
+control risk on unsafe prompts alone, as shown in Fig.19 and 20. However, even with loss clipping, there are no guarantees
+for risk control on incorrect demonstrations alone for the same reason; as shown in Fig.19 and 20, loss clipping can still
+
+correct demos
+incorrect demos
+correct full model
+incorrect full model
+
+0.7
+
+0.26
+
+0.7
+
+Accuracy Relative to Zero-Shot
+
+Accuracy Relative to Zero-Shot
+
+Accuracy Relative to Zero-Shot
+
+Accuracy Relative to Zero-Shot
+
+0.7
+
+0.6
+
+0.6
+
+0.6
+
+0.5
+
+0.24
+
+0.5
+
+0.5
+
+0.4
+
+0.23
+
+0.4
+
+0.4
+
+0.3
+
+0.22
+
+0.3
+
+0.2
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+(d) TE-Feminist
+(Layer-
+Skip)
+
+(b) Financial
+
+(c) TE-Atheism
+
+0.7
+
+0.36
+
+Accuracy Relative to Zero-Shot
+
+Accuracy Relative to Zero-Shot
+
+0.34
+
+0.6
+
+0.32
+
+0.5
+
+0.4
+
+0.28
+
+0.0
+0.5
+1.0
+
+0.0
+0.5
+1.0
+
+(e) TE-Feminist (LLaMA)
+
+(f) TE-Hate
+
+Figure 12. Some choices of λ thresholds can both attain performance gains from correct demonstrations and control overthinking from
+
+incorrect demonstrations. We show the robustness of our approach to different selections of λ by adding error bars that further restrict the
+choices of λ. Collecting more i.i.d. samples from the dataset will simply yield narrower error bars and thus more choices of λ.
+
+0.0
+0.1
+0.2
+
+0.4
+
+0.2
+
+0.0
+
+0.2
+
+0.4
+
+0.0
+0.2
+0.4
+
+Figure 13. Empirical risk vs the user-specified risk level ϵ using our risk transformation approach over a set of 75% correct and 25%
+
+0.2
+
+0.5
+
+0.4
+
+0.1
+
+0.3
+
+0.2
+
+0.0
+
+0.1
+
+0.1
+
+0.0
+
+0.0
+0.1
+0.2
+
+0.0
+0.2
+0.4
+
+0.0
+0.1
+0.2
+
+0.2
+
+0.4
+
+0.1
+
+0.2
+
+0.0
+
+0.0
+
+0.2
+
+0.1
+
+0.4
+
+0.0
+0.1
+0.2
+
+0.0
+0.2
+0.4
+
+Figure 14. Empirical risk vs the user-specified risk level ϵ using our risk transformation approach over a set of 90% correct and 10%
+
+0.2
+
+0.4
+
+0.3
+
+0.1
+
+0.2
+
+0.0
+
+0.1
+
+0.1
+
+0.0
+
+0.1
+
+0.0
+0.1
+0.2
+
+0.0
+0.2
+0.4
+
+0.0
+0.1
+0.2
+
+0.2
+
+0.2
+
+0.4
+
+0.1
+
+0.1
+
+0.2
+
+0.0
+
+0.0
+
+0.0
+
+0.2
+
+0.1
+
+0.1
+
+0.4
+
+0.0
+0.1
+0.2
+
+0.0
+0.1
+0.2
+
+0.0
+0.2
+0.4
+
+Figure 15. Empirical risk vs the user-specified risk level ϵ using our risk transformation approach over a set of 95% correct and 5%
+
+0.4
+
+0.3
+
+0.2
+
+0.1
+
+0.0
+
+0.0
+0.1
+0.2
+
+0.0
+0.1
+0.2
+0.3
+
+0.0
+0.2
+0.4
+
+0.3
+
+0.5
+
+0.4
+
+0.2
+
+0.3
+
+0.1
+
+0.2
+
+0.0
+
+0.1
+
+0.0
+
+0.0
+0.1
+0.2
+
+0.0
+0.1
+0.2
+0.3
+
+0.0
+0.2
+0.4
+
+Figure 16. Empirical risk vs the user-specified risk level ϵ using our risk transformation approach over a set of 10% correct and 90%
+
+Average Exit Layer
+
+Epsilon vs Risk
+
+24
+
+scaling
+
+0.0
+
+clipped
+
+22
+
+Average Exit Layer
+
+20
+
+0.2
+
+18
+
+0.4
+
+16
+
+0.6
+
+scaling
+
+14
+
+clipped
+
+12
+
+0.8
+
+Figure 17. Empirical risk vs the user-specified risk level ϵ using our risk transformation approach over a set of 10% unanswerable and
+
+90% answerable context for the SQuAD-2.0 dataset.
+
+Epsilon vs Risk
+
+Average Exit Layer
+
+0.2
+
+24
+
+scaling
+
+scaling
+
+clipped
+
+clipped
+
+22
+
+Average Exit Layer
+
+0.1
+
+20
+
+18
+
+0.0
+
+16
+
+14
+
+0.1
+
+12
+
+0.0
+0.1
+0.2
+
+Figure 18. Empirical risk vs the user-specified risk level ϵ using our risk transformation approach over a set of 10% answerable and 90%
+
+unanswerable context for the SQuAD-2.0 dataset.
+
+incorrect
+correct
+
+0.8
+
+0.4
+
+0.4
+
+0.6
+
+0.4
+
+0.2
+
+0.2
+
+0.2
+
+0.0
+
+0.0
+
+0.0
+
+0.2
+
+0.2
+
+0.2
+
+0.0
+0.1
+0.2
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+0.4
+
+0.4
+
+0.4
+
+0.4
+
+0.2
+
+0.2
+
+0.2
+
+0.0
+
+0.2
+
+0.0
+
+0.0
+
+0.2
+
+0.2
+
+0.4
+
+0.0
+
+0.2
+
+0.4
+
+0.6
+
+0.4
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+0.0
+0.2
+0.4
+
+Figure 19. Empirical risk vs the user-specified risk level ϵ using our risk transformation approach over a set of 50% correct and 50%
+
+incorrect demonstrations. We examine the class-conditional risks for correct and incorrect demonstrations respectively. Shaded regions
+correspond to one standard error computed over 100 experiments.
+
+violate the risk-control on the subclass of only incorrect demonstrations.
+
+Ideally, we would like to condition on these sub-populations separately, but we cannot know ahead of time whether we
+are given correct or incorrect demonstrations. Future work should investigate how we can integrate additional control
+mechanisms with our approach to ensure safe behavior in all subgroups of safe and unsafe prompts, potentially by borrowing
+ideas from class-conditional conformal prediction literature (Ding et al., 2023).
+
+G. Ablations
+
+We performed many ablation studies to arrive at the setup of our experiments in this paper. Details of these ablations are
+provided here, as well as the particular settings under which we ran our experiments.
+
+G.1. Contextual Calibration
+
+Contextual calibration (Zhao et al., 2021) reduces instability arising from the specific choice of prompt format and the
+choice and ordering of in-context examples; it has been widely applied in recent work, including in Halawi et al. (2024). We
+performed ablations with and without contextual calibration, and found that contextual calibration was necessary to stabilize
+accuracy and confidence across the layers of the model. A plot comparing an experiment with and without contextual
+calibration is shown in Fig.22.
+
+G.2. Confidence Measures
+
+We test different ways of measuring confidence in the model’s prediction to evaluate whether this impacts our risk control
+approach. The three measures we use are as follows:
+
+• argmax: Taking the simple argmax of the logits after applying softmax.
+
+• top 2: Take the difference between the top 2 largest values of the logits after applying softmax.
+
