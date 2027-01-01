@@ -79,3 +79,49 @@ def test_block_identity_and_resumption(tmp_path):
     assert next(tmp_path.glob('partial_*')).read_bytes() == b'{"id":'
     with pytest.raises(AssertionError):
         recovered(p,{(1,0):dict(j,seed=0)})
+
+
+def test_native_readout_uses_threshold_and_all_four_execution_loops(tmp_path, monkeypatch):
+    from scripts import evaluate_paired_blocks as blocks
+    from types import SimpleNamespace
+    from hashlib import sha256
+
+    q = dict(id=0, sample=0, fingerprint='ac'*32, input_ids=[1, 2])
+    names = ('config.json', 'tokenizer.json', 'model.safetensors')
+    for name in names:
+        (tmp_path/name).write_bytes(b'test')
+    hashes = {name: sha256(b'test').hexdigest() for name in names}
+    block = dict(mode='native', threshold=.2, cap=8192, context=9216, slots=8, jobs=[q], hashes=hashes)
+    for invalid in (dict(rlt_fp32=True), dict(threshold=1.1), dict(refresh_layer0_kv=True)):
+        with pytest.raises(AssertionError):
+            validate(block | invalid)
+
+    class Native:
+        def __init__(self, **options):
+            assert options['policy'] == 'native' and options['native_threshold'] == .2
+            self.runtime = dict(native_readout=True, native_threshold=.2, executed_loops=4,
+                                weight_dtype='bfloat16', vllm_version='0.26.0')
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def iter_responses(self, requests):
+            assert requests[0]['exit_threshold'] == .2
+            yield 0, dict(token_ids=[11, 12, 13], exit_depths=[4, 1, 2], execution_depths=[4, 4, 4],
+                          executed_token_loops=16, finish_reason='stop'), 1.
+
+    monkeypatch.setattr(blocks, 'VllmActor', Native)
+    monkeypatch.setattr(blocks, 'select_gpus', lambda x: [0])
+    monkeypatch.setattr(blocks, 'require_idle_gpus', lambda x: [dict(uuid='test', memory_total_MiB=24576)])
+    src = tmp_path/'inputs.json'
+    src.write_text(json.dumps(block))
+    args = SimpleNamespace(model=tmp_path, inputs=src, sha256=sha256(src.read_bytes()).hexdigest(),
+                           output=tmp_path/'out', gpu='0')
+    blocks.run(args)
+    blocks.run(args)
+    row = json.loads((args.output/'answers.jsonl').read_text())
+    assert row['cost'] == 16 and row['exit_depths'] == [4, 1, 2]
+    assert row['execution_depths'] == [4, 4, 4]
